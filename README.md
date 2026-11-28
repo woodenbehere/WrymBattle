@@ -1149,3 +1149,10 @@ A freshwater pond now sits just east of the homestead.
 
 ### v3.175.2
 - New looks for three of the party, in their portraits and in every sprite (map, battle, camp, promoted forms): Garrick is Latino, with warm tan skin and brown eyes; Ilse is Black, with deep brown skin, dark brown eyes and dark curls under her hood; Senna is East Asian, with light golden skin and dark brown eyes (keeping her purple hair).
+
+## v3.176 — Archery
+- **The range:** the open lawn west of the farmhouse is now an archery range: a dirt lane with a white shooting line, a bow rack, three straw targets backed by hay bales, and a fletcher's crate of arrows. Walk into the rack or a target to shoot a round, or into the crate to shop.
+- **The game:** a view down the range. Hold to draw; release when the draw meter is in the gold zone (too early and the arrow drops short, too long and your arms shake and the sight swings wider). Drag (or arrow keys) to aim; the sight always sways, so time the release as it crosses the gold. A wind flag and the header show the wind, which pushes the arrow more at longer range. Three arrows each at 20, 40 and 60 paces, with smaller targets and stronger wind further out; up to 90 points. 50+ wins 3 special arrows, 70+ adds 5 more, 85+ adds 10 Holy Arrows. Your best score is kept.
+- **Bows (High Cleric only):** Shortbow, Longbow, Elven Bow and Seraph Bow, sold at the fletcher's crate. Only Ilse can equip them, and only once she is a High Cleric.
+- **In battle:** with a bow, Ilse's Fight becomes **Shoot** (full damage from the back row) and she gets **Quiver** to choose the arrow (free action). Wooden arrows never run out.
+- **Arrows:** Fire, Frost, Storm and Tide (elemental damage that hits weaknesses), Holy (stronger holy damage), Venom (70% poison), Pinning (knocks the target's next turn back), Leech (heals Ilse for about a third of the damage) and Piercing (40% critical chance). Sold in bundles of 10 or won at the range.

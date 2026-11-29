@@ -1166,3 +1166,6 @@ A freshwater pond now sits just east of the homestead.
 
 ### v3.176.3
 - Archery: the arm is gone; just the bow and arrow in view.
+
+## v3.176.4
+- Archery range flipped: the shooting line, bow rack and arrow crate are now on the east end near the house; the targets and hay bales are on the west end.

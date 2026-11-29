@@ -1156,3 +1156,7 @@ A freshwater pond now sits just east of the homestead.
 - **Bows (High Cleric only):** Shortbow, Longbow, Elven Bow and Seraph Bow, sold at the fletcher's crate. Only Ilse can equip them, and only once she is a High Cleric.
 - **In battle:** with a bow, Ilse's Fight becomes **Shoot** (full damage from the back row) and she gets **Quiver** to choose the arrow (free action). Wooden arrows never run out.
 - **Arrows:** Fire, Frost, Storm and Tide (elemental damage that hits weaknesses), Holy (stronger holy damage), Venom (70% poison), Pinning (knocks the target's next turn back), Leech (heals Ilse for about a third of the damage) and Piercing (40% critical chance). Sold in bundles of 10 or won at the range.
+
+### v3.176.1
+- Archery: the bow is mirrored and sits just left of centre (grip in your left hand, string on the right), and an arrow is nocked on the string, resting on the grip and pointing at your sight. Its fletching shows the arrow type you have chosen.
+- The range follows the clock: dawn and dusk skies with the sun low, a blue midday sky with the sun overhead, and a starry night with the moon, darker grass and a lantern glow on the target.

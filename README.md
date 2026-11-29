@@ -1176,3 +1176,6 @@ A freshwater pond now sits just east of the homestead.
 - Challenge each guild master (Silk → Old Mags → Grubb → Whisper), dagger for dagger. Each needs the guild rank and the previous master beaten; each is better and their boards swing harder. First wins give daggers, Ironfang and Whisperfang.
 - Vesh gets a Throw command in battle: free Throwing Knives, or Flame, Frost, Thunder, Tide, Venom, Jester’s (confusion) and Shadow (pin) Daggers.
 - Foes can now be confused: they may hit an ally or themselves. Bosses and dragons are immune.
+
+## v3.177.1
+- Archery range moved down one tile, leaving a row of grass between it and the garden.

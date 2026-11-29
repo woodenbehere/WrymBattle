@@ -1179,3 +1179,8 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.177.1
 - Archery range moved down one tile, leaving a row of grass between it and the garden.
+
+## v3.178 — High-detail battle sprites
+- The battle screen now draws at 3× resolution; everything keeps its size, but the party is drawn at 36×42 (9× the pixels of the old 12×14 sprites).
+- Each hero (and promoted form) is built from the old sprite with smoothed edges, shading, a dark outline, two-eyed faces, and hand details: Garrick’s sword and helmet shine, Vesh’s dagger and belt pouch, Ilse’s gold cross, Morrow’s glowing eyes and beard, Senna’s hair strands and circlet gem, stitched trim and robe folds.
+- Sprites are drawn once per state (normal, KO/stone, hit flash, poisoned) and cached, so battles draw faster than before. The map keeps its current scale.

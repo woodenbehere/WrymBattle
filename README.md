@@ -1184,3 +1184,7 @@ A freshwater pond now sits just east of the homestead.
 - The battle screen now draws at 3× resolution; everything keeps its size, but the party is drawn at 36×42 (9× the pixels of the old 12×14 sprites).
 - Each hero (and promoted form) is built from the old sprite with smoothed edges, shading, a dark outline, two-eyed faces, and hand details: Garrick’s sword and helmet shine, Vesh’s dagger and belt pouch, Ilse’s gold cross, Morrow’s glowing eyes and beard, Senna’s hair strands and circlet gem, stitched trim and robe folds.
 - Sprites are drawn once per state (normal, KO/stone, hit flash, poisoned) and cached, so battles draw faster than before. The map keeps its current scale.
+
+## v3.179 — Hand-drawn battle sprites
+- All five heroes (and their promoted forms) are now drawn from scratch at 36 wide, the same way as the Senna mock-up: Garrick in a steel helmet with a sword and baldric (Paladin: silver armour, gold-cross tabard, red cape), Vesh with swept-back green hair, scarf and dagger (Ninja: hood, mask and red headband), Ilse in a blue-trimmed white hood with a crook (promoted: gold trim and an orb staff), Morrow in a shadowed hood with glowing eyes and a long beard (promoted: tall green-banded hat), and Senna with her flowing hair, circlet and horn ornaments (promoted: rose mantle and gold embroidery).
+- Recolours still flow from each hero’s palette; KO, stone, hit-flash and poison looks all work as before.

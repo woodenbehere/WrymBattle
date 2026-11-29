@@ -1163,3 +1163,6 @@ A freshwater pond now sits just east of the homestead.
 
 ### v3.176.2
 - Archery view redone in a real first-person stance: the target sits left of centre down the lane; the bow stands upright just right of centre (cream limbs running off the top and bottom of the screen, a red-lacquered riser, a brass arrow rest); your forearm, in the archer's own skin tone and wearing a strapped arm guard, reaches in from the bottom left to grip it; the arrow runs from the bottom-right corner across the rest, its shaft tinted by the arrow type, and slides back as you draw.
+
+### v3.176.3
+- Archery: the arm is gone; just the bow and arrow in view.

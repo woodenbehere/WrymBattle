@@ -1191,3 +1191,7 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.179.1
 - Random encounters on the NE and SW islands (day and night) and at sea now give one-eighth the EXP and gold. Tower and boss battles are unchanged.
+
+## v3.180 — Hand-drawn summons
+- All twelve summons are redrawn by hand at 330×312 (3× detail; same size in battle): Undine rising from a curling wave, Sylph with veined wings and a leaf crown, a mossy rune-lit Golem, Glacia with an icicle crown and shard-hemmed gown, Raijin on his storm cloud inside a ring of drums, Pyralis with a flaming mane and lava cracks, Gaian of layered rock with crystals and saplings, Odin with a winged helm on eight-legged Sleipnir, a full-spread Phoenix, Drakonis with bone-ribbed wings and a glowing heart, Alexander as a gold-trimmed fortress under a halo, and Leviathan coiling out of the sea.
+- Each is snapped to its own palette with a dark outline, so it stays crisp pixel art.

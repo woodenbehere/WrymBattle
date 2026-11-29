@@ -1195,3 +1195,6 @@ A freshwater pond now sits just east of the homestead.
 ## v3.180 — Hand-drawn summons
 - All twelve summons are redrawn by hand at 330×312 (3× detail; same size in battle): Undine rising from a curling wave, Sylph with veined wings and a leaf crown, a mossy rune-lit Golem, Glacia with an icicle crown and shard-hemmed gown, Raijin on his storm cloud inside a ring of drums, Pyralis with a flaming mane and lava cracks, Gaian of layered rock with crystals and saplings, Odin with a winged helm on eight-legged Sleipnir, a full-spread Phoenix, Drakonis with bone-ribbed wings and a glowing heart, Alexander as a gold-trimmed fortress under a halo, and Leviathan coiling out of the sea.
 - Each is snapped to its own palette with a dark outline, so it stays crisp pixel art.
+
+## v3.180.1
+- Fix: heroes could vanish in battle (bars and shadows only) after the app sat in the background, because the phone wiped the cached sprite images. Each cached hero and summon image now keeps a copy in memory and repaints itself if wiped.

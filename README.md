@@ -1169,3 +1169,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.176.4
 - Archery range flipped: the shooting line, bow rack and arrow crate are now on the east end near the house; the targets and hay bales are on the west end.
+
+## v3.177 — Dagger throwing
+- Every thieves’ guild cellar has a dagger board and a dagger case by the north wall.
+- Dagger minigame: hold to wind up, release when the spin meter is in the gold (early sinks low, late lands high, way off clangs hilt-first). Three daggers at 3, 5 and 7 paces; the board can swing at range.
+- Challenge each guild master (Silk → Old Mags → Grubb → Whisper), dagger for dagger. Each needs the guild rank and the previous master beaten; each is better and their boards swing harder. First wins give daggers, Ironfang and Whisperfang.
+- Vesh gets a Throw command in battle: free Throwing Knives, or Flame, Frost, Thunder, Tide, Venom, Jester’s (confusion) and Shadow (pin) Daggers.
+- Foes can now be confused: they may hit an ally or themselves. Bosses and dragons are immune.

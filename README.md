@@ -1201,3 +1201,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.181
 - Camp scenes (supper, stargazing, song, night watch, sparring, and the rain/snow shelter) now play on their own 3x layer over the map, so the party appears in its hand-drawn detail.
+
+## v3.181.1
+- The Aurora’s balloon is now a full cigar-shaped envelope with a domed top, so it looks whole when the deck is zoomed out.

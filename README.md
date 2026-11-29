@@ -1198,3 +1198,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.180.1
 - Fix: heroes could vanish in battle (bars and shadows only) after the app sat in the background, because the phone wiped the cached sprite images. Each cached hero and summon image now keeps a copy in memory and repaints itself if wiped.
+
+## v3.181
+- Camp scenes (supper, stargazing, song, night watch, sparring, and the rain/snow shelter) now play on their own 3x layer over the map, so the party appears in its hand-drawn detail.

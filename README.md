@@ -1188,3 +1188,6 @@ A freshwater pond now sits just east of the homestead.
 ## v3.179 — Hand-drawn battle sprites
 - All five heroes (and their promoted forms) are now drawn from scratch at 36 wide, the same way as the Senna mock-up: Garrick in a steel helmet with a sword and baldric (Paladin: silver armour, gold-cross tabard, red cape), Vesh with swept-back green hair, scarf and dagger (Ninja: hood, mask and red headband), Ilse in a blue-trimmed white hood with a crook (promoted: gold trim and an orb staff), Morrow in a shadowed hood with glowing eyes and a long beard (promoted: tall green-banded hat), and Senna with her flowing hair, circlet and horn ornaments (promoted: rose mantle and gold embroidery).
 - Recolours still flow from each hero’s palette; KO, stone, hit-flash and poison looks all work as before.
+
+## v3.179.1
+- Random encounters on the NE and SW islands (day and night) and at sea now give one-eighth the EXP and gold. Tower and boss battles are unchanged.

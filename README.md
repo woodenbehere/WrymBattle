@@ -1160,3 +1160,6 @@ A freshwater pond now sits just east of the homestead.
 ### v3.176.1
 - Archery: the bow is mirrored and sits just left of centre (grip in your left hand, string on the right), and an arrow is nocked on the string, resting on the grip and pointing at your sight. Its fletching shows the arrow type you have chosen.
 - The range follows the clock: dawn and dusk skies with the sun low, a blue midday sky with the sun overhead, and a starry night with the moon, darker grass and a lantern glow on the target.
+
+### v3.176.2
+- Archery view redone in a real first-person stance: the target sits left of centre down the lane; the bow stands upright just right of centre (cream limbs running off the top and bottom of the screen, a red-lacquered riser, a brass arrow rest); your forearm, in the archer's own skin tone and wearing a strapped arm guard, reaches in from the bottom left to grip it; the arrow runs from the bottom-right corner across the rest, its shaft tinted by the arrow type, and slides back as you draw.

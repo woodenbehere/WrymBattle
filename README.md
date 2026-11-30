@@ -1223,3 +1223,9 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.183.1
 - Bumping into the farm mailbox no longer opens the Home Goods catalog; it just has a line or two. Orders can now be mailed straight from the catalog wherever it’s opened (Home menu or the magazine in the farmhouse).
+
+## v3.184 — Walk-in inns
+- Every inn door (Valemont, Thornwick, Ironhold, Highmere, Coralhaven, Stormhaven, Gloamhollow) now leads inside a hand-painted inn drawn at 3x, each with its own name and colours (The Gilded Hearth, The Sleepy Ox, The Anvil & Ale, The Starlit Spire, The Salty Pearl, The Lightning Rod, The Lantern House).
+- Inside: a reception desk (rent a room), a guest room with five beds in the party’s colours (the party sleeps in them while resting), a bar with shelves of bottles and a barkeep, an upright piano against the wall (play it by day; a pianist plays in the evening), a stage with drapes, footlights and a bard, candlelit tables, a fireplace, and patrons who chat, dance, wander and snore. Townsfolk are drawn at 3x too.
+- Candles and the fire flicker, lamps glow at night, music notes rise from the stage, and the inn plays swing music.
+- The barkeep sells drinks that buff the party for a few battles (one at a time): Hearth Ale (+10% damage), Honey Mead (heal 20% HP at battle start), Ironbrew Stout (-15% damage taken), Elven Wine (+25% MP at battle start), Quicksilver Cider (+20% turn speed), Dragonfire Whiskey (+25% damage, +10% taken), Golden Lager (+30% gold), Scholar’s Sherry (+30% EXP), and a Glass of Milk to sober up.

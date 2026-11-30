@@ -1213,3 +1213,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.182.1
 - Each diner’s header now shows, under its stars, the money in that diner’s till and its all-time profit margin (profit ÷ sales, with the profit and sales figures). The gold line above is labelled “Party gold”.
+
+## v3.183 — Hand-drawn fishing
+- The fishing scene now draws at 3x detail like battles and camp.
+- All 21 fish are hand-drawn with their own markings (mackerel waves, perch bars, trout band, koi patches, pike beans, catfish whiskers, swordfish bill, tuna finlets, glowing squid, a writhing sea serpent) and wag their tails as they swim.
+- New backdrops: banded skies, a far shore with a lighthouse at sea or a tree line at the pond, deep water bands, sand with coral, starfish and shells or a muddy pond bed with a sunken log; swaying kelp and eelgrass; a sailing boat with a lantern or a dock with posts, a bucket and a tackle box; lily pads and cattails.
+- Sun, clouds by weather, rain rings, snow, storm flashes, stars and the moon in its phase; a red-and-white bobber and a proper rod.
+- The line gauge, THRASHING!, bite marks and the catch card (fish name, size, NEW!/RECORD!) use the game’s pixel font; the Stop fishing / Reel in buttons match the menus.

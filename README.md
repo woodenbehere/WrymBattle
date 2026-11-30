@@ -1210,3 +1210,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.182
 - Random encounters at night (20:00–5:00) are 20× harder: foes have 20× HP and deal 20× damage. Bosses, towers and other scripted battles are unchanged, and so are rewards.
+
+## v3.182.1
+- Each diner’s header now shows, under its stars, the money in that diner’s till and its all-time profit margin (profit ÷ sales, with the profit and sales figures). The gold line above is labelled “Party gold”.

@@ -1233,3 +1233,6 @@ A freshwater pond now sits just east of the homestead.
 ## v3.185 — Hand-drawn townsfolk everywhere
 - Townsfolk are now hand-drawn from templates (man, woman, child, dwarf, king, queen, guard, smith, nun, hooded wizard, Inkwell) in their own colours, with per-person touches: hats, hoods, masks, wizard hats, aprons, beards, crowns, robes, a lute, a miner’s lamp, a spear, a hammer. All 62 named townspeople are covered.
 - Towns, the homestead and other interiors now draw at 3x when you aren’t zoomed out, so townsfolk and the party appear in full detail; zooming out with the magnifier works as before. The airship deck keeps its normal view. Animals and objects keep their original pixels.
+
+## v3.185.1
+- Fix: the zoom magnifier disappeared in towns after v3.185. Towns are zoomable again; at 1x they use the detailed 3x drawing, and zooming out works as before.

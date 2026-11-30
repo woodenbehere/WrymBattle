@@ -1236,3 +1236,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.185.1
 - Fix: the zoom magnifier disappeared in towns after v3.185. Towns are zoomable again; at 1x they use the detailed 3x drawing, and zooming out works as before.
+
+## v3.185.2
+- Fix: a gap in the inn wall where the bar meets the guest room; the dividing wall now runs up to the ceiling.

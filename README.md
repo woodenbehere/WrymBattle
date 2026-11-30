@@ -1239,3 +1239,11 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.185.2
 - Fix: a gap in the inn wall where the bar meets the guest room; the dividing wall now runs up to the ceiling.
+
+## v3.186 — cutaway inns
+- Every inn is now drawn as a cutaway: you look into the room from where the front wall would be, with the back wall facing you, side walls slanting in, a beamed ceiling and a plank floor that narrows toward the back.
+- The tavern hall: bar and bottle shelves on the back wall, an arched stairway up, the piano, a stage along the left wall, the fireplace and kitchen door on the right, four candlelit tables, a chandelier and the reception desk.
+- The guest room is upstairs: five beds with each hero's quilt, nightstands with lamps, a wardrobe and a window. Walk through the arch to go up; walk to the front edge to come back down.
+- People shrink as they walk toward the back and are drawn in depth order, so they pass in front of and behind tables, the bar and the desk.
+- Resting shows the party asleep with their heads on the pillows, and you wake up in the guest room.
+- Each room is a small 3D box painted at 3× in about 0.15 s; it is a third the memory of the old inn painting.

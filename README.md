@@ -1207,3 +1207,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.181.2
 - The airship deck now zooms out to 2× at most.
+
+## v3.182
+- Random encounters at night (20:00–5:00) are 20× harder: foes have 20× HP and deal 20× damage. Bosses, towers and other scripted battles are unchanged, and so are rewards.

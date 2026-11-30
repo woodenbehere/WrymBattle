@@ -1220,3 +1220,6 @@ A freshwater pond now sits just east of the homestead.
 - New backdrops: banded skies, a far shore with a lighthouse at sea or a tree line at the pond, deep water bands, sand with coral, starfish and shells or a muddy pond bed with a sunken log; swaying kelp and eelgrass; a sailing boat with a lantern or a dock with posts, a bucket and a tackle box; lily pads and cattails.
 - Sun, clouds by weather, rain rings, snow, storm flashes, stars and the moon in its phase; a red-and-white bobber and a proper rod.
 - The line gauge, THRASHING!, bite marks and the catch card (fish name, size, NEW!/RECORD!) use the game’s pixel font; the Stop fishing / Reel in buttons match the menus.
+
+## v3.183.1
+- Bumping into the farm mailbox no longer opens the Home Goods catalog; it just has a line or two. Orders can now be mailed straight from the catalog wherever it’s opened (Home menu or the magazine in the farmhouse).

@@ -1204,3 +1204,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.181.1
 - The Aurora’s balloon is now a full cigar-shaped envelope with a domed top, so it looks whole when the deck is zoomed out.
+
+## v3.181.2
+- The airship deck now zooms out to 2× at most.

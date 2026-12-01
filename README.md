@@ -1292,3 +1292,12 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.1 — portholes and the target lean with the walls
 - Below deck, the round portholes (brass rim, glass, rivets) and the training room's archery target are now drawn on the wall's own plane, so they slant with the room instead of facing the screen flat.
+
+## v3.191.2 — airship deck fixes
+- The deck (and below deck) no longer zooms: an old zoom setting can't blow the view up any more, and the magnifier is hidden aboard.
+- The engine house loses its funnel and smoke. The two exhaust pipes now run dead straight from the engine house over the stern rail, with brass bands and flared nozzles, and grey exhaust puffs drift back out of them. They're cut into slices, so the crew can walk behind them.
+- The stern propeller is 2.5 times larger, turning behind a long drive shaft that comes out of the hull on a bracket.
+- The balloon is one smooth envelope, lit from above, with gore seams and rope fittings; its top is no longer cut off flat and its edges are no longer jagged.
+- The ground far below is painted at full detail, so coastlines are smooth instead of stair-stepped.
+- The stern and bow railings are joined into clean runs, with no doubled posts at the steps.
+- The hull portholes are round brass portholes that slant with the hull.

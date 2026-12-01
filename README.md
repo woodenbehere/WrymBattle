@@ -1339,3 +1339,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.192 — pause button
 - A pause button sits in the upper right, beside the magnifier (or in its place where there's no magnifier). Tap it and the whole game holds still: the day/night clock stops, nobody walks, battles wait, and flames, propellers, clouds and the sea freeze. The sound pauses too. A "PAUSED" banner shows over the scene; tap the button (now a ▶) to carry on. On a keyboard, P does the same.
+
+## v3.192.1 — no zoom-out inside isometric rooms
+- Walking into the farmhouse (or an inn, or the airship) while zoomed out on the homestead no longer leaves the room drawn small in one corner over a frozen picture of the farm. Isometric rooms always show full-screen at full detail, and the magnifier steps aside there; your zoom setting comes back when you go outside.

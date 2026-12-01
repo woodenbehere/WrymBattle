@@ -1304,3 +1304,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.3 — climbing the gangway ladder
 - The gangway ladder is wider, and the hero now climbs on the far side of it, facing it, so you see them through the rungs instead of walking through the rails. At the bottom they step back off the ladder into the room.
+
+## v3.191.4 — lift propellers on outriggers
+- The Aurora now has four lift propellers, two on each side, spinning flat as before but set well out from the hull. Each hangs from a steel outrigger arm that runs straight out from the hull side, then straight down to a brass rotor hub, with brass collars at the joints.

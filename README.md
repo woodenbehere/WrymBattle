@@ -1310,3 +1310,7 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.5 — the hatch ladder on the near side
 - The top deck's hatch ladder now stands on the opposite (near) side of the hole. Climbing down, the hero faces the ladder and sinks behind it into the hole, matching the ladder below deck.
+
+## v3.191.6 — hatch frame and deck specks
+- The hatch on the top deck has a proper frame: four boards round the rim, even on every side, with the dark shaft inside.
+- The little orange specks on the deck are gone. They were the autumn leaves of the outdoor seasons overlay, which sat frozen on the screen up at airship height; it no longer draws on the top deck.

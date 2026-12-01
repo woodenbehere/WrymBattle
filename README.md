@@ -1314,3 +1314,8 @@ A freshwater pond now sits just east of the homestead.
 ## v3.191.6 — hatch frame and deck specks
 - The hatch on the top deck has a proper frame: four boards round the rim, even on every side, with the dark shaft inside.
 - The little orange specks on the deck are gone. They were the autumn leaves of the outdoor seasons overlay, which sat frozen on the screen up at airship height; it no longer draws on the top deck.
+
+## v3.191.7 — exhaust pipes turn down
+- The two exhaust pipes now run straight out of the engine house to just past the stern rail, then turn 90° straight down behind the stern, with a steel elbow and a flared outlet. The bulky brass blocks are gone; the pipes carry thin steel bands instead, so they read as one piece with the engine.
+- Exhaust puffs out of the outlets below the stern and trails away behind the ship.
+- With the pipes out of the way, more of the stern propeller and its drive shaft show.

@@ -1346,3 +1346,8 @@ A freshwater pond now sits just east of the homestead.
 ## v3.193 — the family meal in the isometric farmhouse
 - Cooking a family meal now plays out in the farmhouse's own isometric rooms. In the kitchen, Ilse stirs a steaming pot at the stove with her back to you, Bobby chops vegetables on a board behind the island (the pile grows as he goes), and Vesh rummages in the icebox.
 - Then the dining room: the party sits round the table for six, three on the far side facing you and three on the near side with their backs to you. Bobby walks in through the kitchen door with a platter and the plates fill one by one; everyone raises a mug over the table for the toast, with sparkles and a "Cheers!"; then they tuck in, heads bobbing, plates emptying, steam rising, lit by the candles.
+
+## v3.194 — isometric guild halls, thieves' guilds and diners
+- The Adventurers' Guild, the Ironhold Guild Hall, all six Thieves' Guilds and all six Hero's Diners are now isometric rooms like the inns and the farmhouse.
+- New iso fixtures: stone walls with mortar courses, red banners and the bounty board on the wall, the long bar counter, guild tables with mugs and papers, potted plants, the dartboard on its easel and the dagger case, the diner's till and chalkboard menu.
+- Walking, bumping into things to use them, and leaving by the front door all work as before.

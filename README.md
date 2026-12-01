@@ -1319,3 +1319,6 @@ A freshwater pond now sits just east of the homestead.
 - The two exhaust pipes now run straight out of the engine house to just past the stern rail, then turn 90° straight down behind the stern, with a steel elbow and a flared outlet. The bulky brass blocks are gone; the pipes carry thin steel bands instead, so they read as one piece with the engine.
 - Exhaust puffs out of the outlets below the stern and trails away behind the ship.
 - With the pipes out of the way, more of the stern propeller and its drive shaft show.
+
+## v3.191.8 — clouds drift smoothly
+- The clouds below the airship now slide continuously as you walk the deck, moving with the same depth as the ground beneath them, instead of jumping back every few steps.

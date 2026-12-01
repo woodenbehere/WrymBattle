@@ -1282,3 +1282,10 @@ A freshwater pond now sits just east of the homestead.
 - The balloon floats overhead, its rigging running from the rails up to fittings on the envelope.
 - The hatch has a ladder standing straight up out of the hole and dropping straight down into the dark. Walking into it, your hero climbs down into the hole before the view goes below, and climbs up out of it when you come back.
 - At night the ground darkens and lanterns glow along the rails. The deck no longer zooms; it always shows at full detail.
+
+## v3.191 — below deck in isometric view
+- Below deck is now four isometric rooms, like the farmhouse: walk through a doorway and the view moves with you.
+- Crew Quarters: six two-tier bunks with fresh pillows and blue blankets, a long runner, brass portholes and swaying lanterns.
+- Quartermaster: Hilde behind her counter of potions and parcels, shelves of bottles behind her, crates in the corners.
+- Gangway: doors to every room and the ladder up to the deck, standing straight up in a shaft of daylight. Climb it and your hero goes up out of sight before the deck appears; come down and you descend it into the room.
+- Training Room: blue padded mats, weapon racks along the wall, an archery target, and the Battle Simulator's floating crystal on its brass pedestal.

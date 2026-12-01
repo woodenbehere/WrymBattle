@@ -1289,3 +1289,6 @@ A freshwater pond now sits just east of the homestead.
 - Quartermaster: Hilde behind her counter of potions and parcels, shelves of bottles behind her, crates in the corners.
 - Gangway: doors to every room and the ladder up to the deck, standing straight up in a shaft of daylight. Climb it and your hero goes up out of sight before the deck appears; come down and you descend it into the room.
 - Training Room: blue padded mats, weapon racks along the wall, an archery target, and the Battle Simulator's floating crystal on its brass pedestal.
+
+## v3.191.1 — portholes and the target lean with the walls
+- Below deck, the round portholes (brass rim, glass, rivets) and the training room's archery target are now drawn on the wall's own plane, so they slant with the room instead of facing the screen flat.

@@ -1307,3 +1307,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.4 — lift propellers on outriggers
 - The Aurora now has four lift propellers, two on each side, spinning flat as before but set well out from the hull. Each hangs from a steel outrigger arm that runs straight out from the hull side, then straight down to a brass rotor hub, with brass collars at the joints.
+
+## v3.191.5 — the hatch ladder on the near side
+- The top deck's hatch ladder now stands on the opposite (near) side of the hole. Climbing down, the hero faces the ladder and sinks behind it into the hole, matching the ladder below deck.

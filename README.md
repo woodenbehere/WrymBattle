@@ -1331,3 +1331,8 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.11 — a dragon on the bow
 - The Aurora's ram is now a bronze dragon figurehead: a long head with swept-back horns, a crest of fins and a ruby eye, riding a fluted brass spike banded like segments, on a riveted collar set with a red jewel. Gilt scrollwork curls across the bow beneath it.
+
+## v3.191.12 — a tapered hull
+- The Aurora's deck now tapers smoothly toward the bow and stern: each step in the old outline is joined by a diagonal, so the hull sides, the planking and both railings follow clean slanted lines. The dark notches that showed inside the railing at every step are gone.
+- The dragon figurehead is drawn in front of the bow railing instead of behind it.
+- Portholes are spaced evenly along each face of the hull, still clear of the propeller arms.

@@ -1360,3 +1360,11 @@ A freshwater pond now sits just east of the homestead.
 ## v3.196 — the Chapel of the Tide in isometric
 - The chapel is now an isometric room: the stained-glass rose window and lancets on the back wall, three more windows down the left wall casting coloured light across the floor by day, the red carpet up the aisle, the altar with its candles, the golden tabernacle and its flickering red sanctuary lamp, six pews (the people waiting for confession sit in the back one), the confessional with its curtains and Father Anselm's light, and the holy water font by the door.
 - Ilse's night vision plays out in the same room, with the Seraph's glow at the altar.
+
+## v3.197 — isometric farm buildings that scroll with you
+- The Chicken Coop, Barn, Rabbitry, Harpy Aviary and Greenhouse are now isometric. They are too big for one screen, so the view scrolls smoothly with the hero, like the airship deck, at a steady size.
+- Coop: straw floor, nest boxes along the back (with eggs once you keep hens), perches, feed troughs and the plank aisle, with every hen wandering about.
+- Barn: red plank walls, stacked hay bales and milk cans, stall rails either side of the aisle, cows on the left and sheep on the right.
+- Rabbitry: wire-fronted hutches and carrot troughs, rabbits hopping in both pens.
+- Aviary: rows of iron cages on dark flagstones, each harpy on its perch behind the bars.
+- Greenhouse: glass walls, a flagstone floor and every bed drawn live: grass, tilled or watered soil, sprouts, growing plants, ripe crops and withered ones, with sunlight falling through the glass.

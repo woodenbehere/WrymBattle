@@ -1267,3 +1267,8 @@ A freshwater pond now sits just east of the homestead.
 - With something in storage, the spot in front of you glows on the floor (gold when it fits, red when it doesn't) so you can see where Place furniture will put it.
 - Windows show the night sky after dark; lamps and the hearth glow.
 - Moving diagonally into furniture you can use now counts as bumping into it. Arrow-key pairs (up + right, etc.) walk straight along the floor's lines.
+
+## v3.189 — heroes walk
+- All five heroes (and their promoted forms) now have hand-drawn back views: Garrick's helmet and the Paladin's long red cape, Vesh's wild hair and streaming scarf (the Ninja's hood and headband tails), Ilse's hood with its cowl point, Morrow's pointed hood (the Archmage's hat with his beard showing past his ears), and Senna's long hair with her sash tied in a bow.
+- In the inns and the farmhouse, walking up into the room shows the hero's back; walking down shows the front. Left and right mirror the pose.
+- Walking has a four-step cycle: one boot lifts, both down, the other lifts, both down, with a small bob. Robes sway at the hem and the boots peek out in turn.

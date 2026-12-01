@@ -1247,3 +1247,11 @@ A freshwater pond now sits just east of the homestead.
 - People shrink as they walk toward the back and are drawn in depth order, so they pass in front of and behind tables, the bar and the desk.
 - Resting shows the party asleep with their heads on the pillows, and you wake up in the guest room.
 - Each room is a small 3D box painted at 3× in about 0.15 s; it is a third the memory of the old inn painting.
+
+## v3.187 — isometric inns
+- Inns are now little isometric dioramas seen from above at an angle: two back walls with a pale cut edge, the front walls cut away, and the floor sitting on a slab like a model room.
+- Tavern hall: the bar and bottle shelves along the right wall, the arched stairway up, the piano, the stage and its drapes along the left wall, the fireplace, four candlelit tables on the rug, the reception desk, and a doormat at the open front where you walk out.
+- Guest room: five beds along the wall with each hero's quilt, nightstands and lamps, a wardrobe, a window, and the stairs down at the front edge.
+- People are drawn at full detail and sorted by depth, so they pass in front of and behind the furniture.
+- Movement follows the screen: up on the screen moves you up and back into the room.
+- The whole room fits on one screen; nothing scrolls.

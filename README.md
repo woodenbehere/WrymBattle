@@ -1275,3 +1275,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.189.1 — standing in a doorway
 - In the farmhouse, anyone standing in a doorway in a back wall is now framed by it: the wall beside and above the door hides them, so they read as standing inside the opening rather than painted over the wall, with a touch of the doorway's shadow on them.
+
+## v3.190 — the Aurora's deck in isometric view
+- The top deck is now an isometric view that scrolls with you: blue-grey planks fore and aft, the wooden hull and portholes dropping away below, brass railings (the near side is just posts and a rail, so it never hides anyone), the riveted engine house with its smoking funnel, the exhaust pipes running over the stern rail to the big propeller, crates, vents, the helm and the brass bow ram.
+- The real world map slides by far below through the haze, with clouds drifting between. Two propellers turn under the keel and one off the stern.
+- The balloon floats overhead, its rigging running from the rails up to fittings on the envelope.
+- The hatch has a ladder standing straight up out of the hole and dropping straight down into the dark. Walking into it, your hero climbs down into the hole before the view goes below, and climbs up out of it when you come back.
+- At night the ground darkens and lanterns glow along the rails. The deck no longer zooms; it always shows at full detail.

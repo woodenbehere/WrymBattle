@@ -1272,3 +1272,6 @@ A freshwater pond now sits just east of the homestead.
 - All five heroes (and their promoted forms) now have hand-drawn back views: Garrick's helmet and the Paladin's long red cape, Vesh's wild hair and streaming scarf (the Ninja's hood and headband tails), Ilse's hood with its cowl point, Morrow's pointed hood (the Archmage's hat with his beard showing past his ears), and Senna's long hair with her sash tied in a bow.
 - In the inns and the farmhouse, walking up into the room shows the hero's back; walking down shows the front. Left and right mirror the pose.
 - Walking has a four-step cycle: one boot lifts, both down, the other lifts, both down, with a small bob. Robes sway at the hem and the boots peek out in turn.
+
+## v3.189.1 — standing in a doorway
+- In the farmhouse, anyone standing in a doorway in a back wall is now framed by it: the wall beside and above the door hides them, so they read as standing inside the opening rather than painted over the wall, with a touch of the doorway's shadow on them.

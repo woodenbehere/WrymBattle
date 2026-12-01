@@ -1328,3 +1328,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.10 — portholes clear of the outriggers
 - The hull portholes are spaced so none sits behind a propeller arm; each arm now leaves the hull on clear planking between two portholes.
+
+## v3.191.11 — a dragon on the bow
+- The Aurora's ram is now a bronze dragon figurehead: a long head with swept-back horns, a crest of fins and a ruby eye, riding a fluted brass spike banded like segments, on a riveted collar set with a red jewel. Gilt scrollwork curls across the bow beneath it.

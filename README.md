@@ -1368,3 +1368,10 @@ A freshwater pond now sits just east of the homestead.
 - Rabbitry: wire-fronted hutches and carrot troughs, rabbits hopping in both pens.
 - Aviary: rows of iron cages on dark flagstones, each harpy on its perch behind the bars.
 - Greenhouse: glass walls, a flagstone floor and every bed drawn live: grass, tilled or watered soil, sprouts, growing plants, ripe crops and withered ones, with sunlight falling through the glass.
+
+## v3.198 — every dungeon in isometric
+- All the dungeons are now isometric with a scrolling view: Frostfang Trail and its ledges and summit, all five levels of Deepdelve, all 100 floors of the Tower of Aether, Gloamhollow Depths, the Sky Tree, the Rabbit Hole and the Wolf Den.
+- The floor is each dungeon's own tile art laid flat. Rock stands up as blocks: walls at the back of a passage stand tall, walls in front of one stay low, and solid rock is a dark ledge, so every path stays visible. Any block in front of the hero drops to a stub so the party is never hidden.
+- Things that stand up: treasure chests (open once looted), crystal seams in the rock, mushrooms, ice crystals and ice blocks, moon lilies, and the stairs up. Save circles shimmer with rising sparks, and lava glows.
+- Random encounters, stairs between floors, chests and exits all work as before.
+- The houses you break into at night are isometric rooms too, dark except for a little light around the thief, with the sleepers in their beds.

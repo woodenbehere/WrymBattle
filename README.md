@@ -1322,3 +1322,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.191.8 — clouds drift smoothly
 - The clouds below the airship now slide continuously as you walk the deck, moving with the same depth as the ground beneath them, instead of jumping back every few steps.
+
+## v3.191.9 — outriggers centred on the hull
+- The four side propeller arms now leave the hull halfway up its side, centred between the deck and the keel, and drop to rotors hanging a little lower beneath them.

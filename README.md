@@ -1336,3 +1336,6 @@ A freshwater pond now sits just east of the homestead.
 - The Aurora's deck now tapers smoothly toward the bow and stern: each step in the old outline is joined by a diagonal, so the hull sides, the planking and both railings follow clean slanted lines. The dark notches that showed inside the railing at every step are gone.
 - The dragon figurehead is drawn in front of the bow railing instead of behind it.
 - Portholes are spaced evenly along each face of the hull, still clear of the propeller arms.
+
+## v3.192 — pause button
+- A pause button sits in the upper right, beside the magnifier (or in its place where there's no magnifier). Tap it and the whole game holds still: the day/night clock stops, nobody walks, battles wait, and flames, propellers, clouds and the sea freeze. The sound pauses too. A "PAUSED" banner shows over the scene; tap the button (now a ▶) to carry on. On a keyboard, P does the same.

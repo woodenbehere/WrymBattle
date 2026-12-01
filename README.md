@@ -1301,3 +1301,6 @@ A freshwater pond now sits just east of the homestead.
 - The ground far below is painted at full detail, so coastlines are smooth instead of stair-stepped.
 - The stern and bow railings are joined into clean runs, with no doubled posts at the steps.
 - The hull portholes are round brass portholes that slant with the hull.
+
+## v3.191.3 — climbing the gangway ladder
+- The gangway ladder is wider, and the hero now climbs on the far side of it, facing it, so you see them through the rungs instead of walking through the rails. At the bottom they step back off the ladder into the room.

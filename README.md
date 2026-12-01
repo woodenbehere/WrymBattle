@@ -1255,3 +1255,15 @@ A freshwater pond now sits just east of the homestead.
 - People are drawn at full detail and sorted by depth, so they pass in front of and behind the furniture.
 - Movement follows the screen: up on the screen moves you up and back into the room.
 - The whole room fits on one screen; nothing scrolls.
+
+## v3.188 — the isometric farmhouse
+- Every farmhouse room is now its own isometric diorama: the bedroom, kitchen, living room, dining room and Bobby's room. Walk through a doorway and the view moves to the next room.
+- Bedroom: soft blue walls, the big green-quilted bed, the hearth with a live fire, windows on two walls.
+- Kitchen: red-and-white checkered floor, icebox, green cabinets and counters, the iron stove with its pipe, the sink, and the butcher-block island with a bowl of produce.
+- Living room: cream walls, the two couches and low table, the magazine stand, and the front door.
+- Dining room: panelled walls, the table for six with chairs, plates and candles, on a rug.
+- Bobby's room: his coat pegs, almanacs, harvest-fair cup, patchwork bed, rocking chair, banjo, fishing rod, Biscuit's bed, seed jars and the chessboard.
+- Every catalog item has its own isometric drawing; tall pieces turn to face the room when set against the left wall. Rugs lie flat on the floor.
+- With something in storage, the spot in front of you glows on the floor (gold when it fits, red when it doesn't) so you can see where Place furniture will put it.
+- Windows show the night sky after dark; lamps and the hearth glow.
+- Moving diagonally into furniture you can use now counts as bumping into it. Arrow-key pairs (up + right, etc.) walk straight along the floor's lines.

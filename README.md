@@ -1351,3 +1351,8 @@ A freshwater pond now sits just east of the homestead.
 - The Adventurers' Guild, the Ironhold Guild Hall, all six Thieves' Guilds and all six Hero's Diners are now isometric rooms like the inns and the farmhouse.
 - New iso fixtures: stone walls with mortar courses, red banners and the bounty board on the wall, the long bar counter, guild tables with mugs and papers, potted plants, the dartboard on its easel and the dagger case, the diner's till and chalkboard menu.
 - Walking, bumping into things to use them, and leaving by the front door all work as before.
+
+## v3.195 — isometric castles
+- Castle Valemont, the Royal Hall of Ironhold and Castle Arcanum are now isometric, one room at a time like the farmhouse: walk through a doorway and the view moves to the next room.
+- Doorways are read straight from each castle's walls. Wide openings (into the great halls) become archways you can see through, and NPCs in the next room no longer show up outside the walls.
+- New iso fixtures: stone pillars, golden thrones, the red carpet runner, royal and guest beds, weapon racks, treasure chests (they show open once looted), glowing rune circles, windows and banners on the walls, and the castle's entrance mat.

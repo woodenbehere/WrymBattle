@@ -1342,3 +1342,7 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.192.1 — no zoom-out inside isometric rooms
 - Walking into the farmhouse (or an inn, or the airship) while zoomed out on the homestead no longer leaves the room drawn small in one corner over a frozen picture of the farm. Isometric rooms always show full-screen at full detail, and the magnifier steps aside there; your zoom setting comes back when you go outside.
+
+## v3.193 — the family meal in the isometric farmhouse
+- Cooking a family meal now plays out in the farmhouse's own isometric rooms. In the kitchen, Ilse stirs a steaming pot at the stove with her back to you, Bobby chops vegetables on a board behind the island (the pile grows as he goes), and Vesh rummages in the icebox.
+- Then the dining room: the party sits round the table for six, three on the far side facing you and three on the near side with their backs to you. Bobby walks in through the kitchen door with a platter and the plates fill one by one; everyone raises a mug over the table for the toast, with sparkles and a "Cheers!"; then they tuck in, heads bobbing, plates emptying, steam rising, lit by the candles.

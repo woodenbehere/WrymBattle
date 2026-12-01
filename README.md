@@ -1356,3 +1356,7 @@ A freshwater pond now sits just east of the homestead.
 - Castle Valemont, the Royal Hall of Ironhold and Castle Arcanum are now isometric, one room at a time like the farmhouse: walk through a doorway and the view moves to the next room.
 - Doorways are read straight from each castle's walls. Wide openings (into the great halls) become archways you can see through, and NPCs in the next room no longer show up outside the walls.
 - New iso fixtures: stone pillars, golden thrones, the red carpet runner, royal and guest beds, weapon racks, treasure chests (they show open once looted), glowing rune circles, windows and banners on the walls, and the castle's entrance mat.
+
+## v3.196 — the Chapel of the Tide in isometric
+- The chapel is now an isometric room: the stained-glass rose window and lancets on the back wall, three more windows down the left wall casting coloured light across the floor by day, the red carpet up the aisle, the altar with its candles, the golden tabernacle and its flickering red sanctuary lamp, six pews (the people waiting for confession sit in the back one), the confessional with its curtains and Father Anselm's light, and the holy water font by the door.
+- Ilse's night vision plays out in the same room, with the Seraph's glow at the altar.

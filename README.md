@@ -1478,3 +1478,6 @@ A freshwater pond now sits just east of the homestead.
 - It now faces **up and down** as well as left and right, on the world map and the homestead. Riding toward the camera you see the horse's head in front of your hero, and riding away you see your hero's back over the horse's rump. When the horse walks back to the stable on its own, it turns to face the way it's going.
 - Under saddle it wears tack: a red saddle blanket with a gold edge, the saddle, girth, stirrups, a bridle and reins. Each view trots with its legs swinging.
 - The horse picker shows the new art.
+
+## v3.205.1 — no more daily farm report
+- Bobby no longer greets you with a list of what happened overnight (fish netted, eggs collected and so on) each time you arrive at the homestead. The work still happens, and you can see the results in the larder, the crates and the ledger.

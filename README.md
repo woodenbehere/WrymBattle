@@ -1668,3 +1668,34 @@ Every town is now a set of hand-painted street scenes like Coralhaven, each styl
 - **Gloamhollow:** black stone with violet trim, pointed gothic roofs, violet-lit windows, glowing runes in the flagstones and violet motes in the dark. Three scenes: Lantern Row, Whisper Way, and the Chasm Dock where the Aurora is moored. Walk up to the ship to board.
 - Every door leads where it did before: shops, inns, guilds, diners, the Royal Hall, the Training Hall, houses and the barn. The town's own people stand at their posts or stroll the streets with the walking animation, joined by locals of each town (dwarves and miners, magi and apprentices, sailors, farmers and black wizards).
 - Vesh's night outings work in every thief town, with lantern-carrying watchmen on each street and the Thieves' Guild trapdoor in its own spot in each town.
+
+## v3.221 — every town filled in
+Each street scene now has its own set pieces, clutter and moving parts:
+- **Valemont:**
+  - **Market Row:** a produce stall, crates, barrels, flower boxes, sacks and hens pecking.
+  - **Valemont Green:** a fountain with a little statue and splashing water, a notice board and a great oak.
+  - **Mill Lane:** a running mill stream under a plank bridge, flour sacks, a wheelbarrow and laundry on the line.
+  - **Throughout:** ivy on the timbered walls and chimney smoke.
+- **Thornwick:**
+  - **Thornwick Row:** a hay wagon, a pitchfork, pumpkins, milk churns and wandering hens.
+  - **Thornwick Green:** vegetable rows behind a picket fence, beehives with buzzing bees and a water trough.
+- **Ironhold:**
+  - **Forge Row:** a brick forge roaring with sparks, bellows, an anvil and a steaming quench barrel.
+  - **Ironhold Plaza:** a statue of the first dwarf king and flaming braziers.
+  - **Anvil Street:** ore piles, a mushroom planter and a trader's stall.
+  - **The Sky Road:** rails and hanging lanterns.
+  - **Throughout:** iron rings set in the walls.
+- **Highmere:**
+  - **Spire Walk:** a crystal fountain, floating spellbooks drifting in the air and a telescope.
+  - **Highmere Terrace:** a garden of glowing flowers, topiary and a blinking owl on its perch.
+- **Stormhaven:**
+  - **Rod Street:** overflowing rain barrels, swinging weathervanes and storm lanterns.
+  - **Storm Quay:** boats rocking at the pier, nets and crab traps.
+  - **Thunder Square:** a copper storm-tower that crackles with lightning arcs.
+  - **Throughout:** rain streaks on the walls and puddles.
+- **Gloamhollow:**
+  - **Lantern Row:** a bubbling green cauldron, hanging cages with violet lights and stacks of grimoires.
+  - **The Chasm Dock:** the Aurora's gangway, chained mooring posts, crates of mana tonics and drifting violet mist.
+  - **Whisper Way:** a rune obelisk that pulses with light, glowing mushrooms and cobwebs.
+  - **Throughout:** faint runes on the walls.
+- Stormhaven's quay now leaves room for the pier and the open sea beside the inn and the guild.

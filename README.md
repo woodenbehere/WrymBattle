@@ -1599,3 +1599,6 @@ The walking view of every dungeon is repainted at full resolution, floor and wal
   - **Ironhold's Rune Hall:** glowing runestones among the bookcases.
 - Every town has its own interior style: timber in the village, dwarven stone in Ironhold, pale marble in Highmere, sea-green in Coralhaven, slate in Stormhaven and dusky violet in Gloamhollow. Each shop has its own keeper: a smith, dwarves, magi, sailors or Gloamhollow wizards.
 - **Fix:** the king's bed (and the Ironhold royal bed) drew its headboard over the pillows. It now stands properly at the head, with gold posts at both ends, pillows in front of it and a turned-down cover.
+
+## v3.215.1 — time stops at the command ring
+- The world clock pauses while the command ring is open, including its deeper pages and the amount slider, and picks up again when the ring closes.

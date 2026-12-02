@@ -1628,3 +1628,16 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 - **Houses:** walk up to any of the four house doors to kneel and pick the lock. Inside are the same sleepers and loot as before, and you come back out at the same door.
 - **The Thieves' Guild:** its trapdoor shows up on the cobbles of Chapel Square at night.
 - Shops are shuttered at night. Walk back into the inn door to return to bed.
+
+## v3.219 — living Coralhaven
+- **Townsfolk:** hand-drawn from scratch with faces, hair, hats, beards, aprons and striped shirts. They walk with swinging arms and legs, and go about their day:
+  - **Quay:** a fisherman casts from the quay with a bobbing float, and a sailor lounges on a bench.
+  - **North Street:** the fishwife works her stall and a farmer comes by with coconuts.
+  - **South Street:** Old Ada waters the window boxes with her can.
+  - **Chapel Square:** Brother Tomas and a little girl kneel before the statues.
+  - **Everywhere:** a sweeper sweeps the cobbles with a moving broom, and neighbors stop to chat with their hands going.
+- The town's own folk (the harbormaster, the diver, the ranger and the netmaker) walk the streets the same way. Bump anyone to talk, and they stop and turn to you.
+- **More street detail:** benches, crates, a rope coil and an anchor on the quay, a covered well on North Street, laundry strung between South Street houses, potted flowers, cats, sand drifting against the walls, worn cobbles, gulls wheeling overhead and smoke curling from chimneys.
+- **The chapel statues are carved in detail:**
+  - **Saint Joseph:** a bearded Joseph in a cream mantle cradles the Child Jesus in his left arm. The Child has a little halo and his arms open. Joseph's right hand holds a staff blooming with white lilies, and a gold halo crowns him.
+  - **Our Lady:** Mary stands in a white gown under a gold-edged, starred sea-blue mantle, with her hands folded in prayer, a crown of twelve stars and the crescent moon at her feet. A red rose and candles have been left before her.

@@ -1602,3 +1602,10 @@ The walking view of every dungeon is repainted at full resolution, floor and wal
 
 ## v3.215.1 — time stops at the command ring
 - The world clock pauses while the command ring is open, including its deeper pages and the amount slider, and picks up again when the ring closes.
+
+## v3.216 — Coralhaven's south street; Vesh slips out of the inn again
+- Coralhaven has a new south street, and the town now has four houses Vesh can break into at night. Houses and shops are mixed along the streets:
+  - North street: Coralhaven Arms, a net-mender's cottage, Coralhaven Stores, a coral-carver's home.
+  - South street: a pearl diver's house, Coralhaven Armory, a sailor's house, the Reef Library.
+- The inn, the guild board, the Hero's Diner and the chapel are where they were. The town exit is now at the end of the new street.
+- **Fix:** since the inns became walk-in rooms, resting at an inn at night no longer offered "Let Vesh slip out alone." It does again, in every thief town. Vesh steps out through the inn's front door and returns to bed through it.

@@ -1453,3 +1453,8 @@ A freshwater pond now sits just east of the homestead.
 ## v3.203.1 — riding through forest and swamp
 - On horseback in a **forest**, only the horse's head, neck and back and the rider show above the treetops, with a wider band of swaying canopy across the horse.
 - In a **swamp**, the horse wades knee-deep in murky water, with ripples spreading wider than for a walker, splashes when moving, and reeds and cattails on either side.
+
+## v3.203.2 — hay racks in the barn
+- The barn now has wooden hay racks heaped with hay: two in the cow pen and two in the sheep pen.
+- Cows and sheep no longer peck at the floor like hens. They wander their pens, and every so often amble over to a rack, face it, and eat slowly: head down for a long mouthful, then up to chew. After a while they wander off again. While walking they step along, and standing they stay still.
+- Bump a rack for a word about it. The rabbits still nibble wherever they sit.

@@ -1650,3 +1650,6 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 ## v3.219.2 — townsfolk step like the heroes
 - Coralhaven's townsfolk now walk with the heroes' stepping animation, lifting one foot and then the other.
 - They face the way they're going: toward you when walking down the street, away from you (the back of the head, hair and hats) when walking up, and turned left or right when crossing.
+
+## v3.219.3 — townsfolk stay the same size
+- Townsfolk no longer shrink while walking and grow when they stop. Walking and standing figures are now drawn at the same scale.

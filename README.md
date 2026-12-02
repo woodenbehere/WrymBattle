@@ -1421,3 +1421,7 @@ A freshwater pond now sits just east of the homestead.
   - **Sell:** each crate good (Sell 1, Sell 10, All) and Ship everything.
   - **Homestead book:** the full book, if you'd rather see it all at once.
 - Your gold and a short description show at the top while you browse, and the ring refreshes after every purchase so counts stay current.
+
+## v3.201.1 — seeds by season, and custom amounts
+- Farming › Buy › Seeds now opens a ring of seasons (the current one marked "now", each with its crop count), then the crops of that season.
+- Every seed and animal now also offers **Custom amount…**: a slider (with − and + buttons for fine steps) from 1 up to what you can afford (99 seeds or 100 animals at most), showing the total cost as you slide. The coop and barn still cap animals at their room.

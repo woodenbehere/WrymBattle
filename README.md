@@ -1399,3 +1399,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.200.1 — the clock stops for chess
 - The world clock now holds still while you play chess with Bobby, just like at the Texas Hold'em table, so a long game no longer eats your evening.
+
+## v3.200.2 — the horse walks home
+- Getting off your horse on the homestead no longer makes it vanish and reappear. It steps out from where you dismounted and trots back to its trough by the stable, finding its way around buildings, ponds and fences. It waits politely if you're standing in its path.

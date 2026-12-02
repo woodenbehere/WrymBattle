@@ -1449,3 +1449,7 @@ A freshwater pond now sits just east of the homestead.
   - **Cows:** black-and-white Holsteins and brown-and-white Herefords, with spotted hides, a pink muzzle and udder, little horns, flapping ears and a tufted tail. They stand, shift their weight, and spend a lot of time grazing.
   - **Sheep** (white and black): a cloud of fluffy wool with highlights, dark faces and legs, and ears out to the side. They stand, step and graze.
 - Each animal is sized to scale: a cow is bigger than a hero, and a rabbit is about half a hen's height.
+
+## v3.203.1 — riding through forest and swamp
+- On horseback in a **forest**, only the horse's head, neck and back and the rider show above the treetops, with a wider band of swaying canopy across the horse.
+- In a **swamp**, the horse wades knee-deep in murky water, with ripples spreading wider than for a walker, splashes when moving, and reeds and cattails on either side.

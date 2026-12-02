@@ -1535,3 +1535,7 @@ A freshwater pond now sits just east of the homestead.
 - They flash white when hit, just as before.
 - In dungeons, a hero standing behind a wall now shows through it as a faint outline.
 - More monster families will follow in later updates.
+
+## v3.210 — hand-drawn monsters, part 2
+- Redrawn from scratch for the mountain and the mines: Frost Harpy, Crag Lizard, Snow Wisp, Rime Golem, Mountain Yeti, Deep Crawler, Burrow Mole, Crystal Spider, Gloom Shade, Magma Slug and Magma Worm. All of their recolored versions on every floor get the new art too.
+- Also redrawn: Hill Ogre, Vault Sentinel, Ward Orb, Will-o'-Wisp, Rain Toad, Thunderbird, Zombie, Ghoul, Zombie Knight, Basilisk, Krakenling, Abyss Walker, Wyvern, Ironclad and Nightmare.

@@ -1425,3 +1425,7 @@ A freshwater pond now sits just east of the homestead.
 ## v3.201.1 — seeds by season, and custom amounts
 - Farming › Buy › Seeds now opens a ring of seasons (the current one marked "now", each with its crop count), then the crops of that season.
 - Every seed and animal now also offers **Custom amount…**: a slider (with − and + buttons for fine steps) from 1 up to what you can afford (99 seeds or 100 animals at most), showing the total cost as you slide. The coop and barn still cap animals at their room.
+
+## v3.201.2 — Warp is a world map spell; ride by walking up to your horse
+- **Warp** now only works out on the world map. It no longer appears in the action ring on the homestead, in villages, towns, dungeons or indoors. Trying it from the skills menu there explains why.
+- On the homestead, "Ride <name>" is no longer in the action ring. Walk into your horse to ride it. "Dismount" still appears while you're riding. On the world map you can still call your horse from the ring.

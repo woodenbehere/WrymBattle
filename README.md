@@ -1539,3 +1539,9 @@ A freshwater pond now sits just east of the homestead.
 ## v3.210 — hand-drawn monsters, part 2
 - Redrawn from scratch for the mountain and the mines: Frost Harpy, Crag Lizard, Snow Wisp, Rime Golem, Mountain Yeti, Deep Crawler, Burrow Mole, Crystal Spider, Gloom Shade, Magma Slug and Magma Worm. All of their recolored versions on every floor get the new art too.
 - Also redrawn: Hill Ogre, Vault Sentinel, Ward Orb, Will-o'-Wisp, Rain Toad, Thunderbird, Zombie, Ghoul, Zombie Knight, Basilisk, Krakenling, Abyss Walker, Wyvern, Ironclad and Nightmare.
+
+## v3.211 — hand-drawn monsters, part 3
+- Sea: Sea Serpent, Giant Crab, Storm Harpy, Reefkin Chief, Kraken, Ghost Pirate, Abyssal Angler and Siren, with all their stronger versions.
+- Gloamhollow: Acolyte, Grimoire and Gargoyle on all twenty floors.
+- Night: Shadow Panther, Cinder Jaguar, Night Tiger, Dusk Lion, Moon Lynx and Sabertooth (each with its own spots, stripes, mane, ear tufts or fangs), plus Night Wraith, Night Gargoyle and Moon Moth.
+- Sky Tree: Bough Hawk, Hollow Owl and Sky Roc on every bough.

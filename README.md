@@ -1409,3 +1409,6 @@ A freshwater pond now sits just east of the homestead.
   - **Sleep:** the bed.
   - **Read the catalog:** the Home Goods catalog lying on the living-room coffee table.
   - **Cook a family meal:** the icebox. The stove and dining table now just point you to it, and the table still offers poker on poker nights.
+
+## v3.200.4 — no more clipping into furniture
+- In the isometric rooms, the hero is now layered against each tile of long furniture (the kitchen island, counters, bars, tables) by where they really stand. Standing in front of or beside the island, you're drawn fully in front of it. Behind it, the island properly hides your legs. No more half-in, half-out overlaps.

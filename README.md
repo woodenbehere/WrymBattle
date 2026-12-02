@@ -1513,3 +1513,6 @@ A freshwater pond now sits just east of the homestead.
 - Rooms and hallways are about three times larger compared with the party. People, monsters, chests and clutter are drawn at 60% of a tile, so a room that used to be a few steps across is now a real space to cross, and hallways are wide enough to feel like halls.
 - The view pulls back, so the hero is smaller on screen and you see more around you. Because each room is bigger, you still don't see as many rooms at once, and the way down stays hidden until you explore.
 - Walls are lower to match the new scale (still more than twice the hero's height). Walking speed is matched so crossing a room feels natural.
+
+## v3.208.1 — walls stay up
+- Dungeon walls no longer drop to a low ledge when you're near them. Every wall stays full height, and archways no longer fade out.

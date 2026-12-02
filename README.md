@@ -1385,3 +1385,7 @@ A freshwater pond now sits just east of the homestead.
 ## v3.199 — interactions on/off
 - A new speech-bubble button sits under the pause button indoors and in towns. Tap it (or press I) to turn interactions off, and the bubble shows crossed out. Now walking into people and things doesn't start a conversation or open anything, so you can get past a crowd at the bar. Doors and gates still open.
 - With interactions off, press Space, E or Enter to use whatever you're facing, or tap the button to turn bumping back on. The setting is remembered.
+
+## v3.199.1 — the switch moves into the action menu
+- The interactions switch is no longer an on-screen button. Tap the right side of the screen to open the action menu and choose "Bump to talk: On/Off". Space, E or Enter still use whatever you face, and I still toggles it on a keyboard.
+- The zoom (magnifier) button now sits behind dialogue boxes too.

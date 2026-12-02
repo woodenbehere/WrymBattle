@@ -1653,3 +1653,18 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 
 ## v3.219.3 — townsfolk stay the same size
 - Townsfolk no longer shrink while walking and grow when they stop. Walking and standing figures are now drawn at the same scale.
+
+## v3.220 — every town at street level
+Every town is now a set of hand-painted street scenes like Coralhaven, each styled for its own land:
+- **Valemont Village:** half-timbered houses with flower boxes under red and golden tile roofs, green hills with a windmill, hay bales and barrels. Three scenes: Market Row, Valemont Green (the Adventurers' Guild, where you arrive and leave) and Mill Lane.
+- **Thornwick:** a farming hamlet with thatched roofs, striped fields, fences, the big red barn, and the windmill on the hill. Two scenes: Thornwick Row and Thornwick Green.
+- **Ironhold:** carved stone halls with battlements under a cavern vault, stalactites, a forge glow, hanging lanterns, glowing crystals, anvils and ore carts, a lava channel on Forge Row, and embers drifting up. Four scenes:
+  - **The Sky Road:** the dwarf homes and the great sealed arch; walk up to the rubble.
+  - **Forge Row.**
+  - **Ironhold Plaza:** the Royal Hall with its banners. Walk down here to take the stairs to the mine.
+  - **Anvil Street.**
+- **Highmere:** white marble with gold trim, purple and blue spires topped with orbs, lavender sky, floating crystals, orb lamps and a rune circle. Two scenes: Spire Walk and Highmere Terrace.
+- **Stormhaven:** grey stone under slate roofs bristling with lightning rods, a dark sky, rough sea, wet cobbles with puddles, driving rain and lightning flashes. Three scenes: Rod Street, Storm Quay and Thunder Square.
+- **Gloamhollow:** black stone with violet trim, pointed gothic roofs, violet-lit windows, glowing runes in the flagstones and violet motes in the dark. Three scenes: Lantern Row, Whisper Way, and the Chasm Dock where the Aurora is moored. Walk up to the ship to board.
+- Every door leads where it did before: shops, inns, guilds, diners, the Royal Hall, the Training Hall, houses and the barn. The town's own people stand at their posts or stroll the streets with the walking animation, joined by locals of each town (dwarves and miners, magi and apprentices, sailors, farmers and black wizards).
+- Vesh's night outings work in every thief town, with lantern-carrying watchmen on each street and the Thieves' Guild trapdoor in its own spot in each town.

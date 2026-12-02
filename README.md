@@ -1508,3 +1508,8 @@ A freshwater pond now sits just east of the homestead.
 - **Clutter:** cracks, puddles, moss, rubble, bones and cobwebs in the corners, matched to each dungeon: mushrooms in the Sky Tree, ore in the mines, ice shards and frost on the mountain.
 - **Remembered halls:** places you've already explored stay visible but dim and blue-gray when you're away from them. Unexplored areas stay black.
 - **Atmosphere:** dust drifts through the light, water drips from the ceiling with a soft echoing plink, and now and then a rat scurries across the floor. The mountain gets falling snow.
+
+## v3.208 — roomier dungeons
+- Rooms and hallways are about three times larger compared with the party. People, monsters, chests and clutter are drawn at 60% of a tile, so a room that used to be a few steps across is now a real space to cross, and hallways are wide enough to feel like halls.
+- The view pulls back, so the hero is smaller on screen and you see more around you. Because each room is bigger, you still don't see as many rooms at once, and the way down stays hidden until you explore.
+- Walls are lower to match the new scale (still more than twice the hero's height). Walking speed is matched so crossing a room feels natural.

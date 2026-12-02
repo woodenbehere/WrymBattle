@@ -1646,3 +1646,7 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 - **Mary:** the statue is now painted in the style of Our Lady of Grace. She has a white veil under a teal mantle with a gold lining, and a cream gown with a gold sash. Her arms are open and lowered with the palms forward. She stands barefoot on the globe, with the serpent and the apple beneath her feet, above a band of sea waves on a dark wooden plinth.
 - **Both statues** now stand larger in whitewashed coral niches trimmed in gold. Mary's niche glows soft blue, and Joseph's glows warm gold.
 - **Townsfolk** are now drawn with the same figure kit as the heroes and the other towns' people: the fisherman in his yellow hat and beard, the striped sailor, the fishwife with a flower and apron, Old Ada, the bald sweeper, the robed friar, the straw-hatted farmer and the little girl. They still go about their day: they waddle as they walk, push brooms, cast lines, water flowers with a dripping can, carry baskets, kneel in prayer, sit on benches and chat.
+
+## v3.219.2 — townsfolk step like the heroes
+- Coralhaven's townsfolk now walk with the heroes' stepping animation, lifting one foot and then the other.
+- They face the way they're going: toward you when walking down the street, away from you (the back of the head, hair and hats) when walking up, and turned left or right when crossing.

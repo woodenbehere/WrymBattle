@@ -1516,3 +1516,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.208.1 — walls stay up
 - Dungeon walls no longer drop to a low ledge when you're near them. Every wall stays full height, and archways no longer fade out.
+
+## v3.208.2 — dungeon folk in plain sight
+- Anyone standing behind a wall in a dungeon (Brom on the Frostfang Trail, the Deepdelve dwarves, the mountain ranger, the Sky Tree elder, the Warren farmer, the Wolf Den ranger) steps out to the nearest open floor where you can see them. Monsters and bosses stay where they are.

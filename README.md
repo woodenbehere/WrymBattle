@@ -1572,3 +1572,18 @@ Torches, lanterns and crystals flicker during the fight. Scenery is kept clear o
 ## v3.213.1 — daylight on the mountain
 - Frostfang Peak (and the open-air Sky Tree) are lit by the time of day instead of a torch. In daytime everything you've explored is fully lit, with no dimming.
 - The light fades through dusk. At night the land goes dark blue, and the hero carries a flickering torch that lights a circle around the party.
+
+## v3.214 — detailed dungeon floors and walls
+The walking view of every dungeon is repainted at full resolution, floor and walls alike, in each dungeon's own materials and each floor's colors:
+- **Deepdelve Mine:** packed dirt and gravel with gold flecks, and rock walls with timber props.
+- **Crystal Galleries:** dark stone shot through with glowing veins and shards, with crystals in the walls.
+- **Old Sky Road:** worn paving slabs with mortar, cracks and moss, and walls of fitted ashlar.
+- **Fungal Hollow:** a moss carpet with tiny glowing mushrooms, and fungus growing on the walls.
+- **Magma Depths:** basalt plates split by glowing lava seams, and walls cracked with fire.
+- **Frostfang Trail:** gravel and rock with snow patches. **Icy Ledges and Frozen Summit:** drifting snow, ice patches and footprints, with snow-capped walls hung with icicles.
+- **Tower of Aether:** a checkered marble floor with veining and gold inlay, and brick walls. The tower is now evenly lit, like a hall, instead of torchlit.
+- **The Sky Tree:** plank-grained bark with knots and moss, and walls of ridged bark topped with leaves.
+- **The Rabbit Hole:** earth with roots, straw and paw prints, and walls of soil threaded with roots.
+- **The Wolf Den:** cracked flagstones with scattered bones and claw marks.
+- **Gloamhollow:** dark flagstones with faint violet runes, and gothic brick walls with violet windows.
+- Soft shadows where the floor meets the walls make every wall look grounded.

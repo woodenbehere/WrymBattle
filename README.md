@@ -1375,3 +1375,6 @@ A freshwater pond now sits just east of the homestead.
 - Things that stand up: treasure chests (open once looted), crystal seams in the rock, mushrooms, ice crystals and ice blocks, moon lilies, and the stairs up. Save circles shimmer with rising sparks, and lava glows.
 - Random encounters, stairs between floors, chests and exits all work as before.
 - The houses you break into at night are isometric rooms too, dark except for a little light around the thief, with the sleepers in their beds.
+
+## v3.198.1 — the host's podium
+- Every Hero's Diner now has a wooden host podium by the left wall near the door, with the reservation book and a little bell. Your server waits behind it instead of wandering in front of the door. Talk to the server, or bump the podium, to open the diner ledger.

@@ -1496,3 +1496,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.206.1 — your horse comes when called
 - "Call <name>" on the world map no longer makes the horse appear. You whistle and it gallops to you, kicking up dust, from where you left it, or in from the edge of view if it was far away or at the stable. It faces the way it runs: sideways, toward you or away. When it reaches you, you swing into the saddle.
+
+## v3.206.2 — the Sky Tree hides horses too
+- When you ride behind the Sky Tree, the trunk now hides you and your horse, the same way it already hid you on foot. A horse left waiting behind the tree is hidden too.

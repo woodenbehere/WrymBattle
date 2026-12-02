@@ -1468,3 +1468,13 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.204.1 — proper casks
 - The casks on the Brewery and Winery cradles were drawn as boxes, so they looked split open. They're now proper round barrels lying on their sides: bulging oak staves lit along the top, iron hoops wrapping around them, and a planked barrel head with a tap facing you.
+
+## v3.205 — the horse, hand-drawn, in every direction
+- The horse is redrawn from scratch at the heroes' 3× detail, with outlines and shading:
+  - **From the side:** an arched neck with a strand-lined mane, a long head with a muzzle, nostril and bright eye, pricked ears, a shaded barrel, chest and rump, jointed legs with hooves, and a flowing two-tone tail.
+  - **From the front:** a long face with a forelock, both eyes and ears, the nostrils and a broad chest.
+  - **From behind:** the rump, the tail down the middle, and the hind legs.
+- Coats keep their character: the chestnut, bay and palomino have a white blaze, the chestnut, bay and black have white socks, and the dapple gray has dapples.
+- It now faces **up and down** as well as left and right, on the world map and the homestead. Riding toward the camera you see the horse's head in front of your hero, and riding away you see your hero's back over the horse's rump. When the horse walks back to the stable on its own, it turns to face the way it's going.
+- Under saddle it wears tack: a red saddle blanket with a gold edge, the saddle, girth, stirrups, a bridle and reins. Each view trots with its legs swinging.
+- The horse picker shows the new art.

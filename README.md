@@ -1486,3 +1486,10 @@ A freshwater pond now sits just east of the homestead.
 - Dismounting on the world map no longer sends the horse home. It stands right where you got off, sinking into the trees in a forest or wading in a swamp. Walk back into it to ride again.
 - The map in the corner (and the enlarged map) shows a tan marker where your horse is waiting, like the boat and the airship.
 - If you've wandered off, the action ring offers "Call <name>", and the horse comes to you.
+
+## v3.206 — dungeons you have to explore
+- The isometric dungeon view is zoomed in nearly twice as close, so you see a few rooms around you rather than the whole floor.
+- **Full walls:** every rock face beside a passage now stands full height, so corridors read as real hallways. Walls between you and the camera drop to low stubs near the hero, so you're never hidden.
+- **Fog of war:** anything you haven't explored is pitch black, in the view and on the minimap, and is uncovered as you walk. Your progress is saved per floor.
+- **Darkness underground:** in Deepdelve, the Tower, Gloamhollow, the Rabbit Hole and the Wolf Den, only a pool of flickering warm light around the party is lit, and explored passages fade into darkness beyond it. The open-air Frostfang Trail and the Sky Tree stay in daylight.
+- The minimap in the corner still shows the explored parts of the floor.

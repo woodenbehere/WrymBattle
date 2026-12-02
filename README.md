@@ -1429,3 +1429,8 @@ A freshwater pond now sits just east of the homestead.
 ## v3.201.2 — Warp is a world map spell; ride by walking up to your horse
 - **Warp** now only works out on the world map. It no longer appears in the action ring on the homestead, in villages, towns, dungeons or indoors. Trying it from the skills menu there explains why.
 - On the homestead, "Ride <name>" is no longer in the action ring. Walk into your horse to ride it. "Dismount" still appears while you're riding. On the world map you can still call your horse from the ring.
+
+## v3.201.3 — the greenhouse and stable trade places
+- The Greenhouse now stands in the open ground east of the Harpy Aviary, near the right-hand fence. Its door is where the old empty corner was.
+- The Horse Stable moves into the greenhouse's old spot, in the middle of the horseshoe lane in front of the gate. The water trough and your horse's grazing spot are just to its right, and a dismounted horse walks back there.
+- Saves carry straight over: anything already built simply appears in its new place.

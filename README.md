@@ -1439,3 +1439,6 @@ A freshwater pond now sits just east of the homestead.
 - The coop's chickens are redrawn from scratch at the same 3× detail as the heroes, with a dark outline. Each has a shaded round body, a wing with feather rows, a fanned tail, a red comb and wattle, a two-tone beak, a bright eye and orange legs and feet.
 - Three breeds: White Leghorn, Rhode Island Red (with a dark tail) and Black Australorp (with a green sheen on the tail).
 - They step from foot to foot and now and then dip their heads to peck at the straw. They're sized as real hens, a bit smaller than the heroes.
+
+## v3.202.1 — Garrick's face
+- Fixed a gray smear across the Fighter's and Paladin's face. The rounded dome of the helmet was painting down over the cheeks and between the eyes. The face is now repainted over it, and the cheek guard still sits on the side of the head.

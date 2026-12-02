@@ -1609,3 +1609,14 @@ The walking view of every dungeon is repainted at full resolution, floor and wal
   - South street: a pearl diver's house, Coralhaven Armory, a sailor's house, the Reef Library.
 - The inn, the guild board, the Hero's Diner and the chapel are where they were. The town exit is now at the end of the new street.
 - **Fix:** since the inns became walk-in rooms, resting at an inn at night no longer offered "Let Vesh slip out alone." It does again, in every thief town. Vesh steps out through the inn's front door and returns to bed through it.
+
+## v3.217 — Coralhaven at street level
+Coralhaven is now four hand-painted street scenes, in the style of the classic adventure games, instead of a top-down map:
+- **The Quay** (where you arrive): the Salty Pearl inn with its timber balcony, the Adventurers' Guild hall, the pier, moored boats and the lighthouse.
+- **Chapel Square:** the Hero's Diner with its striped awning, and the Chapel of the Tide with stained glass, a rose window, a bell tower, and Joseph and Mary among the lilies and roses.
+- **North Street:** Coralhaven Arms, a net-mender's cottage, Coralhaven Stores with its fish stall, and a coral-carver's home.
+- **South Street:** a pearl diver's house, Coralhaven Armory, a sailor's house and the Reef Library.
+- Walk off the left or right edge to reach the next scene (small arrows show the way). Walk down off the Quay to leave town. Walk up into a doorway to go inside; every shop, the inn, the guild, the diner and the chapel lead to their rooms as before. Bump into townsfolk to talk.
+- Buildings are coral stone with arched shuttered windows, round portholes, hanging trade signs, awnings, flower boxes and chimneys. The hero grows larger as they walk toward the front of the scene.
+- At dusk the street darkens, windows and lanterns glow, and the lighthouse beam sweeps across the harbor.
+- Vesh's night outings in Coralhaven still use the classic top-down town for now, with its guards and lanterns.

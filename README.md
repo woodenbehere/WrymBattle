@@ -1412,3 +1412,12 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.200.4 — no more clipping into furniture
 - In the isometric rooms, the hero is now layered against each tile of long furniture (the kitchen island, counters, bars, tables) by where they really stand. Standing in front of or beside the island, you're drawn fully in front of it. Behind it, the island properly hides your legs. No more half-in, half-out overlaps.
+
+## v3.201 — the Farming ring
+- On the homestead and in the greenhouse, the action ring (tap the right side) now has one **Farming** entry in place of the field commands and the Homestead book. It opens nested rings, each with "‹ Back":
+  - **Field work:** the actions for the plot you're on (Till, Plant…, Water, Harvest, the fish pond) plus Till all, Plant all tilled, Water all and Harvest all.
+  - **Buy:** Seeds, Animals and Orchard. Pick an item, then the amount (×1, ×6, +10…). Unaffordable choices are marked ✕.
+  - **Build:** every building, with ✓ on the ones you own. Pick one to see what it does, then Build.
+  - **Sell:** each crate good (Sell 1, Sell 10, All) and Ship everything.
+  - **Homestead book:** the full book, if you'd rather see it all at once.
+- Your gold and a short description show at the top while you browse, and the ring refreshes after every purchase so counts stay current.

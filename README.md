@@ -1493,3 +1493,6 @@ A freshwater pond now sits just east of the homestead.
 - **Fog of war:** anything you haven't explored is pitch black, in the view and on the minimap, and is uncovered as you walk. Your progress is saved per floor.
 - **Darkness underground:** in Deepdelve, the Tower, Gloamhollow, the Rabbit Hole and the Wolf Den, only a pool of flickering warm light around the party is lit, and explored passages fade into darkness beyond it. The open-air Frostfang Trail and the Sky Tree stay in daylight.
 - The minimap in the corner still shows the explored parts of the floor.
+
+## v3.206.1 — your horse comes when called
+- "Call <name>" on the world map no longer makes the horse appear. You whistle and it gallops to you, kicking up dust, from where you left it, or in from the edge of view if it was far away or at the stable. It faces the way it runs: sideways, toward you or away. When it reaches you, you swing into the saddle.

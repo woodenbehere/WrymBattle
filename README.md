@@ -1519,3 +1519,9 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.208.2 — dungeon folk in plain sight
 - Anyone standing behind a wall in a dungeon (Brom on the Frostfang Trail, the Deepdelve dwarves, the mountain ranger, the Sky Tree elder, the Warren farmer, the Wolf Den ranger) steps out to the nearest open floor where you can see them. Monsters and bosses stay where they are.
+
+## v3.208.3 — stairs you can find
+- Every staircase you've seen in a dungeon has a bobbing arrow above it: gold ▲ for stairs up, blue ▼ for stairs down. The arrows are drawn above the walls, so they're never hidden.
+- Where a wall stands in front of a staircase, the stairs show through it as a see-through outline.
+- Stairs down are now a real opening with steps going down into the dark. In unlit dungeons, both kinds of stairs give off a little light.
+- Stairs you haven't explored yet stay hidden in the fog.

@@ -1525,3 +1525,6 @@ A freshwater pond now sits just east of the homestead.
 - Where a wall stands in front of a staircase, the stairs show through it as a see-through outline.
 - Stairs down are now a real opening with steps going down into the dark. In unlit dungeons, both kinds of stairs give off a little light.
 - Stairs you haven't explored yet stay hidden in the fog.
+
+## v3.208.4 — clean battle transitions in dungeons
+- When a fight starts in a dungeon, the swirl into battle now plays over the isometric dungeon view. The old flat dungeon no longer flashes up first.

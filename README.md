@@ -1434,3 +1434,8 @@ A freshwater pond now sits just east of the homestead.
 - The Greenhouse now stands in the open ground east of the Harpy Aviary, near the right-hand fence. Its door is where the old empty corner was.
 - The Horse Stable moves into the greenhouse's old spot, in the middle of the horseshoe lane in front of the gate. The water trough and your horse's grazing spot are just to its right, and a dismounted horse walks back there.
 - Saves carry straight over: anything already built simply appears in its new place.
+
+## v3.202 — hand-drawn hens
+- The coop's chickens are redrawn from scratch at the same 3× detail as the heroes, with a dark outline. Each has a shaded round body, a wing with feather rows, a fanned tail, a red comb and wattle, a two-tone beak, a bright eye and orange legs and feet.
+- Three breeds: White Leghorn, Rhode Island Red (with a dark tail) and Black Australorp (with a green sheen on the tail).
+- They step from foot to foot and now and then dip their heads to peck at the straw. They're sized as real hens, a bit smaller than the heroes.

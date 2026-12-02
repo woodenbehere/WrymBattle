@@ -1620,3 +1620,11 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 - Buildings are coral stone with arched shuttered windows, round portholes, hanging trade signs, awnings, flower boxes and chimneys. The hero grows larger as they walk toward the front of the scene.
 - At dusk the street darkens, windows and lanterns glow, and the lighthouse beam sweeps across the harbor.
 - Vesh's night outings in Coralhaven still use the classic top-down town for now, with its guards and lanterns.
+
+## v3.218 — Vesh's night in Coralhaven, at street level
+- Vesh's night outings in Coralhaven now happen in the hand-painted street scenes. Vesh slips out the Salty Pearl's front door onto the Quay.
+- **The watch:** four watchmen patrol the Quay, Chapel Square and North and South Streets, each carrying a lantern that lights a pool on the cobbles. Step into the light and you're caught. Sneaking shrinks how far they can see and slows Vesh down. Coming up behind a watchman is safer than walking into his lantern. The Night Veil helps too, and when the watch is on alert they see farther.
+- **Thrown stones:** a stone tossed down the street lands with a clack, and the watchman walks over with a "?" to look before returning to his beat.
+- **Houses:** walk up to any of the four house doors to kneel and pick the lock. Inside are the same sleepers and loot as before, and you come back out at the same door.
+- **The Thieves' Guild:** its trapdoor shows up on the cobbles of Chapel Square at night.
+- Shops are shuttered at night. Walk back into the inn door to return to bed.

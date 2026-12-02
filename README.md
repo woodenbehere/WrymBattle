@@ -1378,3 +1378,6 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.198.1 — the host's podium
 - Every Hero's Diner now has a wooden host podium by the left wall near the door, with the reservation book and a little bell. Your server waits behind it instead of wandering in front of the door. Talk to the server, or bump the podium, to open the diner ledger.
+
+## v3.198.2 — pause button behind dialogue
+- The pause button now sits behind a dialogue box instead of covering its corner.

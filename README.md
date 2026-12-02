@@ -1396,3 +1396,6 @@ A freshwater pond now sits just east of the homestead.
 - Once it's built, Bobby brings out a horse. Pick a coat (Chestnut, Bay, Black, White, Dapple Gray or Palomino) and give it a name of up to 10 letters.
 - Ride: tap the right side of the screen and choose "Ride <name>", or walk up to the horse. You ride about 1.7× walking speed around the homestead and out across the world map, and there are **no random battles while you're mounted**. Choose "Dismount" to get off. Towns, dungeons and buildings are entered on foot, and you're back in the saddle when you come out.
 - Inside (isometric): three stalls with straw, your horse in the first one under a brass name plate, hay racks, a tack wall with saddle and bridles, a grooming box, hay bales and oat sacks. Talk to your horse to ride out, rename it, or brush it once a day. Each brushing raises your bond (up to 10), and every bond point makes riding 2% faster.
+
+## v3.200.1 — the clock stops for chess
+- The world clock now holds still while you play chess with Bobby, just like at the Texas Hold'em table, so a long game no longer eats your evening.

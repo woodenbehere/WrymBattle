@@ -1587,3 +1587,15 @@ The walking view of every dungeon is repainted at full resolution, floor and wal
 - **The Wolf Den:** cracked flagstones with scattered bones and claw marks.
 - **Gloamhollow:** dark flagstones with faint violet runes, and gothic brick walls with violet windows.
 - Soft shadows where the floor meets the walls make every wall look grounded.
+
+## v3.215 — walk into every shop
+- All 25 shops in Valemont Village, the Town, Ironhold, Highmere, Coralhaven, Stormhaven and Gloamhollow are now isometric rooms you walk into. Walk up to the counter or the shopkeeper to trade, and leave through the front door.
+- Each kind of shop is furnished for its trade:
+  - **Weapon shops:** wall racks of swords, spears and axes, a glowing forge and anvil, and a glass display case.
+  - **Armor shops:** full suits on armor stands, shields hung above chests, and barrels of gear.
+  - **Item shops:** tall shelves of colored potions, jars and parcels, plus barrels and crates.
+  - **Magic shops:** bookcases, a crystal ball on a pedestal and a rune circle on the floor.
+  - **Ironhold's Training Hall:** straw dummies, weapon racks and a sparring mat.
+  - **Ironhold's Rune Hall:** glowing runestones among the bookcases.
+- Every town has its own interior style: timber in the village, dwarven stone in Ironhold, pale marble in Highmere, sea-green in Coralhaven, slate in Stormhaven and dusky violet in Gloamhollow. Each shop has its own keeper: a smith, dwarves, magi, sailors or Gloamhollow wizards.
+- **Fix:** the king's bed (and the Ironhold royal bed) drew its headboard over the pillows. It now stands properly at the head, with gold posts at both ends, pillows in front of it and a turned-down cover.

@@ -1481,3 +1481,8 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.205.1 — no more daily farm report
 - Bobby no longer greets you with a list of what happened overnight (fish netted, eggs collected and so on) each time you arrive at the homestead. The work still happens, and you can see the results in the larder, the crates and the ledger.
+
+## v3.205.2 — your horse waits where you leave it
+- Dismounting on the world map no longer sends the horse home. It stands right where you got off, sinking into the trees in a forest or wading in a swamp. Walk back into it to ride again.
+- The map in the corner (and the enlarged map) shows a tan marker where your horse is waiting, like the boat and the airship.
+- If you've wandered off, the action ring offers "Call <name>", and the horse comes to you.

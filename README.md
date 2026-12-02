@@ -1528,3 +1528,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.208.4 — clean battle transitions in dungeons
 - When a fight starts in a dungeon, the swirl into battle now plays over the isometric dungeon view. The old flat dungeon no longer flashes up first.
+
+## v3.209 — hand-drawn monsters, part 1
+- Ten of the most common monsters are redrawn from scratch at the heroes' level of detail: Thornhare, Bog Slime, Grave Wolf, Sand Ray, Stone Imp, Goblin, Dusk Bat, Dune Scorpion, Mandrake and Ash Salamander.
+- The new art uses each monster's own colors, so every recolored relative gets it automatically: all the wolves of the Wolf Den (den, frost, shadow and dire wolves on every level), the burrow hares and fang bunnies, and the night versions.
+- They flash white when hit, just as before.
+- In dungeons, a hero standing behind a wall now shows through it as a faint outline.
+- More monster families will follow in later updates.

@@ -1568,3 +1568,7 @@ Every dungeon now fights on its own detailed, painted backdrop, drawn at full re
 - **The Wolf Den:** a bone-strewn cave with claw marks, a straw nest and moonlight through a crack overhead. The deep levels turn blood-red.
 - **Gloamhollow Depths:** a sunken cathedral with a violet rose window, pointed arches, candelabras, a red carpet and drifting pages.
 Torches, lanterns and crystals flicker during the fight. Scenery is kept clear of where the party and the monsters stand.
+
+## v3.213.1 — daylight on the mountain
+- Frostfang Peak (and the open-air Sky Tree) are lit by the time of day instead of a torch. In daytime everything you've explored is fully lit, with no dimming.
+- The light fades through dusk. At night the land goes dark blue, and the hero carries a flickering torch that lights a circle around the party.

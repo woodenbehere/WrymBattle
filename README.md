@@ -1551,3 +1551,20 @@ A freshwater pond now sits just east of the homestead.
 - Frogs: Bog Frog, Poison Dart Frog, Giant Bullfrog and the crowned Frog King.
 - Bosses: Harpy Queen, Iron Sparring Golem, the Black Knight, Plague Lich, Rune Warden, Spirit Warden, King Nocturne and the Seraph. The Yeti King and the Frostfang bosses use the new yeti and golem art in their own colors.
 - Every monster that appears in battle now has hand-drawn art: 440 entries across about 80 designs. Only map markers, waystones, the trapdoor, the mine lift and farmhouse furniture keep their old pixel art. The farm animals and the dragons already had their own detailed art.
+
+## v3.213 — dungeon battle backdrops
+Every dungeon now fights on its own detailed, painted backdrop, drawn at full resolution and tinted with each floor's own colors:
+- **Deepdelve Mine:** timbered gallery with lanterns, a tunnel running into the dark, rails, ore carts, crates and a pickaxe.
+- **Crystal Galleries:** glowing crystal clusters on the floor and the ceiling, with reflections and sparkles.
+- **Old Sky Road:** an ancient paved road under arches of blue sky-glass, with broken columns.
+- **Fungal Hollow:** giant glowing mushrooms, hanging vines and drifting spores.
+- **Magma Depths:** lavafalls, a river of lava, glowing cracks in the floor, obsidian and rising embers.
+- **Frostfang Trail:** a mountain pass with snowy peaks, pines, patches of snow and the cave mouth.
+- **Icy Ledges:** ice cliffs hung with icicles above a sea of cloud, with wind streaks.
+- **Frozen Summit:** the frozen spire under stars and an aurora.
+- **Tower of Aether:** a marble hall with arched windows, pillars, banners, a checkered floor and floating runes. The sky outside changes as you climb: day, then sunset, then dusk, then a starry night above floor 75.
+- **The Sky Tree:** a great bough in open air with sunbeams and falling leaves, or a sea of cloud at the crown.
+- **The Rabbit Hole:** a round earthen burrow with hanging roots, side burrows, lanterns and carrots, lit by moonlight on the Moon Rabbit levels.
+- **The Wolf Den:** a bone-strewn cave with claw marks, a straw nest and moonlight through a crack overhead. The deep levels turn blood-red.
+- **Gloamhollow Depths:** a sunken cathedral with a violet rose window, pointed arches, candelabras, a red carpet and drifting pages.
+Torches, lanterns and crystals flicker during the fight. Scenery is kept clear of where the party and the monsters stand.

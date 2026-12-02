@@ -1499,3 +1499,12 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.206.2 — the Sky Tree hides horses too
 - When you ride behind the Sky Tree, the trunk now hides you and your horse, the same way it already hid you on foot. A horse left waiting behind the tree is hidden too.
+
+## v3.207 — dungeons with atmosphere
+- **Capped walls:** underground, wall tops are dark rock with a worn edge, so walls read as the edges of a cave instead of stacked blocks.
+- **Cutaway walls:** walls between you and the room drop to a low ledge, with a faint outline of their full height, so you can always see the floor and the party.
+- **Rooms and hallways:** hallways sit in shadow, and stone archways frame the places where a hallway opens into a room.
+- **Torchlight:** rooms have flickering wall torches that throw warm pools of light. Your own light is smaller, and a distant torch glows through the dark before you've found its room. Lava and save circles light their surroundings.
+- **Clutter:** cracks, puddles, moss, rubble, bones and cobwebs in the corners, matched to each dungeon: mushrooms in the Sky Tree, ore in the mines, ice shards and frost on the mountain.
+- **Remembered halls:** places you've already explored stay visible but dim and blue-gray when you're away from them. Unexplored areas stay black.
+- **Atmosphere:** dust drifts through the light, water drips from the ceiling with a soft echoing plink, and now and then a rat scurries across the floor. The mountain gets falling snow.

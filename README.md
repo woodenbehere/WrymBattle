@@ -1389,3 +1389,10 @@ A freshwater pond now sits just east of the homestead.
 ## v3.199.1 — the switch moves into the action menu
 - The interactions switch is no longer an on-screen button. Tap the right side of the screen to open the action menu and choose "Bump to talk: On/Off". Space, E or Enter still use whatever you face, and I still toggles it on a keyboard.
 - The zoom (magnifier) button now sits behind dialogue boxes too.
+
+## v3.200 — the Horse Stable
+- A signpost on the empty lot below the rabbitry offers a **Horse Stable for 80,000 G** (it's also in the farm ledger's Build tab).
+- The stable is timber and stone: stone lower walls, dark half-timbering, a slate roof with a horse weathervane, an arched double door with iron straps, a lantern that glows at night, and a gold horseshoe over the door. A water trough stands beside it, and your horse grazes there when you're not riding.
+- Once it's built, Bobby brings out a horse. Pick a coat (Chestnut, Bay, Black, White, Dapple Gray or Palomino) and give it a name of up to 10 letters.
+- Ride: tap the right side of the screen and choose "Ride <name>", or walk up to the horse. You ride about 1.7× walking speed around the homestead and out across the world map, and there are **no random battles while you're mounted**. Choose "Dismount" to get off. Towns, dungeons and buildings are entered on foot, and you're back in the saddle when you come out.
+- Inside (isometric): three stalls with straw, your horse in the first one under a brass name plate, hay racks, a tack wall with saddle and bridles, a grooming box, hay bales and oat sacks. Talk to your horse to ride out, rename it, or brush it once a day. Each brushing raises your bond (up to 10), and every bond point makes riding 2% faster.

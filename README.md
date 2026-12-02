@@ -1641,3 +1641,8 @@ Coralhaven is now four hand-painted street scenes, in the style of the classic a
 - **The chapel statues are carved in detail:**
   - **Saint Joseph:** a bearded Joseph in a cream mantle cradles the Child Jesus in his left arm. The Child has a little halo and his arms open. Joseph's right hand holds a staff blooming with white lilies, and a gold halo crowns him.
   - **Our Lady:** Mary stands in a white gown under a gold-edged, starred sea-blue mantle, with her hands folded in prayer, a crown of twelve stars and the crescent moon at her feet. A red rose and candles have been left before her.
+
+## v3.219.1 — Our Lady of Grace, and townsfolk in the heroes' style
+- **Mary:** the statue is now painted in the style of Our Lady of Grace. She has a white veil under a teal mantle with a gold lining, and a cream gown with a gold sash. Her arms are open and lowered with the palms forward. She stands barefoot on the globe, with the serpent and the apple beneath her feet, above a band of sea waves on a dark wooden plinth.
+- **Both statues** now stand larger in whitewashed coral niches trimmed in gold. Mary's niche glows soft blue, and Joseph's glows warm gold.
+- **Townsfolk** are now drawn with the same figure kit as the heroes and the other towns' people: the fisherman in his yellow hat and beard, the striped sailor, the fishwife with a flower and apron, Old Ada, the bald sweeper, the robed friar, the straw-hatted farmer and the little girl. They still go about their day: they waddle as they walk, push brooms, cast lines, water flowers with a dripping can, carry baskets, kneel in prayer, sit on benches and chat.

@@ -1402,3 +1402,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.200.2 — the horse walks home
 - Getting off your horse on the homestead no longer makes it vanish and reappear. It steps out from where you dismounted and trots back to its trough by the stable, finding its way around buildings, ponds and fences. It waits politely if you're standing in its path.
+
+## v3.200.3 — a simpler action ring at home
+- Sleep, Larder, Read the catalog and Cook a family meal are gone from the farmhouse action ring. You now use the thing itself:
+  - **Larder:** a tall pantry cupboard in the kitchen's front-left corner.
+  - **Sleep:** the bed.
+  - **Read the catalog:** the Home Goods catalog lying on the living-room coffee table.
+  - **Cook a family meal:** the icebox. The stove and dining table now just point you to it, and the table still offers poker on poker nights.

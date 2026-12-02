@@ -1545,3 +1545,9 @@ A freshwater pond now sits just east of the homestead.
 - Gloamhollow: Acolyte, Grimoire and Gargoyle on all twenty floors.
 - Night: Shadow Panther, Cinder Jaguar, Night Tiger, Dusk Lion, Moon Lynx and Sabertooth (each with its own spots, stripes, mane, ear tufts or fangs), plus Night Wraith, Night Gargoyle and Moon Moth.
 - Sky Tree: Bough Hawk, Hollow Owl and Sky Roc on every bough.
+
+## v3.212 — hand-drawn monsters, part 4 (complete)
+- The Warren: Jackalope (with antlers), Moon Rabbit (a crescent on the brow) and the Hare King (crown and red cape).
+- Frogs: Bog Frog, Poison Dart Frog, Giant Bullfrog and the crowned Frog King.
+- Bosses: Harpy Queen, Iron Sparring Golem, the Black Knight, Plague Lich, Rune Warden, Spirit Warden, King Nocturne and the Seraph. The Yeti King and the Frostfang bosses use the new yeti and golem art in their own colors.
+- Every monster that appears in battle now has hand-drawn art: 440 entries across about 80 designs. Only map markers, waystones, the trapdoor, the mine lift and farmhouse furniture keep their old pixel art. The farm animals and the dragons already had their own detailed art.

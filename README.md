@@ -1465,3 +1465,6 @@ A freshwater pond now sits just east of the homestead.
 - **Winery:** a cool stone cellar with a terracotta floor. There's a basket press with oak slats, a great iron screw and cross-bar, grapes in the basket and a run-off spout into a bucket. A crushing tub is heaped with grapes, with a paddle across it. A wall-length diamond wine rack is full of bottles, and two cradles of aging casks stand nearby. Lug crates hold grapes and apples (for cider). A bottling table has bottles, a funnel, a corker and a basket of corks. Four oak vats show purple must with slow bubbles while they work.
 - Every piece has its own description when you bump it, and lanterns light both rooms.
 - **Barn:** cows and sheep now lie down in the straw for a rest now and then (legs folded under), then get up and carry on.
+
+## v3.204.1 — proper casks
+- The casks on the Brewery and Winery cradles were drawn as boxes, so they looked split open. They're now proper round barrels lying on their sides: bulging oak staves lit along the top, iron hoops wrapping around them, and a planked barrel head with a tap facing you.

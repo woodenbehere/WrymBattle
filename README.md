@@ -1442,3 +1442,10 @@ A freshwater pond now sits just east of the homestead.
 
 ## v3.202.1 — Garrick's face
 - Fixed a gray smear across the Fighter's and Paladin's face. The rounded dome of the helmet was painting down over the cheeks and between the eyes. The face is now repainted over it, and the cheek guard still sits on the side of the head.
+
+## v3.203 — hand-drawn rabbits, cows and sheep
+- Following the hens, the rest of the farm animals are redrawn from scratch at the heroes' 3× detail, with outlines and shading:
+  - **Rabbits** (tan, white, gray and black): long ears with pink insides, a cotton tail, whiskers and big hind feet. They sit, hop now and then, and lower their heads to nibble.
+  - **Cows:** black-and-white Holsteins and brown-and-white Herefords, with spotted hides, a pink muzzle and udder, little horns, flapping ears and a tufted tail. They stand, shift their weight, and spend a lot of time grazing.
+  - **Sheep** (white and black): a cloud of fluffy wool with highlights, dark faces and legs, and ears out to the side. They stand, step and graze.
+- Each animal is sized to scale: a cow is bigger than a hero, and a rabbit is about half a hen's height.

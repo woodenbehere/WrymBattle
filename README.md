@@ -1725,3 +1725,31 @@ Each dragon has ten wingbeat frames and a jaw that opens in four steps when it b
 
 ### v3.223.1
 - In the morning (6 AM), Bobby gets out of bed, walks through the house and out the front door to his porch chair. He no longer vanishes from bed.
+
+## v3.224 — Bobby's working day, and piano requests
+**Bobby works the whole homestead.** He walks the farm paths from job to job, carrying a prop at each one, and talking to him gets lines about the job at hand:
+
+| Time | Where | Job |
+|---|---|---|
+| 6:00 | Porch | Morning coffee |
+| 6:30 | Chicken Coop | Scattering feed, egg basket |
+| 7:30 | Rabbitry | Carrot tops |
+| 8:00 | Barn | Milk pail |
+| 9:00 | Grape vines | Pruning shears |
+| 9:30 to 11:00 | Crop fields | Hoeing and watering, moving along the rows |
+| 11:00 | Well | Drawing water |
+| 11:15 | Orchard | Pruning |
+| 12:00 | Porch | Lunch and a nap |
+| 13:00 | Beehives | Smoker, with bees about (not in winter) |
+| 13:30 | Brewery | Stirring the kettles |
+| 14:45 | Winery | Turning barrels |
+| 15:45 | Harpy Aviary | Feed bucket |
+| 16:15 | Stable | Grooming brush |
+| 17:00 | Fish ponds | Scattering feed |
+| 18:30 | The house | Chess in the living room |
+
+- Bobby skips any building you haven't built yet and moves on to his next job.
+- In rain or snow he works in the barn (or the brewery) instead of outdoors.
+- He walks a little faster between jobs, and uses the real paths to and from the house door.
+
+**Piano requests.** In the evening, talk to the inn's pianist to request any of 15 songs from the game for 20 G. The song plays until you leave the inn or the evening ends.

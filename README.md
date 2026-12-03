@@ -1811,3 +1811,7 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 - **Sheet music:** you start with Market Day and Home on the Homestead. The inn bard sells more pages for 60 G each.
   - **Start from this** turns any page into an editable song.
 - **Song codes:** **Code** shows a short text code for a song, and **Paste a code** loads one. Use codes to back up or share songs.
+
+### v3.226.1
+- **Backgrounds no longer vanish.** Phones can wipe the game's painted backgrounds while the app sits in the background. Town scenes, interiors and dungeon battle backdrops are now checked, and repainted if they've been wiped, as soon as you come back. Only the last few street backgrounds are kept in memory.
+- **Highmere is a city of wizards.** Everyone there wears a pointed hat and robes in their own colors: townsfolk, children, the inn's barkeep, clerk, bard, pianist and patrons, and every shopkeeper. Elder wizards carry staffs.

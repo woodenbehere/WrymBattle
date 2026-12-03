@@ -1713,3 +1713,7 @@ Every great wyrm is redrawn from scratch at 3× detail, like the heroes, summons
 - **Maelstrom** has webbed fin-wings, a fin frill behind its jaw, gills, chin barbels and a fluked tail.
 
 Each dragon has ten wingbeat frames and a jaw that opens in four steps when it breathes. The frames are drawn as they're needed. The title screen and the opening chronicle use the new art too.
+
+### v3.222.1
+- The floor you buy for each Hero's Diner (Classic Checker, Cherry Checker, Terracotta, Herringbone Oak, Harlequin or Flagstone) now shows in the isometric diner.
+- Each diner now keeps its own room art, so one town's floor no longer shows in another town's diner.

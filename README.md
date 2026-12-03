@@ -1825,3 +1825,11 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
   - the iron girder slung beneath, with struts and rigging
   - a wooden gondola with a railing, gold trim and six glowing portholes
   - a gilded figurehead and lantern at the bow, and a rudder and spinning propeller at the stern
+
+### v3.226.4
+- The Aurora at the Chasm Dock now matches the airship you walk on. She has:
+  - a beige paneled envelope with rigging lines down to the deck
+  - a dark wooden hull with brass-ringed portholes, gold rails and a raised stern
+  - the riveted iron cabin, cargo crates and the ship's wheel
+  - the golden dragon figurehead with its red gem eye and gilded scrollwork
+  - spinning gold propellers: the big one on its long rear shaft, and two on the outrigger arms

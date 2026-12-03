@@ -1775,3 +1775,7 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 ### v3.225.1
 - The melody grid now has a scroll slider underneath, plus ◀ ▶ buttons that jump a bar at a time.
 - Only a clean tap places or removes a note. Swiping to scroll the grid no longer changes notes.
+
+### v3.225.2
+- The drum track now shows under the melody grid: crash, hi-hat, snare, tom, kick and timpani, in sixteen steps a bar. The playhead runs across it.
+- Tap a drum square to add or remove a hit. Your edits become a **Custom** drum pattern that saves with the song. Choosing another drum style starts fresh from that style.

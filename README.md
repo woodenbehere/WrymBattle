@@ -1871,3 +1871,9 @@ Casting, waiting for nibbles and tapping HOOK! on the bite work as before. Once 
   - Hold to push the green zone right; let go and it drifts back left, bouncing off the left end.
   - The catch meter is a thin strip beneath the bar.
 - Reeling a fish in takes about three times as long. The meter fills and drains at a third of the old speed, and treasure takes a little longer to grab.
+
+### v3.227.2
+- Grabbing a treasure chest in the catch bar now pays out right away, with a Treasure! banner and a chime, even if the fish later gets away.
+  - At sea it's a sea chest.
+  - At Willow Pond it's 60 to 200 G, and sometimes a Potion, Hi-Potion or Ether.
+- The horizontal catch bar is 25% larger.

@@ -1865,3 +1865,9 @@ Casting, waiting for nibbles and tapping HOOK! on the bite work as before. Once 
 - **Perfect catch:** keep the fish in the zone the whole time and it comes up bigger than it first looked.
 - **Treasure:** sometimes a chest floats up in the bar. Keep it inside the green zone until its own meter fills, and it comes up with the fish: a sea chest at sea, or a little gold at Willow Pond.
 - The Better Line and Fast Reel upgrades widen the green zone.
+
+### v3.227.1
+- The catch bar is now a small horizontal bar in the bottom-left corner, about half its old size.
+  - Hold to push the green zone right; let go and it drifts back left, bouncing off the left end.
+  - The catch meter is a thin strip beneath the bar.
+- Reeling a fish in takes about three times as long. The meter fills and drains at a third of the old speed, and treasure takes a little longer to grab.

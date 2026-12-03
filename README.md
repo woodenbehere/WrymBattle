@@ -1841,3 +1841,9 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
   - The rear propeller sits close behind the stern.
   - A proper dragon figurehead: a scaled neck rising from the prow, swept-back horns, an open jaw with teeth and a glowing red gem eye.
   - Mooring lines tie her down to the dock posts.
+
+### v3.226.6
+- The docked Aurora's deck is level from stern to bow. There's no more raised step at the back.
+- The gangway climbs from the dock all the way to the top of the deck, through a gate in the rail.
+- The gold rail runs the full length of the ship, in front of the engine house.
+- The side propellers sit between the portholes instead of on top of them.

@@ -1850,3 +1850,18 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 
 ### v3.226.7
 - The Aurora's figurehead on the walkable top deck now matches the one you see when she's docked: a ringed, scaled golden neck rising from the riveted collar, a crest of fins, swept-back horns, an open jaw full of teeth and a glowing red eye. The old fluted spike is gone.
+
+## v3.227 — Stardew-style fishing
+Casting, waiting for nibbles and tapping HOOK! on the bite work as before. Once a fish is hooked, the catch minigame takes over:
+- A bar appears beside the water with a **green catch zone**. Hold (the Reel button, the screen, or Space/Z/Enter) to raise it, and let go to let it fall. It bounces off the bottom.
+- The **fish darts up and down** the bar, each kind in its own way:
+  - bluegill and koi swim smooth and steady
+  - pike and trout dart
+  - carp and catfish sink low
+  - crappie float high
+  - big, strong fish move faster and more often
+- The **catch meter** fills while the fish is inside the green zone and drains while it's outside. It starts at 30%. Fill it to land the fish; let it empty and the fish slips the hook.
+- In the water, the hooked fish is drawn toward the dock as the meter fills, and thrashes while it's free of the zone.
+- **Perfect catch:** keep the fish in the zone the whole time and it comes up bigger than it first looked.
+- **Treasure:** sometimes a chest floats up in the bar. Keep it inside the green zone until its own meter fills, and it comes up with the fish: a sea chest at sea, or a little gold at Willow Pond.
+- The Better Line and Fast Reel upgrades widen the green zone.

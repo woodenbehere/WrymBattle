@@ -1833,3 +1833,11 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
   - the riveted iron cabin, cargo crates and the ship's wheel
   - the golden dragon figurehead with its red gem eye and gilded scrollwork
   - spinning gold propellers: the big one on its long rear shaft, and two on the outrigger arms
+
+### v3.226.5
+- Cleaner Aurora at the Chasm Dock:
+  - The envelope's underside is shaded inside its outline, so it no longer looks like a flat saucer rim.
+  - The side propellers now face you on short outrigger stubs, instead of hanging below the hull on poles.
+  - The rear propeller sits close behind the stern.
+  - A proper dragon figurehead: a scaled neck rising from the prow, swept-back horns, an open jaw with teeth and a glowing red gem eye.
+  - Mooring lines tie her down to the dock posts.

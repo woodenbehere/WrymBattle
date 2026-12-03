@@ -1815,3 +1815,6 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 ### v3.226.1
 - **Backgrounds no longer vanish.** Phones can wipe the game's painted backgrounds while the app sits in the background. Town scenes, interiors and dungeon battle backdrops are now checked, and repainted if they've been wiped, as soon as you come back. Only the last few street backgrounds are kept in memory.
 - **Highmere is a city of wizards.** Everyone there wears a pointed hat and robes in their own colors: townsfolk, children, the inn's barkeep, clerk, bard, pianist and patrons, and every shopkeeper. Elder wizards carry staffs.
+
+### v3.226.2
+- **Gloamhollow is all black mages.** Everyone in the city underground wears the black mage's robe, with glowing eyes under a shadowed hat: townsfolk in the streets and at the Chasm Dock, the inn's staff and patrons, and every shopkeeper.

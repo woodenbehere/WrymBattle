@@ -1753,3 +1753,21 @@ Each dragon has ten wingbeat frames and a jaw that opens in four steps when it b
 - He walks a little faster between jobs, and uses the real paths to and from the house door.
 
 **Piano requests.** In the evening, talk to the inn's pianist to request any of 15 songs from the game for 20 G. The song plays until you leave the inn or the evening ends.
+
+## v3.225 — write your own songs at the piano
+When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Write a song**. Your own furniture piano at home works too. The world clock stops while you're at the keys.
+- **Chords:** eight bars. Tap one to choose its root (C to B) and whether it's major, minor or seventh.
+- **The band:**
+  - Tempo from 60 to 180 BPM.
+  - Melody instrument: piano, flute, pan flute, music box, harp, lute, guitar, banjo, accordion, brass, strings or chiptune.
+  - Backing: none, strings pad, arpeggio, stabs, rhythm guitar or banjo roll.
+  - Bass: none, long notes, walking, oom-pah, boogie, tiptoe or driving.
+  - Drums: none, light, brushes, march, shuffle, heartbeat, sneaky, battle, battle II or timpani.
+  - Feel: straight or swing.
+- **New tune** writes a melody over your chords. Press it until you like what you hear.
+- **Edit melody** opens a piano-roll grid from C4 to C6 with eight squares a bar.
+  - Tap a square to place a note, tap the square after a note to hold it, and tap a note to remove it.
+  - The rows that fit each bar's chord are highlighted, and a playhead follows the music as it loops.
+- **Songbook:** save up to 10 songs, then load or tear them out.
+- Your songs play on the inn piano (**Play from your songbook**) and stay on until you leave.
+- In the evening the pianist will play any of your songs on request, for free.

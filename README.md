@@ -1717,3 +1717,8 @@ Each dragon has ten wingbeat frames and a jaw that opens in four steps when it b
 ### v3.222.1
 - The floor you buy for each Hero's Diner (Classic Checker, Cherry Checker, Terracotta, Herringbone Oak, Harlequin or Flagstone) now shows in the isometric diner.
 - Each diner now keeps its own room art, so one town's floor no longer shows in another town's diner.
+
+## v3.223 — evenings in the living room
+- The chessboard has moved from Bobby's room to the farmhouse living room.
+- After chores (6:30 PM), Bobby spends his evenings in the living room beside the board, ready for a game. If you're in the house when he comes home, you'll see him walk in the front door and over to the living room.
+- At bedtime (10 PM), Bobby says goodnight and walks through the house to his room and climbs into bed. If you're standing in his way, he waits for you to move.

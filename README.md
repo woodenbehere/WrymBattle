@@ -1771,3 +1771,7 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 - **Songbook:** save up to 10 songs, then load or tear them out.
 - Your songs play on the inn piano (**Play from your songbook**) and stay on until you leave.
 - In the evening the pianist will play any of your songs on request, for free.
+
+### v3.225.1
+- The melody grid now has a scroll slider underneath, plus ◀ ▶ buttons that jump a bar at a time.
+- Only a clean tap places or removes a note. Swiping to scroll the grid no longer changes notes.

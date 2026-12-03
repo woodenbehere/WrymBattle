@@ -1722,3 +1722,6 @@ Each dragon has ten wingbeat frames and a jaw that opens in four steps when it b
 - The chessboard has moved from Bobby's room to the farmhouse living room.
 - After chores (6:30 PM), Bobby spends his evenings in the living room beside the board, ready for a game. If you're in the house when he comes home, you'll see him walk in the front door and over to the living room.
 - At bedtime (10 PM), Bobby says goodnight and walks through the house to his room and climbs into bed. If you're standing in his way, he waits for you to move.
+
+### v3.223.1
+- In the morning (6 AM), Bobby gets out of bed, walks through the house and out the front door to his porch chair. He no longer vanishes from bed.

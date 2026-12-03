@@ -1847,3 +1847,6 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 - The gangway climbs from the dock all the way to the top of the deck, through a gate in the rail.
 - The gold rail runs the full length of the ship, in front of the engine house.
 - The side propellers sit between the portholes instead of on top of them.
+
+### v3.226.7
+- The Aurora's figurehead on the walkable top deck now matches the one you see when she's docked: a ringed, scaled golden neck rising from the riveted collar, a crest of fins, swept-back horns, an open jaw full of teeth and a glowing red eye. The old fluted spike is gone.

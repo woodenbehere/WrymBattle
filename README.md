@@ -1779,3 +1779,35 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 ### v3.225.2
 - The drum track now shows under the melody grid: crash, hi-hat, snare, tom, kick and timpani, in sixteen steps a bar. The playhead runs across it.
 - Tap a drum square to add or remove a hit. Your edits become a **Custom** drum pattern that saves with the song. Choosing another drum style starts fresh from that style.
+
+## v3.226 — the songwriter's piano, grown up
+**Writing**
+- **Undo and Redo** for every change.
+- **Copy bar / Paste bar** in the chord picker, plus **Copy first half to second half**.
+- **Length** of 4, 8, 12 or 16 bars, and **Form**: straight through, or A A B A (verse, verse, bridge, verse).
+- **More chords:** major, minor, seven, minor 7, major 7, diminished and sus.
+- **Key − / Key +** transposes the whole song, and the current key is shown.
+
+**Parts**
+- The parts grid has **Melody**, **Harmony** and **Bass** tabs, with the drums always underneath.
+- The bass line your chosen style plays is written out. Editing it turns it into your own Custom bass.
+- **Harmony line:** choose an instrument, write it yourself, or press **Add harmony** for a third above the melody.
+- **Accents:** tap a note once to make it ring out louder; tap again to remove it.
+- **Mixer:** a volume slider and mute button for the melody, harmony, backing, bass and drums.
+
+**Playing**
+- **Live keys:** a two-octave keyboard for the part you're editing.
+  - **Record from keys** writes what you play onto the beat while the song loops.
+  - New notes join in at the next loop.
+- **Loop bar** repeats just the bar you've selected.
+- **Metronome** clicks along and gives a four-beat count-in when you press Play.
+
+**Your music in the world**
+- **♫ Home** in the songbook makes a song your homestead music, on the farm and in the farmhouse.
+- **Gramophone** (2,500 G in the catalog): place it in the farmhouse and wind it up to play any song from your songbook.
+- **Play for tips** at an inn piano, once a day per inn.
+  - The crowd tips more for richer songs: a good melody, chord variety, a full band, harmony, accents and a good form.
+  - Great performances sometimes earn a page of sheet music.
+- **Sheet music:** you start with Market Day and Home on the Homestead. The inn bard sells more pages for 60 G each.
+  - **Start from this** turns any page into an editable song.
+- **Song codes:** **Code** shows a short text code for a song, and **Paste a code** loads one. Use codes to back up or share songs.

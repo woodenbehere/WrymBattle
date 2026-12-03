@@ -1699,3 +1699,6 @@ Each street scene now has its own set pieces, clutter and moving parts:
   - **Whisper Way:** a rune obelisk that pulses with light, glowing mushrooms and cobwebs.
   - **Throughout:** faint runes on the walls.
 - Stormhaven's quay now leaves room for the pier and the open sea beside the inn and the guild.
+
+### v3.221.1
+- Fixed black or missing town backgrounds once the Sky Road has been blasted open (the scene cache key was being passed as the scene id).

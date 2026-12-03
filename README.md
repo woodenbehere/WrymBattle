@@ -1702,3 +1702,14 @@ Each street scene now has its own set pieces, clutter and moving parts:
 
 ### v3.221.1
 - Fixed black or missing town backgrounds once the Sky Road has been blasted open (the scene cache key was being passed as the scene id).
+
+## v3.222 — hand-drawn dragons
+Every great wyrm is redrawn from scratch at 3× detail, like the heroes, summons and monsters:
+- **Ember Dragon** has red scales, a cream belly, swept-back ivory horns, a spade tail and cheek spikes.
+  - In its **magma form**, the charred hide splits into glowing lava seams, the wing bones burn and the horns are tipped with embers.
+- **Frostfang** has branching ice antlers, a frill of icicles, crystal spines and icicles hanging from its wings.
+- **Gravemaw** has curled stone ram horns, a nose horn and boulders, moss and green crystals grown into its back. Its wings are tattered and its tail ends in a rock club.
+- **Zephyrion** is silver-white, with feathered wings, a feathered mane and crest, golden horns, long whiskers and cloud wisps at its feet.
+- **Maelstrom** has webbed fin-wings, a fin frill behind its jaw, gills, chin barbels and a fluked tail.
+
+Each dragon has ten wingbeat frames and a jaw that opens in four steps when it breathes. The frames are drawn as they're needed. The title screen and the opening chronicle use the new art too.

@@ -1818,3 +1818,10 @@ When the inn's pianist is off duty (before 6 PM), bump the piano and choose **Wr
 
 ### v3.226.2
 - **Gloamhollow is all black mages.** Everyone in the city underground wears the black mage's robe, with glowing eyes under a shadowed hat: townsfolk in the streets and at the Chasm Dock, the inn's staff and patrons, and every shopkeeper.
+
+### v3.226.3
+- The airship moored at Gloamhollow's Chasm Dock is now the Aurora herself, not a sailboat. She has:
+  - a golden envelope with panel seams, cream stripes and a nose cap, plus tail fins
+  - the iron girder slung beneath, with struts and rigging
+  - a wooden gondola with a railing, gold trim and six glowing portholes
+  - a gilded figurehead and lantern at the bow, and a rudder and spinning propeller at the stern

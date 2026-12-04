@@ -1910,3 +1910,9 @@ The chase ring is fairer against fast fish:
 - The ring keeps up with the fish sideways about 70% better, and catches up faster still when the fish has slipped out.
 - When the fish escapes, the ring swells a few pixels to help you recapture it, then settles back once the fish is inside.
 - If the fish is only just outside the ring, the catch meter drains at less than half speed.
+
+### v3.229.2
+- **Going after a chest:** when a treasure bubble appears, a gold arrow blinks over it.
+  - **Tap the chest** to swing the ring over to it. The ring turns gold and follows the chest sideways. You still hold and release to line it up with the chest's depth.
+  - Tap anywhere to send the ring back to the fish. Once the chest is grabbed, the ring returns to the fish by itself.
+- **The risk:** while you're after the chest, the fish's meter keeps draining, at half speed. With the ring on it, the chest fills about twice as fast as before.

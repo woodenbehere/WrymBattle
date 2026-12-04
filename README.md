@@ -1892,3 +1892,14 @@ A new **Games** tab sits beside the Fish Book, drawn in the journal's own style:
 - **Personal bests:** a short trophy list.
 
 The record totals you already had carry over. Game-by-game history, which powers the streaks, charts and weekly view, is logged from this version on.
+
+## v3.229 — the chase ring
+The catch bar is gone. Once a fish is hooked, a **green ring** appears around it in the water.
+- **Hold** to raise the ring toward the surface; **let go** and it sinks.
+- The ring follows the fish sideways on its own, a step behind, so darting fish can still slip out the side.
+- The hooked fish roams the pond in its own style: pike and trout dart, carp and catfish dive deep, crappie float near the surface, bluegill and koi cruise smoothly. It's slowly herded toward the dock as you win.
+- The **catch meter** is an arc around the ring, red to gold to green.
+  - It fills while the fish is inside the ring.
+  - When the fish slips out, the ring flashes red and the arc drains.
+- **Treasure** shows up as a sparkling bubble with a chest inside. Keep it inside the ring until its little gold arc fills.
+- Perfect catches, treasure payouts and line and reel upgrades (a bigger ring) all work as before.

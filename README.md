@@ -1903,3 +1903,10 @@ The catch bar is gone. Once a fish is hooked, a **green ring** appears around it
   - When the fish slips out, the ring flashes red and the arc drains.
 - **Treasure** shows up as a sparkling bubble with a chest inside. Keep it inside the ring until its little gold arc fills.
 - Perfect catches, treasure payouts and line and reel upgrades (a bigger ring) all work as before.
+
+### v3.229.1
+The chase ring is fairer against fast fish:
+- Hooked fish swim more slowly, both up and down and sideways, and change direction less often. Darters still dart, just not faster than you can follow.
+- The ring keeps up with the fish sideways about 70% better, and catches up faster still when the fish has slipped out.
+- When the fish escapes, the ring swells a few pixels to help you recapture it, then settles back once the fish is inside.
+- If the fish is only just outside the ring, the catch meter drains at less than half speed.

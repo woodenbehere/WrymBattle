@@ -1916,3 +1916,9 @@ The chase ring is fairer against fast fish:
   - **Tap the chest** to swing the ring over to it. The ring turns gold and follows the chest sideways. You still hold and release to line it up with the chest's depth.
   - Tap anywhere to send the ring back to the fish. Once the chest is grabbed, the ring returns to the fish by itself.
 - **The risk:** while you're after the chest, the fish's meter keeps draining, at half speed. With the ring on it, the chest fills about twice as fast as before.
+
+### v3.229.3
+- **Reeling in:** when the catch meter fills, the fish is reeled all the way to the dock or boat (picking up speed as it comes), splashes at the surface, and is lifted dripping out of the water before the catch card appears.
+- **The farmhouse living room:**
+  - The near couch, which we see from behind, now looks like a couch: a tufted back panel with buttons, a rolled top edge, little wooden legs, and a striped throw blanket over the back.
+  - The chess table has a chair on each side, and Bobby sits on the far one facing you.

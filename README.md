@@ -1877,3 +1877,18 @@ Casting, waiting for nibbles and tapping HOOK! on the bite work as before. Once 
   - At sea it's a sea chest.
   - At Willow Pond it's 60 to 200 G, and sometimes a Potion, Hi-Potion or Ether.
 - The horizontal catch bar is 25% larger.
+
+## v3.228 — the Games page in the journal
+A new **Games** tab sits beside the Fish Book, drawn in the journal's own style: gold labels, stat rows and pixel charts.
+- **Overview:** games played, win rate, gold won at games, your favorite game, and a games-per-week chart with wins in green.
+- **Chess vs Bobby:** won, lost and drawn; win rate; current and best streak; longest game; quickest win. A strip of your last 30 results.
+- **Volleyball:** won and lost, win rate, streaks, points for and against, biggest win, and a results strip.
+- **Poker night:** nights played, net winnings, best night, nights in profit, hands played. A running-profit line.
+- **Archery:** rounds, best, average and last score, with a score trend line.
+- **Dagger board:** practice rounds and best, duels won and lost, guild masters beaten, with a practice-score line.
+- **Fishing:** fish and kinds caught, landed versus got away, perfect catches, sea versus pond, biggest fish. Bars of your most-caught kinds.
+- **Busking:** shows, total tips, best show, most-played song, and tips by town.
+- **Vesh's nights out:** nights, clean getaways versus caught, loot carried home, best night, pieces fenced, and a results strip.
+- **Personal bests:** a short trophy list.
+
+The record totals you already had carry over. Game-by-game history, which powers the streaks, charts and weekly view, is logged from this version on.

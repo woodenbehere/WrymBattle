@@ -1922,3 +1922,6 @@ The chase ring is fairer against fast fish:
 - **The farmhouse living room:**
   - The near couch, which we see from behind, now looks like a couch: a tufted back panel with buttons, a rolled top edge, little wooden legs, and a striped throw blanket over the back.
   - The chess table has a chair on each side, and Bobby sits on the far one facing you.
+
+## v3.230 — Bobby, hand-drawn
+Bobby is redrawn from scratch in the heroes' hand-drawn style, from his portrait: short black hair greying at the temples, a bushy mustache and stubble, crinkled smiling eyes, a red flannel shirt with rolled sleeves, blue overalls with brass buttons and a pencil in the bib pocket, and work boots. He has a full walking sprite sheet — front, back (overall straps crossing) and side views with a stepping leg cycle — used whenever he walks around the farm and through the house.

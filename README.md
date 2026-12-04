@@ -1925,3 +1925,9 @@ The chase ring is fairer against fast fish:
 
 ## v3.230 — Bobby, hand-drawn
 Bobby is redrawn from scratch in the heroes' hand-drawn style, from his portrait: short black hair greying at the temples, a bushy mustache and stubble, crinkled smiling eyes, a red flannel shirt with rolled sleeves, blue overalls with brass buttons and a pencil in the bib pocket, and work boots. He has a full walking sprite sheet — front, back (overall straps crossing) and side views with a stepping leg cycle — used whenever he walks around the farm and through the house.
+
+## v3.231 — Fishing difficulty
+Options › Gameplay has a **Fishing difficulty** switch: Easy, Medium or Hard.
+- **Easy:** calmer fish, a ring 25% wider, slower slipping. Treasure shows up in about 1 fight in 10 and pays 60%.
+- **Medium:** the usual fight. Treasure in about 1 fight in 5.
+- **Hard:** fish dart faster and farther, the ring is 20% smaller and the catch meter drains faster. Treasure shows up in about 2 fights in 5, sooner in the fight, pays double, always carries a bonus potion or elixir, and a second chest can surface in the same fight.

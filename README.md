@@ -1931,3 +1931,6 @@ Options › Gameplay has a **Fishing difficulty** switch: Easy, Medium or Hard.
 - **Easy:** calmer fish, a ring 25% wider, slower slipping. Treasure shows up in about 1 fight in 10 and pays 60%.
 - **Medium:** the usual fight. Treasure in about 1 fight in 5.
 - **Hard:** fish dart faster and farther, the ring is 20% smaller and the catch meter drains faster. Treasure shows up in about 2 fights in 5, sooner in the fight, pays double, always carries a bonus potion or elixir, and a second chest can surface in the same fight.
+
+## v3.231.1
+The living-room chessboard is turned around: Black sits on Bobby's side, White faces your chair.

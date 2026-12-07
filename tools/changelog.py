@@ -13,9 +13,9 @@ def add(v, when, msg):
 for line in log:
     when, s = line.split('\t', 1)
     if re.match(r'(Redeploy|Retrigger|README)', s): continue
-    m = re.match(r'v(\d+\.\d+\.\d+):\s*(.+)', s) or None
+    m = re.match(r'v(\d+\.\d+(?:\.\d+)?):\s*(.+)', s) or None
     if m: add(m.group(1), when, m.group(2)); continue
-    m = re.match(r'(.+?)\s*\(v(\d+\.\d+\.\d+)\)\s*$', s)
+    m = re.match(r'(.+?)\s*\(v(\d+\.\d+(?:\.\d+)?)\)\s*$', s)
     if m: add(m.group(2), when, m.group(1)); continue
     if s.startswith('Add Ember Wyrm'): add('1.0.0', when, 'First release: the Ember Wyrm battle, installable as an app')
 if len(sys.argv) == 3:

@@ -1969,3 +1969,14 @@ At night, people standing near a street lamp or a lit window pick up a soft warm
 - **The first roast is by hand**, aiming for light, medium or dark: charge the drum when it's hot enough (about 400°F), then roast while the beans turn green → yellow → tan → brown, watching the color bar and the trier, and listening for **first crack** (pop!, about 390°F) and **second crack** (crackle, about 435°F); drop the beans at the right moment, then stir them in the cooling tray to stop the roast.
 - After that you can roast a batch from the menu (light, medium or dark), roast by hand anytime, or hire a **roaster** (110 G a day) who roasts every morning. Beans lose about a sixth of their weight and rest overnight before they go to the crates.
 - **Diners can serve coffee:** Cup of House Coffee, Coffee with Cream and Sugar, Espresso and Café Latte, made from your roasted coffee (plus milk and cane sugar), delivered by the diners' runners.
+
+## v3.237 — The coffee bar (barista minigame)
+Every Hero's Diner gets a red espresso machine on the counter. Tap it to work a shift of 5 customers, each with an order ticket:
+- **Cup of Coffee:** pick the coarse grind and grind a dose, pour a little water and wait for the bloom, pour to the line, then add the right splashes of cream and spoons of sugar.
+- **Espresso** (after 5 drinks): fine grind, tamp in the green, pull the shot for 25–30 seconds.
+- **Café Latte** (after 10): espresso, then steam the milk (foam near the top, swirl deep, stop at 140–155°F), then **latte art**: trace the heart, leaf or tulip with your finger and the finished pour appears on the crema.
+- **Cappuccino** (after 20): more foam, a heart on top. **Mocha** (after 30): chocolate pumps and a swirl of whipped cream.
+- Tips depend on how well each step went and the customer's patience; drinks made with your own roast (and the diner's milk and sugar) tip 25% more. Bobby drops in now and then for a black coffee. Difficulty (Easy has no patience timer) is under Options › Gameplay. Shifts, tips and latte art masterpieces are tracked in the journal's Games tab. The clock stops while you work.
+
+## v3.238 — 3D chessboard
+Bobby's chess game has a **3D view** button: the board tilts into an isometric view with turned wooden pieces (rooks with crenellations, carved knights that face across the board, a crowned queen and a cross-topped king). Turn the board in 45° steps with the arrows, or drag sideways to spin it to any angle; tap pieces and squares to play as usual. **Flat view** switches back; your choice and angle are remembered.

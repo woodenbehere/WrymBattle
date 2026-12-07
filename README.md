@@ -1947,3 +1947,6 @@ The three busiest functions — tapping (`interact`, 29 layers), drawing a room 
 
 ## v3.233.1
 Town streets layer properly: fountain spray, smoke, embers and other scenery animations are drawn behind the people walking past, and at night the window and lantern glow lights the street behind everyone instead of shining through them.
+
+## v3.233.2
+At night, people standing near a street lamp or a lit window pick up a soft warm glow from it.

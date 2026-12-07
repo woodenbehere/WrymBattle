@@ -1938,3 +1938,6 @@ The living-room chessboard is turned around: Black sits on Bobby's side, White f
 ## Smoke test (tools/smoke.js)
 A full-game check that runs on GitHub after every push (Actions › Smoke test). It loads the game in headless Chrome and visits every map and interior, all 21 street scenes, every inn, shop and café, the farm by night, a battle against every everyday foe and each dragon, all the minigames (chess, volleyball, poker, archery, daggers, fishing), the songwriter, the journal and the options. It fails on any script error, console error or blank screen, and keeps a screenshot of every stop plus a gallery page (`smoke-out/index.html`) as a downloadable artifact.
 Run it locally with `node tools/smoke.js` (needs Node and Chrome; `--only=battle` to run a subset).
+
+## v3.232 — Error log
+Errors the game used to swallow silently (154 places) are now written to an error log on the device, along with any uncaught error. Options › About › Error log lists each problem with where it happened, how many times, when, and on which version, with Copy, Email and Clear buttons. A small red dot on the footer version button means there are new entries. The smoke test now reports anything logged at each stop as a warning.

@@ -61,16 +61,18 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   for(const c of list){if(c.fresh||!inPage){await fresh();}inPage=!c.fresh;errs=[];let fail='';
     try{await ev(c.code);}catch(e){fail='threw: '+String(e.message||e).split('\n')[0];}
     await page.waitForTimeout(c.wait||900);
+    /* problems the game caught and logged quietly (Options › About › Error log): reported as warnings */
+    let warn=[];try{warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));await ev(`(window.__errs||[]).forEach(r=>r.new=0);1`);}catch(e){}
     let colours=0;try{colours=await ev(PROBE);}catch(e){}
     if(!fail&&!c.blankOk&&colours<6)fail=`blank screen (${colours} colours)`;
     if(errs.length)fail=(fail?fail+' | ':'')+[...new Set(errs)].slice(0,3).join(' | ');
     const file=c.name.replace(/[^a-z0-9+_-]+/gi,'_')+'.png';await page.screenshot({path:path.join(OUT,file)});
-    res.push({name:c.name,group:c.group,ok:!fail,fail,colours,file});process.stdout.write(fail?`✗ ${c.name}: ${fail}\n`:'.');
+    res.push({name:c.name,group:c.group,ok:!fail,fail,warn,colours,file});process.stdout.write(fail?`✗ ${c.name}: ${fail}\n`:warn.length?`\n! ${c.name}: ${warn.join(' | ')}\n`:'.');
     if(c.fresh||fail)inPage=false;}
   await browser.close();try{fs.unlinkSync(HOOKED);}catch(e){}
   const bad=res.filter(r=>!r.ok);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   /* a one-page gallery to look the whole run over */
-  fs.writeFileSync(path.join(OUT,'index.html'),`<!doctype html><meta charset=utf-8><title>Smoke test</title><style>body{background:#16121a;color:#efe5d3;font:14px monospace}div{display:inline-block;margin:6px;width:300px;vertical-align:top}img{width:300px;border:2px solid #4d3828}.bad img{border-color:#e05040}.bad{color:#ff8a70}</style><h2>${res.length-bad.length}/${res.length} passed</h2>`+res.map(r=>`<div class="${r.ok?'':'bad'}"><img src="${r.file}"><br>${r.name}${r.ok?'':'<br>'+r.fail.replace(/</g,'&lt;')}</div>`).join(''));
-  console.log(`\n\n${res.length-bad.length}/${res.length} passed`+(bad.length?`\nFAILED:\n`+bad.map(r=>` - ${r.name}: ${r.fail}`).join('\n'):''));
+  fs.writeFileSync(path.join(OUT,'index.html'),`<!doctype html><meta charset=utf-8><title>Smoke test</title><style>body{background:#16121a;color:#efe5d3;font:14px monospace}div{display:inline-block;margin:6px;width:300px;vertical-align:top}img{width:300px;border:2px solid #4d3828}.bad img{border-color:#e05040}.bad{color:#ff8a70}</style><h2>${res.length-bad.length}/${res.length} passed</h2>`+res.map(r=>`<div class="${r.ok?'':'bad'}"><img src="${r.file}"><br>${r.name}${r.ok?'':'<br>'+r.fail.replace(/</g,'&lt;')}${r.warn&&r.warn.length?'<br><small style=color:#f2b544>'+r.warn.join('<br>').replace(/</g,'&lt;')+'</small>':''}</div>`).join(''));
+  const ws=res.filter(r=>r.warn&&r.warn.length);console.log(`\n\n${res.length-bad.length}/${res.length} passed, ${ws.length} with logged warnings`+(bad.length?`\nFAILED:\n`+bad.map(r=>` - ${r.name}: ${r.fail}`).join('\n'):''));
   process.exit(bad.length?1:0);
 })().catch(e=>{console.error(e);try{fs.unlinkSync(HOOKED);}catch(x){}process.exit(2);});

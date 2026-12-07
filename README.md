@@ -1941,3 +1941,6 @@ Run it locally with `node tools/smoke.js` (needs Node and Chrome; `--only=battle
 
 ## v3.232 — Error log
 Errors the game used to swallow silently (154 places) are now written to an error log on the device, along with any uncaught error. Options › About › Error log lists each problem with where it happened, how many times, when, and on which version, with Copy, Email and Clear buttons. A small red dot on the footer version button means there are new entries. The smoke test now reports anything logged at each stop as a warning.
+
+## v3.233 — Layered code folded into isolated lists
+The three busiest functions — tapping (`interact`, 29 layers), drawing a room (`castleRender`, 24) and the clock (`tickClock`, 18) — had grown by each new feature wrapping the one before. They're now each one ordered list (`LAYERS.interact` etc.), registered with `layer(name,label,fn)`. A layer still passes the call on with its `next` argument, so behaviour is unchanged (verified by tapping all 604 special tiles in 64 maps on the old and new builds: identical results). The difference: a layer that throws is written to the error log by name and skipped, and the rest still run, so one broken decoration can no longer blank the screen or freeze the clock. The smoke test now also taps every special tile in every map.

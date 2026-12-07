@@ -69,10 +69,20 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
     const file=c.name.replace(/[^a-z0-9+_-]+/gi,'_')+'.png';await page.screenshot({path:path.join(OUT,file)});
     res.push({name:c.name,group:c.group,ok:!fail,fail,warn,colours,file});process.stdout.write(fail?`✗ ${c.name}: ${fail}\n`:warn.length?`\n! ${c.name}: ${warn.join(' | ')}\n`:'.');
     if(c.fresh||fail)inPage=false;}
+  /* tap every special tile in every map (doors, counters, signs, furniture): nothing may throw or log an error */
+  if(!ONLY||ONLY.test('taps')){await fresh();await ev(`S.flags.clock=19*60;S.paused=true;clearInterval(window.__keep);1`);
+    for(const m of T.maps.filter(m=>!m.startsWith('tg_'))){errs=[];await ev(`(window.__errs||[]).forEach(r=>r.new=0);1`);
+      const r=JSON.parse(await ev(`(()=>{const bad=[];let n=0;const reset=()=>{for(const e of document.querySelectorAll('.sheet,[role=dialog]'))if(!e.hidden&&e.id!=='optOv')e.hidden=true;dlgEl.hidden=true;S.dlg=null;S.cut=null;toMap('');enterInterior('${m}');S.paused=true;};
+        try{reset();}catch(e){return JSON.stringify({n:0,bad:['enter: '+e.message]});}const G=CASTLE,seen=new Set();
+        for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++){const ch=G[y][x];if(' .#,uʊ'.includes(ch)||(ch!=='d'&&seen.has(ch)))continue;seen.add(ch);n++;
+          try{S.cpos={x:x*CT+8,y:(y+1)*CT+8};interact(x,y);}catch(e){bad.push(x+','+y+' '+ch+': '+e.message);}try{reset();}catch(e){}}
+        return JSON.stringify({n,bad});})()`));
+      const warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));
+      const fail=[...r.bad,...new Set(errs)].slice(0,4).join(' | ');res.push({name:'taps:'+m,group:'taps',ok:!fail,fail,warn,colours:0,file:''});process.stdout.write(fail?`✗ taps:${m}: ${fail}\n`:warn.length?`\n! taps:${m}: ${warn.join(' | ')}\n`:'.');}}
   await browser.close();try{fs.unlinkSync(HOOKED);}catch(e){}
   const bad=res.filter(r=>!r.ok);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   /* a one-page gallery to look the whole run over */
-  fs.writeFileSync(path.join(OUT,'index.html'),`<!doctype html><meta charset=utf-8><title>Smoke test</title><style>body{background:#16121a;color:#efe5d3;font:14px monospace}div{display:inline-block;margin:6px;width:300px;vertical-align:top}img{width:300px;border:2px solid #4d3828}.bad img{border-color:#e05040}.bad{color:#ff8a70}</style><h2>${res.length-bad.length}/${res.length} passed</h2>`+res.map(r=>`<div class="${r.ok?'':'bad'}"><img src="${r.file}"><br>${r.name}${r.ok?'':'<br>'+r.fail.replace(/</g,'&lt;')}${r.warn&&r.warn.length?'<br><small style=color:#f2b544>'+r.warn.join('<br>').replace(/</g,'&lt;')+'</small>':''}</div>`).join(''));
+  fs.writeFileSync(path.join(OUT,'index.html'),`<!doctype html><meta charset=utf-8><title>Smoke test</title><style>body{background:#16121a;color:#efe5d3;font:14px monospace}div{display:inline-block;margin:6px;width:300px;vertical-align:top}img{width:300px;border:2px solid #4d3828}.bad img{border-color:#e05040}.bad{color:#ff8a70}</style><h2>${res.length-bad.length}/${res.length} passed</h2>`+res.map(r=>`<div class="${r.ok?'':'bad'}">${r.file?`<img src="${r.file}">`:''}<br>${r.name}${r.ok?'':'<br>'+r.fail.replace(/</g,'&lt;')}${r.warn&&r.warn.length?'<br><small style=color:#f2b544>'+r.warn.join('<br>').replace(/</g,'&lt;')+'</small>':''}</div>`).join(''));
   const ws=res.filter(r=>r.warn&&r.warn.length);console.log(`\n\n${res.length-bad.length}/${res.length} passed, ${ws.length} with logged warnings`+(bad.length?`\nFAILED:\n`+bad.map(r=>` - ${r.name}: ${r.fail}`).join('\n'):''));
   process.exit(bad.length?1:0);
 })().catch(e=>{console.error(e);try{fs.unlinkSync(HOOKED);}catch(x){}process.exit(2);});

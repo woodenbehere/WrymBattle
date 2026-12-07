@@ -2009,3 +2009,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - Hand-drawn 32x32 villager portraits in the same style as the heroes' and Bobby's (8 hair styles, hats, glasses, beards, freckles, earrings, five kinds of clothes, three moods). Every coffee-bar customer is now one of these.
 - Chess at every diner: a regular sits at a board by the window (Old Tomas, Mirela, Brother Anselm, Captain Wren, Greta, Durgan), each with their own lines and portrait. Walk into the board or the regular to play. Winning pays the house pot (60/150/300 G); records are kept per diner and don't touch Bobby's.
 - Townsfolk standing still now use the same detailed art as when they walk (they used to drop to the old low-res sprites).
+
+## v3.242.1 — Bobby at the coffee bar
+- Bobby no longer brings his portrait's lamplit backdrop with him when he orders his black coffee.

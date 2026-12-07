@@ -52,6 +52,7 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','fishing-fight',`nearSchool=()=>pondSchool();startFishing();setTimeout(()=>{const F=S.fishing,f=F&&F.fish&&F.fish[0];if(f){f.state='hooked';F.hooked=f;F.state='fight';}},800);1`,{fresh:1,wait:2200});
   add('game','sugar-mill',`const F=farm();F.built.sugarmill=true;F.crates.sugarcane=12;enterInterior('sugarmill');smStart();1`,{fresh:1,wait:1500});
   add('game','coffee-grove',`const G=grove();G.found=true;G.cherries=30;enterInterior('coffeegrove');gcStart();1`,{fresh:1,wait:1500});
+  add('game','roastery',`const F=farm();F.built.roastery=true;F.crates.greencoffee_w=10;enterInterior('roastery');roStart();setTimeout(()=>{const b=document.querySelectorAll('#choiceBtns button')[1];b&&b.click();},200);1`,{fresh:1,wait:1500});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});
   add('menu','options',`openOptions();1`,{fresh:1});

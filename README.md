@@ -1989,3 +1989,6 @@ Bobby's chess game has a **3D view** button: the board tilts into an isometric v
 ## v3.240 — Sit down, and furniture that does things
 - **Sitting:** tap a dining chair, a couch, the rocking chair or the princess armchair in the farmhouse, or a chair in any diner, and your hero sits down (front or back view, depending on which way the seat faces); take a step to get up. Tap the canopy daybed to curl up on it. Diner seats taken by customers are left alone.
 - **Furniture you can use:** read a book from the bookshelf (ten little books, from *The Wyrms of Old* to *Bobby's Recipe Book*), hug the teddy bear or the unicorn (hearts!), play the golden harp, whistle with the songbird, pour tea for the party at the tea table (a little HP and MP back, once every couple of hours), brush your hair at the vanity, rearrange the dollhouse, make a wish on the fairy lights, smell the roses, tap the fish tank and check the grandfather clock.
+
+## v3.240.1
+Sit by walking into a chair, couch or armchair (the same way you talk to people), instead of tapping it. Let go of the stick once, then take a step to get up.

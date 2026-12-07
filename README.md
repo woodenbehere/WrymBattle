@@ -1950,3 +1950,9 @@ Town streets layer properly: fountain spray, smoke, embers and other scenery ani
 
 ## v3.233.2
 At night, people standing near a street lamp or a lit window pick up a soft warm glow from it.
+
+## v3.234 — Sugarcane and the Sugar Mill
+- **Sugarcane** (summer, or any season in the greenhouse) is planted from setts (stem cuttings), takes 12 days, and regrows from the stubble after each cutting; after three cuttings the plot is cleared for replanting. Cut cane is freshest the day it's cut; older cane gives less juice.
+- **Sugar Mill** (10,000 G, east of the winery): a walk-in mill with a three-roller crusher, lime clarifier, a four-kettle train (grande, flambeau, syrup, teache) over a bagasse-fed furnace, coolers, a centrifugal, the mill bench, cane rack, sugar sacks and molasses barrels. Each piece explains what it does when you tap it.
+- **The first batch is made by hand**, a step-by-step minigame: cut and haul, crush (keep the crank steady), clarify (lime, heat, skim the scum), boil down (ladle between kettles and feed the fire with bagasse), the strike (test drops in cold water: thread, soft ball, hard ball, crack), and grain-and-spin in the centrifugal. With the **Char Filter** upgrade (6,000 G) there's a seventh step, refining through charcoal for white sugar. After the first batch the mill can run a batch a day on its own, a **mill hand** (150 G a day) can run it every morning, and you can do it by hand again anytime for a better batch. The clock stops while you work.
+- **Products:** Raw Cane Sugar, White Cane Sugar, Molasses. The brewery gets a copper **pot still** and brews **Rum** from molasses; diners can serve a Tot of Homestead Rum.

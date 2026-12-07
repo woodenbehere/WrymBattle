@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/* Full-game smoke test for Drakes of Dusk and Dawn.
+   Visits every map, interior, street scene, inn, shop and café, starts each minigame and a spread of battles,
+   then reports page errors, console errors and blank screens, with a screenshot of each stop.
+   Usage:  node tools/smoke.js [--only=pattern] [--out=dir]
+   Needs playwright (or playwright-core) and Chrome. CHROME=/path/to/chrome overrides the browser. Exit code 1 on any failure. */
+const fs=require('fs'),path=require('path');
+let pw;try{pw=require('playwright');}catch(e){pw=require('playwright-core');}
+const ROOT=path.resolve(__dirname,'..'),arg=k=>{const a=process.argv.find(x=>x.startsWith('--'+k+'='));return a&&a.split('=')[1];};
+const OUT=path.resolve(arg('out')||path.join(ROOT,'smoke-out')),ONLY=arg('only')?new RegExp(arg('only')):null;
+const CHROME=process.env.CHROME||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium'].find(p=>fs.existsSync(p));
+
+/* the game lives inside one closure; open a hook so the test can reach it */
+const src=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),cut=src.lastIndexOf('})();');
+const HOOKED=path.join(ROOT,'.smoke.html');fs.writeFileSync(HOOKED,src.slice(0,cut)+'window.__ev=c=>eval(c);\n'+src.slice(cut));
+fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(f.endsWith('.png'))fs.unlinkSync(path.join(OUT,f));
+
+/* a fresh, mid-game save: the dragon beaten, the farm met, daytime, nothing paused */
+const SETUP=`(()=>{try{closeSheet(titleOv);}catch(e){}titleOv.hidden=true;newGame(true);S.wyrmDone=true;S.flags.farmMet=true;S.flags.clock=10*60;S.gil=5000;toMap('');S.paused=false;
+  window.__keep=setInterval(()=>{S.paused=false;},50);return 1;})()`;
+/* how blank is the game canvas? count the distinct colours on a sample grid */
+const PROBE=`(()=>{const c=cv.getContext('2d'),d=c.getImageData(0,0,cv.width,cv.height).data,set=new Set();
+  for(let y=4;y<cv.height;y+=Math.max(1,cv.height/24|0))for(let x=4;x<cv.width;x+=Math.max(1,cv.width/24|0)){const i=(y*cv.width+x)*4;set.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);}return set.size;})()`;
+
+const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,...o});
+(async()=>{
+  const browser=await pw.chromium.launch({executablePath:CHROME,args:['--autoplay-policy=no-user-gesture-required']});
+  const page=await browser.newPage({viewport:{width:960,height:640}});
+  let errs=[];page.on('pageerror',e=>errs.push('pageerror: '+e.message));page.on('console',m=>{if(m.type()==='error'&&!/favicon|net::|Failed to load resource|service ?worker/i.test(m.text()))errs.push('console: '+m.text());});
+  const ev=c=>page.evaluate(c=>window.__ev(c),c);
+  const fresh=async()=>{await page.goto('file://'+HOOKED);await page.waitForFunction(()=>!!window.__ev,null,{timeout:15000});await page.waitForTimeout(500);await ev(SETUP);await page.waitForTimeout(300);};
+
+  /* ---- build the list of stops from the game's own tables ---- */
+  await fresh();
+  const T=JSON.parse(await ev(`JSON.stringify({maps:Object.keys(MAPS),st:Object.fromEntries(Object.entries(ST_SCENES).map(([k,v])=>[k,v.town])),stowns:Object.keys(STOWNS),towns:Object.keys(TOWNS),
+    foes:[...new Set(Object.values(ENC).flat(2))]})`));
+  add('world','overworld',`toMap('');1`);
+  /* towns are entered as maps now (the old enterTown screen is unused), so they're covered by the map stops below */
+  for(const m of T.maps){if(m.startsWith('tg_'))continue;add('map','map:'+m,`toMap('');enterInterior('${m}');1`,{blankOk:/^(dd|mt)\d/.test(m)});}
+  for(const [sc,town] of Object.entries(T.st)){const town2=town||T.stowns.find(t=>sc.startsWith(t[0]+'_'))||'village';add('street','street:'+sc,`toMap('');enterInterior('${town2}');ST.on=true;ST.scene='${sc}';ST.x=128;ST.shown=null;1`);}
+  for(const t of T.stowns)add('inn','inn:'+t,`toMap('');enterInterior('${t}');const M=MAPS['inn_${t}']||makeInn('${t}',MAPS['${t}'].entry);enterInterior(M.id);1`);
+  /* battles: each everyday foe in a group, then the dragons */
+  for(let i=0;i<T.foes.length;i+=3)add('battle','battle:'+T.foes.slice(i,i+3).join('+'),`startBattle(${JSON.stringify(T.foes.slice(i,i+3))});1`,{fresh:1,wait:1500});
+  for(const w of['wyrm','earthwyrm','frostwyrm','skywyrm'])add('battle','battle:'+w,`startBattle('${w}');1`,{fresh:1,wait:1500});
+  /* minigames and menus */
+  add('game','chess',`enterInterior('farmhouse');S.flags.clock=19*60;chStart(1);1`,{fresh:1});
+  add('game','volleyball',`vbStart();1`,{fresh:1});
+  add('game','poker',`pkStart();1`,{fresh:1});
+  add('game','archery',`arStart();1`,{fresh:1});
+  add('game','daggers',`enterInterior('village');dgStart(0,'village');1`,{fresh:1});
+  add('game','fishing',`nearSchool=()=>pondSchool();startFishing();1`,{fresh:1,wait:1500});
+  add('game','fishing-fight',`nearSchool=()=>pondSchool();startFishing();setTimeout(()=>{const F=S.fishing,f=F&&F.fish&&F.fish[0];if(f){f.state='hooked';F.hooked=f;F.state='fight';}},800);1`,{fresh:1,wait:2200});
+  add('game','songwriter',`pcOpen();1`,{fresh:1});
+  add('menu','journal',`openJournal();1`,{fresh:1});
+  add('menu','options',`openOptions();1`,{fresh:1});
+  add('menu','shop',`enterInterior('village');openShop('weapon');1`,{fresh:1});
+  add('time','night-farm',`S.flags.clock=23*60;enterInterior('farm');1`,{fresh:1,blankOk:1});
+  add('time','evening-livingroom',`S.flags.clock=19*60;enterInterior('farmhouse');1`,{fresh:1});
+
+  const list=ONLY?checks.filter(c=>ONLY.test(c.name)):checks,res=[];let inPage=true;
+  for(const c of list){if(c.fresh||!inPage){await fresh();}inPage=!c.fresh;errs=[];let fail='';
+    try{await ev(c.code);}catch(e){fail='threw: '+String(e.message||e).split('\n')[0];}
+    await page.waitForTimeout(c.wait||900);
+    let colours=0;try{colours=await ev(PROBE);}catch(e){}
+    if(!fail&&!c.blankOk&&colours<6)fail=`blank screen (${colours} colours)`;
+    if(errs.length)fail=(fail?fail+' | ':'')+[...new Set(errs)].slice(0,3).join(' | ');
+    const file=c.name.replace(/[^a-z0-9+_-]+/gi,'_')+'.png';await page.screenshot({path:path.join(OUT,file)});
+    res.push({name:c.name,group:c.group,ok:!fail,fail,colours,file});process.stdout.write(fail?`✗ ${c.name}: ${fail}\n`:'.');
+    if(c.fresh||fail)inPage=false;}
+  await browser.close();try{fs.unlinkSync(HOOKED);}catch(e){}
+  const bad=res.filter(r=>!r.ok);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
+  /* a one-page gallery to look the whole run over */
+  fs.writeFileSync(path.join(OUT,'index.html'),`<!doctype html><meta charset=utf-8><title>Smoke test</title><style>body{background:#16121a;color:#efe5d3;font:14px monospace}div{display:inline-block;margin:6px;width:300px;vertical-align:top}img{width:300px;border:2px solid #4d3828}.bad img{border-color:#e05040}.bad{color:#ff8a70}</style><h2>${res.length-bad.length}/${res.length} passed</h2>`+res.map(r=>`<div class="${r.ok?'':'bad'}"><img src="${r.file}"><br>${r.name}${r.ok?'':'<br>'+r.fail.replace(/</g,'&lt;')}</div>`).join(''));
+  console.log(`\n\n${res.length-bad.length}/${res.length} passed`+(bad.length?`\nFAILED:\n`+bad.map(r=>` - ${r.name}: ${r.fail}`).join('\n'):''));
+  process.exit(bad.length?1:0);
+})().catch(e=>{console.error(e);try{fs.unlinkSync(HOOKED);}catch(x){}process.exit(2);});

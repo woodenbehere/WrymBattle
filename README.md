@@ -1934,3 +1934,7 @@ Options › Gameplay has a **Fishing difficulty** switch: Easy, Medium or Hard.
 
 ## v3.231.1
 The living-room chessboard is turned around: Black sits on Bobby's side, White faces your chair.
+
+## Smoke test (tools/smoke.js)
+A full-game check that runs on GitHub after every push (Actions › Smoke test). It loads the game in headless Chrome and visits every map and interior, all 21 street scenes, every inn, shop and café, the farm by night, a battle against every everyday foe and each dragon, all the minigames (chess, volleyball, poker, archery, daggers, fishing), the songwriter, the journal and the options. It fails on any script error, console error or blank screen, and keeps a screenshot of every stop plus a gallery page (`smoke-out/index.html`) as a downloadable artifact.
+Run it locally with `node tools/smoke.js` (needs Node and Chrome; `--only=battle` to run a subset).

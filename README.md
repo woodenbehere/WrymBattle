@@ -2000,3 +2000,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.240.3 — seated pose, take two
 - Seated heroes keep their full torso (the body only drops to shin height) with a foreshortened lap, knees and boots in front of the seat.
 - Chairs facing away from you now hide the hero's lower back behind the chair back; the hero sits up so the shoulders and head clear it.
+
+## v3.241 — minigames in pixel art
+- The sugar mill, coffee grove, roastery and coffee-bar scenes are drawn at the game's native 256x144 and scaled up crisp, so they match the rest of the game instead of looking smooth and vector-drawn.
+- Their text uses the game's pixel fonts (VT323 / Silkscreen) instead of Georgia and monospace; lesson, score and message boxes get square pixel frames.

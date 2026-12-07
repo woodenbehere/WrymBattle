@@ -1996,3 +1996,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.240.2 — natural sitting pose
 - Seated heroes sit on the chair instead of floating above it: lower seat, no push toward the table, shorter torso offset.
 - Legs drawn as thighs, shins and boots reaching the floor in the hero's own colors (front-facing seats).
+
+## v3.240.3 — seated pose, take two
+- Seated heroes keep their full torso (the body only drops to shin height) with a foreshortened lap, knees and boots in front of the seat.
+- Chairs facing away from you now hide the hero's lower back behind the chair back; the hero sits up so the shoulders and head clear it.

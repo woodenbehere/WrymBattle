@@ -1992,3 +1992,7 @@ Bobby's chess game has a **3D view** button: the board tilts into an isometric v
 
 ## v3.240.1
 Sit by walking into a chair, couch or armchair (the same way you talk to people), instead of tapping it. Let go of the stick once, then take a step to get up.
+
+## v3.240.2 — natural sitting pose
+- Seated heroes sit on the chair instead of floating above it: lower seat, no push toward the table, shorter torso offset.
+- Legs drawn as thighs, shins and boots reaching the floor in the hero's own colors (front-facing seats).

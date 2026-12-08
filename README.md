@@ -36,7 +36,7 @@ Five heroes take on a dragon in two phases:
 - **Day and night**: a day passes in about six minutes, with dusk, a deep blue night and dawn on the world map and in towns. The time shows in the menu. Inns, tents and beds wake the party at 6:00.
 - **Sky and weather**: the top-left icon shows the sun by day and the moon by night, with a 15-day cycle of moon phases; a weather icon sits beside it (tap for the time, weather, moon phase and day). Weather drifts between clear, cloudy, rain and storms: cloud shadows sweep across the ground, rain falls, storms flash with lightning, and battles out in the field show the rain and the dark.
 - **Monsters by time and weather**: rain brings Rain Toads and slimes; storms bring Thunderbirds; cloudy days bring out bats. Encounters are a little more frequent at night and in storms.
-- **Night monsters**: after dark every area's monsters give way to night forms, about twice as tough (double HP and damage, two and a half times the EXP and gil): Night Goblins, Moonfang Wolves, Vampire Bats, Gloom Imps, Night Ogres, Ghost Wisps and so on, up to the far isles' Night Basilisks and Elder Nightmares. Thornhares sleep. New classes roam only at night: **Night Wraiths**, **Night Gargoyles**, **Moon Moths** and the **big cats**: Shadow Panther (forest), Night Tiger (grass and forest), Dusk Lion (grass, sand and desert), Moon Lynx (hills and shore), Sabertooth (hills) and Cinder Jaguar (the ash fields). On the far isles they're Tide cats (Coralhaven's isle) and Storm cats (the Storm Isles). Night monsters have **MP** (a blue bar under their HP) and cast basic spells: Flame, Frost, Thunder, Torrent, Drain, Poison, Confuse and Cure on a hurt ally. When their MP runs out, they only fight; Mana Siphon drains it. Blood Moon nights on the main isle still belong to the dead.
+- **Night monsters**: after dark every area's monsters give way to night forms, about twice as tough (double HP and damage, two and a half times the EXP and gold): Night Goblins, Moonfang Wolves, Vampire Bats, Gloom Imps, Night Ogres, Ghost Wisps and so on, up to the far isles' Night Basilisks and Elder Nightmares. Thornhares sleep. New classes roam only at night: **Night Wraiths**, **Night Gargoyles**, **Moon Moths** and the **big cats**: Shadow Panther (forest), Night Tiger (grass and forest), Dusk Lion (grass, sand and desert), Moon Lynx (hills and shore), Sabertooth (hills) and Cinder Jaguar (the ash fields). On the far isles they're Tide cats (Coralhaven's isle) and Storm cats (the Storm Isles). Night monsters have **MP** (a blue bar under their HP) and cast basic spells: Flame, Frost, Thunder, Torrent, Drain, Poison, Confuse and Cure on a hurt ally. When their MP runs out, they only fight; Mana Siphon drains it. Blood Moon nights on the main isle still belong to the dead.
 - **Blood Moon**: every other full moon (day 9, then every 30 days, about every 3 hours of play) rises red. Zombies, Ghouls and Zombie Knights (weak to fire and holy) swarm the open land at two and a half times the usual rate. Valemont’s portcullis drops and Thornwick bars its gates until dawn (you can still leave), with the dead shambling outside. The magi of Castle Arcanum stand on the peaks around their valley casting Radiance, and their golden barrier, visible on the world map, keeps the valley free of the dead. The sky icon counts down the last week.
 - **The Blood Moon Hunt**: in the week before a Blood Moon, King Aldous, King Durgan or King Corvin offers the hunt. Report to any king after dawn: 5 dead earns 3,000 G and 2 Elixirs, 15 earns 8,000 G and 2 Grand Elixirs, 30 earns 20,000 G and the Sunlit Charm, 50 earns 40,000 G and Dawnbringer (a 100-attack sword for the fighter). Repeat hunts pay extra gold in place of gear you already have.
 - **Vesh's night work**: sleep at an inn after dark and Vesh can slip out alone. He can't leave town, and must be back by dawn. Houses are locked (a lockpicking minigame: tap when the pick is in the gold) and their owners asleep: walking near them wakes them, so learn to **Sneak**. Guards with lanterns patrol the streets; get too close and Vesh drops his loot and runs. Stolen goods sell to the fence. Whenever Vesh steps out onto the street (from the inn, a house or the guild), any guard close by moves off to the far end of their beat, and the guards can't spot him for a couple of seconds while he gets his bearings.
@@ -112,6 +112,15 @@ Five heroes take on a dragon in two phases:
 ## Install
 
 Open the play link on a phone or in Chrome/Edge, then use **Add to Home Screen** (iOS Safari: Share → Add to Home Screen). After the first load, it works offline. To force the newest version, tap the version number in the footer twice.
+
+## Google Play build
+
+The Play Store version is this same site wrapped as an Android app (a Trusted Web Activity), so game updates still ship by pushing here; a new Play release is only needed to change the app shell itself.
+
+- **Privacy policy**: `privacy.html`, linked from Options › About › Privacy. Use its address (https://woodenbehere.github.io/WrymBattle/privacy.html) in the Play Console.
+- **Launch URL**: build the app with its start URL set to `/WrymBattle/?src=play`. That tells the game it is the Play version, which hides the Venmo links (Google Play doesn't allow links to outside payment apps). Saves and everything else are the same.
+- **Building**: Bubblewrap (`npm i -g @bubblewrap/cli`, then `bubblewrap init --manifest https://woodenbehere.github.io/WrymBattle/manifest.webmanifest` and `bubblewrap build`) or PWABuilder. Keep the signing keystore and its passwords somewhere safe.
+- **Digital Asset Links**: Android only opens the game without a browser bar if `/.well-known/assetlinks.json` is served at the root of the domain, with the app signing key's SHA-256 from Play Console › Setup › App integrity. A project site like this one has no root of its own, so that file needs a `woodenbehere.github.io` user-site repo (with a `.nojekyll` file so GitHub Pages serves the dot-folder) or a custom domain.
 
 ## Files
 
@@ -194,7 +203,7 @@ Options › About › **Change log** lists every version, newest first, with the
 To make the game its own, every spell, summon, item, class and the currency now has an original name (save files keep working; only the names shown changed). Mend / Greater Mend / Grand Mend; Blaze and Firestorm; Hailstorm and Glacier; Thunderbolt and Stormcall; Radiance, Sunburst, Skyfall, Oblivion, Blight, Rebirth, Renew, Bulwark, Spellguard, Mana Siphon; the summons Pyralis, Gaian, Drakonis, Valgard, Emberwing, Bastion and Thalassa; Greater and Grand Potions, Mana Tonics, Grand Elixirs, Life Feathers, Stonebalm, the Warding Sash, Thrift Rings and Silversteel gear; the Cleric and High Cleric, the Sorcerer and Archmage; the Fury gauge; and gold. `tools/rename.py` holds the full list.
 
 ## Save backup
-Saves live in the phone's browser storage, so uninstalling the app or clearing its data erases them. **Options › Gameplay › Save backup** writes every save slot and setting to a small file (`ember-wyrm-backup-YYYY-MM-DD.json`): **Share…** sends it straight to Google Drive, Gmail or Messages (where the phone supports it), **Download** puts it in Downloads. **Restore from backup** loads a file and replaces the saves on the device after you confirm. On a fresh install the title screen shows **Restore a saved-game backup** under Start and Continue. If you haven't backed up in two weeks, the game reminds you once every few days when you continue.
+Saves live in the phone's browser storage, so uninstalling the app or clearing its data erases them. **Options › Gameplay › Save backup** writes every save slot and setting to a small file (`drakes-of-dusk-and-dawn-backup-YYYY-MM-DD.json`; older `ember-wyrm-backup` files still restore): **Share…** sends it straight to Google Drive, Gmail or Messages (where the phone supports it), **Download** puts it in Downloads. **Restore from backup** loads a file and replaces the saves on the device after you confirm. On a fresh install the title screen shows **Restore a saved-game backup** under Start and Continue. If you haven't backed up in two weeks, the game reminds you once every few days when you continue.
 
 
 ## The name (v3.50)
@@ -924,7 +933,7 @@ A freshwater pond now sits just east of the homestead.
 - The scene runs a little longer (about 7 seconds) to fit this in.
 
 ## v3.150 — 16-bit music and sound effects
-- An all-new soundtrack, synthesized live with Web Audio in a Super Nintendo style: flute, brass, harp, pulse, accordion, strings, music-box, bass and drums, run through an SNES-like echo. No audio files to download, and it works offline.
+- An all-new soundtrack, synthesized live with Web Audio in a 16-bit console style: flute, brass, harp, pulse, accordion, strings, music-box, bass and drums, run through a 16-bit-console-like echo. No audio files to download, and it works offline.
 - Original songs: **Title**, **Overworld** (day) and **Moonlit Fields** (night), **Market Square** (towns), **Hob's Acres** (homestead), **Under the Stone** (dungeons), **Steel and Scale** (battle), **The Drake Awakens** (bosses), **Embers** (camp lullaby), plus a **Victory** fanfare and a **Defeat** theme. Songs cross-fade as you move between places.
 - Sound effects: menu ticks and back blips, coins when buying or selling, battle start, hits, criticals, misses, spells (fire, ice, holy and the rest), heals, summons, impacts, level up, chests, doors, and the fishing splash, bite and catch.
 - **Options › Sound**: mute, a Music volume (Off–100%) and a Sound effects volume (Off–100%), saved on this device. Phones keep audio silent until your first tap.
@@ -1101,8 +1110,8 @@ A freshwater pond now sits just east of the homestead.
 - Talking to Bobby no longer opens the homestead menu; that's in the main menu under Homestead.
 - After dark, sitting on the porch is just a quiet rock under the stars.
 
-## v3.171 — The Aurora's deck, SNES airship style
-- The top deck is redrawn as a long, stepped hull in the style of the SNES-era Final Fantasy airships: slate-blue deck planks, a brass balustrade all the way round, and the wooden hull side with portholes and a keel showing below the deck.
+## v3.171 — The Aurora's deck, 16-bit airship style
+- The top deck is redrawn as a long, stepped hull in the style of classic 16-bit RPG airships: slate-blue deck planks, a brass balustrade all the way round, and the wooden hull side with portholes and a keel showing below the deck.
 - An engine house with a smoking funnel at the stern (and Engineer Tollen tending it), four deck vents, the hatch below amidships, crates and barrels, and the helm at the bow with Helmsman Borin and Lookout Pell.
 - Two propellers turn under the keel, and the camera sits a little low on deck so you can see the hull beneath the rail.
 
@@ -1193,7 +1202,7 @@ A freshwater pond now sits just east of the homestead.
 - Random encounters on the NE and SW islands (day and night) and at sea now give one-eighth the EXP and gold. Tower and boss battles are unchanged.
 
 ## v3.180 — Hand-drawn summons
-- All twelve summons are redrawn by hand at 330×312 (3× detail; same size in battle): Undine rising from a curling wave, Sylph with veined wings and a leaf crown, a mossy rune-lit Golem, Glacia with an icicle crown and shard-hemmed gown, Raijin on his storm cloud inside a ring of drums, Pyralis with a flaming mane and lava cracks, Gaian of layered rock with crystals and saplings, Odin with a winged helm on eight-legged Sleipnir, a full-spread Phoenix, Drakonis with bone-ribbed wings and a glowing heart, Alexander as a gold-trimmed fortress under a halo, and Leviathan coiling out of the sea.
+- All twelve summons are redrawn by hand at 330×312 (3× detail; same size in battle): Undine rising from a curling wave, Sylph with veined wings and a leaf crown, a mossy rune-lit Golem, Glacia with an icicle crown and shard-hemmed gown, Raijin on his storm cloud inside a ring of drums, Pyralis with a flaming mane and lava cracks, Gaian of layered rock with crystals and saplings, Valgard with a winged helm on an eight-legged steed, a full-spread Emberwing, Drakonis with bone-ribbed wings and a glowing heart, Bastion as a gold-trimmed fortress under a halo, and Thalassa coiling out of the sea.
 - Each is snapped to its own palette with a dark outline, so it stays crisp pixel art.
 
 ## v3.180.1
@@ -2012,3 +2021,8 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.242.1 — Bobby at the coffee bar
 - Bobby no longer brings his portrait's lamplit backdrop with him when he orders his black coffee.
+
+## v3.243 — ready for Google Play
+- New privacy policy page (Options › About › Privacy): saves stay on the device and the game collects nothing.
+- The Venmo links are hidden when the game runs as the Google Play app; the web version keeps them.
+- The last old names are gone from the change log and code notes, and save backups are now named `drakes-of-dusk-and-dawn-backup-YYYY-MM-DD.json` (older backups still restore).

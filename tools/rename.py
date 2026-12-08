@@ -22,6 +22,8 @@ RULES = [
  # abilities, systems, money
  (r"\bMug\b", "Plunder"), (r"\bChakra\b", "Inner Focus"), (r"\bLimit breaks?\b", "Fury"), (r"\blimit breaks?\b", "fury"), (r"\bLimit\b", "Fury"),
  (r"\bATB\b", "turn"), (r"\bActive Time Battle\b", "charge-time battle"),
+ (r"\bthe classic FF menu\b", "a classic 16-bit RPG menu"),
+ (r"\bFF\d* \(SNES\)-style top-down", "Classic 16-bit top-down"), (r"\bSNES\b", "16-bit"), (r"steps/gil\b", "steps/gold"),
  (r"\bGil\b", "Gold"), (r"(?<=[\w,!.] )gil(?=[ ,.!'’\]<])", "gold"),
  # classes
  (r"\bWhite Mage\b", "Cleric"), (r"\bWhite Wizards\b", "High Clerics"), (r"\bWhite Wizard\b", "High Cleric"), (r"\bBlack Mage\b", "Sorcerer"),

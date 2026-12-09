@@ -2012,3 +2012,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.242.1 — Bobby at the coffee bar
 - Bobby no longer brings his portrait's lamplit backdrop with him when he orders his black coffee.
+
+## v3.243 — the chapel gardens
+- St. Joseph's lily garden and Our Lady's rose garden on the Coralhaven chapel street are now real gardens: low whitewashed coral walls, banks of tall Madonna lilies (some climbing the niche sides), rose bushes in her colours, a climbing rose arch around Mary's niche, and petals on the cobbles.

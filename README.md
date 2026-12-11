@@ -2018,3 +2018,9 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.243.1 — statues evenly spaced
 - St. Joseph and Our Lady now stand the same distance from the chapel door, each niche with an equal gap to the buildings beside it (Joseph centred between the diner and the chapel). The palm moved to the far right, the flower pots flank the chapel door, and kneeling villagers and taps follow the statues.
+
+## v3.244 — Jump and Use buttons
+- Two buttons in the bottom-right corner whenever you're on foot: green JUMP (low) and red USE (raised). Keyboard: J or Shift jumps; Space, E or Enter uses.
+- Walking into people and things no longer talks, sits or opens menus; only doors and gates still open when you walk into them. USE talks to, opens, sits on or plays whatever you face (or whatever is right beside you).
+- Sitting at a chessboard (the farmhouse, or any diner) and pressing USE offers a game. USE anywhere else while seated, or JUMP, stands you up.
+- The street exit arrows sit a little higher so the buttons don't cover them; the old 'Bump to talk' switch is gone.

@@ -2047,3 +2047,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
   - **Summer**: lush and green.
 - **The archery range** follows the same calendar: autumn trees and fallen leaves drifting by; bare oaks and snowy pines, snow patches that join into a blanket with a trodden track down the lane, snow on the fence rails, post tops, hay bales and the top of the target, and falling snow (heavier on snowy days); melting snow, blossom trees and spring flowers with drifting petals.
 - The old flat season tint is lighter now that the land itself shows the season.
+
+## v3.247.1 — Ember Peak stays warm
+- No snow ever settles on Ember Peak or its ash fields, on the world map or the minimap. Around it the snow thins out with the heat, so the land greens up as you get close to the volcano, even in deep winter.

@@ -2024,3 +2024,8 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - Walking into people and things no longer talks, sits or opens menus; only doors and gates still open when you walk into them. USE talks to, opens, sits on or plays whatever you face (or whatever is right beside you).
 - Sitting at a chessboard (the farmhouse, or any diner) and pressing USE offers a game. USE anywhere else while seated, or JUMP, stands you up.
 - The street exit arrows sit a little higher so the buttons don't cover them; the old 'Bump to talk' switch is gone.
+
+## v3.245 — coffee games in the hand-drawn summon style
+- The sugar mill, coffee grove, roastery and coffee-bar scenes now get the same finish as the hand-drawn summons: drawn at 3× detail, every pixel snapped to the scene's own palette (no soft edges, banded gradients) and a two-pixel inked outline wherever shapes meet. Text stays sharp; portraits go on after the pass so they aren't re-inked.
+- The coffee bar's equipment is redrawn by hand: a red-enamel espresso machine (cup warmer, maker's plate, pressure and boiler gauges, group head, portafilter, steam wand, drip tray), a conical burr grinder with a bean-filled hopper and setting dial, a ceramic pour-over on a glass carafe with a gooseneck kettle, a wooden tamper, a steel milk jug, tulip cups on saucers, a sugar bowl, cream jug, chocolate pump, whipped-cream siphon and a proper latte cup from above. A chalkboard menu and wainscoting on the café wall.
+- The roaster is redrawn as a cast-iron drum roaster in green enamel with brass bands and rivets, a porthole onto the tumbling beans, a brass thermometer, a hand crank, the hopper with its slide gate and a smoking stack.

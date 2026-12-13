@@ -2038,3 +2038,12 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - New scenery: drifting clouds, two layers of hills, a treeline of oaks and pines, fences down both sides of the range, mowed grass bands with tufts and wildflowers, a worn sandy lane with chalk distance lines, and hay bales.
 - The target is a round straw boss bound with rope on a wooden A-frame easel, with a pinned paper face. Arrows stay stuck in it with their shafts and fletching showing. The wind pennant is a striped streamer on a tall pole that streams out with the wind and droops when it's calm.
 - Dusk and night shading now follows the round target instead of leaving a square.
+
+## v3.247 — the land changes with the seasons
+- **World map, minimap, the homestead and the outdoor towns** are repainted every day for the season:
+  - **Fall**: leaves turn gold, orange and red over the first three weeks, grass goes golden, and late in the season trees start to thin. First frosts dust the ground in the last days.
+  - **Winter**: trees go bare (evergreens stay dark), and snow builds up day by day, from scattered patches on day 1 to a full blanket by about day 22 and deep drifts by the end. Ridges, outlines and evergreens show through, mountains get blue-shaded snowy peaks, and the shallows freeze over from the edges. Farm fields stay clear so crops are visible, and paths stay trodden.
+  - **Spring**: the snow melts away in patches over the first two weeks, the ice breaks up, grass greens, and trees blossom pink and white through the middle of the season.
+  - **Summer**: lush and green.
+- **The archery range** follows the same calendar: autumn trees and fallen leaves drifting by; bare oaks and snowy pines, snow patches that join into a blanket with a trodden track down the lane, snow on the fence rails, post tops, hay bales and the top of the target, and falling snow (heavier on snowy days); melting snow, blossom trees and spring flowers with drifting petals.
+- The old flat season tint is lighter now that the land itself shows the season.

@@ -2032,3 +2032,9 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.245.1 — the tamper meets the coffee
 - When you press, the tamper drops right onto the grounds and sits down inside the basket (its rim and handle go back over the tamper base), then sinks a little as the coffee packs down. Let go and it lifts away.
+
+## v3.246 — the archery range, hand-drawn
+- The range is drawn at 3× detail with the same summon-style finish as the coffee games (palette-snapped, inked edges).
+- New scenery: drifting clouds, two layers of hills, a treeline of oaks and pines, fences down both sides of the range, mowed grass bands with tufts and wildflowers, a worn sandy lane with chalk distance lines, and hay bales.
+- The target is a round straw boss bound with rope on a wooden A-frame easel, with a pinned paper face. Arrows stay stuck in it with their shafts and fletching showing. The wind pennant is a striped streamer on a tall pole that streams out with the wind and droops when it's calm.
+- Dusk and night shading now follows the round target instead of leaving a square.

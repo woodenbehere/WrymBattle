@@ -2050,3 +2050,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.247.1 — Ember Peak stays warm
 - No snow ever settles on Ember Peak or its ash fields, on the world map or the minimap. Around it the snow thins out with the heat, so the land greens up as you get close to the volcano, even in deep winter.
+
+## v3.247.2 — archery no longer slows down
+- Fixed the archery range crawling after a couple of shots, worst around dusk. Each arrow moves the clock on, and the changing light kept adding new shades to the hand-drawn finishing pass's palette (and every see-through shade multiplied them), until it held hundreds of thousands of colours and each frame took seconds. Now the range's light changes in small steps, see-through shades are rounded off, new colours are folded into the lookup without rebuilding it, and the palette starts fresh if it ever grows too big. A worst-case dusk test went from 1–2 seconds a frame to about 4 ms. The same fix protects the coffee and sugar minigames.

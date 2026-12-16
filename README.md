@@ -2053,3 +2053,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.247.2 — archery no longer slows down
 - Fixed the archery range crawling after a couple of shots, worst around dusk. Each arrow moves the clock on, and the changing light kept adding new shades to the hand-drawn finishing pass's palette (and every see-through shade multiplied them), until it held hundreds of thousands of colours and each frame took seconds. Now the range's light changes in small steps, see-through shades are rounded off, new colours are folded into the lookup without rebuilding it, and the palette starts fresh if it ever grows too big. A worst-case dusk test went from 1–2 seconds a frame to about 4 ms. The same fix protects the coffee and sugar minigames.
+
+## v3.247.3 — no more sunset glitches at the range
+- Fixed frames at the archery range (and potentially the coffee minigames) breaking into black or see-through bars as the light changed at sunset. When the hand-drawn finish's colour list outgrew its space, a block of new colours was left blank. An 80-frame dusk-to-night test now shows no broken frames in any season (it showed up to a third of the sky broken before).
+- Sky gradients now have twice as many colour steps, so the sunset bands are smoother.

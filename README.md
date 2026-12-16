@@ -2066,3 +2066,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.247.5 — never wedged in the furniture
 - If your hero ever ends up standing somewhere you can't walk, like inside the chess chair after loading a save made while seated, they're moved to the nearest open floor within a quarter of a second.
 - A save made while you're sitting now stores the spot you'll stand up to, not the chair itself.
+
+## v3.247.6 — a trail up Frostfang Peak
+- The way into Frostfang Peak on the world map is no longer a black doorway. It's a dusty switchback trail with stone steps, climbing between two grey crags to a notch in the rock, with a wooden signpost and a little cairn of stones at the bottom.
+- In winter the trail stays trodden and visible while the mountains around it fill with snow.

@@ -2057,3 +2057,8 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.247.3 — no more sunset glitches at the range
 - Fixed frames at the archery range (and potentially the coffee minigames) breaking into black or see-through bars as the light changed at sunset. When the hand-drawn finish's colour list outgrew its space, a block of new colours was left blank. An 80-frame dusk-to-night test now shows no broken frames in any season (it showed up to a third of the sky broken before).
 - Sky gradients now have twice as many colour steps, so the sunset bands are smoother.
+
+## v3.247.4 — no more getting stuck in the chess chair
+- When a chess game closes (Bobby's board or any diner's), your hero stands up from the chair.
+- While you're seated, the green button reads STAND (arrow flipped) and always gets you up.
+- Any push of the joystick or the arrow keys stands you up straight away. The old 'let go first' rule was only there for walking into seats, which no longer sits you down.

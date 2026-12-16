@@ -2062,3 +2062,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - When a chess game closes (Bobby's board or any diner's), your hero stands up from the chair.
 - While you're seated, the green button reads STAND (arrow flipped) and always gets you up.
 - Any push of the joystick or the arrow keys stands you up straight away. The old 'let go first' rule was only there for walking into seats, which no longer sits you down.
+
+## v3.247.5 — never wedged in the furniture
+- If your hero ever ends up standing somewhere you can't walk, like inside the chess chair after loading a save made while seated, they're moved to the nearest open floor within a quarter of a second.
+- A save made while you're sitting now stores the spot you'll stand up to, not the chair itself.

@@ -2095,3 +2095,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - Ride up to the Aurora and your horse walks aboard into the stall. When she lands, your horse comes down the ramp with you, already saddled.
 - Talk to your horse aboard to brush them (bond still grows), rename them, or send them home to the homestead. If your horse is at home, use the empty stall's trough to have Tobb fetch them.
 - While the horse is aboard, the homestead stable stands empty.
+
+## v3.250.1 — solid stall rails
+- The stall rails in the airship stable and the homestead stable are solid now; you can no longer walk through them.

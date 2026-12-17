@@ -2074,3 +2074,9 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.247.7 — the Mill Lane stream is water
 - In Valemont's Mill Lane you can no longer walk or stand in the stream. You stop at the bank and cross on the little bridge, and if you were already in the water you step out onto the nearest bank. Villagers keep to the banks too.
 - The stream's ripples run under the bridge instead of being drawn over its planks.
+
+## v3.248 — tidy streets, and villagers go home at dusk
+- Went through all 21 town streets. Every prop on the ground (fountains, the vegetable patch, the cauldron, stalls, crates, barrels, sacks, benches, the well, carts, statues, braziers, flower beds, the airship gangway) now has a footprint. Nobody, hero or villager, can stand inside a prop or just behind it, where they used to be drawn on top of it. Villagers' favourite spots that sat inside props were moved in front of them.
+- Villagers keep a little room between each other instead of piling into one blob (Highmere Terrace and the Chasm Dock were the worst). In tight spots they step forward or back instead of sideways.
+- At dusk the villagers head home: walkers start drifting to their nearest door from about 6:30 PM, people who stand in one place follow from about 7:15 PM, and by about 8:30 PM the streets are empty. They come back out between 6 and 7:30 AM and return to their usual places. If you arrive in a street at night it's already empty.
+- The red USE button now talks to the villager next to you in the street (it was still looking for the old pixel characters).

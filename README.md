@@ -2080,3 +2080,8 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - Villagers keep a little room between each other instead of piling into one blob (Highmere Terrace and the Chasm Dock were the worst). In tight spots they step forward or back instead of sideways.
 - At dusk the villagers head home: walkers start drifting to their nearest door from about 6:30 PM, people who stand in one place follow from about 7:15 PM, and by about 8:30 PM the streets are empty. They come back out between 6 and 7:30 AM and return to their usual places. If you arrive in a street at night it's already empty.
 - The red USE button now talks to the villager next to you in the street (it was still looking for the old pixel characters).
+
+## v3.248.1 — villagers walk around things
+- Street folk now plan a route around benches, barrels, fences and stalls instead of pushing into them and walking in place.
+- In Mill Lane they cross the stream by the bridge and stay on the banks.
+- Anyone who ever ends up inside a prop is moved to open ground, and someone who can't reach a spot picks a new one.

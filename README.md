@@ -2070,3 +2070,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.247.6 — a trail up Frostfang Peak
 - The way into Frostfang Peak on the world map is no longer a black doorway. It's a dusty switchback trail with stone steps, climbing between two grey crags to a notch in the rock, with a wooden signpost and a little cairn of stones at the bottom.
 - In winter the trail stays trodden and visible while the mountains around it fill with snow.
+
+## v3.247.7 — the Mill Lane stream is water
+- In Valemont's Mill Lane you can no longer walk or stand in the stream. You stop at the bank and cross on the little bridge, and if you were already in the water you step out onto the nearest bank. Villagers keep to the banks too.
+- The stream's ripples run under the bridge instead of being drawn over its planks.

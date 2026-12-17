@@ -2085,3 +2085,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 - Street folk now plan a route around benches, barrels, fences and stalls instead of pushing into them and walking in place.
 - In Mill Lane they cross the stream by the bridge and stay on the banks.
 - Anyone who ever ends up inside a prop is moved to open ground, and someone who can't reach a spot picks a new one.
+
+## v3.249 — sweepers hold their brooms
+- Street sweepers now grip the broom in both hands and swish it back and forth, with a little dust off the bristles.
+- In Gloamhollow the black mages don't touch the broom: one hand raised and glowing, a ribbon of violet light steers a floating broom that sweeps by itself, trailing sparkles.

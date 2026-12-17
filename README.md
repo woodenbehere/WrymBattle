@@ -2089,3 +2089,9 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.249 — sweepers hold their brooms
 - Street sweepers now grip the broom in both hands and swish it back and forth, with a little dust off the bristles.
 - In Gloamhollow the black mages don't touch the broom: one hand raised and glowing, a ribbon of violet light steers a floating broom that sweeps by itself, trailing sparkles.
+
+## v3.250 — a stable aboard the Aurora
+- Below deck there's a new Stable through a door in the front of the Gangway: a straw-lined stall with a water trough, hay lashed to the walls, oat sacks and a grooming box.
+- Ride up to the Aurora and your horse walks aboard into the stall. When she lands, your horse comes down the ramp with you, already saddled.
+- Talk to your horse aboard to brush them (bond still grows), rename them, or send them home to the homestead. If your horse is at home, use the empty stall's trough to have Tobb fetch them.
+- While the horse is aboard, the homestead stable stands empty.

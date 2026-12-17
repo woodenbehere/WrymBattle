@@ -2098,3 +2098,13 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.250.1 — solid stall rails
 - The stall rails in the airship stable and the homestead stable are solid now; you can no longer walk through them.
+
+## v3.251 — the party spreads out, and Magic Missile practice
+- Whoever leads the party stays under your control; the others head off to their own spots in town and on the homestead, each in character:
+  - Garrick (paladin, ENTP) argues blade theory with the weaponsmith, or spars at the Ironhold dojo.
+  - Ilse (white mage, INTJ) plans supplies at the item shop, prays in the Chapel of the Tide, and shoots on the homestead range.
+  - Morrow (black mage, INTP) plays chess at the town's Hero's Diner when you own it and it has a cook; otherwise he practises Magic Missile at a ward in the magic shop (the rune hall in Ironhold, the street outside the barn in Thornwick, the yard at home).
+  - Vesh (thief, ESFJ) joins the chatter on the main street and helps with the hens at home.
+  - Senna (summoner, ESTJ) haggles in the armour shop, organises the street, and inspects the fields at home.
+- Talk to any of them for a line in their own voice, to join what they're doing, or to hand them the lead.
+- New minigame: Magic Missile. Hold to channel, release in the gold, lead the drifting ward. Nine missiles over three distances, scored to 90; prizes of Mana Tonics, a Greater Tonic and an Elixir. Wards stand in every magic shop, the rune hall and the homestead yard.

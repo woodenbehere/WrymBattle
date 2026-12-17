@@ -2112,3 +2112,6 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 ## v3.251.1 — Morrow at the board
 - When Morrow isn't leading, he takes the regular's chair at your town's Hero's Diner (if it's open with a cook) and your leader plays him: his own portrait, his own lines, and a separate win–loss record. No house pot against your own party member, just his verdict.
 - Magic Missile lives in the magic shops (and the Ironhold rune hall) only. The homestead target is gone; at home Morrow reads under a tree, and in Thornwick he counts turnips on the street.
+
+## v3.252 — Morrow hates the dark
+- Whenever Morrow leads through a city at night (and always under Gloamhollow), he casts a torch: a little flame bobs above his hat, lighting the street around him and throwing off embers. He says something about it the first time each night in each town.

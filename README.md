@@ -2115,3 +2115,11 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
 
 ## v3.252 — Morrow hates the dark
 - Whenever Morrow leads through a city at night (and always under Gloamhollow), he casts a torch: a little flame bobs above his hat, lighting the street around him and throwing off embers. He says something about it the first time each night in each town.
+
+## v3.253 — a town that talks back
+- Every villager on the streets now has a name and an MBTI personality, rolled at random the first time you meet and kept for good. Each has four things of their own to say (two from their nature, one about their town, one about their work), shown as e.g. “Enid (INTP): …”. Quest-givers still say their own piece, and alternate it with their personality lines. Anyone indoors without words now gets some too.
+- Villagers comment on the heroes, in a way that fits both the villager's type and the hero's (and what that hero has been up to around town). Two people of the same type get on famously.
+- Shopkeepers have opinions about the heroes browsing their shop.
+- The party is alive around town: they chat with the people next to them in little speech bubbles, and get answers.
+- Vesh now spends his time in the item shops, chatting with the shopkeepers.
+- Morrow plays the diner regulars at chess. Talk to him (or use the board) to watch the game play out move by move, or to play him or the regular yourself. His record at the diners is kept.

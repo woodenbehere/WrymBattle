@@ -2108,3 +2108,7 @@ Sit by walking into a chair, couch or armchair (the same way you talk to people)
   - Senna (summoner, ESTJ) haggles in the armour shop, organises the street, and inspects the fields at home.
 - Talk to any of them for a line in their own voice, to join what they're doing, or to hand them the lead.
 - New minigame: Magic Missile. Hold to channel, release in the gold, lead the drifting ward. Nine missiles over three distances, scored to 90; prizes of Mana Tonics, a Greater Tonic and an Elixir. Wards stand in every magic shop, the rune hall and the homestead yard.
+
+## v3.251.1 — Morrow at the board
+- When Morrow isn't leading, he takes the regular's chair at your town's Hero's Diner (if it's open with a cook) and your leader plays him: his own portrait, his own lines, and a separate win–loss record. No house pot against your own party member, just his verdict.
+- Magic Missile lives in the magic shops (and the Ironhold rune hall) only. The homestead target is gone; at home Morrow reads under a tree, and in Thornwick he counts turnips on the street.

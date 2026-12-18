@@ -1948,3 +1948,6 @@ No change to how the game plays. The single 18,600-line `index.html` is now buil
 
 ## v3.254.1 — every small change in its own file
 No change to how the game plays. Small later changes that had been appended to the end of an unrelated section (the EXP re-leveling living under chess, diner reports under the controller, and 99 more) are now files of their own in the right feature folder: 315 files, renumbered in steps of 10 in the same order (the game script is the same, checked as an identical syntax tree).
+
+## v3.254.2 — poker code in the poker folder
+No change to how the game plays. Poker night’s music and Escape-key handling moved out of the chess clock file into `minigames/poker/1975-poker-music-and-keys.js`, running in the same order as before.

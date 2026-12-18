@@ -1,0 +1,43 @@
+/* data: ST_SPOTS — plain values only, moved out of towns/streets/2580-living-coralhaven.js (which uses it) so the logic there reads on its own */
+const ST_SPOTS = {
+  quay: [
+    { x: 196, y: 104, act: 'fish', face: 1 },
+    { x: 186, y: 112, act: 'reach', face: 1 },
+    { x: 118, y: 108, act: 'sit', face: 1 },
+    { x: 92, y: 112, act: 'sweep', face: 1 },
+    { x: 150, y: 120, act: 'chat', face: -1 },
+    { x: 166, y: 120, act: 'chat', face: -1 },
+    { x: 30, y: 122, act: 'front' },
+    { x: 220, y: 122, act: 'reach', face: 1 },
+  ],
+  chapel: [
+    { x: 114, y: 104, act: 'kneel', face: 1 },
+    { x: 228, y: 104, act: 'kneel', face: 1 },
+    { x: 150, y: 110, act: 'front' },
+    { x: 92, y: 116, act: 'sit', face: 1 },
+    { x: 60, y: 110, act: 'reach', face: -1 },
+    { x: 200, y: 124, act: 'chat', face: -1 },
+    { x: 184, y: 124, act: 'chat', face: 1 },
+    { x: 30, y: 126, act: 'sweep', face: 1 },
+  ],
+  north: [
+    { x: 138, y: 104, act: 'reach', face: 1 },
+    { x: 152, y: 104, act: 'front' },
+    { x: 68, y: 110, act: 'sit', face: 1 },
+    { x: 200, y: 112, act: 'sweep', face: -1 },
+    { x: 110, y: 122, act: 'chat', face: 1 },
+    { x: 124, y: 122, act: 'chat', face: -1 },
+    { x: 20, y: 106, act: 'reach', face: 1 },
+    { x: 230, y: 126, act: 'front' },
+  ],
+  south: [
+    { x: 66, y: 104, act: 'reach', face: 1 },
+    { x: 112, y: 110, act: 'sit', face: 1 },
+    { x: 182, y: 106, act: 'reach', face: 1 },
+    { x: 150, y: 120, act: 'chat', face: 1 },
+    { x: 164, y: 120, act: 'chat', face: -1 },
+    { x: 230, y: 110, act: 'reach', face: 1 },
+    { x: 30, y: 124, act: 'sweep', face: 1 },
+    { x: 200, y: 126, act: 'front' },
+  ],
+};

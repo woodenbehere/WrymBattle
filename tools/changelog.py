@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the CHANGELOG list (src/js/data/0579-changelog.js) from git history, then rebuild index.html.
+"""Rebuild the CHANGELOG list (src/js/data/NNNN-changelog.js) from git history, then rebuild index.html.
 Usage: python3 tools/changelog.py [vX.Y.Z "what changed"]   (the optional pair adds the release being made now)"""
 import re, subprocess, sys, json, datetime, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +21,8 @@ for line in log:
 if len(sys.argv) == 3:
     add(sys.argv[1].lstrip('v'), datetime.datetime.now().astimezone().isoformat(timespec='seconds'), sys.argv[2])
 out.reverse()
-p = os.path.join(root, 'src', 'js', 'data', '0579-changelog.js'); src = open(p).read()
+import glob
+p = glob.glob(os.path.join(root, 'src', 'js', 'data', '*-changelog.js'))[0]; src = open(p).read()
 body = ',\n'.join('  ' + json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out)
 new = '/*CHANGELOG*/ [\n' + body + '\n] /*/CHANGELOG*/'
 src, n = re.subn(r'/\*CHANGELOG\*/.*?/\*/CHANGELOG\*/', lambda m: new, src, flags=re.S)

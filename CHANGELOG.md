@@ -1945,3 +1945,6 @@ No change to how the game plays. The single 18,600-line `index.html` is now buil
 - ESLint (undefined names, duplicate keys…) runs in CI, and found two old bugs, now fixed: learning a skill at a shop never showed its “learned …” message (a typo, `elseshopNote`), and the farmhouse grandfather clock never told the time.
 - `jsconfig.json` and `src/types/game.d.ts` give VS Code jump-to-definition across files and autocomplete for `S` and `S.flags`.
 - The deployed `index.html` is whitespace-minified (2.3 MB, down from 2.5 MB); `node tools/build.mjs --dev` writes a readable one for debugging.
+
+## v3.254.1 — every small change in its own file
+No change to how the game plays. Small later changes that had been appended to the end of an unrelated section (the EXP re-leveling living under chess, diner reports under the controller, and 99 more) are now files of their own in the right feature folder: 315 files, renumbered in steps of 10 in the same order (the game script is the same, checked as an identical syntax tree).

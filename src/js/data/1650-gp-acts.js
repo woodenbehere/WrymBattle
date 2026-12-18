@@ -1,0 +1,26 @@
+/* data: GP_ACTS — plain values only, moved out of ui/1660-options-controller-remap-any-controller.js (which uses it) so the logic there reads on its own */
+const GP_ACTS = [
+  {
+    k: 'confirm',
+    n: 'Select / confirm',
+    d: 'Choose the highlighted button, advance text, reel in while fishing.',
+    def: [0],
+    must: 1,
+  },
+  { k: 'back', n: 'Back / cancel', d: 'Close a menu or go back a step.', def: [1], must: 1 },
+  { k: 'menu', n: 'Command menu', d: 'Open the command ring or panel. Skips cutscenes.', def: [3, 9], must: 1 },
+  { k: 'options', n: 'Options', d: 'Open this Options screen.', def: [8] },
+  { k: 'tabPrev', n: 'Previous tab', d: 'Previous tab in menus; previous ready hero in battle.', def: [4] },
+  { k: 'tabNext', n: 'Next tab', d: 'Next tab in menus; next ready hero in battle.', def: [5] },
+  { k: 'auto', n: 'Auto battle / reel in', d: 'Turn Auto battle on or off; pull the line in when fishing.', def: [2] },
+  { k: 'bigmap', n: 'Big map', d: 'Show or hide the full-screen world map.', def: [11] },
+  { k: 'scrollUp', n: 'Scroll up', d: 'Scroll long lists up.', def: [6] },
+  { k: 'scrollDown', n: 'Scroll down', d: 'Scroll long lists down.', def: [7] },
+  { k: 'party', n: 'Party', d: 'Open the Party screen.', def: [], go: 1 },
+  { k: 'journal', n: 'Journal', d: 'Open the Journal.', def: [], go: 1 },
+  { k: 'warp', n: 'Warp', d: 'Cast Warp, if someone knows it.', def: [], go: 1 },
+  { k: 'camp', n: 'Camp', d: 'Pitch a tent on the map, or rest at a dungeon save point.', def: [], go: 1 },
+  { k: 'mode', n: 'Wait / Active', d: 'Switch the battle time mode.', def: [], go: 1 },
+  { k: 'enc', n: 'Encounters on / off', d: 'Toggle random battles on the world map.', def: [], go: 1 },
+  { k: 'fullscreen', n: 'Full screen', d: 'Enter or leave full screen.', def: [], go: 1 },
+];

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the CHANGELOG list inside index.html from git history.
+"""Rebuild the CHANGELOG list (src/js/data/0579-changelog.js) from git history, then rebuild index.html.
 Usage: python3 tools/changelog.py [vX.Y.Z "what changed"]   (the optional pair adds the release being made now)"""
 import re, subprocess, sys, json, datetime, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,8 +21,11 @@ for line in log:
 if len(sys.argv) == 3:
     add(sys.argv[1].lstrip('v'), datetime.datetime.now().astimezone().isoformat(timespec='seconds'), sys.argv[2])
 out.reverse()
-p = os.path.join(root, 'index.html'); html = open(p).read()
-new = '/*CHANGELOG*/' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '/*/CHANGELOG*/'
-html, n = re.subn(r'/\*CHANGELOG\*/.*?/\*/CHANGELOG\*/', lambda m: new, html, flags=re.S)
+p = os.path.join(root, 'src', 'js', 'data', '0579-changelog.js'); src = open(p).read()
+body = ',\n'.join('  ' + json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out)
+new = '/*CHANGELOG*/ [\n' + body + '\n] /*/CHANGELOG*/'
+src, n = re.subn(r'/\*CHANGELOG\*/.*?/\*/CHANGELOG\*/', lambda m: new, src, flags=re.S)
 assert n == 1, 'marker missing'
-open(p, 'w').write(html); print(len(out), 'entries; newest', out[0]['v'])
+if '// prettier-ignore' not in src: src = src.replace('const CHANGELOG', '// prettier-ignore\nconst CHANGELOG', 1)
+open(p, 'w').write(src); print(len(out), 'entries; newest', out[0]['v'])
+subprocess.run(['node', os.path.join(root, 'tools', 'build.mjs')], cwd=root, check=True)

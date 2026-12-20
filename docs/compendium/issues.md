@@ -146,3 +146,6 @@ In [[towns/streets/2580-living-coralhaven.js]], version 3.219.1 reassigned `stDr
 
 ## [low] [Bug] A street villager's saved personality can move to someone else
 [[towns/people/3150-everyone-has-something-to-say.js]] keys each street villager's persona (MBTI type, saved for good, and name) by town, street and **their position in the street's list** (`town|scene|i`). But the list it receives has already had everyone who's gone home removed ([[towns/streets/3010-tidy-streets.js]] filters out `home`). So if you first meet a street in the evening, people get the indices that belong to others by day, and after a reload the same person can come back with a different name and type. Keying by something that belongs to the person (their look `sp.id` and their map tile, or their index in the unfiltered list) would keep it stable.
+
+## [low] [Correctness] plotStats reads the length of a function
+`plotStats` in [[homestead/1730-homestead-moved-into-the-main-party-men.js]] sets `const total = gh ? plotsWhere.length : 0;`. `plotsWhere` is a function, and a function's `length` is how many parameters it declares (1), not a count of plots. The variable is never used, so nothing goes wrong; it should be removed (or, if a total was intended, be `plotsWhere(() => true).length`).

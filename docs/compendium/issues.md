@@ -131,3 +131,6 @@ The end of [[towns/0810-steeple-drawn-over-walkers-behind-it.js]], a file about 
 
 ## [medium] [Dead code] The original painted inn is unused since the isometric inns
 [[towns/2180-isometric-inns.js]] replaces `makeInn`, so the 26 × 18 inn of [[towns/2150-walk-in-inns.js]] is never built. `innGrid`, `innPaint` (about 390 lines of painting) and `innOverlay` (about 120 lines, run every frame but returning at once because `IM.hd` is never set), the old `makeInn`, the `INN_W`/`BEDX`/`INN_TABLES` layout, and the two `IM.hd` branches in [[towns/0300-castle-valemont-interior.js]] could all be removed. The drinks, the bar and desk menus, the people (`innNpcs`) and `INN_TILES` are still used.
+
+## [low] [Performance] Each isometric furniture piece paints and scans a full-screen canvas
+`piece()` in `isoKit` ([[towns/2180-isometric-inns.js]]) paints each piece on its own 768 × 432 canvas and then reads every pixel back with `getImageData` to find its bounds (330,000 pixels per piece, a dozen or more pieces per room, on every room entry). Computing the bounds from the piece's 3D box (projecting its eight corners with `isoP`) and painting straight onto a canvas of that size would skip the scan, which is the slow part, especially on phones. Reading pixels back can also force the browser to move the canvas off the GPU.

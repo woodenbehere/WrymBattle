@@ -43,7 +43,7 @@ To draw charts, the homestead needs history. Around each morning's update (`farm
 @@ drawLedger
 **`drawLedger()`**, one branch per tab:
 
-- **Overview**: the season, the headline numbers of every part of the homestead, and a chart of everything produced over the last 30 days.
+- **Overview**: the season, the headline numbers of every part of the homestead, and a chart of eggs, milk, hare and fish made each morning over the last 30 days (fish summed over every species).
 - **Fields** and **Greenhouse**: plots by state, each crop's next harvest, and charts of harvests.
 - **Coop** and **Barn**: flock and herd sizes against their capacity, and eggs, milk and wool each morning.
 - **Rabbitry** and **Aviary**: population and capacity, the growth rule (+50% a day for rabbits, +25% for harpies, at least one, once there's a pair), how many are born tomorrow, what's sent to the larder, whether netting is on, and, when it's off, **how many days until full** (found by stepping the rule forward until it reaches capacity, at most 200 steps). Charts: the last 30 days, the next 14 projected, and meat to the larder.

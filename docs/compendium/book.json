@@ -99,6 +99,9 @@
    "blurb": "Chess, poker, fishing, archery, daggers, magic missile, and the games page in the journal.",
    "items": [
     {
+     "chapter": "minigame-patterns"
+    },
+    {
      "folder": "minigames"
     },
     {
@@ -246,7 +249,6 @@
  "_planned": [
   "maps-and-isometric",
   "light-weather-seasons",
-  "minigame-patterns",
   "battle-system",
   "world-and-dungeons",
   "towns-and-interiors",

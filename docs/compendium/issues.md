@@ -30,3 +30,15 @@ The `battleRender` hook in [[art/2650-hand-drawn-dragons.js]] draws the hand-dra
 
 ## [high] [Bug] Magic Missile prizes go into the wrong bag and never appear
 `mmFinish` in [[minigames/magic-missile/3040-magic-missile-practice.js]] gives its prizes with `S.bag[id] = (S.bag[id] || 0) + n` for `ether`, `hiether` and `elixir`. But consumables are counted in `S.items` (the item menu lists `Object.keys(ITEMS).filter(k => S.items[k] > 0)`), while `S.bag` holds equipment. So Mana Tonics, Greater Tonics and Elixirs won at Magic Missile practice are saved but can never be seen or used. The fix is to add them to `S.items` instead (and, for saves that already have some in `S.bag`, move them across once on load).
+
+## [low] [Tidy-up] A file with nothing but a comment
+[[minigames/fishing/1670-an-on-screen-way-out-of-fishing-touch-v.js]] contains only its heading comment; its code lives in the next file. It can be deleted (or its one line folded into `1680`'s header).
+
+## [low] [Dead code] A fishing hook that never runs
+[[minigames/fishing/1330-the-rod-and-the-line-above-the-water-dr.js]] hooks `fishRender` to redraw the rod and line above the weather. But [[minigames/fishing/2130-hand-drawn-fishing.js]] later replaces `fishRender` outright (`fishRender = fishRenderHD`) instead of hooking it, which throws that earlier hook away. The hand-drawn renderer draws its own rod and line, so nothing is broken, but `1330` is dead code and can be removed. In general, replacing a hooked function by plain assignment silently drops every earlier hook; `hook()` (or a deliberate note) is safer.
+
+## [low] [Consistency] The aiming games run at the screen's frame rate
+Archery, daggers and Magic Missile move everything by fixed steps per frame (`G.t++`, `holdT += 1 / 60`, flight `t += 1 / 15`) instead of by the time since the last frame (`dt`), as the main game does. On a 120 Hz phone they run twice as fast (the draw meter fills in half the time); on a slow phone, slower. Passing the frame time into each `step` and multiplying by it (as `fishUpdate` does) would make them the same everywhere.
+
+## [medium] [Duplication] Three aiming games, three copies of the same code
+`arStart`/`dgStart`/`mmStart`, the sway functions, the pointer handling, the score function, the key listeners and the end-of-game code are near-identical across [[minigames/archery/2050-archery.js]], [[minigames/daggers/2060-dagger-throwing.js]] and [[minigames/magic-missile/3040-magic-missile-practice.js]]. A small shared "aiming game" helper (overlay, loop, pointer and keys, sway, scoring, finish) with each game supplying its own timing rule and drawing would remove several hundred lines and keep fixes in one place.

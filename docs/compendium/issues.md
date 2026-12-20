@@ -155,3 +155,9 @@ In [[homestead/2200-the-isometric-farmhouse.js]]:
 - `homeRender` falls back to `RL[IM.isoRooms ? 2 : 2]`: both branches are 2, and for a map with fewer than three rooms that's `undefined`, which would throw on the next line. It only works because single-room maps set the current room first ([[towns/2260-more-isometric-rooms.js]]). A fallback of `RL[0]` would be safe everywhere.
 - In `homePaint`, a doormat corner is `z1 - 0.22 > z0 + 0.22 ? z0 + 0.22 : z0 + 0.22`, the same value either way.
 - `for (const [x, z] of R.n === 'Kitchen' ? [ … ] : []) 0;` loops over a list and does nothing with it, a remnant of removed code.
+
+## [medium] [Bug] The tea party table restores nothing
+`FURN_DO.teaset` in [[homestead/2920-sitting-and-furniture.js]] says "Everyone feels refreshed" and is limited to once every two hours, but it heals with `x.mhp` and `x.mmp`. Heroes store their maximums as `maxhp` and `maxmp`; `mhp` and `mmp` are always undefined, so HP is set to `Math.min(x.hp, x.hp + 0)` (unchanged) and the MP line is skipped. Using `maxhp` and `maxmp` makes it work as described.
+
+## [low] [Correctness] Furniture effects run at a fixed 1/60 second per frame
+The hearts, notes and sparkles drawn by the `sit-fx` layer in [[homestead/2920-sitting-and-furniture.js]] advance by `dt = 1 / 60` every frame instead of the real frame time, so on a 120 Hz display they rise and fade twice as fast, and on a slow phone more slowly. The layer could use `S.t` (as most effects do) to time them.

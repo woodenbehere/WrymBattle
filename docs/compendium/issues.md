@@ -48,3 +48,18 @@ Archery, daggers and Magic Missile move everything by fixed steps per frame (`G.
 
 ## [low] [Structure] The four other dragons' turns live in town and world files
 The Ember Wyrm's AI is in [[battle/0140-dragon-ai.js]], but `frostAct` is in a file about a church steeple ([[towns/0810-steeple-drawn-over-walkers-behind-it.js]]), `skyAct` in the Highmere castle file, `earthAct` in the Gravemaw world file and `tideAct` in the isles file. Each was added alongside its dragon's lair. Moving them into one `battle/dragons.js` (or one file per dragon under `battle/`) would make the boss fights findable and comparable.
+
+## [low] [Dead code] The hero overlay above the command ring is switched off but still runs
+[[battle/0900-in-battle-the-heroes-are-drawn-again.js]] creates a full-size canvas and hooks both `drawSprite` and `battleRender`, but since v3.86 `show` is hard-wired to `false`. Every sprite drawn still passes through the extra hook, and every battle frame through the other (cheap, but pointless). The file can be removed, along with `#actorCv` in the CSS if it's styled there.
+
+## [medium] [Performance] Six animation loops run alongside the main loop
+Besides the game's main loop, these each run their own endless `requestAnimationFrame` loop, every frame, all the time:
+
+- `gpTick` (controller support, [[ui/1350-game-controller-support-ps5-dualsense-an.js]])
+- `qLoop` (the quest tracker, [[ui/1100-quest-tracker-under-the-sky-icon-on.js]])
+- `touchFrame` ([[battle/0930-auto-heroes-can-spread-single-target.js]])
+- the jump and use buttons ([[ui/2970-jump-and-use-buttons.js]])
+- the seasons ([[world/3000-the-land-changes-with-the-seasons.js]])
+- the enemy HP bars ([[battle/1040-enemy-hp-bars-under-each-enemy.js]])
+
+Each costs a little; together they're seven callbacks a frame, run in an order nobody chose, and some of them touch the page layout (reading `getBoundingClientRect`, writing `style`), which can force the browser to lay the page out more than once a frame. A single `onFrame(fn)` list called from the main loop, with reads done before writes, would be cheaper and predictable. The minigames' own loops are fine, as they run only while the minigame is open.

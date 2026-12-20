@@ -24,3 +24,6 @@ The `battleRender` hook in [[art/2650-hand-drawn-dragons.js]] draws the hand-dra
 
 ## [medium] [Duplication] Two copies of the palette-snapping painter
 `sumHD` in [[art/2090-hand-drawn-summons.js]] and `hdPaint` in [[minigames/fishing/2130-hand-drawn-fishing.js]] are the same painter written twice: the same shape tools, the same snap-to-palette step (with slightly different thresholds, 96 and 110) and the same outline step. Summons could be drawn with `hdPaint` (passing `cut: 96`, `out` and `ow: 2`) and an `after` step, removing about 200 lines and leaving one painter to maintain.
+
+## [low] [Duplication] The songwriter's tune-writer exists twice
+[[audio/2720-the-songwriter-s-piano-grown-up.js]] replaces `pcCompose` with a copy of the version in [[audio/2700-the-songwriter-s-piano.js]] that differs only in using `pcSplit`/`pcT2` for chord tones and a slightly narrower note range. Likewise `pcDef`, `pcDraw`, `pcGrid`, `pcOpen` and the sheet's HTML are rewritten wholesale, so the first file's versions are dead code that still runs once at start-up. Merging the two files into one songwriter (and dropping the replaced versions) would remove several hundred lines.

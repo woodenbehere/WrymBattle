@@ -82,6 +82,12 @@
    "blurb": "A 16-bit sound chip built from the Web Audio API: instruments, the sequencer, every tune and sound effect, the inn's pianist and the songwriter.",
    "items": [
     {
+     "chapter": "audio-basics"
+    },
+    {
+     "chapter": "music-engine"
+    },
+    {
      "folder": "audio"
     }
    ]
@@ -240,8 +246,6 @@
  "_planned": [
   "maps-and-isometric",
   "light-weather-seasons",
-  "audio-basics",
-  "music-engine",
   "minigame-patterns",
   "battle-system",
   "world-and-dungeons",

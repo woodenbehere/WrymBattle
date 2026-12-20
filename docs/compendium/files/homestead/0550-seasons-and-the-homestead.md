@@ -63,11 +63,11 @@ The farm counts as outdoors (for night and seasons) and as a "town" (no shops), 
 
 - **A fence** (`9`) all round.
 - **The horseshoe lane** (since version 3.134): a U-shaped path inside the gate with every building on it and the land wrapped around.
-- **The field** rows (`1`), the farmhouse's chimney spot, the **well** and **scarecrow** if built, the fish **ponds**, a grove, and the spots for **orchard trees**, **vines** and **beehives** (planted or not), from later files.
+- **The field** rows (`1`), the wooden **shipping bin** by the farmhouse (`0`), the **well** and **scarecrow** if built, the fish **ponds**, a **wildflower meadow** for the bees (`ǁ`), and the spots for **orchard trees**, **vines** and **beehives** (planted or not), from later files.
 - **Buildings**: the farmhouse always, and the barn, coop, rabbitry, greenhouse, brewery, winery and aviary once bought, each with its door.
 
 @@ "for (const c of ['9', '0', '7', '8', '^']) C_BLOCK.add(c);"
-The fence, well, scarecrow and greenhouse walls are solid.
+The fence, shipping bin, well, scarecrow and greenhouse walls are solid.
 
 @@ "MAPS.greenhouse = {"
 **`MAPS.greenhouse`**: a 28 × 18 glass house of 288 beds, with its well if bought.

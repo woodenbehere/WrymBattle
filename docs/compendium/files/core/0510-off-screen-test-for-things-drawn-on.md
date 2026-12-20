@@ -1,7 +1,7 @@
 ---
 title: Zoom, the off-screen test and the big map
 summary: Skip drawing things that are off screen (allowing for zoom), switch the canvas back to screen coordinates, and the world map's zoomed-out full view.
-shots: map_farm
+shots: overworld
 ---
 The world map can zoom out to show more of the world. Code that draws things on the map needs to know what's visible at the current zoom, and the full view needs its buttons.
 

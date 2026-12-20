@@ -66,3 +66,9 @@ Each costs a little; together they're seven callbacks a frame, run in an order n
 
 ## [medium] [Bug] At night, a confused hero hits an ally twenty times as hard
 [[battle/2120-random-encounters-at-night-are-20-harde.js]] multiplies **every** call to `hurt` in a night encounter by 20, to make enemy hits stronger. But `confusedAct` ([[battle/0380-status-effects-new-magic-monk-arts-and-t.js]]) also uses `hurt` when a confused hero attacks an ally, so at night that attack does 20 times its damage and will usually knock the ally out in one blow. The multiplier should only apply to enemy attacks: for example, have `confusedAct` call `hurt` with a flag (or a separate `hurtByAlly`), or apply the multiplier in `monsterAct`/`statusAtk`/`foeCast` instead of in `hurt`.
+
+## [medium] [Duplication] Every item and healing spell's effect is written twice
+What a potion, ether, feather, elixir, cure or Mend does is coded once for battle (`doHero` in [[battle/0130-hero-actions.js]], with animations) and again for the Party screen (`useField` and `castField` in [[party/0270-magic-and-items-outside-battle-party-scr.js]]). The numbers match today, but a change to one (say, making potions heal 600) must be remembered in the other. A table such as `ITEM_FX = { potion: { heal: 500 }, ether: { mp: 60 }, … }` read by both would keep them in step, leaving only the animations in the battle code.
+
+## [low] [Text] "became a Archmage"
+Morrow's promotion line in [[party/0530-class-advancement-and-new-outfits.js]] reads "Morrow became a Archmage!", and King Nocturne says "Already a Archmage" in [[towns/0750-descend-works-from-anywhere-near-the-ch.js]]. Both should say "an Archmage".

@@ -308,6 +308,10 @@ function pkStart() {
 const pkLive = () => PK.players.filter(p => !p.out);
 const pkIn = () => PK.players.filter(p => !p.out && !p.folded);
 const pkCanAct = p => !p.out && !p.folded && !p.allin;
+/* v3.255: an all-in for less than a full raise doesn't reopen the betting. p.saw is the bet this player last acted at
+   (null if they haven't acted this round, 0 if they checked). They may raise again only if they haven't acted yet,
+   or if the bet has gone up by at least a full raise since (two short all-ins can add up to one). */
+const pkCanRaise = p => p.saw == null || p.saw === 0 || PK.bet - p.saw >= PK.minRaise;
 function pkNext(i, f) {
   const n = PK.players.length;
   for (let k = 1; k <= n; k++) {
@@ -346,7 +350,7 @@ function pkDeal() {
     PK.msg = `Blinds go up to ${PK.sb}/${PK.bb}.`;
   }
   for (const p of PK.players)
-    Object.assign(p, { cards: [], folded: p.out, allin: false, bet: 0, put: 0, act: '', show: false });
+    Object.assign(p, { cards: [], folded: p.out, allin: false, bet: 0, put: 0, act: '', show: false, saw: null });
   PK.deck = [...Array(52).keys()];
   for (let i = 51; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -397,6 +401,8 @@ function pkStep() {
 }
 function pkAct(p, kind, to) {
   const toCall = PK.bet - p.bet;
+  if (kind === 'raise' && !pkCanRaise(p)) kind = 'call'; /* betting not reopened: call or fold only */
+  p.saw = PK.bet;
   if (kind === 'fold') {
     p.folded = true;
     p.act = 'Fold';
@@ -421,7 +427,9 @@ function pkAct(p, kind, to) {
     if (inc >= PK.minRaise) PK.minRaise = inc;
     const was = PK.bet;
     PK.bet = to;
+    p.saw = to;
     p.act = p.allin ? `All-in ${p.bet}` : was === 0 ? `Bet ${to}` : `Raise to ${to}`;
+    /* everyone still able to bet owes chips now, so they all act again; pkCanRaise decides whether they may re-raise */
     PK.need = new Set(PK.players.filter(q => q !== p && pkCanAct(q)));
     SND.fx('confirm');
   }
@@ -443,13 +451,17 @@ function pkAI(p) {
   }
   const odds = toCall / (pot + toCall),
     need = odds * (1.15 - (st.loose - 0.5) * 0.7);
-  if (eq > Math.max(0.5, fair * 2.1) && r < st.aggr) return pkAct(p, 'raise', size(0.7 + 0.5 * Math.random()));
+  const mayR = pkCanRaise(p); /* v3.255: no re-raising after a short all-in */
+  if (mayR && eq > Math.max(0.5, fair * 2.1) && r < st.aggr) return pkAct(p, 'raise', size(0.7 + 0.5 * Math.random()));
   if (eq >= need || (toCall <= PK.bb && r < st.loose)) return pkAct(p, 'call');
-  if (r < st.bluff * 0.35 && p.chips > toCall * 3) return pkAct(p, 'raise', size(0.9));
+  if (mayR && r < st.bluff * 0.35 && p.chips > toCall * 3) return pkAct(p, 'raise', size(0.9));
   return pkAct(p, 'fold');
 }
 function pkStreet() {
-  for (const p of PK.players) p.bet = 0;
+  for (const p of PK.players) {
+    p.bet = 0;
+    p.saw = null;
+  }
   PK.bet = 0;
   PK.minRaise = PK.bb;
   if (PK.board.length === 5) return pkShowdown();
@@ -472,6 +484,10 @@ function pkStreet() {
   pkRender();
   PK.timer = setTimeout(pkStep, 500);
 }
+function pkSeatFromButton(p) {
+  const n = PK.players.length;
+  return (PK.players.indexOf(p) - PK.dealer - 1 + n) % n;
+}
 function pkShowdown() {
   const inn = pkIn();
   for (const p of inn) p.show = true;
@@ -487,7 +503,9 @@ function pkShowdown() {
     prev = L;
     if (!el.length || !amt) continue;
     const top = Math.max(...el.map(p => score.get(p))),
-      W = el.filter(p => score.get(p) === top);
+      W = el
+        .filter(p => score.get(p) === top)
+        .sort((a, b) => pkSeatFromButton(a) - pkSeatFromButton(b)); /* odd chip: first winner left of the button */
     const share = Math.floor(amt / W.length);
     W.forEach((p, i) => won.set(p, (won.get(p) || 0) + share + (i === 0 ? amt - share * W.length : 0)));
   }
@@ -690,8 +708,11 @@ function pkRender() {
     max = you.chips + you.bet,
     min = Math.min(max, PK.bet + PK.minRaise);
   if (!(PK.raise >= min && PK.raise <= max)) PK.raise = min;
-  const canRaise = max > PK.bet;
+  const canRaise = max > PK.bet && pkCanRaise(you);
   bar.innerHTML =
+    (max > PK.bet && !canRaise
+      ? '<span class="pkwait">No re-raise: that all-in was short of a full raise.</span>'
+      : '') +
     `${toCall > 0 ? '<button type="button" data-pk="fold">Fold</button>' : ''}<button type="button" data-pk="call" class="pkgo">${toCall > 0 ? (toCall >= you.chips ? `Call all-in ${you.chips}` : `Call ${toCall}`) : 'Check'}</button>` +
     (canRaise && max > min
       ? `<span class="pkraise"><input class="pkslide" type="range" min="${min}" max="${max}" step="5" value="${PK.raise}" aria-label="Raise amount"><button type="button" data-pk="half">½ pot</button><button type="button" data-pk="pot">Pot</button><button type="button" data-pk="raise">${PK.bet ? 'Raise to' : 'Bet'} ${PK.raise}</button></span>`

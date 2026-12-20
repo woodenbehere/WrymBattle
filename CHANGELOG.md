@@ -1951,3 +1951,8 @@ No change to how the game plays. Small later changes that had been appended to t
 
 ## v3.254.2 — poker code in the poker folder
 No change to how the game plays. Poker night’s music and Escape-key handling moved out of the chess clock file into `minigames/poker/1975-poker-music-and-keys.js`, running in the same order as before.
+
+## v3.255 — poker all-ins play by the real rules
+- An all-in for less than a full raise no longer reopens the betting. Players who already acted must call or fold, and can't re-raise. Players who haven't acted yet can still raise. If two short all-ins add up to a full raise, the betting reopens.
+- When a short all-in leaves you only able to call or fold, the button bar says so, and the friends follow the same rule.
+- When a split pot leaves an odd chip, it goes to the first winner to the left of the button.

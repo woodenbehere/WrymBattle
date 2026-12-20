@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.254.2","t":"2026-12-18T11:18:30-06:00","d":"Poker music and keys moved into the poker folder"},
+  {"v":"3.255","t":"2026-12-20T09:36:29-06:00","d":"Poker all-ins follow real no-limit rules: a short all-in no longer reopens the betting for players who already acted (two short all-ins that add up to a full raise do). The odd chip in a split pot goes to the first winner left of the button"},
+  {"v":"3.254.2","t":"2026-12-18T11:21:48-06:00","d":"Poker music and keys moved into the poker folder"},
   {"v":"3.254.1","t":"2026-12-18T11:01:27-06:00","d":"Every small change in its own file, in the right feature folder"},
   {"v":"3.254","t":"2026-12-18T10:37:51-06:00","d":"The code reorganised into feature files for reading in VS Code"},
   {"v":"3.253","t":"2026-12-17T15:24:09-06:00","d":"Villagers with lasting MBTI personalities, hero comments, party barks, watch Morrow play chess"},

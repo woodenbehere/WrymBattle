@@ -1,5 +1,5 @@
 // Drakes of Dusk and Dawn service worker: precaches the game shell, caches Google Fonts on first use.
-const VERSION = 'ember-wyrm-v3.254.2';
+const VERSION = 'ember-wyrm-v3.255';
 const SHELL = [
   './',
   './index.html',

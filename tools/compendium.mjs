@@ -103,6 +103,19 @@ const OTHER = [
   .map(([p, lang, title]) => ({ abs: path.join(ROOT, p), p, code: read(path.join(ROOT, p)), lang, title, game: false }));
 const FILES = [...GAME, ...OTHER];
 
+/* an explanation whose code file was renamed or removed would otherwise be silently ignored */
+const ORPHANS = [];
+{
+  const ids = new Set(FILES.map(F => fileId(F.p)));
+  const walk = d =>
+    fs.existsSync(d)
+      ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
+      : [];
+  for (const f of walk(path.join(DOCS, 'files')))
+    if (f.endsWith('.md') && !ids.has(path.relative(path.join(DOCS, 'files'), f).replace(/\\/g, '/').replace(/\.md$/, '')))
+      ORPHANS.push(`${path.relative(ROOT, f)}: no code file of this name (renamed or removed?)`);
+}
+
 /* ---------- 2. what each file defines, hooks and uses ---------- */
 const DEFS = new Map(); /* name -> {p, l, k} (first definition wins, as in the shared scope) */
 const HOOKS = new Map(); /* target -> [{p, l, label}] in load order */
@@ -290,7 +303,7 @@ const frontmatter = src => {
   return { meta, body: m ? src.slice(m[0].length) : src };
 };
 
-const PROBLEMS = [];
+const PROBLEMS = [...ORPHANS];
 const STALE = [];
 for (const F of FILES) {
   const src = read(path.join(DOCS, 'files', fileId(F.p) + '.md'));

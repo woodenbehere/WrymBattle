@@ -1122,5 +1122,14 @@
  "src/js/world/0440-sky-icon-moon-phases-weather-and-what-co.js::drawSkyHud": "838fc28db2",
  "src/js/world/0440-sky-icon-moon-phases-weather-and-what-co.js::drawWeather": "f4b93589b4",
  "src/js/world/0440-sky-icon-moon-phases-weather-and-what-co.js::encPool": "28be083707",
- "src/js/world/0440-sky-icon-moon-phases-weather-and-what-co.js::wxAdvance": "96b874f8c1"
+ "src/js/world/0440-sky-icon-moon-phases-weather-and-what-co.js::wxAdvance": "96b874f8c1",
+ "src/js/world/0450-the-blood-moon.js::\"'moonName',\"": "56e5f44cca",
+ "src/js/world/0450-the-blood-moon.js::\"Object.assign(MON, {\"": "3fdaed447e",
+ "src/js/world/0450-the-blood-moon.js::\"const BMQ_TIERS = [\"": "9b4405530f",
+ "src/js/world/0450-the-blood-moon.js::\"const ENC_BLOOD = [\"": "4905b53e42",
+ "src/js/world/0450-the-blood-moon.js::\"layer('tickClock'\"": "c86e088f93",
+ "src/js/world/0450-the-blood-moon.js::^": "18a038198e",
+ "src/js/world/0450-the-blood-moon.js::bloodKingLines": "05839100bd",
+ "src/js/world/0450-the-blood-moon.js::bloodShut": "7d34d2e702",
+ "src/js/world/0450-the-blood-moon.js::drawBlood": "9b9f7ca2ec"
 }

@@ -122,3 +122,6 @@ About 600 lines can go; only the layout (`M.build`, `SPAN`) and `enterShip` from
 
 ## [low] [Dead code] The original one-screen town is never shown
 Towns became walk-in maps long ago, and nothing calls `enterTown` any more. Still present: `makeTownBg`, `townRender`, `leaveTown`, `renderTownMenu`, `TOWNS[...].shops` and the `townBg` canvas in [[towns/0240-towns-and-shops.js]], plus `S.scene === 'town'` branches in [[core/0110-render.js]], [[ui/0840-menus.js]], [[world/0190-world-map.js]], [[ui/1350-game-controller-support-ps5-dualsense-an.js]] and the `town` field written by [[core/0280-saving.js]] (loading already opens the walk-in town). About 150 lines.
+
+## [low] [Robustness] Backstab forces a critical hit by replacing Math.random
+`doHero4`'s Backstab in [[towns/0430-day-and-night-vesh-s-night-work-the-thie.js]] sets `Math.random = () => 0` around a call to `strike`, then puts it back. It works, but every random number anywhere in that call becomes 0 (so the damage roll is always the lowest, 0.88), and if `strike` ever threw, `Math.random` would stay broken for the whole game (there's no `try … finally`). Giving `strike` an option such as `strike(h, 2.6, true, { crit: true })` would be clearer and safer.

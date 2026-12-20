@@ -6,3 +6,21 @@ The `frame` loop that drives the whole game (`update`, `render`, `updateHud`, `r
 
 ## [low] [Readability] layer() reaches functions through a throwaway object
 [[layer]] finds the original function with `{ interact, castleRender, tickClock }[name]`, which builds a new object on every first call and needs editing in two places to add a fourth layered function. A single `const LAYERABLE = { interact: [() => interact, v => (interact = v)], … }` table, like `HOOK_REF`, would keep both halves together.
+
+## [low] [Structure] Battle reward rules live in a hero-drawing file
+`ISLE_SEA_RM` and its `encounter` and `startBattle` hooks, which make island and sea battles pay an eighth, sit at the end of [[art/heroes/2080-hand-drawn-battle-sprites.js]] because they shipped in the same release. They belong with the other encounter rules in `battle/` (for example `battle/2120-random-encounters-at-night-are-20-harde.js` is the same kind of rule).
+
+## [medium] [Structure] hdPaint, the main painter, lives in the fishing file
+`hdPaint` and `hdMix` are used by monsters, dragons, summons, townsfolk, animals and furniture, but are defined in [[minigames/fishing/2130-hand-drawn-fishing.js]] because fishing was the first scene to use them. Moving them to their own file early in `art/` (with `pShade`, `hrPaint`, `hrKeep` and `hrEnsure`, which are similarly scattered across the portrait, battle-hero and summons files) would give the game one "drawing toolkit" file to read.
+
+## [medium] [Robustness] The dragon is swapped in by replacing ctx.drawImage for a frame
+The `battleRender` hook in [[art/2650-hand-drawn-dragons.js]] draws the hand-drawn dragon by temporarily replacing `drawDragon` with an empty function and `ctx.drawImage` with a version that watches for the old dragon canvas, then putting both back in a `finally`. It works, but any other drawing that happens to pass `dc` during that frame would be caught too, and the trick is hard to follow. Having `battleRender` call a `drawBattleDragon(d)` function (which the hand-drawn version replaces with an ordinary hook) would say the same thing directly.
+
+## [low] [Bug risk] rollDrops adds to an item count that may not exist
+`rollDrops` in [[art/monsters/0160-field-monsters.js]] does `S.items[dr.id]++`. That's fine for potions, greater potions and ethers (the only drops today), which every new game starts with, but a drop of any item not in `newGame`'s starting list would turn into `NaN`. `S.items[dr.id] = (S.items[dr.id] || 0) + 1` is safe for any item.
+
+## [low] [Readability] Four copies of the dragon enemy object
+`makeEnemy` builds the Sky, Earth, Rime and Ember dragons as four nearly identical 20-line objects that differ only in name, variant, look, HP and a couple of starting values. A small `dragonEnemy({ name, variant, look, hp })` that fills in the shared fields would make the differences visible at a glance, and the new monster data in the same file could move to [[data/0150-mon.js]].
+
+## [medium] [Duplication] Two copies of the palette-snapping painter
+`sumHD` in [[art/2090-hand-drawn-summons.js]] and `hdPaint` in [[minigames/fishing/2130-hand-drawn-fishing.js]] are the same painter written twice: the same shape tools, the same snap-to-palette step (with slightly different thresholds, 96 and 110) and the same outline step. Summons could be drawn with `hdPaint` (passing `cut: 96`, `out` and `ow: 2`) and an `after` step, removing about 200 lines and leaving one painter to maintain.

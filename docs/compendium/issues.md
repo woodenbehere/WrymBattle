@@ -140,3 +140,6 @@ The end of [[towns/0810-steeple-drawn-over-walkers-behind-it.js]], a file about 
 
 ## [medium] [Dead code] The first street townsfolk painter and the first Mary statue
 In [[towns/streets/2580-living-coralhaven.js]], version 3.219.1 reassigned `stDrawFolk` and `stMary` later in the same file. The originals are never called now: `folkCanvas` and `folkDraw` (about 360 lines that painted each townsperson by hand, used only by the first `stDrawFolk`), the first `stDrawFolk`, and the first `stMary` (about 200 lines). `FOLK_ART`, their cache, is always empty. Removing them would shrink the file by about a quarter.
+
+## [low] [Performance] Two timers re-skin townsfolk every 300 ms forever
+[[towns/streets/2740-highmere-is-a-city-of-wizards.js]] and [[towns/streets/2750-gloamhollow-the-city-underground-is-all.js]] each start a `setInterval(tick, 300)` that runs for the whole session, to catch townsfolk added after you enter Highmere or Gloamhollow. Outside those towns it returns at once, so the cost is small, but it's polling. Since both also wrap `enterInterior`, swapping sprites in `ensureMap` or when a map's people are built would make the timers unnecessary. Both files also replace `enterInterior` by plain assignment rather than through `hook()`, so they don't appear in the hook registry.

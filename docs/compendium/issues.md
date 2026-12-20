@@ -110,3 +110,12 @@ Inside the new one, the cutaway is switched off with `cut = false` and `fade = f
 
 ## [low] [Duplication] "The commonest floor tile" is worked out twice per dungeon build
 Both [[dungeons/2510-detailed-dungeon-floors-and-walls.js]] and [[dungeons/2430-people-in-dungeons-stand-where-you-can.js]] count every tile of the map to find the plain floor letter, in hooks on the same `dunBuild`. Doing it once in `dunBuild` and keeping it on `DUN` would remove the repetition.
+
+## [medium] [Dead code] Most of the flat airship-deck code no longer runs
+Since v3.190 the top deck is drawn by `shipRender` ([[airship/2220-the-aurora-s-top-deck-in-isometric-view.js]]), through a `castleRender` layer that doesn't call the layers beneath it (the newest layer runs first). So the flat deck's drawing never reaches the screen:
+
+- **Never drawn:** the propellers and the camera aim in [[airship/1990-the-aurora-s-top-deck-redrawn-in-the-sty.js]], the balloon in [[airship/2010-the-aurora-s-gas-balloon-hangs-overhead.js]], the ram and stern propeller in [[airship/2020-match-the-world-map-sprite-a-gold-ram-o.js]], the ground view in [[airship/2030-from-the-aurora-s-deck-you-see-the-real.js]] and the exhausts in [[airship/2040-twin-exhaust-pipes-run-from-the-engine.js]].
+- **No effect:** the zoom hooks in [[airship/2000-the-aurora-s-top-deck-can-zoom-out-too.js]] and [[airship/2110-the-airship-deck-zooms-out-to-2-at-most.js]], because the isometric deck turns zoom off.
+- **Painted but unseen:** the flat tile art in 1990 and the hole-cutting in 2030 still run whenever the deck's texture is painted, for a picture nobody sees.
+
+About 600 lines can go; only the layout (`M.build`, `SPAN`) and `enterShip` from 1990 are still needed, and the blocking tiles from 2040.

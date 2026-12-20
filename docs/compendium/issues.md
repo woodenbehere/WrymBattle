@@ -80,8 +80,8 @@ Morrow's promotion line in [[party/0530-class-advancement-and-new-outfits.js]] r
 ## [low] [Performance] Recolouring the world for the season holds a 10 MB noise array
 `seasonPaint` keeps one `Float32Array` of noise per picture size (`SN[key]`). For the world texture (about 1,856 × 1,344) that's about 2.5 million floats, 10 MB, kept for the whole session, plus two full-size seasonal copies of the world. On low-memory phones this is exactly the kind of allocation that gets other canvases thrown away ([[core/1310-phones-can-throw-away-big-off-screen-ca.js]]). The noise could be worked out on the fly from the smooth grid (it's cheap), or at tile resolution and upscaled.
 
-## [medium] [Duplication] The three twenty-floor dungeons are three copies of one design
-The Sky Tree ([[dungeons/1450-the-sky-tree.js]]), the Rabbit Hole ([[dungeons/1460-the-rabbit-hole.js]]) and the Wolf Den ([[dungeons/1480-the-wolf-den.js]]) each repeat, with different names and numbers, the same pieces:
+## [medium] [Duplication] The tower and the three twenty-floor dungeons are four copies of one design
+The Tower of Aether's floors (`TW_TIERS`, `towerGen`, `makeTowerFloor` in [[towns/0400-castle-arcanum-highmere-the-isle-of-aeth.js]]) set the pattern; the Sky Tree ([[dungeons/1450-the-sky-tree.js]]), the Rabbit Hole ([[dungeons/1460-the-rabbit-hole.js]]) and the Wolf Den ([[dungeons/1480-the-wolf-den.js]]) each repeat, with different names and numbers, the same pieces:
 
 - a monster factory;
 - tiered monster copies;

@@ -63,3 +63,6 @@ Besides the game's main loop, these each run their own endless `requestAnimation
 - the enemy HP bars ([[battle/1040-enemy-hp-bars-under-each-enemy.js]])
 
 Each costs a little; together they're seven callbacks a frame, run in an order nobody chose, and some of them touch the page layout (reading `getBoundingClientRect`, writing `style`), which can force the browser to lay the page out more than once a frame. A single `onFrame(fn)` list called from the main loop, with reads done before writes, would be cheaper and predictable. The minigames' own loops are fine, as they run only while the minigame is open.
+
+## [medium] [Bug] At night, a confused hero hits an ally twenty times as hard
+[[battle/2120-random-encounters-at-night-are-20-harde.js]] multiplies **every** call to `hurt` in a night encounter by 20, to make enemy hits stronger. But `confusedAct` ([[battle/0380-status-effects-new-magic-monk-arts-and-t.js]]) also uses `hurt` when a confused hero attacks an ally, so at night that attack does 20 times its damage and will usually knock the ally out in one blow. The multiplier should only apply to enemy attacks: for example, have `confusedAct` call `hurt` with a flag (or a separate `hurtByAlly`), or apply the multiplier in `monsterAct`/`statusAtk`/`foeCast` instead of in `hurt`.

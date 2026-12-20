@@ -148,6 +148,9 @@
    "blurb": "The world map, day and night, the moon and weather, dungeons and the Aurora airship.",
    "items": [
     {
+     "chapter": "world-and-dungeons"
+    },
+    {
      "folder": "world"
     },
     {
@@ -252,7 +255,6 @@
  "_planned": [
   "maps-and-isometric",
   "light-weather-seasons",
-  "world-and-dungeons",
   "towns-and-interiors",
   "homestead-overview",
   "menus-and-input"

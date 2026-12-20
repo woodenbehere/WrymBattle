@@ -149,3 +149,9 @@ In [[towns/streets/2580-living-coralhaven.js]], version 3.219.1 reassigned `stDr
 
 ## [low] [Correctness] plotStats reads the length of a function
 `plotStats` in [[homestead/1730-homestead-moved-into-the-main-party-men.js]] sets `const total = gh ? plotsWhere.length : 0;`. `plotsWhere` is a function, and a function's `length` is how many parameters it declares (1), not a count of plots. The variable is never used, so nothing goes wrong; it should be removed (or, if a total was intended, be `plotsWhere(() => true).length`).
+
+## [low] [Correctness] Three leftover expressions in the isometric renderer
+In [[homestead/2200-the-isometric-farmhouse.js]]:
+- `homeRender` falls back to `RL[IM.isoRooms ? 2 : 2]`: both branches are 2, and for a map with fewer than three rooms that's `undefined`, which would throw on the next line. It only works because single-room maps set the current room first ([[towns/2260-more-isometric-rooms.js]]). A fallback of `RL[0]` would be safe everywhere.
+- In `homePaint`, a doormat corner is `z1 - 0.22 > z0 + 0.22 ? z0 + 0.22 : z0 + 0.22`, the same value either way.
+- `for (const [x, z] of R.n === 'Kitchen' ? [ … ] : []) 0;` loops over a list and does nothing with it, a remnant of removed code.

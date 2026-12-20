@@ -53,8 +53,8 @@ Each walker starts near a spot (with a seeded random offset, `dbgRng`) and is gi
 
 `stPaint` is extended for every street, with its own seeded randomness:
 
-- **Everywhere**: wear on the cobbles (highlights), a gutter, sand drifting against the walls, potted plants, benches and stray cats.
-- **The Quay**: coiled rope and an anchor, crates and barrels, lobster pots.
+- **Everywhere**: wear on the cobbles (highlights), a gutter, and sand drifting against the walls; helpers for potted plants, benches, crates and stray cats, placed street by street.
+- **The Quay**: coiled rope and an anchor, and crates.
 - **Chapel Square**: a whitewashed **niche** behind each statue (an arched shape built from straight sides and two quadratic curves meeting at the top), its inside coloured (blue for Mary, brown for Joseph) with a soft glow and a gold edge; the statues themselves, enlarged 1.3 times; candles and flowers left at their feet.
 - **North and South Streets**: a stone well with a bucket, and **laundry** hung on lines between the houses.
 
@@ -78,7 +78,7 @@ The painted-scene cache is cleared so the new statue appears.
 **`folkSpr(id)`**: makes (once) a sprite for a townsperson kind by copying the base villager and recolouring it, and registers its kit options (`TF_SPEC`), so the 3× detailed version is built like the heroes'. Ids starting `npc:` are a town's own sprite.
 
 @@ "stDrawFolk = function (c, f) {"
-**`stDrawFolk`** (new): the figure, with the pose suggested by **transforming** it: tilting a little each step while walking, swaying while sweeping, leaning when reaching, bobbing while chatting, squashed (`scale(1, 0.8)`) when kneeling or sitting, and gently breathing (a 1.5% stretch) when standing. Then **what they're doing with their hands**: a broom sweeping, a fishing rod with its line and float, a watering can for Old Ada at the window boxes, a hand reaching, a raised hand while talking, a rosary while kneeling.
+**`stDrawFolk`** (new): the figure, with the pose suggested by **transforming** it: tilting a little each step while walking, swaying while sweeping, leaning when reaching, bobbing while chatting, squashed (`scale(1, 0.8)`) when kneeling or sitting, and gently breathing (a 1.5% stretch) when standing. Then **what they're doing with their hands**: a broom sweeping (kicking up the odd speck of dust), a fishing rod with its line and float, a watering can with falling drops for Old Ada at the window boxes, a basket for anyone else reaching (fish, or the farmer's coconuts), now and then a "…" while chatting, and a soft candle-glow for someone kneeling.
 
 @@ folkPose
 ### Walking like the heroes (3.219.2)

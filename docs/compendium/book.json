@@ -65,6 +65,9 @@
      "chapter": "hand-drawn-art"
     },
     {
+     "chapter": "maps-and-isometric"
+    },
+    {
      "folder": "art"
     },
     {
@@ -168,6 +171,9 @@
    "blurb": "Towns, shops, inns, castles and chapels, the streets, villagers who talk and wander, and the party spreading out in town.",
    "items": [
     {
+     "chapter": "towns-and-interiors"
+    },
+    {
      "folder": "towns"
     },
     {
@@ -253,9 +259,7 @@
   }
  ],
  "_planned": [
-  "maps-and-isometric",
   "light-weather-seasons",
-  "towns-and-interiors",
   "homestead-overview",
   "menus-and-input"
  ]

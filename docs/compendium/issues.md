@@ -137,3 +137,6 @@ The end of [[towns/0810-steeple-drawn-over-walkers-behind-it.js]], a file about 
 
 ## [low] [Correctness] Shuffling with sort(() => Math.random() - 0.5) is biased
 `thiefSign` in [[towns/streets/0490-at-dusk-villagers-in-view-walk-off.js]] picks the doorman's three gestures (and the four choices offered) by sorting with a random comparison. That doesn't give every order an equal chance (the result depends on the browser's sort algorithm, and some orders come up noticeably more often). For a password game it hardly matters, but a Fisher–Yates shuffle (swap each element with a random earlier one, working backwards) is fair, faster, and only a few lines.
+
+## [medium] [Dead code] The first street townsfolk painter and the first Mary statue
+In [[towns/streets/2580-living-coralhaven.js]], version 3.219.1 reassigned `stDrawFolk` and `stMary` later in the same file. The originals are never called now: `folkCanvas` and `folkDraw` (about 360 lines that painted each townsperson by hand, used only by the first `stDrawFolk`), the first `stDrawFolk`, and the first `stMary` (about 200 lines). `FOLK_ART`, their cache, is always empty. Removing them would shrink the file by about a quarter.

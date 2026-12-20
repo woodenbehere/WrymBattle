@@ -125,3 +125,6 @@ Towns became walk-in maps long ago, and nothing calls `enterTown` any more. Stil
 
 ## [low] [Robustness] Backstab forces a critical hit by replacing Math.random
 `doHero4`'s Backstab in [[towns/0430-day-and-night-vesh-s-night-work-the-thie.js]] sets `Math.random = () => 0` around a call to `strike`, then puts it back. It works, but every random number anywhere in that call becomes 0 (so the damage roll is always the lowest, 0.88), and if `strike` ever threw, `Math.random` would stay broken for the whole game (there's no `try … finally`). Giving `strike` an option such as `strike(h, 2.6, true, { crit: true })` would be clearer and safer.
+
+## [low] [Structure] Dungeon encounters, dungeon camping and Frostfang's AI live in the chapel file
+The end of [[towns/0810-steeple-drawn-over-walkers-behind-it.js]], a file about Coralhaven's church, defines `dungeonEncounter`, `dungeonCamp`, `frostAct` and `iceSpikes`. They landed there when the original single file was split by version. Moving them to the battle and dungeon folders (`frostAct` beside the other dragon AIs) would make them findable. Nothing depends on where they are, since every file shares one scope.

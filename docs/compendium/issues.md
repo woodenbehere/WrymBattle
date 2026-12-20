@@ -119,3 +119,6 @@ Since v3.190 the top deck is drawn by `shipRender` ([[airship/2220-the-aurora-s-
 - **Painted but unseen:** the flat tile art in 1990 and the hole-cutting in 2030 still run whenever the deck's texture is painted, for a picture nobody sees.
 
 About 600 lines can go; only the layout (`M.build`, `SPAN`) and `enterShip` from 1990 are still needed, and the blocking tiles from 2040.
+
+## [low] [Dead code] The original one-screen town is never shown
+Towns became walk-in maps long ago, and nothing calls `enterTown` any more. Still present: `makeTownBg`, `townRender`, `leaveTown`, `renderTownMenu`, `TOWNS[...].shops` and the `townBg` canvas in [[towns/0240-towns-and-shops.js]], plus `S.scene === 'town'` branches in [[core/0110-render.js]], [[ui/0840-menus.js]], [[world/0190-world-map.js]], [[ui/1350-game-controller-support-ps5-dualsense-an.js]] and the `town` field written by [[core/0280-saving.js]] (loading already opens the walk-in town). About 150 lines.

@@ -104,3 +104,9 @@ Inside the new one, the cutaway is switched off with `cut = false` and `fade = f
 
 ## [low] [Audio] The dungeon drip makes its own AudioContext
 `dunPlink` in [[dungeons/2420-dungeons-that-feel-like-dungeons.js]] creates a second `AudioContext` (`dunAC`) instead of using the game's ([[audio/1830-16-bit-music-and-sound-effects.js]]). Browsers limit how many contexts a page may have, each one costs resources, and the pause button ([[core/2240-a-pause-button-beside-the-magnifier.js]]) only suspends the game's own, so a drip can still sound while paused. Routing it through the game's context (and its sound-effects bus) fixes both.
+
+## [medium] [Performance] Detailed dungeon floors are very large canvases
+[[dungeons/2510-detailed-dungeon-floors-and-walls.js]] paints each dungeon's floor at 48 pixels per tile. A 60 × 40 level becomes a 2,880 × 1,920 canvas, about 22 MB of pixels, plus the old floor it was copied from. It's rebuilt every time a dungeon is entered or a chest opened (`dunSig` includes opened chests). On phones that's slow and memory-hungry, and is the kind of allocation that gets canvases wiped. Options: paint the floor in chunks only around the camera; cache it per map and only patch the changed tile when a chest opens; or paint at 32 pixels per tile.
+
+## [low] [Duplication] "The commonest floor tile" is worked out twice per dungeon build
+Both [[dungeons/2510-detailed-dungeon-floors-and-walls.js]] and [[dungeons/2430-people-in-dungeons-stand-where-you-can.js]] count every tile of the map to find the plain floor letter, in hooks on the same `dunBuild`. Doing it once in `dunBuild` and keeping it on `DUN` would remove the repetition.

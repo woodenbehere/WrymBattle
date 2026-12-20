@@ -96,3 +96,11 @@ That's about 1,600 lines where a single `makeClimbDungeon({ prefix, seed, tiers,
 
 ## [low] [Text] Two different characters named Brannoc
 Ironhold's Forgemaster Brannoc ([[dungeons/0370-deepdelve-mine-ironhold-and-the-airship.js]]) and the Wolf Den's Hunter Brannoc ([[dungeons/1480-the-wolf-den.js]]) share a name, which reads like a continuity error.
+
+## [medium] [Dead code] The first isometric dunRender is replaced wholesale, and the cutaway is switched off
+The whole of `dunRender` in [[dungeons/2300-every-dungeon-in-isometric.js]] (about 200 lines) never runs: [[dungeons/2420-dungeons-that-feel-like-dungeons.js]] assigns a new `dunRender` in its place. The old one, including its `kind === 2` branch that no tile could reach (`dunBuild` only produces kinds 0, 1 and 3), can be deleted.
+
+Inside the new one, the cutaway is switched off with `cut = false` and `fade = false`, which leaves `occl`, `facing`, `closeBy`, the stub branch, `cutSet` and the stub stamps (`D.stub`, `D.capS`) doing nothing. Since v3.209 a hero behind a wall is shown as a ghost instead, so those can go too.
+
+## [low] [Audio] The dungeon drip makes its own AudioContext
+`dunPlink` in [[dungeons/2420-dungeons-that-feel-like-dungeons.js]] creates a second `AudioContext` (`dunAC`) instead of using the game's ([[audio/1830-16-bit-music-and-sound-effects.js]]). Browsers limit how many contexts a page may have, each one costs resources, and the pause button ([[core/2240-a-pause-button-beside-the-magnifier.js]]) only suspends the game's own, so a drip can still sound while paused. Routing it through the game's context (and its sound-effects bus) fixes both.

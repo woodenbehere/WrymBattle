@@ -15,7 +15,7 @@ shots: map_coop map_barn map_rabbitry map_aviary map_greenhouse
 @@ "const BIG_TILE = {"
 ### Fixtures
 
-**`BIG_TILE`**: 3D painters for the farm buildings' fixtures (the tile characters come from each building's map, in the animals folder). Each returns the piece's bounding box and a drawing function: nesting boxes with straw (`ñ`), the feed and water troughs, hay racks, hutches (`ĥ`), the milk station (`ḿ`), the harpies' iron cages, feeding stations (`Ŧ`), a pump well (`7`) and more. Neighbours are read to join long fixtures.
+**`BIG_TILE`**: 3D painters for the farm buildings' fixtures (the tile characters come from each building's map, in the animals folder). Each returns the piece's bounding box and a drawing function: nest boxes (`ñ`), roosting perches (`Ñ`), feed and water troughs (`ŵ`), stacked hay (`ĥ`), the milking spot (`ḿ`), stall rails (`Ŧ`), rabbit hutches (`ħ`), the harpies' iron cages (`ǂ`), each building's sign (`ć`, which also opens its breeding menu) and the greenhouse pump (`7`). Neighbours are read to join long fixtures.
 
 @@ bigPaint
 **`bigPaint(R)`**: paints the whole building once onto its big canvas:

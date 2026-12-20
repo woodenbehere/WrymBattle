@@ -79,3 +79,20 @@ Morrow's promotion line in [[party/0530-class-advancement-and-new-outfits.js]] r
 
 ## [low] [Performance] Recolouring the world for the season holds a 10 MB noise array
 `seasonPaint` keeps one `Float32Array` of noise per picture size (`SN[key]`). For the world texture (about 1,856 × 1,344) that's about 2.5 million floats, 10 MB, kept for the whole session, plus two full-size seasonal copies of the world. On low-memory phones this is exactly the kind of allocation that gets other canvases thrown away ([[core/1310-phones-can-throw-away-big-off-screen-ca.js]]). The noise could be worked out on the fly from the smooth grid (it's cheap), or at tile resolution and upscaled.
+
+## [medium] [Duplication] The three twenty-floor dungeons are three copies of one design
+The Sky Tree ([[dungeons/1450-the-sky-tree.js]]), the Rabbit Hole ([[dungeons/1460-the-rabbit-hole.js]]) and the Wolf Den ([[dungeons/1480-the-wolf-den.js]]) each repeat, with different names and numbers, the same pieces:
+
+- a monster factory;
+- tiered monster copies;
+- a cached `caveGen` per floor;
+- a `make…Floor(n)` with the same links, boss, chests, loot, guide and encounter table;
+- an `ensureMap` hook;
+- the overlay art hook;
+- a `showOver` hook;
+- a world-map tile, landmark and `mapUpdate` entrance hook.
+
+That's about 1,600 lines where a single `makeClimbDungeon({ prefix, seed, tiers, monsters, boss, guide, art, at })` and three small specs would do, and where a fix to one (say, to the guide's teleport) must be copied to the others by hand.
+
+## [low] [Text] Two different characters named Brannoc
+Ironhold's Forgemaster Brannoc ([[dungeons/0370-deepdelve-mine-ironhold-and-the-airship.js]]) and the Wolf Den's Hunter Brannoc ([[dungeons/1480-the-wolf-den.js]]) share a name, which reads like a continuity error.

@@ -373,6 +373,7 @@ const shots = JSON.parse(read(path.join(DOCS, 'shots.json')) || '{}');
 const shotsFor = F => {
   const L = ((F.doc && F.doc.meta.shots) || '').split(/[,\s]+/).filter(Boolean);
   for (const [name, s] of Object.entries(shots)) if ((s.files || []).some(g => F.p.includes(g)) && !L.includes(name)) L.push(name);
+  for (const n of L) if (!shots[n] && !fs.existsSync(path.join(ROOT, 'compendium/img', n + '.webp'))) PROBLEMS.push(`${F.p}: unknown screenshot "${n}"`);
   return L.slice(0, 8); /* the gallery has the rest */
 };
 

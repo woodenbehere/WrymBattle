@@ -1,7 +1,7 @@
 ---
 title: Welcome to the compendium
 summary: What this book is, how it's organised, and the quickest ways to find your way around.
-shots: overworld
+shots: map_farm
 ---
 This compendium is a companion to **Drakes of Dusk and Dawn**. It holds every line of the game's code and explains what that code does, from the five heroes' first battle against the Ember Dragon to Bobby's poker nights at the homestead.
 

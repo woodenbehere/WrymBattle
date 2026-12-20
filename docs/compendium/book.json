@@ -131,6 +131,9 @@
    "blurb": "Turn order, combat math, spells and skills, the dragons' and monsters' AI, auto-battle, camping, levels and equipment.",
    "items": [
     {
+     "chapter": "battle-system"
+    },
+    {
      "folder": "battle"
     },
     {
@@ -249,7 +252,6 @@
  "_planned": [
   "maps-and-isometric",
   "light-weather-seasons",
-  "battle-system",
   "world-and-dungeons",
   "towns-and-interiors",
   "homestead-overview",

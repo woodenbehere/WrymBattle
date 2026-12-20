@@ -1,0 +1,31 @@
+{
+  "parts": [
+    { "id": "start", "title": "Start here", "icon": "📖", "blurb": "What the game is, how the code is laid out, how it's built and how to read this book.",
+      "items": [ {"chapter": "welcome"}, {"chapter": "the-game"}, {"chapter": "code-layout"}, {"chapter": "build-and-tools"}, {"chapter": "javascript-primer"}, {"folder": "project"} ] },
+    { "id": "foundations", "title": "Foundations", "icon": "🧱", "blurb": "The game state, the main loop, drawing to the screen, saving, hooks and the data tables everything else stands on.",
+      "items": [ {"chapter": "game-state"}, {"chapter": "main-loop"}, {"chapter": "hooks-and-layers"}, {"folder": "core"}, {"folder": "data"} ] },
+    { "id": "graphics", "title": "Graphics", "icon": "🎨", "blurb": "How every picture in the game is made from code: pixel sprites, palettes, hand-drawn heroes, monsters and dragons, maps, light and weather.",
+      "items": [ {"chapter": "graphics-basics"}, {"chapter": "sprites-and-palettes"}, {"chapter": "hand-drawn-art"}, {"chapter": "maps-and-isometric"}, {"chapter": "light-weather-seasons"}, {"folder": "art"}, {"folder": "art/heroes"}, {"folder": "art/monsters"} ] },
+    { "id": "music", "title": "Music & sound", "icon": "🎵", "blurb": "A 16-bit sound chip built from the Web Audio API: instruments, the sequencer, every tune and sound effect, the inn's pianist and the songwriter.",
+      "items": [ {"chapter": "audio-basics"}, {"chapter": "music-engine"}, {"folder": "audio"} ] },
+    { "id": "minigames", "title": "Mini-games", "icon": "🎯", "blurb": "Chess, poker, fishing, archery, daggers, magic missile, and the games page in the journal.",
+      "items": [ {"chapter": "minigame-patterns"}, {"folder": "minigames"}, {"folder": "minigames/chess"}, {"folder": "minigames/poker"}, {"folder": "minigames/fishing"}, {"folder": "minigames/archery"}, {"folder": "minigames/daggers"}, {"folder": "minigames/magic-missile"} ] },
+    { "id": "battle", "title": "Battle & party", "icon": "⚔️", "blurb": "Turn order, combat math, spells and skills, the dragons' and monsters' AI, auto-battle, camping, levels and equipment.",
+      "items": [ {"chapter": "battle-system"}, {"folder": "battle"}, {"folder": "party"} ] },
+    { "id": "world", "title": "World & travel", "icon": "🗺️", "blurb": "The world map, day and night, the moon and weather, dungeons and the Aurora airship.",
+      "items": [ {"chapter": "world-and-dungeons"}, {"folder": "world"}, {"folder": "dungeons"}, {"folder": "airship"} ] },
+    { "id": "towns", "title": "Towns & people", "icon": "🏘️", "blurb": "Towns, shops, inns, castles and chapels, the streets, villagers who talk and wander, and the party spreading out in town.",
+      "items": [ {"chapter": "towns-and-interiors"}, {"folder": "towns"}, {"folder": "towns/streets"}, {"folder": "towns/people"}, {"folder": "towns/party"} ] },
+    { "id": "homestead", "title": "The homestead", "icon": "🏡", "blurb": "The farm, animals, Bobby, coffee and sugar, the farmhouse, ledgers and the diners.",
+      "items": [ {"chapter": "homestead-overview"}, {"folder": "homestead"}, {"folder": "homestead/animals"}, {"folder": "homestead/bobby"}, {"folder": "homestead/coffee"}, {"folder": "homestead/sugar"}, {"folder": "diners"} ] },
+    { "id": "rest", "title": "Story, menus & the rest", "icon": "📜", "blurb": "The opening and ending, menus, the touch interface, controllers, options and odds and ends.",
+      "items": [ {"chapter": "menus-and-input"}, {"folder": "story"}, {"folder": "ui"}, {"folder": "misc"} ] }
+  ],
+  "appendix": [
+    {"route": "issues", "title": "Optimizations & corrections", "icon": "🛠️"},
+    {"route": "hooks", "title": "Every hook chain", "icon": "🪝"},
+    {"route": "index", "title": "Index of every function", "icon": "🔤"},
+    {"route": "gallery", "title": "Screenshot gallery", "icon": "🖼️"},
+    {"route": "status", "title": "What's explained so far", "icon": "✅"}
+  ]
+}

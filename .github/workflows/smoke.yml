@@ -12,9 +12,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm i --no-save playwright-core@1 esbuild@0.28.2 eslint@10.1.0 acorn@8
+      - run: npm i --no-save playwright-core@1 esbuild@0.28.2 eslint@10.1.0 acorn@8 marked@18
       - name: index.html is built from src/
         run: node tools/build.mjs --check
+      - name: The code compendium is up to date, and no explanation is out of date with its code
+        run: node tools/compendium.mjs --check
       - name: Lint (undefined names, duplicate keys and the like)
         run: npx eslint src/js
       - name: Visit every map, street, inn, shop, minigame and battle

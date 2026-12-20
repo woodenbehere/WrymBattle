@@ -1,0 +1,1 @@
+{"id":"tools/perf","p":"tools/perf.js","t":"Measures frame times","s":"","n":12,"c":0,"st":0,"lang":"js","folder":"project","since":"","header":"Frame-time benchmark: node tools/perf.js [file.html]  — times update()+render() in a few scenes (ms per frame; 16.7 is one frame at 60 fps)","regions":[],"syms":[],"chains":[],"hooked":[],"uses":[],"usedBy":[],"shots":[],"doc":null}

@@ -1,0 +1,22 @@
+{
+  "name": "drakes-of-dusk-and-dawn",
+  "private": true,
+  "description": "Drakes of Dusk and Dawn — source and tools. The game itself is the built index.html.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:dev": "node tools/build.mjs --dev",
+    "check": "node tools/build.mjs --check && eslint src/js",
+    "map": "node tools/codemap.mjs",
+    "lint": "eslint src/js",
+    "format": "prettier --write \"src/js/**/*.js\"",
+    "smoke": "node tools/smoke.js",
+    "perf": "node tools/perf.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "eslint": "10.1.0",
+    "prettier": "3.8.1",
+    "playwright-core": "^1.50.0",
+    "acorn": "^8.14.0"
+  }
+}

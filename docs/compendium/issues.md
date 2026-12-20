@@ -27,3 +27,6 @@ The `battleRender` hook in [[art/2650-hand-drawn-dragons.js]] draws the hand-dra
 
 ## [low] [Duplication] The songwriter's tune-writer exists twice
 [[audio/2720-the-songwriter-s-piano-grown-up.js]] replaces `pcCompose` with a copy of the version in [[audio/2700-the-songwriter-s-piano.js]] that differs only in using `pcSplit`/`pcT2` for chord tones and a slightly narrower note range. Likewise `pcDef`, `pcDraw`, `pcGrid`, `pcOpen` and the sheet's HTML are rewritten wholesale, so the first file's versions are dead code that still runs once at start-up. Merging the two files into one songwriter (and dropping the replaced versions) would remove several hundred lines.
+
+## [high] [Bug] Magic Missile prizes go into the wrong bag and never appear
+`mmFinish` in [[minigames/magic-missile/3040-magic-missile-practice.js]] gives its prizes with `S.bag[id] = (S.bag[id] || 0) + n` for `ether`, `hiether` and `elixir`. But consumables are counted in `S.items` (the item menu lists `Object.keys(ITEMS).filter(k => S.items[k] > 0)`), while `S.bag` holds equipment. So Mana Tonics, Greater Tonics and Elixirs won at Magic Missile practice are saved but can never be seen or used. The fix is to add them to `S.items` instead (and, for saves that already have some in `S.bag`, move them across once on load).

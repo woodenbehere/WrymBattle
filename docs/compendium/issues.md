@@ -128,3 +128,6 @@ Towns became walk-in maps long ago, and nothing calls `enterTown` any more. Stil
 
 ## [low] [Structure] Dungeon encounters, dungeon camping and Frostfang's AI live in the chapel file
 The end of [[towns/0810-steeple-drawn-over-walkers-behind-it.js]], a file about Coralhaven's church, defines `dungeonEncounter`, `dungeonCamp`, `frostAct` and `iceSpikes`. They landed there when the original single file was split by version. Moving them to the battle and dungeon folders (`frostAct` beside the other dragon AIs) would make them findable. Nothing depends on where they are, since every file shares one scope.
+
+## [medium] [Dead code] The original painted inn is unused since the isometric inns
+[[towns/2180-isometric-inns.js]] replaces `makeInn`, so the 26 × 18 inn of [[towns/2150-walk-in-inns.js]] is never built. `innGrid`, `innPaint` (about 390 lines of painting) and `innOverlay` (about 120 lines, run every frame but returning at once because `IM.hd` is never set), the old `makeInn`, the `INN_W`/`BEDX`/`INN_TABLES` layout, and the two `IM.hd` branches in [[towns/0300-castle-valemont-interior.js]] could all be removed. The drinks, the bar and desk menus, the people (`innNpcs`) and `INN_TILES` are still used.

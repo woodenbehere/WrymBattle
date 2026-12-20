@@ -52,7 +52,7 @@ The Ember Wyrm's AI is in [[battle/0140-dragon-ai.js]], but `frostAct` is in a f
 ## [low] [Dead code] The hero overlay above the command ring is switched off but still runs
 [[battle/0900-in-battle-the-heroes-are-drawn-again.js]] creates a full-size canvas and hooks both `drawSprite` and `battleRender`, but since v3.86 `show` is hard-wired to `false`. Every sprite drawn still passes through the extra hook, and every battle frame through the other (cheap, but pointless). The file can be removed, along with `#actorCv` in the CSS if it's styled there.
 
-## [medium] [Performance] Six animation loops run alongside the main loop
+## [medium] [Performance] Seven animation loops run alongside the main loop
 Besides the game's main loop, these each run their own endless `requestAnimationFrame` loop, every frame, all the time:
 
 - `gpTick` (controller support, [[ui/1350-game-controller-support-ps5-dualsense-an.js]])
@@ -61,8 +61,9 @@ Besides the game's main loop, these each run their own endless `requestAnimation
 - the jump and use buttons ([[ui/2970-jump-and-use-buttons.js]])
 - the seasons ([[world/3000-the-land-changes-with-the-seasons.js]])
 - the enemy HP bars ([[battle/1040-enemy-hp-bars-under-each-enemy.js]])
+- the Jump/Stand label ([[world/3000-the-land-changes-with-the-seasons.js]])
 
-Each costs a little; together they're seven callbacks a frame, run in an order nobody chose, and some of them touch the page layout (reading `getBoundingClientRect`, writing `style`), which can force the browser to lay the page out more than once a frame. A single `onFrame(fn)` list called from the main loop, with reads done before writes, would be cheaper and predictable. The minigames' own loops are fine, as they run only while the minigame is open.
+Each costs a little; together they're eight callbacks a frame, run in an order nobody chose, and some of them touch the page layout (reading `getBoundingClientRect`, writing `style`), which can force the browser to lay the page out more than once a frame. A single `onFrame(fn)` list called from the main loop, with reads done before writes, would be cheaper and predictable. The minigames' own loops are fine, as they run only while the minigame is open.
 
 ## [medium] [Bug] At night, a confused hero hits an ally twenty times as hard
 [[battle/2120-random-encounters-at-night-are-20-harde.js]] multiplies **every** call to `hurt` in a night encounter by 20, to make enemy hits stronger. But `confusedAct` ([[battle/0380-status-effects-new-magic-monk-arts-and-t.js]]) also uses `hurt` when a confused hero attacks an ally, so at night that attack does 20 times its damage and will usually knock the ally out in one blow. The multiplier should only apply to enemy attacks: for example, have `confusedAct` call `hurt` with a flag (or a separate `hurtByAlly`), or apply the multiplier in `monsterAct`/`statusAtk`/`foeCast` instead of in `hurt`.
@@ -72,3 +73,9 @@ What a potion, ether, feather, elixir, cure or Mend does is coded once for battl
 
 ## [low] [Text] "became a Archmage"
 Morrow's promotion line in [[party/0530-class-advancement-and-new-outfits.js]] reads "Morrow became a Archmage!", and King Nocturne says "Already a Archmage" in [[towns/0750-descend-works-from-anywhere-near-the-ch.js]]. Both should say "an Archmage".
+
+## [low] [Dead code] snowWord is never used
+`snowWord(st)` in [[world/3000-the-land-changes-with-the-seasons.js]] describes the snow ("a dusting of snow", "deep drifts") for the calendar line, as its section heading says, but nothing calls it. Either add it to the day line ([[world/1750-the-day-and-season-on-one-line-just-abo.js]]) or remove it.
+
+## [low] [Performance] Recolouring the world for the season holds a 10 MB noise array
+`seasonPaint` keeps one `Float32Array` of noise per picture size (`SN[key]`). For the world texture (about 1,856 × 1,344) that's about 2.5 million floats, 10 MB, kept for the whole session, plus two full-size seasonal copies of the world. On low-memory phones this is exactly the kind of allocation that gets other canvases thrown away ([[core/1310-phones-can-throw-away-big-off-screen-ca.js]]). The noise could be worked out on the fly from the smooth grid (it's cheap), or at tile resolution and upscaled.

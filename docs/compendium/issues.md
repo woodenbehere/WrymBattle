@@ -248,3 +248,9 @@ The "best gear for each slot" loop exists in the old party screen's Optimize but
 
 ## [low] [Robustness] Escapes are counted by their message text
 The journal's "fled" count ([[ui/0520-the-journal-and-save-slots.js]]) goes up when `toMap` is called with exactly the text "The party got away safely.". If that message is ever reworded (or translated), escapes silently stop being counted. Passing a flag (`toMap(msg, { fled: true })`) or counting in the run code itself would be sturdier.
+
+## [low] [Performance] The Use pad checks the whole page every frame
+[[ui/2970-jump-and-use-buttons.js]] runs its own `requestAnimationFrame` loop that calls `document.querySelector('.sheet:not([hidden])')` every frame to decide whether to show the buttons, like the quest tracker. Updating the pad when a sheet opens or closes (`openSheet` / `closeSheet` are already hooks) would remove the loop.
+
+## [low] [Structure] A local function named `hook`
+The same file defines `const hook = (el, fn) => …` for its two buttons, inside a block. That hides the game's own `hook` function there; it works, but anyone adding a real hook in that block would get the wrong one. A name like `pressBtn` would avoid the trap.

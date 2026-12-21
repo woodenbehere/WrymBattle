@@ -138,82 +138,65 @@ function castField(c, id, tg) {
   const sk = SK[id],
     k = FIELD_SK[id];
   c.mp -= mpCost(c, sk);
+  const fx = HEAL_FX[id] || {};
   switch (id) {
     case 'cure':
-      return `${tg.name} recovers ${fieldHealHp(tg, c.mag * 15)} HP.`;
     case 'cura':
-      return `${tg.name} recovers ${fieldHealHp(tg, c.mag * 32)} HP.`;
+      return `${tg.name} recovers ${fieldHealHp(tg, c.mag * fx.mag)} HP.`;
     case 'curaga':
-      for (const x of S.heroes) fieldHealHp(x, c.mag * 22);
-      return 'The whole party is healed.';
     case 'cureall':
-      for (const x of S.heroes) fieldHealHp(x, c.mag * 9);
+      for (const x of S.heroes) fieldHealHp(x, c.mag * fx.mag);
       return 'The whole party is healed.';
     case 'sylph':
-      for (const x of S.heroes) fieldHealHp(x, c.mag * 11);
+      for (const x of S.heroes) fieldHealHp(x, c.mag * fx.mag);
       return 'A healing wind sweeps over the party.';
     case 'heal':
       tg.poison = tg.stone = tg.confuse = false;
       return `${tg.name} is cured.`;
     case 'revive':
       tg.ko = false;
-      tg.hp = Math.max(1, Math.round(tg.maxhp * 0.25));
+      tg.hp = Math.max(1, Math.round(tg.maxhp * fx.revive));
       return `${tg.name} is back on their feet.`;
     case 'arise':
       tg.ko = false;
-      tg.hp = tg.maxhp;
+      tg.hp = Math.max(1, Math.round(tg.maxhp * fx.revive));
       return `${tg.name} is fully revived.`;
     case 'phoenix':
       for (const x of S.heroes) {
         if (x.ko) {
           x.ko = false;
-          x.hp = Math.round(x.maxhp * 0.5);
-        } else fieldHealHp(x, c.mag * 10);
+          x.hp = Math.round(x.maxhp * fx.revive);
+        } else fieldHealHp(x, c.mag * fx.mag);
       }
       return 'The party rises from the flames.';
   }
 }
+/* using an item from the Party screen: the effect comes from HEAL_FX (data/0115), shared with battle */
 function useField(id, tg) {
   S.items[id]--;
-  switch (id) {
-    case 'potion':
-      return `${tg.name} recovers ${fieldHealHp(tg, 500)} HP.`;
-    case 'hipotion':
-      return `${tg.name} recovers ${fieldHealHp(tg, 1500)} HP.`;
-    case 'xpotion':
-      fieldHealHp(tg, tg.maxhp);
-      return `${tg.name}’s HP is fully restored.`;
-    case 'ether':
-      tg.mp = Math.min(tg.maxmp, tg.mp + 60);
-      return `${tg.name} recovers MP.`;
-    case 'hiether':
-      tg.mp = Math.min(tg.maxmp, tg.mp + 200);
-      return `${tg.name} recovers MP.`;
-    case 'feather':
-      tg.ko = false;
-      tg.hp = Math.max(1, Math.round(tg.maxhp * 0.3));
-      return `${tg.name} is back on their feet.`;
-    case 'elixir':
-      fieldHealHp(tg, tg.maxhp);
-      tg.mp = tg.maxmp;
-      return `${tg.name} is fully restored.`;
-    case 'megalixir':
-      for (const x of S.heroes)
-        if (fieldOk(x)) {
-          x.hp = x.maxhp;
-          x.mp = x.maxmp;
-        }
-      return 'The whole party is fully restored.';
-    case 'antidote':
-      tg.poison = false;
-      return `${tg.name} is cured of poison.`;
-    case 'goldneedle':
-      tg.stone = false;
-      return `${tg.name} is freed from stone.`;
-    case 'remedy':
-      tg.poison = tg.stone = tg.confuse = false;
-      return `${tg.name} is cured.`;
+  const fx = HEAL_FX[id];
+  if (!fx) return;
+  const ST = { poison: 'poison', stone: 'stone' };
+  let healed = 0;
+  for (const x of fx.all ? S.heroes.filter(fieldOk) : [tg]) {
+    if (fx.revive) {
+      x.ko = false;
+      x.hp = Math.max(1, Math.round(x.maxhp * fx.revive));
+    }
+    if (fx.hp) healed = fieldHealHp(x, fx.hp === 'max' ? x.maxhp : fx.hp);
+    if (fx.mp) x.mp = fx.mp === 'max' ? x.maxmp : Math.min(x.maxmp, x.mp + fx.mp);
+    if (fx.cure === 'all') x.poison = x.stone = x.confuse = false;
+    else if (ST[fx.cure]) x[fx.cure] = false;
   }
+  if (fx.all) return 'The whole party is fully restored.';
+  if (fx.revive) return `${tg.name} is back on their feet.`;
+  if (fx.hp && fx.mp) return `${tg.name} is fully restored.`;
+  if (fx.hp === 'max') return `${tg.name}’s HP is fully restored.`;
+  if (fx.hp) return `${tg.name} recovers ${healed} HP.`;
+  if (fx.mp) return `${tg.name} recovers MP.`;
+  if (fx.cure === 'poison') return `${tg.name} is cured of poison.`;
+  if (fx.cure === 'stone') return `${tg.name} is freed from stone.`;
+  return `${tg.name} is cured.`;
 }
 $('pField').onclick = e => {
   const b = e.target.closest('button');

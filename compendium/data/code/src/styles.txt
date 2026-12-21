@@ -1,11 +1,10 @@
 /* base reset */
 *,*::before,*::after{box-sizing:border-box}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
-[hidden]{display:none!important}
 /* Layout: a full-screen console frame; battle view on top, classic command and party windows below, all scaled to the screen */
 :root{
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#0e0b10; --panel:#16111a; --panel-2:#221a27; --line:#4d3828; --line-hi:#b9824a;
   --text:#efe5d3; --muted:#9b8d80; --dim:#5f554d; --gold:#f2b544;
   --hp-warn:#e9b34a; --hp-crit:#ec5a43; --mp:#86b4f2; --heal:#9df29a; --limit:#ee7ad6;

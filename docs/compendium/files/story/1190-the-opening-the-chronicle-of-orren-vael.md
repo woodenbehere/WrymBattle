@@ -25,7 +25,7 @@ summary: Version 3.51's opening: the chronicle of Orren Vael, archivist of Castl
 **`iClouds(t, sp, y0, col, n)`**: a row of clouds, each two ellipses, drifting at speed `sp` and wrapping round, their sizes from `iR`.
 
 @@ iOff
-**`iHero(k, x, y, o)`**: a hero's sprite, drawn on a small 16 × 16 canvas first so it can be turned into a **silhouette**: drawing a dark colour with `source-atop` paints only where the sprite already has pixels, and `sil` sets how dark (1 is a black shape, 0 the normal sprite). Then it's drawn scaled up crisply, with a given opacity. Fading `sil` from 1 to 0 makes a hero step out of shadow.
+**`iSpr(spr, x, y, o)`**: a sprite (any sprite, so the ending can draw promoted heroes and other characters too; **`iHero(k, …)`** draws a hero by key through it), drawn on a small 16 × 16 canvas first so it can be turned into a **silhouette**: drawing a dark colour with `source-atop` paints only where the sprite already has pixels, and `sil` sets how dark (1 is a black shape, 0 the normal sprite). Then it's drawn scaled up crisply, with a given opacity. Fading `sil` from 1 to 0 makes a hero step out of shadow.
 
 @@ iDragon
 **`iDragon(t, x, y, sc, o)`**: borrows the **battle's dragon drawing**: it temporarily replaces the game's dragon state with its own pose (where it's looking, how open its jaw is), calls `drawDragon` (which paints the dragon onto its own canvas, `dc`), puts the real state back, and copies the picture where it's wanted, scaled, optionally as a silhouette the same way as heroes. One drawing serves both battles and storytelling.

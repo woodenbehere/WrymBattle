@@ -275,7 +275,13 @@ function dunBuild() {
     }
     kind.push(r);
   }
-  DUN = { id: IM.id, W, fl, kind, sig: dunSig(), cam: null };
+  DUN = { id: IM.id, W, fl, kind, sig: dunSig(), cam: null, plain: dunPlain() };
+}
+/* the plain floor letter: the commonest tile on the map that doesn't stand up */
+function dunPlain() {
+  const cnt = {};
+  for (const row of CASTLE) for (const ch of row) if (!DUN_UP[ch]) cnt[ch] = (cnt[ch] || 0) + 1;
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
 }
 const dunSig = () => IM.id + '|' + JSON.stringify(S.flags.chests || {}) + '|' + JSON.stringify(S.flags.lilies || {});
 const DUN_UP = { R: 1, G: 1, M: 1, j: 1 };

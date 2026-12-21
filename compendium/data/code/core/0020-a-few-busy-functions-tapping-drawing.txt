@@ -2,10 +2,18 @@
    so one layer that broke took every layer under it down with it. Each is now one ordered list: newest layer first, each can pass the call on with next(),
    and a layer that throws is written to the error log and skipped, so the rest still run. LAYERS.interact (etc.) lists them. */
 const LAYERS = {};
+/* the functions that can be layered: how to read each one and how to replace it (like HOOK_REF for hooks) */
+const LAYERABLE = {
+  interact: [() => interact, v => (interact = v)],
+  castleRender: [() => castleRender, v => (castleRender = v)],
+  tickClock: [() => tickClock, v => (tickClock = v)],
+};
 function layer(name, label, f) {
   let L = LAYERS[name];
   if (!L) {
-    const base = { interact, castleRender, tickClock }[name];
+    const R = LAYERABLE[name];
+    if (!R) throw new Error('layer: add ' + name + ' to LAYERABLE');
+    const base = R[0]();
     L = LAYERS[name] = { base, list: [] };
     const run = function (i, self, a) {
       const ly = L.list[i];
@@ -25,9 +33,7 @@ function layer(name, label, f) {
     const disp = function () {
       return run(L.list.length - 1, this, arguments);
     };
-    if (name === 'interact') interact = disp;
-    else if (name === 'castleRender') castleRender = disp;
-    else if (name === 'tickClock') tickClock = disp;
+    R[1](disp);
   }
   L.list.push({ label, f });
 }

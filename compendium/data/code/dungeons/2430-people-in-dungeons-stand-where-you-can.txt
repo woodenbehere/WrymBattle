@@ -6,9 +6,7 @@ hook(
     function () {
       db.apply(this, arguments);
       try {
-        const cnt = {};
-        for (const r of CASTLE) for (const ch of r) if (!DUN_UP[ch]) cnt[ch] = (cnt[ch] || 0) + 1;
-        const floor = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        const floor = DUN.plain;
         const plain = (x, y) => y >= 0 && y < CH && x >= 0 && x < CW && CASTLE[y][x] === floor,
           open = (x, y) =>
             [

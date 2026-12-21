@@ -379,21 +379,7 @@ sOv.addEventListener('click', e => {
       FS.slot = null;
       saveGame();
     } else if (t === 'optimum') {
-      for (const s of SLOTS) {
-        const cands = Object.keys(S.bag).filter(
-          id => S.bag[id] > 0 && GEAR[id] && GEAR[id].slot === baseSlot(s) && gearOk(GEAR[id], h)
-        );
-        let best = h.eq[s],
-          bs = gearScore(GEAR[best], h);
-        for (const id of cands) {
-          const sc = gearScore(GEAR[id], h);
-          if (sc > bs) {
-            bs = sc;
-            best = id;
-          }
-        }
-        if (best !== h.eq[s]) equipItem(h, s, best);
-      }
+      optimizeGear(h);
       FS.note = `${h.name} is equipped with the best gear on hand.`;
       FS.slot = null;
       saveGame();

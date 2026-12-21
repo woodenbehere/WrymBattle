@@ -4189,40 +4189,7 @@ hook(
 );
 
 // #region v3.180.1: phones can wipe small cached canvases while the app is in the…
-/* ---- v3.180.1: phones can wipe small cached canvases while the app is in the background; keep a copy and repaint when that happens ---- */
-function hrKeep(cv, data) {
-  try {
-    if (!cv) return cv;
-    cv._keep = data || cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-    const d = cv._keep.data;
-    for (let i = 3; i < d.length; i += 4)
-      if (d[i] > 200) {
-        const q = (i - 3) / 4;
-        cv._probe = [q % cv.width, (q / cv.width) | 0];
-        break;
-      }
-  } catch (e) {
-    errNote(e, 103);
-  }
-  return cv;
-}
-function hrEnsure(cv) {
-  if (!cv || !cv._keep || !cv._probe) return cv;
-  const now = performance.now();
-  if (cv._chk && now - cv._chk < 1000) return cv;
-  cv._chk = now;
-  try {
-    if (cv.width !== cv._keep.width || cv.height !== cv._keep.height) {
-      cv.width = cv._keep.width;
-      cv.height = cv._keep.height;
-    }
-    const c = cv.getContext('2d');
-    if (c.getImageData(cv._probe[0], cv._probe[1], 1, 1).data[3] === 0) c.putImageData(cv._keep, 0, 0);
-  } catch (e) {
-    errNote(e, 104);
-  }
-  return cv;
-}
+/* ---- v3.180.1: phones can wipe small cached canvases while the app is in the background; hrKeep keeps a copy (art/0055) and these wake the checks when the app comes back ---- */
 {
   const wake = () => {
     try {

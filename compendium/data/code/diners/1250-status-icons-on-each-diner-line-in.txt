@@ -8,20 +8,10 @@ function dinerStockLevel(D) {
     days = W.length,
     U = {};
   for (const e of W) for (const [k, n] of Object.entries(e.used || {})) U[k] = (U[k] || 0) + n;
-  const lv = [];
-  /* the same OK / LOW / OUT tests the Inventory tab shows, for every dish and every ingredient: any OUT makes the bowl red, any LOW yellow */
-  for (const R of M) {
-    const k = servings(K, R);
-    lv.push(k === 0 ? 'out' : k < 5 ? 'low' : 'ok');
-  }
-  const specs = [];
-  for (const R of M)
-    for (const [s, q] of R.ing) {
-      let o = specs.find(x => x.s === s);
-      if (!o) specs.push((o = { s, q: 0 }));
-      o.q = Math.max(o.q, q);
-    }
-  for (const o of specs) {
+  /* the same OK / LOW / OUT rules the Inventory tab shows (dishLevel and ingLevel, diners/1590), for every dish and
+     every ingredient: any OUT makes the bowl red, any LOW yellow */
+  const lv = M.map(R => dishLevel(K, R));
+  for (const o of menuSpecs(M)) {
     const ids = [
       ...new Set([
         ...(o.s.startsWith('any:') ? [] : [o.s]),
@@ -30,10 +20,8 @@ function dinerStockLevel(D) {
       ]),
     ];
     const kt = ids.reduce((a, id) => a + (K[id] || 0), 0),
-      use = ids.reduce((a, id) => a + (U[id] || 0), 0),
-      perDay = days ? use / days : 0,
-      lasts = perDay > 0 && kt > 0 ? kt / perDay : null;
-    lv.push(kt === 0 ? 'out' : (lasts != null && lasts < 2) || kt < o.q * 3 ? 'low' : 'ok');
+      use = ids.reduce((a, id) => a + (U[id] || 0), 0);
+    lv.push(ingLevel(kt, use, days, o.q).lv);
   }
   return lv.includes('out') ? 'out' : lv.includes('low') ? 'low' : 'ok';
 }

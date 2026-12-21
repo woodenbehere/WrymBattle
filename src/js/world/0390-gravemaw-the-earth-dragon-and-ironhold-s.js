@@ -7,59 +7,6 @@ MON.earthicon = {
 Object.assign(GEAR, {
   wyrmscale: { name: 'Dragonscale Mail', slot: 'body', who: ['fighter', 'thief'], def: 34, mdef: 16, price: 18000 },
 });
-const SAND = ['#e8d090', '#c8b080', '#a08858', '#7a6040', '#ffffff'];
-async function rockfall() {
-  banner('Rockfall');
-  await addFx(900, () => {
-    for (let k = 0; k < 3; k++)
-      part(rnd(170, 250), -2, { vx: rnd(-20, 0), vy: rnd(130, 180), life: 0.9, c: pick(SAND), s: pick([2, 3]) });
-  });
-  shake();
-  for (const h of alive()) {
-    for (let k = 0; k < 8; k++) part(h.x, h.y, { vx: rnd(-30, 30), vy: rnd(-40, -5), life: 0.4, c: pick(SAND) });
-    hurt(h, rnd(420, 500), 'phys', 'earth');
-  }
-  await sleep(450);
-}
-async function landslide() {
-  banner('Landslide');
-  const d = S.dragon;
-  await tween(260, p => (d.dx = -8 * Math.sin(p * Math.PI)));
-  flash('#c8b080', 600);
-  shake();
-  await addFx(1000, (c, p) => {
-    const lvl = H - Math.sin(p * Math.PI) * 90;
-    c.fillStyle = 'rgba(122,96,64,.75)';
-    c.fillRect(170, lvl, W - 170, H - lvl);
-    for (let k = 0; k < 4; k++)
-      part(rnd(170, W), lvl, { vx: rnd(-20, 20), vy: rnd(-60, -20), g: 120, life: 0.5, c: pick(SAND), s: 2 });
-  });
-  for (const h of alive()) hurt(h, rnd(880, 980), 'phys', 'earth');
-  say('The cavern wall comes crashing down on the party!');
-  await sleep(400);
-}
-async function earthAct(d) {
-  if (d.charging) {
-    d.charging = false;
-    d.lastInferno = d.turns;
-    return landslide();
-  }
-  if (d.turns - d.lastInferno >= 4) {
-    d.charging = true;
-    banner('');
-    say('Gravemaw digs its claws into the stone. The whole cavern trembles…');
-    await sleep(700);
-    return;
-  }
-  const r = Math.random(),
-    front = alive().filter(h => h.row === 'front');
-  if (r < 0.25) return single('Granite Claw', 700, 800, '#c8b080');
-  if (r < 0.42 && front.length) return tailLash(front);
-  if (r < 0.58)
-    return statusAtk({ name: 'Petrifying Glare', lo: 200, hi: 260, type: 'mag', col: '#7aff5a', st: 'stone', ch: 0.3 });
-  if (r < 0.8) return rockfall();
-  return breathAtk('Sand Breath', 460, 540, false, SAND, 'earth');
-}
 Object.assign(NPCSPR, {
   dwarfking: { pal: VPAL({ h: '#ffd34a', b: '#e8e8f0', t: '#a82a2a', B: '#ffd34a', p: '#3a2418' }), map: VMAP.dwarf },
   dwarfqueen: { pal: VPAL({ h: '#ffd34a', b: '#c8902a', t: '#6a48b0', B: '#ffd34a', p: '#4a3a5a' }), map: VMAP.dwarf },

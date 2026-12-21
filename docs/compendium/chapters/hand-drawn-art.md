@@ -7,7 +7,7 @@ From version 3.179 on, the game's characters were redrawn "by hand": each design
 
 ## Painter 1: hrPaint, a pixel grid
 
-`hrPaint(W, H, oy)` in [[art/heroes/2080-hand-drawn-battle-sprites.js]] gives a design an empty grid of colours, `W` wide and `H` tall, and a set of drawing tools that set grid cells:
+`hrPaint(W, H, oy)` in the drawing toolkit, [[art/0055-the-drawing-toolkit.js]], gives a design an empty grid of colours, `W` wide and `H` tall, and a set of drawing tools that set grid cells:
 
 | Tool | Draws |
 |---|---|
@@ -22,7 +22,7 @@ Each cell also remembers a *tag* (`g`), a letter for what part it belongs to (ha
 
 ## Painter 2: hdPaint, vector shapes snapped to a palette
 
-`hdPaint(w, h, o)` in [[minigames/fishing/2130-hand-drawn-fishing.js]] (it was written for the fishing scene and then used everywhere) works differently. It uses the canvas's own smooth vector drawing at 3× scale:
+`hdPaint(w, h, o)`, in the same toolkit file (it was written for the fishing scene and then used everywhere) works differently. It uses the canvas's own smooth vector drawing at 3× scale:
 
 | Tool | Draws |
 |---|---|

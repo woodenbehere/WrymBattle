@@ -977,61 +977,6 @@ function ensureMap(id) {
 }
 
 // #endregion
-// #region Zephyrion, the Sky Dragon
-/* Zephyrion, the Sky Dragon */
-const STORM = ['#ffffff', '#fff6c0', '#ffe14a', '#86e0ff', '#bfefff'];
-async function cyclone() {
-  banner('Cyclone');
-  await addFx(1000, (c, p) => {
-    for (let k = 0; k < 4; k++) {
-      const a = p * 20 + k * 1.6,
-        r = 30 - p * 10;
-      part(212 + Math.cos(a) * r, 90 + Math.sin(a) * r * 1.4, {
-        vx: -Math.sin(a) * 40,
-        vy: Math.cos(a) * 40,
-        life: 0.4,
-        c: pick(STORM),
-      });
-    }
-  });
-  shake();
-  for (const h of alive()) hurt(h, rnd(600, 700), 'mag');
-  say('A cyclone tears through the party!');
-  await sleep(400);
-}
-async function skyAct(d) {
-  if (d.charging) {
-    d.charging = false;
-    d.lastInferno = d.turns;
-    return breathAtk('Tempest', 1000, 1100, true, STORM, 'thunder');
-  }
-  if (d.turns - d.lastInferno >= 4) {
-    d.charging = true;
-    banner('');
-    say('Zephyrion spreads its wings. Thunderheads boil around the tower…');
-    await sleep(700);
-    return;
-  }
-  const r = Math.random(),
-    back = alive().filter(h => h.row === 'back');
-  if (r < 0.22) return single('Gale Talon', 820, 920, '#e8f8ff');
-  if (r < 0.38 && back.length) return dive(back);
-  if (r < 0.54)
-    return statusAtk({
-      name: 'Siren Gale',
-      lo: 300,
-      hi: 360,
-      all: true,
-      type: 'mag',
-      col: '#bfefff',
-      st: 'confuse',
-      ch: 0.25,
-    });
-  if (r < 0.76) return cyclone();
-  return breathAtk('Lightning Breath', 560, 640, false, STORM, 'thunder');
-}
-
-// #endregion
 // #region the magi's spells
 /* the magi's spells */
 async function doHero3(h, id, tg) {
@@ -1041,7 +986,7 @@ async function doHero3(h, id, tg) {
       await castPose(h, '#9df29a');
       for (const a of alive()) {
         healFx(a);
-        heal(a, h.mag * 22 * rnd(0.95, 1.05));
+        heal(a, h.mag * HEAL_FX.curaga.mag * rnd(0.95, 1.05));
       }
       await sleep(500);
       break;
@@ -1050,7 +995,7 @@ async function doHero3(h, id, tg) {
       await castPose(h, '#ffffff');
       flash('#fff8d8', 300);
       healFx(tg);
-      revive(tg, 1);
+      revive(tg, HEAL_FX.arise.revive);
       await sleep(450);
       break;
     }
@@ -1125,10 +1070,10 @@ async function doHero3(h, id, tg) {
           part(rnd(185, 235), H, { vx: rnd(-10, 10), vy: rnd(-110, -60), life: 0.9, c: pick(FIRE) });
       });
       for (const x of S.heroes) {
-        if (x.ko) revive(x, 0.5);
+        if (x.ko) revive(x, HEAL_FX.phoenix.revive);
         else if (!x.stone) {
           healFx(x);
-          heal(x, h.mag * 10);
+          heal(x, h.mag * HEAL_FX.phoenix.mag);
         }
       }
       say('The party rises from the flames!');

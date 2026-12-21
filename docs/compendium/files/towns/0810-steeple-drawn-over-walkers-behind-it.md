@@ -44,19 +44,3 @@ The confessional's three tiles have their own invisible person, with something t
 
 @@ "layer('castleRender', 'chapel@5516'"
 **The front of the back pew** is drawn again over the people sitting in it, so they appear to sit behind its back rail rather than on top of it (not needed at night or during the vision, when the pew is empty).
-
-@@ dungeonEncounter
-### Code that belongs elsewhere
-
-The last part of this file isn't about the chapel; it ended up here when the old single file was split by version. See Optimizations & corrections.
-
-**`dungeonEncounter(form)`**: the transition into a battle from a walk-in map: controls released, two white flashes, then the screen **pixelates** while fading to black (`pixelate(c, 1 + p × 15)`: blocks growing from 1 to 16 pixels), and the battle starts; afterwards you return to the map (`battleReturn = 'castle'`).
-
-@@ dungeonCamp
-**`dungeonCamp()`**: camping on a save circle, using a Tent: the camping scene ([[battle/1120-camping-in-a-dungeon-shows-that-dungeon.js]]), then everyone fully restored and the clock set to morning.
-
-@@ frostAct
-**`frostAct(d)`**: **Frostfang**'s battle AI. Every four turns it rears back (a turn of warning), then breathes a **Blizzard** (900–1,000 ice to all). Otherwise: Glacial Claw 28%, a tail lash at the front row 17%, Ice Spikes 17%, Frost Breath (480–560 to all) the rest.
-
-@@ iceSpikes
-**`iceSpikes()`**: three bursts of frost on one hero, then 560–660 ice magic damage.

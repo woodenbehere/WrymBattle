@@ -280,24 +280,38 @@ HR_BACK.bobby = function (a, P) {
       ? { v: dy < 0 ? 'b' : 'f', flip: false }
       : { v: 'f', flip: dx > 0 };
   };
-  const ds = drawSprite;
-  drawSprite = function (c, spr, x, y, o) {
-    if (
-      spr === NPCSPR.bobby &&
-      !(o && (o.lie || o.ko)) &&
-      typeof hrDrawPose === 'function' &&
-      HR.on &&
-      hrScene() &&
-      c === ctx
-    ) {
-      const n = (NPCS || []).find(q => q.spr === 'bobby');
-      const V = n && view(n);
-      if (V) {
-        const st = [1, 0, 2, 0][Math.floor(S.t * 7) % 4];
-        if (hrDrawPose(c, spr, x, y, V.v, st, V.flip)) return;
+  /* Bobby's place in the people list, found again only when the list changes */
+  let bobL = null,
+    bobLen = -1,
+    bobN = null;
+  hook(
+    'drawSprite',
+    'v3.230: while Bobby walks: front, back or side view',
+    ds =>
+      function (c, spr, x, y, o) {
+        if (
+          spr === NPCSPR.bobby &&
+          !(o && (o.lie || o.ko)) &&
+          typeof hrDrawPose === 'function' &&
+          HR.on &&
+          hrScene() &&
+          c === ctx
+        ) {
+          const L = NPCS || [];
+          if (L !== bobL || L.length !== bobLen || !bobN || bobN.spr !== 'bobby') {
+            bobL = L;
+            bobLen = L.length;
+            bobN = L.find(q => q.spr === 'bobby') || null;
+          }
+          const n = bobN;
+          const V = n && view(n);
+          if (V) {
+            const st = [1, 0, 2, 0][Math.floor(S.t * 7) % 4];
+            if (hrDrawPose(c, spr, x, y, V.v, st, V.flip)) return;
+          }
+        }
+        return ds.apply(this, arguments);
       }
-    }
-    return ds.apply(this, arguments);
-  };
+  );
 }
 // #endregion

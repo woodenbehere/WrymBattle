@@ -32,14 +32,14 @@ Variants are cached the same way: each hero has a normal picture, a grey one (kn
 
 ## When phones throw pictures away
 
-Phones save memory by quietly wiping canvases while an app is in the background. A cached canvas can come back blank. [[art/2090-hand-drawn-summons.js]] guards against this: `hrKeep(canvas)` saves a copy of the pixels and remembers one solid pixel to check; `hrEnsure(canvas)` checks that pixel (at most once a second) and, if it's gone transparent, puts the saved copy back. The game calls `hrEnsure` before drawing any cached picture, and resets the checks whenever the app comes back to the front.
+Phones save memory by quietly wiping canvases while an app is in the background. A cached canvas can come back blank. [[art/0055-the-drawing-toolkit.js]] guards against this: `hrKeep(canvas)` saves a copy of the pixels and remembers one solid pixel to check; `hrEnsure(canvas)` checks that pixel (at most once a second) and, if it's gone transparent, puts the saved copy back. The game calls `hrEnsure` before drawing any cached picture, and resets the checks whenever the app comes back to the front.
 
 ## Colour arithmetic
 
 Pictures are given a few base colours and work out their own lights and shadows:
 
-- **`pShade(hex, k)`** ([[art/heroes/1910-head-and-shoulders-portraits-for-the-par.js]]) lightens a colour toward white when `k` is positive (`0.3` is 30% of the way) and darkens it toward black when negative. Almost every highlight and shadow in the game is a `pShade` of a base colour.
-- **`hdMix(a, b, t)`** ([[minigames/fishing/2130-hand-drawn-fishing.js]]) mixes two colours, `t` of the way from `a` to `b`.
+- **`pShade(hex, k)`** ([[art/0055-the-drawing-toolkit.js]]) lightens a colour toward white when `k` is positive (`0.3` is 30% of the way) and darkens it toward black when negative. Almost every highlight and shadow in the game is a `pShade` of a base colour.
+- **`hdMix(a, b, t)`** (same file) mixes two colours, `t` of the way from `a` to `b`.
 - **`greyOf(hex)`** ([[art/0050-sprites-12px-wide-facing-left.js]]) turns a colour into a slightly purplish grey for knocked-out and petrified sprites.
 
 ## Tricks with compositing

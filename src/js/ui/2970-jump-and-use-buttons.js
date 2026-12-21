@@ -201,7 +201,7 @@ const USEB = {};
   stage.appendChild(pad);
   USEB.pad = pad;
   USEB.btn = pad.querySelector('#buse');
-  const hook = (el, fn) => {
+  const pressBtn = (el, fn) => {
     el.addEventListener(
       'pointerdown',
       e => {
@@ -234,8 +234,8 @@ const USEB = {};
       true
     );
   };
-  hook(pad.querySelector('#bjump'), heroJump);
-  hook(USEB.btn, heroUse);
+  pressBtn(pad.querySelector('#bjump'), heroJump);
+  pressBtn(USEB.btn, heroUse);
 }
 // #endregion
 // #region shown whenever you're walking around a place on foot

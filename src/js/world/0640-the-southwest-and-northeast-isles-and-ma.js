@@ -618,36 +618,13 @@ for (const t of ['coralhaven', 'stormhaven']) {
 // #endregion
 // #region Maelstrom, the Water Dragon, in the whirlpool of the southeast
 /* Maelstrom, the Water Dragon, in the whirlpool of the southeast */
-const TIDE = ['#ffffff', '#bfefff', '#86e0ff', '#5ab8d8', '#2a6ab8'];
 hook(
   'makeEnemy',
   'v3.9: Maelstrom, the Water Dragon, in the whirlpool of…',
   me0 =>
     function (kind, n) {
       if (kind === 'tidewyrm')
-        return {
-          kind: 'wyrm',
-          variant: 'tide',
-          name: 'Maelstrom',
-          label: 'Maelstrom',
-          phase: 1,
-          look: 6,
-          hp: 70000,
-          max: 70000,
-          atb: rnd(0, 20),
-          queued: false,
-          dx: 0,
-          flash: 0,
-          jaw: 0,
-          charging: false,
-          lastInferno: 0,
-          turns: 0,
-          steals: 3,
-          alpha: 1,
-          dead: false,
-          gone: false,
-          mouth: { x: 150, y: 62 },
-        };
+        return dragonEnemy({ variant: 'tide', name: 'Maelstrom', label: 'Maelstrom', look: 6, hp: 70000 });
       return me0(kind, n);
     }
 );
@@ -666,54 +643,6 @@ hook(
       return em0(elem, d);
     }
 );
-async function tideAct(d) {
-  if (d.charging) {
-    d.charging = false;
-    d.lastInferno = d.turns;
-    return breathAtk('Tidal Wave', 950, 1050, true, TIDE, 'water');
-  }
-  if (d.turns - d.lastInferno >= 4) {
-    d.charging = true;
-    banner('');
-    say('Maelstrom sinks beneath the waves. The whole sea begins to turn…');
-    await sleep(700);
-    return;
-  }
-  const r = Math.random();
-  if (r < 0.24) return single('Riptide Fang', 800, 900, '#bfefff');
-  if (r < 0.42)
-    return statusAtk({
-      name: 'Undertow',
-      lo: 300,
-      hi: 360,
-      all: true,
-      type: 'mag',
-      col: '#5ab8d8',
-      st: 'confuse',
-      ch: 0.2,
-    });
-  if (r < 0.58)
-    return statusAtk({
-      name: 'Brine Spray',
-      lo: 280,
-      hi: 340,
-      all: true,
-      type: 'mag',
-      col: '#7ae8c8',
-      st: 'poison',
-      ch: 0.4,
-    });
-  if (r < 0.7 && d.hp < d.max * 0.8) {
-    banner('Rising Tide');
-    const v = 4000;
-    d.hp = Math.min(d.max, d.hp + v);
-    pop(DX, DY, v, 'heal');
-    say('The sea pours into Maelstrom’s wounds!');
-    await sleep(600);
-    return;
-  }
-  return breathAtk('Water Jet', 580, 660, false, TIDE, 'water');
-}
 function towerSealed() {
   const f = S.flags;
   return !f.tideWyrm && !f.twEntered && !Object.keys(f).some(k => /^tg(25|50|75)$|^skyWyrm$/.test(k));

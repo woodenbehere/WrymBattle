@@ -88,22 +88,6 @@ Zephyrion's bestiary icon, and the **waystone** (see [[dungeons/0720-the-wayston
 @@ ensureMap
 **`ensureMap(id)`**: makes maps that are generated on demand: houses (`h_…`) and tower floors (`tw1`–`tw100`). Other files hook it to add their own (the Sky Tree, the Rabbit Hole…).
 
-@@ "const STORM = ["
-### Zephyrion, the Sky Dragon
-
-**`cyclone()`**: particles spiralling round the party, then 600–700 magic damage to everyone.
-
-@@ skyAct
-**`skyAct(d)`**: every 4 turns it gathers thunderheads, then unleashes **Tempest** (1,000–1,100 lightning to everyone). Otherwise:
-
-| Chance | Attack |
-|---|---|
-| 22% | Gale Talon (to one) |
-| 16% | a **dive** at the back row |
-| 16% | Siren Gale (to all; may confuse) |
-| 22% | Cyclone |
-| otherwise | Lightning Breath |
-
 @@ doHero3
 ### The magi's spells in battle
 

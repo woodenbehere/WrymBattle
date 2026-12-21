@@ -1,28 +1,9 @@
 ---
 title: Hand-drawn battle heroes
-summary: hrPaint, the pixel painter, and the five heroes drawn from scratch with it, 36 pixels wide, in their plain and promoted looks.
+summary: The five heroes drawn from scratch with the pixel painter hrPaint, 36 pixels wide, in their plain and promoted looks.
 shots: battle_wyrm battle_frostwyrm
 ---
-Version 3.179 redrew each hero from scratch instead of enlarging the old 12-pixel sprite. Each hero is a function in `HR_ART` that paints with rectangles, polygons, lines and ellipses on a 36-pixel-wide grid. [[art/heroes/2070-high-detail-battle-sprites.js]] picks these up through `hrBuild`, shades and outlines them, and caches them. The chapter [[hand-drawn-art|Hand-drawn art]] explains the painter in general.
-
-@@ hrPaint
-**`hrPaint(W, H, oy)`** sets up a painting: `C` holds the colour of each pixel and `g` a tag letter for what part it belongs to (`'.'` when empty). `oy` shifts everything down, so a design drawn for a 42-pixel-tall hero lines up at the bottom of a taller canvas.
-
-`set(x, y, c, t)` is the one place pixels are written: coordinates are rounded, the vertical offset added, anything outside the canvas ignored, and the tag stored (`'x'` if none is given).
-
-@@ hrPaint / const line =
-**`line`: Bresenham's line algorithm.** To draw from `(x0, y0)` to `(x1, y1)` with no gaps and no doubled pixels, it steps one pixel at a time. `dx` is the horizontal distance and `dy` the vertical one (made negative, which simplifies the arithmetic); `sx` and `sy` are the step directions. `e` is a running error: how far the drawn pixels have drifted from the true line. Each step, doubling the error and comparing it to `dy` and `dx` decides whether to step across, down, or both. It uses only whole-number addition, which made it the classic way to draw lines on early computers.
-
-@@ hrPaint / const a = {
-**The toolkit `a`**, handed to each design:
-
-- `px` and `line` as above, and `rect` for filled rectangles.
-- `poly(points, c, t)`: a filled polygon. For every pixel in the polygon's bounding box it runs the **even-odd test**: imagine a line from the pixel going right, and count how many polygon edges it crosses. An odd count means the pixel is inside. The `for (i = 0, j = p.length − 1; …; j = i++)` loop walks every edge from point `j` to point `i`. Afterwards the outline is traced with `line` so thin parts aren't lost.
-- `ell(x0, y0, x1, y1, c, t)`: a filled ellipse inside a box, using `u² + v² ≤ 1` where `u` and `v` are a pixel's distance from the centre divided by the radii (`1.02` lets edge pixels in, for a fuller shape).
-- `has(x, y)`: is something already drawn there?
-
-@@ hrPaint / face(x, y, o)
-**`face(x, y, o)`**: a face looking left, 8 pixels across. For each eye: lashes on top, the white and the iris in the next rows, and the lash colour (or a glow colour, for Morrow) at the outer corner. Feminine faces (`fem`) get extra lashes flicking out and pink blush; others can get brows. A two-pixel shaded nose sits between the eyes, and a mouth below (rose-coloured for `fem`) unless `noMouth`.
+Version 3.179 redrew each hero from scratch instead of enlarging the old 12-pixel sprite. Each hero is a function in `HR_ART` that paints with rectangles, polygons, lines and ellipses on a 36-pixel-wide grid, using `hrPaint` ([[art/0055-the-drawing-toolkit.js]]). [[art/heroes/2070-high-detail-battle-sprites.js]] picks these up through `hrBuild`, shades and outlines them, and caches them. The chapter [[hand-drawn-art|Hand-drawn art]] explains the painter in general.
 
 @@ HR_ART
 **`HR_ART`**: one function per hero, `(a, P, prom)`: the toolkit, the hero's palette, and whether they're promoted.
@@ -71,11 +52,3 @@ Promoted: a tall pointed hat with a green band and a great white beard: the arch
 
 @@ HR_ART / summoner(a, P, prom)
 **Senna (`summoner`).** Hair falling down her back is drawn first, then (promoted) a rose-pink mantle from the shoulder, the robe, a sash and belt, sleeves and hands, neck and collar, the head, bangs and a lock framing the face, a gold circlet, horn ornaments in her hair (raised when promoted), and boots that lift as she walks.
-
-@@ ISLE_SEA_RM
-**A stray piece of battle rules.** This section has nothing to do with drawing; it was added in the same release and ended up in this file. Battles on the island or on the open sea pay **one eighth** of the usual experience and gold:
-
-- The `encounter` hook looks at the monsters about to appear: if all of them are sea monsters, or the party is on the island, it notes the multiplier `1/8` in `S._rmNext`.
-- The `startBattle` hook copies it to `S.battleRM` for this battle and resets the note, so the next battle starts from 1. The victory screen in [[core/0830-flow.js]] multiplies the rewards by it.
-
-Errors fall back to the normal multiplier. (This is listed under Optimizations & corrections as code to move.)

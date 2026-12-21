@@ -1,11 +1,11 @@
 ---
 title: Hand-drawn summons
-summary: Senna's twelve summons, each painted at 3× (330 × 312) with vector shapes snapped to its own palette, plus the guard that repaints cached pictures phones have wiped.
+summary: Senna's twelve summons, each painted at 3× (330 × 312) with vector shapes snapped to its own palette, and waking the check for wiped canvases when the app comes back.
 shots: battle_wyrm
 ---
 Senna, the summoner, calls twelve great spirits. Version 3.180 drew each from scratch with vector shapes on a 110 × 104 grid at 3× detail. This is the largest drawing file in the game (over 4,000 lines): almost all of it is the twelve designs, point by point.
 
-It also contains `sumHD`, the **first version of the palette-snapping painter**. The fishing file later copied it into the general-purpose `hdPaint` ([[minigames/fishing/2130-hand-drawn-fishing.js]]), which everything else uses; the two are almost identical (listed under Optimizations & corrections). The entrances themselves, how each summon arrives and attacks, are in [[battle/1000-summon-entrances.js]].
+It also contains `sumHD`, the **first version of the palette-snapping painter**; the general-purpose `hdPaint` ([[art/0055-the-drawing-toolkit.js]]) was copied from it. The entrances themselves, how each summon arrives and attacks, are in [[battle/1000-summon-entrances.js]].
 
 @@ sumHD
 **`sumHD(id)`: painting a summon.** A canvas of 330 × 312 real pixels (110 × 104 at 3×) is made and scaled by 3 (`setTransform(K, 0, 0, K, …)`), so designs are written in 110 × 104 units.
@@ -67,13 +67,5 @@ The picture now uses only the colours the artist chose, like hand-made pixel art
 @@ "'sumSprite',"
 **Using them.** The `sumSprite` hook returns the hand-drawn picture for any summon that has one, painting it the first time and caching it in `SUMMON_ART` under `hd_` plus the id; otherwise the older summon picture.
 
-@@ hrKeep
-**Guarding cached pictures.** Phones can wipe small cached canvases while the app is in the background, and the picture comes back blank. Two functions guard against it (they're used for every cached picture in the game, not just summons):
-
-**`hrKeep(cv, data)`** saves a copy of the canvas's pixels on the canvas itself (`_keep`), and finds the first clearly solid pixel (alpha over 200) to use as a **probe** (`_probe`).
-
-@@ hrEnsure
-**`hrEnsure(cv)`** is called before drawing a cached picture. At most once a second per canvas, it reads the probe pixel; if it has gone transparent, the canvas was wiped, so the saved pixels are put back (and the size restored if that was lost too). Cheap enough to call every frame.
-
 @@ "const wake = () => {"
-When the app comes back to the front (the page becomes visible, is shown again, or gets focus), every cached picture's "last checked" time is reset, so each one is checked the next time it's drawn rather than up to a second later.
+**Guarding cached pictures.** Phones can wipe small cached canvases while the app is in the background; `hrKeep` and `hrEnsure` ([[art/0055-the-drawing-toolkit.js]]) keep a copy and put it back. When the app comes back to the front (the page becomes visible, is shown again, or gets focus), every cached picture's "last checked" time is reset, so each one is checked the next time it's drawn rather than up to a second later.

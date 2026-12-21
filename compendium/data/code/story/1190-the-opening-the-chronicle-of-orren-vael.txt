@@ -61,10 +61,12 @@ const iOff = document.createElement('canvas');
 iOff.width = 16;
 iOff.height = 16;
 const ioc = iOff.getContext('2d');
-function iHero(k, x, y, o) {
+/* iSpr: any sprite at (x, y), its feet there, scaled by o.s, flipped, faded (o.a) or darkened to a silhouette (o.sil);
+   iHero: a hero by key, the same way */
+function iSpr(spr, x, y, o) {
   o = o || {};
   ioc.clearRect(0, 0, 16, 16);
-  drawSprite(ioc, SPR[k], 8, 15, { flip: o.flip });
+  drawSprite(ioc, spr, 8, 15, { flip: o.flip });
   if (o.sil != null) {
     ioc.save();
     ioc.globalCompositeOperation = 'source-atop';
@@ -79,6 +81,9 @@ function iHero(k, x, y, o) {
   ic.imageSmoothingEnabled = false;
   ic.drawImage(iOff, Math.round(x - 8 * s), Math.round(y - 15 * s), 16 * s, 16 * s);
   ic.restore();
+}
+function iHero(k, x, y, o) {
+  iSpr(SPR[k], x, y, o);
 }
 function iDragon(t, x, y, sc, o) {
   o = o || {};

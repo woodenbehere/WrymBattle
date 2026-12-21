@@ -649,24 +649,4 @@ function mealScene(used) {
     c.restore();
   });
 }
-let last = performance.now();
-(function frame(now) {
-  try {
-    frameMeasure();
-  } catch (e) {
-    errNote(e, 'frame-measure');
-  }
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-  last = now;
-  S.t += dt;
-  if (S && S.wyrmDone && S.flags && !document.hidden && !S.paused) {
-    const st = S.flags.st || (S.flags.st = {});
-    st.play = (st.play || 0) + dt;
-  }
-  update(dt);
-  render(dt);
-  updateHud();
-  frameJobs(now);
-  requestAnimationFrame(frame);
-})(last);
 // #endregion

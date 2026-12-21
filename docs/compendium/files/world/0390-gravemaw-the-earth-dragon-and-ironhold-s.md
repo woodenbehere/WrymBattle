@@ -6,24 +6,7 @@ shots: battle_earthwyrm map_ironhall
 Version 2.6 added the second dragon, **Gravemaw**, buried deep under the dwarf kingdom of Ironhold, and the hall where its king and queen thank you by revealing the story's next step: the airship.
 
 @@ ^
-**Gravemaw's icon** for the bestiary is a copy of the frost dragon's with earth colours. Beating it can earn **Dragonscale Mail**. `SAND` is the palette for its dust and rubble.
-
-@@ rockfall
-**Rockfall**: rocks rain down on the party (particles falling from the top of the screen), then 420–500 physical earth damage to each.
-
-@@ landslide
-**Landslide**, its charged attack: the dragon rears, the screen flashes sandy and shakes, a **wall of earth** rises up over the party and falls back (a brown rectangle whose top follows `H − sin(p·π) × 90`), then 880–980 to everyone.
-
-@@ earthAct
-**`earthAct(d)`**: Gravemaw's turn. Like the Ember Wyrm ([[battle/0140-dragon-ai.js]]), it **telegraphs** its big attack: every 4 turns it digs in ("The whole cavern trembles…"), and on its next turn unleashes Landslide. Otherwise:
-
-| Chance | Attack |
-|---|---|
-| 25% | Granite Claw (700–800 to one) |
-| 17% | Tail Lash on the front row |
-| 16% | **Petrifying Glare** (200–260 and a 30% chance of **stone**) |
-| 22% | Rockfall |
-| 20% | Sand Breath (earth breath on everyone) |
+**Gravemaw's icon** for the bestiary is a copy of the frost dragon's with earth colours. Beating it can earn **Dragonscale Mail**.
 
 @@ "Object.assign(NPCSPR, {"
 **King Durgan and Queen Sigrun**: dwarf sprites in royal colours, using the shared dwarf body (`VMAP.dwarf`) with their own palettes (`VPAL`).

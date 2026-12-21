@@ -2,14 +2,6 @@
    32×32 busts drawn with pixel rects, in the spirit of the SNES-era Final Fantasy menus.
    Each hero has their own hair, headwear and collar; promotions change the look. */
 const PORT_CACHE = {};
-function pShade(hex, k) {
-  const n = parseInt(hex.slice(1), 16);
-  let r = n >> 16,
-    g = (n >> 8) & 255,
-    b = n & 255;
-  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
-  return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
-}
 function drawPortrait(h) {
   const key = h.key,
     P = promoted(key),

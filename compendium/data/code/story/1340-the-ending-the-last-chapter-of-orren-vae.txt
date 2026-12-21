@@ -1,23 +1,4 @@
 /* ---------- v3.97: the ending: the last chapter of Orren Vael's chronicle ---------- */
-function iSpr(spr, x, y, o) {
-  o = o || {};
-  ioc.clearRect(0, 0, 16, 16);
-  drawSprite(ioc, spr, 8, 15, { flip: o.flip });
-  if (o.sil != null) {
-    ioc.save();
-    ioc.globalCompositeOperation = 'source-atop';
-    ioc.globalAlpha = o.sil;
-    ioc.fillStyle = o.silc || '#120c08';
-    ioc.fillRect(0, 0, 16, 16);
-    ioc.restore();
-  }
-  const s = o.s || 1;
-  ic.save();
-  ic.globalAlpha = o.a == null ? 1 : o.a;
-  ic.imageSmoothingEnabled = false;
-  ic.drawImage(iOff, Math.round(x - 8 * s), Math.round(y - 15 * s), 16 * s, 16 * s);
-  ic.restore();
-}
 const eHeroSpr = k => (promoted(k) && SPR[k + 'P'] ? SPR[k + 'P'] : SPR[k]);
 const eEase = q => {
   q = Math.max(0, Math.min(1, q));

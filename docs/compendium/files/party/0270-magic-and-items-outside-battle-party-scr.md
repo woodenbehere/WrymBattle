@@ -35,7 +35,7 @@ Healing between fights happens on the Party screen. This file is the part of it 
 **`fieldHealHp(x, n)`**: heals up to the maximum, and returns how much was actually healed (for the message).
 
 @@ castField
-**`castField(c, id, tg)`**: casts a spell. It uses the same strengths as in battle:
+**`castField(c, id, tg)`**: casts a spell, with the strengths from `HEAL_FX` ([[data/0115-heal-fx.js]]), the table battle reads too:
 
 - Mend heals magic × 15, Greater Mend × 32;
 - Full Mend magic × 22 to everyone, Mend All × 9, Sylph × 11;
@@ -44,9 +44,7 @@ Healing between fights happens on the Party screen. This file is the part of it 
 - Phoenix raises the fallen at 50% and heals the rest.
 
 @@ useField
-**`useField(id, tg)`**: uses an item, with the same effects as in battle.
-
-This is the second copy of every item's effect: the battle version is in [[doHero]] (see Optimizations & corrections).
+**`useField(id, tg)`**: uses an item. What it does comes from `HEAL_FX` ([[data/0115-heal-fx.js]]), the same table battle reads, so the two always match: revive a fallen hero to a share of their HP, restore HP and MP (a number or all of it), clear a status. Then a message to suit: "recovers 500 HP", "is back on their feet", "is cured of poison"…
 
 @@ "$('pField').onclick = e => {"
 **Clicks**, handled by one listener on the whole menu (**event delegation**: the buttons are rebuilt often, so listening on their container is simpler than on each button). The button's `data-` attribute says what it is:

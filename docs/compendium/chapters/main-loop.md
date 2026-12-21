@@ -17,11 +17,11 @@ Menus, dialogue and HUD panels are ordinary HTML laid over and around the canvas
 
 ## One frame
 
-The loop that drives everything is at the end of [[homestead/1700-the-bigger-farmhouse-bedroom-kitchen-liv.js]] (an odd home for it, noted in the optimizations list):
+The loop that drives everything is in the very last file, [[core/3990-the-main-loop.js]], so every other file has set itself up before the first frame:
 
 ```js
 let last = performance.now();
-(function frame(now) {
+function frame(now) {
   frameMeasure();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
@@ -32,7 +32,8 @@ let last = performance.now();
   updateHud();
   frameJobs(now);
   requestAnimationFrame(frame);
-})(last);
+}
+requestAnimationFrame(frame);
 ```
 
 - `requestAnimationFrame(frame)` asks the browser to call `frame` again just before the next screen refresh: usually 60 times a second, and not at all while the tab is hidden.

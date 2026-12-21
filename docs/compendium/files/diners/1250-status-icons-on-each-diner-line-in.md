@@ -8,7 +8,7 @@ summary: Version 3.129 put two small icons on each diner's journal line: a bowl 
 - For each **dish** on the menu: out if no servings can be made, low if fewer than 5.
 - For each **ingredient** the menu needs (each counted once, at the most any dish needs of it): out if the kitchen has none; low if the stock will last **less than two days** at the past week's pace (stock ÷ average daily use) or is less than three plates' worth.
 
-Any OUT makes the whole diner out; otherwise any LOW makes it low. This repeats the inventory tab's logic rather than sharing it; see Optimizations & corrections.
+Any OUT makes the whole diner out; otherwise any LOW makes it low. The rules themselves (`dishLevel`, `menuSpecs`, `ingLevel`) are shared with the Inventory tab ([[diners/1590-diner-inventory-tab-for-the-dishes-on-t.js]]), so the icon and the tab always agree.
 
 @@ DSTAT_COL
 **`DSTAT_COL`**: green, yellow and red.

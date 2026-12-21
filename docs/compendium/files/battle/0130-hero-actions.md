@@ -32,7 +32,7 @@ The effects are drawn with `addFx(ms, draw)`, which calls `draw(c, p)` every fra
 - **Run**: impossible against the dragon or a boss; otherwise a 75% chance. The party runs off to the right.
 
 @@ "if (kind === 'item') {"
-**Items.** The count is checked (another hero may have used the last one while this action waited) and so is the target, then one is used. Potions heal 500, greater potions 1500, X-potions fully; ethers restore 60 MP, greater ethers 200; Phoenix Feathers revive at 30%; an elixir restores everything; antidotes, gold needles and remedies cure poison, stone or both; a **megalixir** fully restores the whole party.
+**Items.** The count is checked (another hero may have used the last one while this action waited) and so is the target, then one is used. What it does comes from `HEAL_FX` ([[data/0115-heal-fx.js]]), shared with the Party screen, and one loop applies it to the target (or the whole standing party), with the healing sparkle and an "+60 MP"-style number. Potions heal 500, greater potions 1500, X-potions fully; ethers restore 60 MP, greater ethers 200; Phoenix Feathers revive at 30%; an elixir restores everything; antidotes, gold needles and remedies cure poison, stone or both; a **megalixir** fully restores the whole party.
 
 @@ "const sk = SK[id];"
 **Skills and spells.** The target is checked, then the MP. The cost is `mpCost(h, sk)`, which can be less than the listed cost (equipment can reduce it). Then a banner shows the name and the `switch` runs the right one.

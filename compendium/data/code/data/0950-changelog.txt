@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.258","t":"2026-12-21T02:03:52-06:00","d":"Lighter on phones: one main loop for the page, shared timers, faster minigame finishing, cached dungeon floors"},
+  {"v":"3.259","t":"2026-12-21T02:23:04-06:00","d":"Tidier code: the main loop, the drawing toolkit and the dragons' turns get their own files; healing reads one table"},
+  {"v":"3.258","t":"2026-12-21T02:07:29-06:00","d":"Performance fixes from the compendium (wave 3): one frame loop, shared timers, incremental minigame finishing"},
   {"v":"3.257","t":"2026-12-21T01:47:42-06:00","d":"Remove dead code found by the compendium (wave 2)"},
   {"v":"3.256","t":"2026-12-21T01:25:59-06:00","d":"Fix the first wave of compendium findings (bugs and correctness)"},
   {"v":"3.255","t":"2026-12-20T09:40:21-06:00","d":"Poker all-ins follow real no-limit rules"},

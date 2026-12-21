@@ -14,6 +14,24 @@ function gearScore(it, h) {
     (it.spd || 0) * 4
   );
 }
+/* the best gear on hand for every slot, by gearScore (the Party screen's Optimize and the Equip screen's Optimum) */
+function optimizeGear(h) {
+  for (const s of SLOTS) {
+    const cands = Object.keys(S.bag).filter(
+      id => S.bag[id] > 0 && GEAR[id] && GEAR[id].slot === baseSlot(s) && gearOk(GEAR[id], h)
+    );
+    let best = h.eq[s],
+      bs = gearScore(GEAR[best], h);
+    for (const id of cands) {
+      const sc = gearScore(GEAR[id], h);
+      if (sc > bs) {
+        bs = sc;
+        best = id;
+      }
+    }
+    if (best !== h.eq[s]) equipItem(h, s, best);
+  }
+}
 function equipItem(h, slot, id) {
   const old = h.eq[slot];
   if (id && !(S.bag[id] > 0)) return;
@@ -109,21 +127,7 @@ $('pPick').onclick = e => {
 };
 $('pOpt').onclick = () => {
   const h = S.heroes.find(x => x.key === partyKey);
-  for (const s of SLOTS) {
-    const cands = Object.keys(S.bag).filter(
-      id => S.bag[id] > 0 && GEAR[id].slot === baseSlot(s) && gearOk(GEAR[id], h)
-    );
-    let best = h.eq[s],
-      bs = gearScore(GEAR[best], h);
-    for (const id of cands) {
-      const sc = gearScore(GEAR[id], h);
-      if (sc > bs) {
-        bs = sc;
-        best = id;
-      }
-    }
-    if (best !== h.eq[s]) equipItem(h, s, best);
-  }
+  optimizeGear(h);
   pickSlot = null;
   drawParty();
   saveGame();

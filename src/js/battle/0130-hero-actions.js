@@ -196,56 +196,18 @@ async function doHero(h, kind, id, tg) {
     S.items[id]--;
     banner(it.name);
     await castPose(h, '#fff2b0', 260);
-    if (id === 'potion') {
-      healFx(tg);
-      heal(tg, 500);
-    }
-    if (id === 'hipotion') {
-      healFx(tg);
-      heal(tg, 1500);
-    }
-    if (id === 'ether') {
-      healFx(tg);
-      tg.mp = Math.min(tg.maxmp, tg.mp + 60);
-      pop(tg.x, tg.y - 12, '+60 MP', 'mpp');
-    }
-    if (id === 'feather') {
-      healFx(tg);
-      revive(tg, 0.3);
-    }
-    if (id === 'elixir') {
-      healFx(tg);
-      heal(tg, tg.maxhp);
-      tg.mp = tg.maxmp;
-    }
-    if (id === 'antidote') {
-      healFx(tg);
-      cureStatus(tg, 'poison');
-    }
-    if (id === 'goldneedle') {
-      healFx(tg);
-      cureStatus(tg, 'stone');
-    }
-    if (id === 'remedy') {
-      healFx(tg);
-      cureStatus(tg);
-    }
-    if (id === 'xpotion') {
-      healFx(tg);
-      heal(tg, tg.maxhp);
-    }
-    if (id === 'hiether') {
-      healFx(tg);
-      tg.mp = Math.min(tg.maxmp, tg.mp + 200);
-      pop(tg.x, tg.y - 12, '+200 MP', 'mpp');
-    }
-    if (id === 'megalixir') {
-      for (const x of S.heroes)
-        if (!x.ko) {
-          healFx(x);
-          heal(x, x.maxhp);
-          x.mp = x.maxmp;
-        }
+    /* what it does comes from HEAL_FX (data/0115), shared with the Party screen */
+    const fx = HEAL_FX[id] || {};
+    for (const x of fx.all ? S.heroes.filter(x => !x.ko) : [tg]) {
+      healFx(x);
+      if (fx.revive) revive(x, fx.revive);
+      if (fx.hp) heal(x, fx.hp === 'max' ? x.maxhp : fx.hp);
+      if (fx.mp === 'max') x.mp = x.maxmp;
+      else if (fx.mp) {
+        x.mp = Math.min(x.maxmp, x.mp + fx.mp);
+        pop(x.x, x.y - 12, `+${fx.mp} MP`, 'mpp');
+      }
+      if (fx.cure) cureStatus(x, fx.cure === 'all' ? undefined : fx.cure);
     }
     await sleep(500);
     return;
@@ -303,7 +265,7 @@ async function doHero(h, kind, id, tg) {
     case 'cure': {
       await castPose(h, '#9df29a');
       healFx(tg);
-      heal(tg, h.mag * 15 * rnd(0.95, 1.05));
+      heal(tg, h.mag * HEAL_FX.cure.mag * rnd(0.95, 1.05));
       await sleep(450);
       break;
     }
@@ -311,7 +273,7 @@ async function doHero(h, kind, id, tg) {
       await castPose(h, '#9df29a');
       for (const a of alive()) {
         healFx(a);
-        heal(a, h.mag * 9 * rnd(0.95, 1.05));
+        heal(a, h.mag * HEAL_FX.cureall.mag * rnd(0.95, 1.05));
       }
       await sleep(500);
       break;
@@ -344,7 +306,7 @@ async function doHero(h, kind, id, tg) {
     case 'revive': {
       await castPose(h, '#ffffff');
       healFx(tg);
-      revive(tg, 0.25);
+      revive(tg, HEAL_FX.revive.revive);
       await sleep(450);
       break;
     }
@@ -372,7 +334,7 @@ async function doHero(h, kind, id, tg) {
     case 'cura': {
       await castPose(h, '#9df29a');
       healFx(tg);
-      heal(tg, h.mag * 32 * rnd(0.95, 1.05));
+      heal(tg, h.mag * HEAL_FX.cura.mag * rnd(0.95, 1.05));
       await sleep(450);
       break;
     }
@@ -493,7 +455,7 @@ async function doHero(h, kind, id, tg) {
       });
       for (const a of alive()) {
         healFx(a);
-        heal(a, h.mag * 11 * rnd(0.95, 1.05));
+        heal(a, h.mag * HEAL_FX.sylph.mag * rnd(0.95, 1.05));
       }
       await sleep(350);
       for (const a of alive()) {

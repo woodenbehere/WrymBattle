@@ -55,10 +55,3 @@ When it runs out, every hero's stats are recalculated and you're told.
 4. **Eating**: second helpings, steam rising from the plates.
 
 `zOver()` makes sure the scene draws over the whole screen even when the view is zoomed.
-
-@@ "let last = performance.now();"
-### The main loop
-
-**This is where the game starts running.** `frame(now)` is the loop that drives everything ([[main-loop|The main loop]] explains it): it first measures the page once (`frameMeasure`: is a sheet open, where are the canvas and the stage), then works out `dt` (the time since the last frame, capped at 0.05 s), advances the game clock `S.t`, counts play time once the opening is done, then calls `update`, `render` and `updateHud`, then the frame jobs and timers (`frameJobs`, [[core/0080-helpers-timing-fx-particles.js]]), and asks the browser to call it again before the next screen refresh (`requestAnimationFrame`).
-
-`(function frame(now) { … })(last)` is a **named function expression called immediately**: it runs the first frame right here, then schedules the rest. Its odd location is one of the findings in Optimizations & corrections.

@@ -1,48 +1,11 @@
 ---
 title: Hand-drawn fishing
-summary: The whole fishing scene redrawn at 3×, and the general-purpose painter hdPaint that the rest of the game's hand-drawn art went on to use; every fish species from one recipe, a cached backdrop per sky, the boat and the pond's dock, and the scene drawn every frame with weather, night and the catch card.
+summary: The whole fishing scene redrawn at 3×: every fish species from one recipe, a cached backdrop per sky, the boat and the pond's dock, and the scene drawn every frame with weather, night and the catch card.
 shots: fishing fishing-fight
 ---
-Version 3.183 redrew fishing by hand at 3× detail. To do it, it introduced **`hdPaint`**, a painter that draws smooth vector shapes and then snaps them to a palette so they look hand-pixelled. That painter turned out to be useful everywhere: monsters, dragons, townsfolk, animals and furniture are all painted with it today (see [[hand-drawn-art|Hand-drawn art]]). So although this is a fishing file, its first part is one of the most important pieces of graphics code in the game.
+Version 3.183 redrew fishing by hand at 3× detail. To do it, it introduced **`hdPaint`**, a painter that draws smooth vector shapes and then snaps them to a palette so they look hand-pixelled. That painter turned out to be useful everywhere: monsters, dragons, townsfolk, animals and furniture are all painted with it today (see [[hand-drawn-art|Hand-drawn art]]). The painter was moved to its own file in v3.259 ([[art/0055-the-drawing-toolkit.js]]), where it's explained.
 
 The rules of fishing are in [[minigames/fishing/0420-fishing-at-sea.js]] and [[minigames/fishing/2760-stardew-style-fishing.js]]; this file only draws.
-
-@@ hdMix
-**`hdMix(a, b, t)`**: a colour `t` of the way from colour `a` to colour `b` (0 is `a`, 1 is `b`), by mixing each of red, green and blue.
-
-@@ hdPaint
-**`hdPaint(wl, hl, o)`: the painter.** Makes a canvas `wl × hl` game pixels in size at 3× (`K = 3`), with a transform so designs are written in game units; `o.tx`/`o.ty` move the origin (so a fish can be drawn centred on 0, 0).
-
-`use(c)` records every colour the design uses: that set becomes the palette.
-
-**The toolkit**, given to the design's `o.draw(a)`:
-
-| Tool | Draws |
-|---|---|
-| `a.P(points, c)` | a filled polygon |
-| `a.E(cx, cy, rx, ry, c, rot)` | a filled ellipse, optionally rotated |
-| `a.R(x, y, w, h, c)` | a rectangle |
-| `a.L(points, width, c)` | a line through points with round ends and joins |
-| `a.B(points, width, c)` | a smooth curve through points: each point is a control point, and the curve passes through the midpoints between them (quadratic curves), so it bends smoothly without corners |
-| `a.clip(points, fn)` | draws `fn`'s shapes only inside a polygon (for stripes and spots that stay inside a fish's body) |
-| `a.dot(x, y, c)` | one real pixel, snapped to the 3× grid |
-| `a.g` | the raw canvas context, for anything else |
-
-@@ hdPaint / if (o.quant !== false && pal.size) {
-**Snapping to the palette** (unless `quant: false`). The pixels are read back:
-
-1. Pixels less than about 43% opaque (alpha below `o.cut`, 110 of 255 by default) become fully transparent; all others fully solid. No soft edges.
-2. Each solid pixel's colour is replaced by the **nearest colour the design used**. "Nearest" is measured as `2·Δred² + 3·Δgreen² + Δblue²`: green differences count most and blue least, roughly matching how bright each looks to the eye, so a shade that's close in brightness wins.
-
-Smooth curves and anti-aliased edges are thereby turned into a picture made only of the artist's chosen colours, which is exactly what hand-made pixel art is.
-
-While visiting every pixel it also notes the **box** the solid pixels cover (`cv._bb`, when there's no outline to add). The isometric furniture pieces use it to trim themselves without reading the canvas back a second time.
-
-@@ hdPaint / if (o.out) {
-**The outline** (with `o.out`): every empty pixel touching a solid one becomes the outline colour: with `ow: 2`, anything within two pixels (including diagonals), otherwise just the four neighbours. The result is protected against phones wiping it (`hrKeep`).
-
-@@ hdRand
-**`hdRand(seed)`**: a seeded random number generator (Park–Miller: multiply by 16807, keep the remainder after dividing by 2³¹ − 1). The same seed always gives the same sequence, so "random" details like scale patterns or speckles come out identical every time a picture is painted.
 
 @@ FST
 **The fish.** `FST` holds each species' markings: a sardine's dark row and silver sheen, a mackerel's wavy back stripes, a bream's dots and pink fin, a puffer's spines, a flounder's mottling, a tuna's yellow finlets, a perch's vertical bars, a trout's pink band and speckles, a carp's scales and barbels, a swordfish's sickle fin, and so on.
@@ -115,4 +78,3 @@ Then, under the water: slanting **light shafts**, **swaying weed** (curves whose
 **The line gauge**, during a fight or while hauling treasure: "LINE" and a bar that's green, then yellow above 45%, then flashing red above 75%, with marks at those two points, and "THRASHING!" flashing while the fish pulls.
 
 **The catch card** when you land a fish: a dark band across the screen, the fish drawn large, its name, its size in gold, and "NEW!" or "RECORD!".
-

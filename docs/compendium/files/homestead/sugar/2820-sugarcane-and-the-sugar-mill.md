@@ -113,12 +113,12 @@ A cane plot is drawn as dark soil (darker when watered) and five stalks of diffe
 @@ "const M = MAPS.brewery,"
 **The pot still** goes into the brewery's floor plan. **`HOME_TILE['Ծ']`**: a round copper pot on bricks, its narrower top, the **swan neck** curving over to a barrel of cooling water with hoops (`bwHoops`, from the brewery), and a tap.
 
-@@ "const hr = homeRender;"
+@@ "let sig = '';"
 ### The mill in action
 
-`homeRender` is replaced (directly, not hooked; see Optimizations & corrections):
+A hook on `homeRender`:
 
-- **Redrawing when things change**: the room's picture is cached (`HOMEART`), so a short **signature** is made from what the picture shows (a batch on, the filter built, cane in pairs, sugar in sixes, as JSON text). When it differs from last time, the cache is cleared and the room repaints, so the sacks and cane rack grow without repainting every frame.
+- **Redrawing when things change**: the room's picture is cached (`HOMEART`), so a short **signature** is made from what the picture shows (a batch on, the filter built, cane in pairs, sugar in sixes, as JSON text). When it differs from last time, only the mill's own rooms are dropped from the cache (every other room's picture stays) and the room repaints, so the sacks and cane rack grow without repainting every frame.
 - **While boiling**: **steam** rising from each kettle (more from the big ones, `am`), and the **fire's glow** under the furnace: a radial gradient added with `'lighter'` (brightening what's below), flickering by multiplying two sines at different speeds, which never quite repeats.
 
 @@ "const T = Object.values(BOB_TOPICS)"

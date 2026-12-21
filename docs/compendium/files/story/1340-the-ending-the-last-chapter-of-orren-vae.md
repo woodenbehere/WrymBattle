@@ -2,12 +2,9 @@
 title: The ending
 summary: Version 3.97's ending: the last chapter of Orren Vael's chronicle, played after Zephyrion, the Sky Dragon, falls. The storm clears, Sir Kael rides in to claim the victory and is exposed, the king asks the real five to kneel, each hero gets an epilogue, and the five return to Bobby's farm every year. Then you're back in the world to keep exploring.
 ---
-@@ iSpr
-### Drawing kit
-
-**`iSpr(spr, x, y, o)`**: the opening's hero drawing ([[story/1190-the-opening-the-chronicle-of-orren-vael.js]]), taking a sprite instead of a hero key, so promoted heroes and other characters can be drawn. It repeats `iHero` almost line for line; see Optimizations & corrections.
-
 @@ eHeroSpr
+It draws with the opening's kit (`iSpr`, `iDragon`… in [[story/1190-the-opening-the-chronicle-of-orren-vael.js]]).
+
 **`eHeroSpr(k)`**: a hero's promoted sprite if they've been promoted.
 
 @@ eEase

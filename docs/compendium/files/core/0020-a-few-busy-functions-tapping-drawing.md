@@ -12,7 +12,7 @@ Two things live here: **layers**, a safe way for many features to change the thr
 
 The first time a function gets a layer, it's set up:
 
-- `base` is the original function, looked up by name from an object built on the spot (`{ interact, castleRender, tickClock }`). This works because function declarations are hoisted: they exist before the files that define them have run.
+- `base` is the original function, read through **`LAYERABLE`**, a table like `HOOK_REF` that says, for each function that can be layered, how to read it and how to replace it. Adding a fourth layered function means one line in that table. Reading works even before the defining file has run, because function declarations are hoisted: they exist from the start.
 - `run(i, self, a)` calls layer number `i` with the arguments `a`. When `i` runs off the bottom of the list (`!ly`), it calls the original. Each layer is given a `next` function that calls `run(i - 1, …)`, the layer below, and notes that it did (`passed`).
 - If a layer throws, the error goes to the log with the layer's label, and, if that layer hadn't already passed the call on, it's passed on now. One broken layer is skipped instead of breaking everything under it.
 - `disp` starts at the **top** of the list, the most recently added layer, and takes the original function's place. From then on every call to `interact()` goes through the list.

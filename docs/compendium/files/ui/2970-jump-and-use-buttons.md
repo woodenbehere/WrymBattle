@@ -41,7 +41,7 @@ Each frame the jump's time moves on, ending with a landing tick.
 
 **Styles**: two round arcade-style buttons, green Jump and red Use (set higher, so the thumb rolls between them), with a hard shadow under each that shrinks when pressed (`translateY(3px)`), and smaller on short screens.
 
-**`hook(el, fn)`** (a local helper, not the game's `hook`): acts on **press**, not release (`pointerdown`, which feels instant), shows the pressed look until release, and stops the press and the click from reaching the game underneath. The local name hides the game's own `hook` function inside this block; see Optimizations & corrections.
+**`pressBtn(el, fn)`**: acts on **press**, not release (`pointerdown`, which feels instant), shows the pressed look until release, and stops the press and the click from reaching the game underneath.
 
 @@ "onFrame(() => {"
 **Showing them**: a frame job (`onFrame`) checks every frame whether you're walking around a place on foot with nothing else on screen (no cutscene, lock, open sheet or minigame), and shows or hides the pad. Whether a sheet is open comes from `FRAME.sheet`, measured once a frame, rather than searching the page again.

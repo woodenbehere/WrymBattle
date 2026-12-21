@@ -1,23 +1,11 @@
 ---
 title: Party portraits
-summary: The 32 × 32 head-and-shoulders portraits in the party menu, each hero drawn with rectangles, and pShade, the colour lightener the whole game uses.
+summary: The 32 × 32 head-and-shoulders portraits in the party menu, each hero drawn with rectangles.
 ---
-The party menu shows each hero as a small bust, "in the spirit of the SNES-era Final Fantasy menus". Each portrait is 32 × 32 pixels, drawn with nothing but filled rectangles, and cached as a picture. This file also defines **`pShade`**, which almost every later drawing uses to make highlights and shadows.
+The party menu shows each hero as a small bust, "in the spirit of the SNES-era Final Fantasy menus". Each portrait is 32 × 32 pixels, drawn with nothing but filled rectangles, and cached as a picture. Highlights and shadows come from `pShade` ([[art/0055-the-drawing-toolkit.js]]).
 
 @@ ^
 `PORT_CACHE` keeps every portrait already drawn, keyed by hero, promotion and state.
-
-@@ pShade
-**`pShade(hex, k)`** lightens or darkens a colour.
-
-The colour is split into red, green and blue (0–255 each) the same way as `greyOf`. Then each channel goes through `f`:
-
-- `k > 0` moves the channel `k` of the way toward 255: `v + (255 - v) * k`. So `pShade(c, 0.3)` is 30% of the way to white.
-- `k < 0` scales the channel down: `v * (1 + k)`. So `pShade(c, -0.3)` keeps 70% of each channel, 30% darker.
-
-The result is clamped to 0–255, rounded, and turned back into a `#rrggbb` string (`toString(16)` writes hexadecimal; `padStart(2, '0')` makes `a` into `0a`).
-
-Because it works from the base colour, a design can say "the shadow of the cloak" as `pShade(cloak, -0.3)` and it stays right when the cloak's colour changes with a promotion or a recolour.
 
 @@ drawPortrait
 **`drawPortrait(h)`** returns a portrait for hero `h` as an image address (a `data:` URL the menu can put in an `<img>`).

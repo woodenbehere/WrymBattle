@@ -84,30 +84,8 @@ Each town gets a guild beneath it (`makeThiefGuild`, reached by a hatch at tile 
 @@ "// #region boats may land on any beach of the far isles"
 (An empty section, left over after the code it introduced was moved.)
 
-@@ "const TIDE = ["
-### Maelstrom, the Water Dragon
-
-`TIDE` is the palette of its water effects. **`makeEnemy('tidewyrm')`** creates it:
-
-- a dragon (`kind: 'wyrm'`) of the `tide` variant with **70,000 HP**;
-- drawn in look 6 (the water dragon in [[art/2650-hand-drawn-dragons.js]]);
-- three steals.
-
 @@ "'elemMult',"
 **Its elements.** It **absorbs water** (`−1`: water heals it), takes **double from lightning**, 1.5 × from ice and half from fire.
-
-@@ tideAct
-**`tideAct(d)`**, its turn. Every 4 turns it sinks and the sea begins to turn; next turn, **Tidal Wave** (950–1050 to everyone). Otherwise:
-
-| Chance | Attack |
-|---|---|
-| 24% | Riptide Fang (800–900 to one) |
-| 18% | Undertow (to all; 20% chance of confusion) |
-| 16% | Brine Spray (to all; 40% chance of poison) |
-| 12% (only below 80% HP) | **Rising Tide**: heals itself 4,000 |
-| otherwise | Water Jet (to all) |
-
-The healing is what makes it a test: without enough damage, the fight drags on.
 
 @@ towerSealed
 **`towerSealed()`**: the Tower of Aether is sealed by a wall of seawater until Maelstrom is beaten. Older saves that already reached the tower are let in: having entered it (`twEntered`, set the first time you enter any floor), or having reached floor 25, 50 or 75, or beaten the Sky Dragon.

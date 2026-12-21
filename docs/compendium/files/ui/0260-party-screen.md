@@ -27,4 +27,4 @@ summary: The original party screen: each hero's level, experience and stats, the
 **Clicks**: a tab changes hero; a slot opens or closes its choice; an item equips it and saves.
 
 @@ "$('pOpt').onclick ="
-**Optimize**: for each slot, the item in the bag with the highest `gearScore`, if it beats what's on.
+**Optimize**: `optimizeGear(h)` (just after `gearScore`): for each slot, the item in the bag with the highest `gearScore`, if it beats what's on. The Equip screen's Optimum tab ([[ui/0680-item-magic-equip-and-status-screens-in-t.js]]) calls the same function.

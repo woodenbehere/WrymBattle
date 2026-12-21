@@ -86,7 +86,7 @@ What each command does is in:
 
 **Monsters** pick a weighted random attack (`monsterAct`, [[art/monsters/0160-field-monsters.js]]). Night creatures may cast spells instead ([[battle/1080-night-monsters-twice-as-tough-with-mp-an.js]]).
 
-**The Ember Wyrm** has its own AI with phases, a charged Inferno and row-targeting attacks ([[battle/0140-dragon-ai.js]]). The other dragons have theirs in the files that introduced them.
+**The Ember Wyrm** has its own AI with phases, a charged Inferno and row-targeting attacks ([[battle/0140-dragon-ai.js]]). The other four dragons' turns are together in [[battle/0141-the-other-four-dragons-turns.js]].
 
 Attacks choose a target with `pickTarget`, where a guarding Garrick can step in.
 

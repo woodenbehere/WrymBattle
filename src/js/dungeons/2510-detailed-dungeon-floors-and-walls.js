@@ -21,9 +21,7 @@ hook(
         ff = P.f || [],
         sh = pShade,
         T = DFL_T;
-      const cnt = {};
-      for (const row of CASTLE) for (const ch of row) if (!DUN_UP[ch]) cnt[ch] = (cnt[ch] || 0) + 1;
-      const plain = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      const plain = D.plain;
       const themed = ch => ch === plain || DUN_UP[ch] || 'cCOeIzU'.includes(ch);
       const hit = DFL_CACHE.id === IM.id && DFL_CACHE.cv,
         R0 = dbgRng(IM.id + 'fl');

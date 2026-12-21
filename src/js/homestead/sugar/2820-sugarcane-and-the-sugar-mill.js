@@ -1104,60 +1104,65 @@ HOME_TILE['Ծ'] = (a, K, X, Z) => {
 // #region steam, fire glow and a shimmer over the kettles while a batch is on
 /* steam, fire glow and a shimmer over the kettles while a batch is on */
 {
-  const hr = homeRender;
   let sig = '';
-  homeRender = function () {
-    if (IM && IM.id === 'sugarmill') {
-      const F = S.flags.farm ? farm() : {},
-        s2 = JSON.stringify([
-          !!(F.mill && F.mill.batch),
-          refined(),
-          Math.ceil(((F.crates || {}).sugarcane || 0) / 2),
-          Math.ceil((((F.crates || {}).rawsugar || 0) + ((F.crates || {}).canesugar || 0)) / 6),
-        ]);
-      if (s2 !== sig) {
-        sig = s2;
-        HOMEART = {};
-      }
-    }
-    const r = hr.apply(this, arguments);
-    try {
-      if (IM && IM.id === 'sugarmill' && HOME_CUR && S.flags.farm && mill().batch) {
-        const A = HOMEART[HOME_CUR.n];
-        if (A) {
-          const v = A.v,
-            t = S.t,
-            c = ctx;
-          [
-            [0.5, 1.45],
-            [1.45, 1.25],
-            [2.35, 1.05],
-            [3.2, 0.9],
-          ].forEach(([x, am], i) => {
-            for (let k = 0; k < 4; k++) {
-              const u = (t * 0.5 + k / 4 + i * 0.2) % 1,
-                [px, py] = isoP(v, 6 + x + Math.sin(u * 6 + k + i) * 0.12, 1.0 + u * 1.1, 0.5);
-              c.fillStyle = `rgba(240,240,245,${(0.7 * am * (1 - u)).toFixed(2)})`;
-              c.fillRect(Math.round(px), Math.round(py), 2, 1);
-            }
-          });
-          const [fx, fy] = isoP(v, 9.55, 0.25, 0.97),
-            fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
-          c.save();
-          c.globalCompositeOperation = 'lighter';
-          const g = c.createRadialGradient(fx, fy, 1, fx, fy, 20);
-          g.addColorStop(0, `rgba(255,140,40,${0.4 * fl})`);
-          g.addColorStop(1, 'rgba(255,90,20,0)');
-          c.fillStyle = g;
-          c.fillRect(fx - 20, fy - 20, 40, 40);
-          c.restore();
+  hook(
+    'homeRender',
+    'v3.234: steam, fire glow and a shimmer over the kettles',
+    hr =>
+      function () {
+        if (IM && IM.id === 'sugarmill') {
+          const F = S.flags.farm ? farm() : {},
+            s2 = JSON.stringify([
+              !!(F.mill && F.mill.batch),
+              refined(),
+              Math.ceil(((F.crates || {}).sugarcane || 0) / 2),
+              Math.ceil((((F.crates || {}).rawsugar || 0) + ((F.crates || {}).canesugar || 0)) / 6),
+            ]);
+          if (s2 !== sig) {
+            sig = s2;
+            /* only the mill's own rooms need repainting; every other room's picture stays cached */
+            for (const R of IM.isoRooms || HOME_ROOMS) delete HOMEART[R.n];
+          }
         }
+        const r = hr.apply(this, arguments);
+        try {
+          if (IM && IM.id === 'sugarmill' && HOME_CUR && S.flags.farm && mill().batch) {
+            const A = HOMEART[HOME_CUR.n];
+            if (A) {
+              const v = A.v,
+                t = S.t,
+                c = ctx;
+              [
+                [0.5, 1.45],
+                [1.45, 1.25],
+                [2.35, 1.05],
+                [3.2, 0.9],
+              ].forEach(([x, am], i) => {
+                for (let k = 0; k < 4; k++) {
+                  const u = (t * 0.5 + k / 4 + i * 0.2) % 1,
+                    [px, py] = isoP(v, 6 + x + Math.sin(u * 6 + k + i) * 0.12, 1.0 + u * 1.1, 0.5);
+                  c.fillStyle = `rgba(240,240,245,${(0.7 * am * (1 - u)).toFixed(2)})`;
+                  c.fillRect(Math.round(px), Math.round(py), 2, 1);
+                }
+              });
+              const [fx, fy] = isoP(v, 9.55, 0.25, 0.97),
+                fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
+              c.save();
+              c.globalCompositeOperation = 'lighter';
+              const g = c.createRadialGradient(fx, fy, 1, fx, fy, 20);
+              g.addColorStop(0, `rgba(255,140,40,${0.4 * fl})`);
+              g.addColorStop(1, 'rgba(255,90,20,0)');
+              c.fillStyle = g;
+              c.fillRect(fx - 20, fy - 20, 40, 40);
+              c.restore();
+            }
+          }
+        } catch (e) {
+          errNote(e, 'sugar:fx');
+        }
+        return r;
       }
-    } catch (e) {
-      errNote(e, 'sugar:fx');
-    }
-    return r;
-  };
+  );
 }
 // #endregion
 // #region Bobby has thoughts

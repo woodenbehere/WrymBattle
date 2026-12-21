@@ -66,32 +66,17 @@ Each step is an object with a `title`, a `teach` card (the real-world lesson, sh
 @@ smStart
 ### Running the game
 
-**`smStart()`**: needs 6 stalks. An overlay over the game screen with the canvas, the step title, the lesson card, a message line, the buttons and a quit button. The steps are the six, plus refining if you have the filter. Up to `MILL_BATCH` stalks go in.
+**`smStart()`**: needs 6 stalks. Up to `MILL_BATCH` stalks go in, and how fresh the cane is (`caneFresh`) is noted now. The game itself is played by the general **step runner**, `prRun` ([[homestead/coffee/2850-processing-coffee-by-hand.js]]), which the coffee steps and the roaster use too; the sugar game gives it:
 
-- **Touch on the canvas**: converted to game pixels. The canvas is shown with `object-fit: contain`, which can leave **bars** at the sides or top, so `pt` works out the actual scale (the smaller of width and height ratios) and the offset of the picture inside the element before converting.
-- **Buttons**: one listener on the button area (event delegation again). A button marked as **hold** sets `s.hold` while it's pressed and clears it on release, cancel or the finger leaving; others call `act`.
-- **The loop**: `requestAnimationFrame` with a real time step `dt` (capped at 0.05 s, so a pause doesn't jump), calling `smTick` and `smDraw`; errors are noted rather than stopping the loop.
+- the steps: the six, plus refining if you have the filter, from `SMG_STEPS`;
+- `scoreOr: 0.5`: a step that gives no score counts as middling;
+- **`finish(quality)`**: the batch's **quality is the average of the step scores**. The cane is taken from the crates and the yield worked out with that quality ([[homestead/sugar/2820-sugarcane-and-the-sugar-mill.js]]) and added. The mill is now **learned**, so it can run batches on its own from now on. It returns the result card's heading, lesson and button ("Carry it to the crates");
+- `close`: quitting before the end leaves the cane on the rack.
 
-@@ smNext
-**`smNext()`**: records the finished step's score, moves on (or finishes), sets up the next step's state, title and lesson.
+Until v3.260 the sugar game had its own copy of the runner (the coffee one was made from it); it now uses the shared one.
 
-@@ smBtns
-**`smBtns()`**: rebuilds the buttons only when they change (compared as JSON text), since replacing them every frame would interrupt a held press.
+@@ smSummary
+**`smSummary`**: the middle of the result card (the runner draws the room, the panel and the stars): what the cane became, and sacks and a barrel of molasses.
 
-@@ smTick
-**`smTick(dt)`**: runs the step; shows a step's message for 2.6 seconds; when the step is done, shows its ending line, counts down, then goes to the next.
-
-@@ smDraw
-**`smDraw()`**: scales by 3 and draws the step (or the summary).
-
-@@ smFinish
-**`smFinish()`**: the batch's **quality is the average of the step scores**. The cane is taken from the crates and the yield worked out with that quality ([[homestead/sugar/2820-sugarcane-and-the-sugar-mill.js]]) and added. The mill is now **learned**, so it can run batches on its own from now on.
-
-@@ smDrawSummary
-**`smDrawSummary`**: a panel with one to three **stars** (above 0.6 and 0.85), each a ten-point polygon alternating between an outer radius of 8 and an inner one of 3.4; what the cane became; and sacks and a barrel.
-
-@@ smEnd
-**`smEnd(quit)`**: stops the loop, removes the resize listener (unlike Bobby's chat, this one is tidied up) and the overlay; quitting leaves the cane on the rack.
-
-@@ "layer('tickClock', 'sugar-minigame'"
-**The clock stops** while you work. The overlay's **styles** are added once as a `<style>` element: full-screen black behind, the step title at the top centre, the lesson card in a serif font on parchment at the bottom left, big touch-friendly buttons stacked at the bottom right (lit up while held).
+@@ "const st = document.createElement('style');"
+**The overlay's look**, shared by every step-by-step minigame (the runner's overlay is `#smOv`), added once as a `<style>` element: full-screen black behind, the step title at the top centre, the lesson card in a serif font on parchment at the bottom left, big touch-friendly buttons stacked at the bottom right (lit up while held).

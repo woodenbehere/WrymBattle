@@ -76,18 +76,13 @@ setTimeout(
       const b = e.target.closest('[data-rab]');
       if (!b || b.disabled) return;
       const R = rabbits();
-      if (b.dataset.rab === 'buy' && S.gil >= RAB_PAIR) {
-        S.gil -= RAB_PAIR;
-        R.n = Math.min(RAB_CAP, R.n + 2);
-        fNote = 'A pair of rabbits hops into the rabbitry.';
-        if (IM && IM.id === 'rabbitry') NPCS = MAPS.rabbitry.npcs;
-      }
+      if (b.dataset.rab === 'buy' && buyPair('rab')) fNote = 'A pair of rabbits hops into the rabbitry.';
       if (/^k-?\d+$/.test(b.dataset.rab)) {
-        R.keep = Math.max(2, Math.min(RAB_KEEP_MAX, rabKeep() + Number(b.dataset.rab.slice(1))));
+        setBreeders('rab', rabKeep() + Number(b.dataset.rab.slice(1)));
         fNote = `The rabbitry will keep ${R.keep} breeders, about ${Math.floor(R.keep * 0.5)} Hare Haunch a day.`;
       }
       if (b.dataset.rab === 'auto') {
-        R.auto = !R.auto;
+        toggleSending('rab');
         fNote = R.auto
           ? `Extras over ${rabKeep()} will go to the larder each morning.`
           : 'The rabbits will be left to fill the hutches.';
@@ -237,4 +232,3 @@ hook(
     return ia5(tx, ty);
   });
 }
-

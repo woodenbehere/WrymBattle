@@ -57,11 +57,7 @@ The farm's map is wrapped (in the older hook style): after the farm is built, th
 **The range game.** `AG` is the game in progress. `TCX` is the target's centre across the screen. `AR_DIST` sets each distance: the target's radius on screen (30, 20, 13 pixels), how strong the wind can be, and how much the sight sways.
 
 @@ arStart
-**`arStart()`**: the archer is Ilse if she's standing, otherwise the first hero standing. An overlay with its own 256 × 144 canvas, a score line, a message box and a close button is laid over the game canvas. `AG` holds the state: the distance (`round`), arrows shot, score, scores per end, the aim point, how far the bow is drawn (`draw`, 0 to 1), how long it's been held (`holdT`), the wind, and the game state (`aim`, `fly`, `wait`, `over`).
-
-`pt(e)` turns a finger's screen position into canvas coordinates, allowing for the canvas being letterboxed in its box. **Press** starts drawing the bow (or closes the game when it's over); **dragging** moves the aim by 60% of the finger's movement, for fine control; **letting go** looses the arrow.
-
-The game loop (`fixedLoop`, [[core/0080-helpers-timing-fx-particles.js]]) updates (`arStep`) 60 times a second whatever the screen's refresh rate, and draws (`arDraw`) every frame.
+**`arStart()`**: the archer is Ilse if she's standing, otherwise the first hero standing. The overlay, the pointer, the keys and the loop come from the aiming games' shared shell ([[minigames/2045-the-aiming-games-shell.js]]): `aimOpen` lays an overlay with its own 256 × 144 canvas, a score line, a message box and a close button over the game canvas, and returns the state, `AG`, with the archery's own fields: the distance (`round`), arrows shot, score, scores per end, the aim point, how far the bow is drawn (`draw`, 0 to 1), how long it's been held (`holdT`), the wind, and the game state (`aim`, `fly`, `wait`, `over`). Archery tells the shell what pressing does (`arDrawStart`), whether the bow is held (`AG.drawing`), what letting go does (`arRelease`), and how to step, draw and end. `aimRun` then starts it: **press** draws the bow (or closes the game when it's over), **dragging** moves the aim by 60% of the finger's movement, **letting go** looses, and the loop updates (`arStep`) 60 times a second whatever the screen's refresh rate and draws (`arDraw`) every frame.
 
 @@ arNewArrow
 **`arNewArrow()`**: a fresh arrow, with a new random wind up to this distance's strength, in either direction.
@@ -77,10 +73,10 @@ The game loop (`fixedLoop`, [[core/0080-helpers-timing-fx-particles.js]]) update
 - a tiny random wobble.
 
 @@ arSway
-**`arSway()`: the sight's sway.** Two sine waves of different speeds on each axis, so the sight wanders in a loose, never-repeating loop, like a real archer's hold. It's steadier at full draw (×0.75), and after holding for 2.2 seconds the archer tires: the sway grows quickly. That's the tension of the game: draw fully, but don't hold too long.
+**`arSway()`: the sight's sway.** `aimSway` from the shell: two sine waves of different speeds on each axis, so the sight wanders in a loose, never-repeating loop, like a real archer's hold. It's steadier at full draw (×0.75), and after holding for 2.2 seconds the archer tires: the sway grows quickly. That's the tension of the game: draw fully, but don't hold too long.
 
 @@ arScore
-**`arScore(x, y)`**: the distance from the target's centre as a fraction of its radius. Outside the target scores 0; inside, 10 at the very centre down to 1 at the edge, one point per tenth of the radius.
+**`arScore(x, y)`**: the distance from the target's centre as a fraction of its radius, scored by the shell's `ringScore`: outside the target 0; inside, 10 at the very centre down to 1 at the edge, one point per tenth of the radius.
 
 @@ arStep
 **`arStep()`: each frame.** Arrow keys or WASD move the aim (kept inside the view). While drawing, the hold time grows and the draw creeps to full in just under a second.
@@ -106,10 +102,7 @@ A **wind flag** streams in the wind's direction, longer in stronger wind. Then t
 **The draw meter** on the left: a column that fills as you draw, green normally and red once you've held too long, with the gold zone at the top marking full draw. Below, the score line (archer, distance, arrow number, wind arrows, score) and any message, updated only when they change.
 
 @@ arEnd
-**`arEnd(quit)`** closes the range and refreshes the map.
-
-@@ "window.addEventListener("
-**Keys**, in the capture phase while the range is open: arrow keys and WASD aim (tracked as held keys), Escape quits, and Space or Enter draws (on press) and looses (on release). Every key is kept from reaching the game behind.
+**`arEnd(quit)`** closes the range (`aimClose`) and refreshes the map. The keys (arrows or WASD to aim, Space or Enter to draw and loose, Escape to leave) are handled by the shell while the range is open.
 
 @@ "'sndPick',"
 The homestead theme plays at the range and the fletcher's crate. And the `battleRender` hook draws any arrow in flight over the battle scene.

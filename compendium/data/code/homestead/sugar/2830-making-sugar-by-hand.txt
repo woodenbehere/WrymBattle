@@ -1,5 +1,4 @@
 /* ================= v3.234: making sugar by hand — the first batch (and any batch you like after) is a walk through every real step ================= */
-let SMG = null;
 const SM_INK = '#1b1012';
 function smShape(c, fill, stroke, w) {
   if (fill) {
@@ -1143,228 +1142,48 @@ const SMG_STEPS = {
 function smStage(T) {
   return T < 228 ? 0 : T < 235 ? 1 : T < 246 ? 2 : T < 268 ? 3 : 4;
 }
+/* the sugar minigame: the steps above, run by the shared step runner (prRun, homestead/coffee/2850) */
 function smStart() {
-  if (SMG) return;
+  if (PRG) return;
   const F = farm(),
     have = F.crates.sugarcane || 0;
   if (have < 6) return showDialog(['You need at least 6 stalks of cut cane.']);
-  const w = document.createElement('div');
-  w.id = 'smOv';
-  w.innerHTML =
-    '<canvas width="768" height="432"></canvas><div class="vbsc"></div><div class="smteach"></div><div class="vbmsg" hidden></div><div class="smbtns"></div><button type="button" class="vbx" aria-label="Leave the mill">✕</button>';
-  document.body.appendChild(w);
-  const cvs = w.querySelector('canvas'),
-    c = cvs.getContext('2d');
-  const steps = ['cut', 'crush', 'clarify', 'boil', 'strike', 'spin'].concat(refined() ? ['refine'] : []);
-  SMG = {
-    w,
-    cvs,
-    c,
-    steps,
-    i: -1,
-    s: null,
-    scores: [],
-    t: 0,
-    raf: 0,
-    cane: Math.min(have, MILL_BATCH),
-    fresh: caneFresh(),
-  };
-  S.smOn = true;
-  const place = () => {
-    const r = cv.getBoundingClientRect();
-    Object.assign(w.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  };
-  place();
-  SMG.place = place;
-  addEventListener('resize', place);
-  const pt = e => {
-    const r = cvs.getBoundingClientRect(),
-      sc = Math.min(r.width / 256, r.height / 144),
-      ox = r.left + (r.width - 256 * sc) / 2,
-      oy = r.top + (r.height - 144 * sc) / 2;
-    return { x: (e.clientX - ox) / sc, y: (e.clientY - oy) / sc };
-  };
-  cvs.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    if (!SMG || !SMG.s) return;
-    if (SMG.over) return smEnd();
-    const D = SMG_STEPS[SMG.steps[SMG.i]];
-    if (D.tap && !SMG.s.done) {
-      const p = pt(e);
-      D.tap(SMG.s, p.x, p.y);
-    }
+  const cane = Math.min(have, MILL_BATCH),
+    fresh = caneFresh();
+  prRun({
+    leave: 'Leave the mill',
+    steps: ['cut', 'crush', 'clarify', 'boil', 'strike', 'spin'].concat(refined() ? ['refine'] : []),
+    defs: SMG_STEPS,
+    scoreOr: 0.5 /* a step that gives no score (or 0) counts as middling */,
+    finish(q) {
+      const M = mill(),
+        n = Math.min(cane, F.crates.sugarcane || 0);
+      F.crates.sugarcane = (F.crates.sugarcane || 0) - n;
+      const out = millYield(n, fresh, q);
+      for (const [k, v] of Object.entries(out)) if (v) F.crates[k] = (F.crates[k] || 0) + v;
+      const first = !M.learned;
+      M.learned = true;
+      M.runs++;
+      M.best = Math.max(M.best || 0, q);
+      saveGame();
+      return {
+        out,
+        n,
+        head: first ? 'Your first batch of sugar!' : 'Batch done',
+        note: first
+          ? 'From now on the mill can run a batch on its own each day, or a mill hand can run it for you. Come back and do it by hand whenever you like.'
+          : 'Hand-made batches turn out a little better than the mill’s usual run.',
+        btn: 'Carry it to the crates',
+      };
+    },
+    summary: smSummary,
+    close(done, quit) {
+      if (quit && !done) say('You leave the batch for another day. The cane is still on the rack.');
+    },
   });
-  w.querySelector('.vbx').addEventListener('click', () => smEnd(true));
-  const bb = w.querySelector('.smbtns');
-  const hold = (v, e) => {
-    const b = e.target.closest('button');
-    if (!b || !SMG || !SMG.s) return;
-    if (b.dataset.h) {
-      SMG.s.hold = v;
-      b.classList.toggle('on', v);
-    }
-  };
-  bb.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled || !SMG || !SMG.s) return;
-    e.preventDefault();
-    if (b.dataset.h) {
-      hold(true, e);
-      return;
-    }
-    const D = SMG_STEPS[SMG.steps[SMG.i]];
-    if (D.act && !SMG.s.done) D.act(SMG.s, b.dataset.a);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bb.addEventListener(ev, e => hold(false, e));
-  smNext();
-  let last = performance.now();
-  const loop = now => {
-    if (!SMG) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    try {
-      smTick(dt);
-      smDraw();
-    } catch (e) {
-      errNote(e, 'sugar:loop');
-    }
-    SMG.raf = requestAnimationFrame(loop);
-  };
-  SMG.raf = requestAnimationFrame(loop);
 }
-function smNext() {
-  const G = SMG;
-  if (G.s) G.scores.push(G.s.score || 0.5);
-  G.i++;
-  if (G.i >= G.steps.length) return smFinish();
-  const k = G.steps[G.i],
-    D = SMG_STEPS[k];
-  G.s = {};
-  D.init(G.s);
-  G.w.querySelector('.vbsc').textContent = `Step ${G.i + 1} of ${G.steps.length} · ${D.title}`;
-  G.w.querySelector('.smteach').textContent = D.teach;
-  G.lastBtns = '';
-  smBtns();
-}
-function smBtns() {
-  const G = SMG,
-    D = SMG_STEPS[G.steps[G.i]];
-  if (!D) return;
-  if (!D.btns) {
-    if (G.lastBtns !== '-') {
-      G.lastBtns = '-';
-      G.w.querySelector('.smbtns').innerHTML = '';
-    }
-    return;
-  }
-  const L = D.btns(G.s),
-    sig = JSON.stringify(L) + (G.s.done ? 1 : 0);
-  if (sig === G.lastBtns) return;
-  G.lastBtns = sig;
-  G.w.querySelector('.smbtns').innerHTML = L.map(
-    ([a, l, dis, h]) =>
-      `<button type="button" class="btn" data-a="${a}"${h ? ' data-h="1"' : ''}${dis || G.s.done ? ' disabled' : ''}>${esc(l)}</button>`
-  ).join('');
-}
-function smTick(dt) {
-  const G = SMG;
-  G.t += dt;
-  if (G.over) {
-    G.overT = (G.overT || 0) + dt;
-    return;
-  }
-  const s = G.s,
-    D = SMG_STEPS[G.steps[G.i]];
-  if (!s) return;
-  D.update(s, dt);
-  if (s.msg) {
-    const m = G.w.querySelector('.vbmsg');
-    m.textContent = s.msg;
-    m.hidden = false;
-    s.msgT = 2.6;
-    s.msg = null;
-  }
-  if (s.msgT) {
-    s.msgT -= dt;
-    if (s.msgT <= 0) {
-      s.msgT = 0;
-      G.w.querySelector('.vbmsg').hidden = true;
-    }
-  }
-  if (s.done) {
-    if (!s.endShown) {
-      s.endShown = 1;
-      const m = G.w.querySelector('.vbmsg');
-      m.textContent = s.end || 'Done.';
-      m.hidden = false;
-      s.msgT = 0;
-    }
-    s.done -= dt;
-    if (s.done <= 0) {
-      G.w.querySelector('.vbmsg').hidden = true;
-      smNext();
-      return;
-    }
-  }
-  smBtns();
-}
-function smDraw() {
-  const G = SMG,
-    c = G.c;
-  c.setTransform(3, 0, 0, 3, 0, 0);
-  c.imageSmoothingEnabled = true;
-  if (G.over) return smDrawSummary(c);
-  const D = SMG_STEPS[G.steps[G.i]];
-  if (D && G.s) D.draw(c, G.s, G.t);
-}
-function smFinish() {
-  const G = SMG,
-    F = farm(),
-    M = mill(),
-    q = G.scores.reduce((a, b) => a + b, 0) / G.scores.length,
-    n = Math.min(G.cane, F.crates.sugarcane || 0);
-  F.crates.sugarcane = (F.crates.sugarcane || 0) - n;
-  const out = millYield(n, G.fresh, q);
-  for (const [k, v] of Object.entries(out)) if (v) F.crates[k] = (F.crates[k] || 0) + v;
-  const first = !M.learned;
-  M.learned = true;
-  M.runs++;
-  M.best = Math.max(M.best || 0, q);
-  saveGame();
-  G.over = { q, out, first, n };
-  G.w.querySelector('.vbsc').textContent = first ? 'Your first batch of sugar!' : 'Batch done';
-  G.w.querySelector('.smteach').textContent = first
-    ? 'From now on the mill can run a batch on its own each day, or a mill hand can run it for you. Come back and do it by hand whenever you like.'
-    : 'Hand-made batches turn out a little better than the mill’s usual run.';
-  G.w.querySelector('.smbtns').innerHTML =
-    '<button type="button" class="btn" data-a="close">Carry it to the crates</button>';
-  G.w.querySelector('.smbtns [data-a="close"]').addEventListener('click', () => smEnd());
-}
-function smDrawSummary(c) {
-  const G = SMG,
-    O = G.over,
-    t = G.t;
-  smRoomBg(c, t);
-  smRR(c, 40, 20, 176, 96, 6, 'rgba(20,12,16,.82)', '#c8a040', 1);
-  const stars = O.q > 0.85 ? 3 : O.q > 0.6 ? 2 : 1;
-  for (let i = 0; i < 3; i++) {
-    const x = 104 + i * 24,
-      y = 36;
-    c.save();
-    c.translate(x, y);
-    smPoly(
-      c,
-      Array.from({ length: 10 }, (_, k) => {
-        const a = -Math.PI / 2 + (k * Math.PI) / 5,
-          r = k % 2 ? 3.4 : 8;
-        return [Math.cos(a) * r, Math.sin(a) * r];
-      }),
-      i < stars ? '#ffd34a' : '#4a3a3a',
-      '#1b1012',
-      0.6
-    );
-    c.restore();
-  }
+/* the summary card's middle: what the cane became, and sacks and a pot of molasses */
+function smSummary(c, O) {
   smLabel(c, `${O.n} stalks of cane became`, 128, 54, '#f4ecd8', 6);
   let y = 68;
   for (const [k, v] of Object.entries(O.out))
@@ -1380,29 +1199,8 @@ function smDrawSummary(c) {
   smRR(c, 170, 94, 18, 18, 3, '#5a3418');
   smEll(c, 179, 95, 8, 2.5, '#2a1408');
 }
-function smEnd(quit) {
-  const G = SMG;
-  if (!G) return;
-  cancelAnimationFrame(G.raf);
-  removeEventListener('resize', G.place);
-  G.w.remove();
-  SMG = null;
-  S.smOn = false;
-  if (quit && !G.over) say('You leave the batch for another day. The cane is still on the rack.');
-  renderMenu();
-  try {
-    repaintLost();
-  } catch (e) {
-    errNote(e, 'sugar:end');
-  }
-}
 // #endregion
-// #region the world clock waits while you work the mill by hand
-/* the world clock waits while you work the mill by hand */
-layer('tickClock', 'sugar-minigame', function (next, dt) {
-  if (SMG) return;
-  return next(dt);
-});
+// #region the overlay's look (shared with every step-by-step minigame)
 {
   const st = document.createElement('style');
   st.textContent = `#smOv{position:fixed;z-index:60;background:#000;touch-action:none}#smOv canvas{width:100%;height:100%;object-fit:contain}

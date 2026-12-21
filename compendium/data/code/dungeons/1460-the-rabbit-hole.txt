@@ -180,27 +180,14 @@ const RH_TIERS = [
     },
   },
 ];
-RH_TIERS.forEach((T, t) => {
-  for (const b of RH_HARES) {
-    const m = MON[b],
-      nm = m.name.split(' ').pop(),
-      id = `rh${t}_${b}`;
-    MON[id] = {
-      ...m,
-      name: `${T.p} ${nm === 'Thornhare' ? 'Hare' : nm}`,
-      hp: Math.round(m.hp * T.m),
-      exp: Math.round(m.exp * 1.4 * T.m),
-      gil: Math.round(m.gil * 1.4 * T.m),
-      bg: t === 3 ? 'moonhollow' : 'warren',
-      atk: m.atk.map(a => ({
-        ...a,
-        lo: Math.round(a.lo * (0.75 + 0.3 * T.m)),
-        hi: Math.round(a.hi * (0.75 + 0.3 * T.m)),
-      })),
-      pal: Object.fromEntries(Object.entries(m.pal).map(([k, v]) => [k, tintHex(v, T.c, 0.25)])),
-    };
-    CUT_OF[id] = 'hare';
-  }
+climbTierMons({
+  pre: 'rh',
+  tiers: RH_TIERS,
+  kinds: RH_HARES,
+  name: (T, nm) => `${T.p} ${nm === 'Thornhare' ? 'Hare' : nm}`,
+  bg: ['warren', 'moonhollow'],
+  tint: 0.25,
+  cut: 'hare',
 });
 CUT_OF.hareking = 'hare';
 // #region the levels
@@ -228,32 +215,20 @@ function makeWarrenFloor(n) {
     chests = {},
     npcs = [],
     grid = r.grid.map(row => row.slice());
-  if (n > 1) {
-    const p = rhGen(n - 1);
-    links[r.up.x + ',' + r.up.y] = { to: 'rh' + (n - 1), x: p.back.x, y: p.back.y };
-  }
-  if (n < 20) {
-    const q = rhGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'rh' + (n + 1), x: q.start.x, y: q.start.y };
-  } else {
+  if (n > 1) climbUp(links, r, 'rh', rhGen, n);
+  if (n < 20) climbDown(links, r, 'rh', rhGen, n);
+  else {
     grid[r.down.y][r.down.x] = 'c';
     chests[r.down.x + ',' + r.down.y] = { item: 'megalixir', n: 1 };
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'hareking',
       sc: 1,
-      when: () => !S.flags.hareKing,
-      talk: () => {
-        bossFight(
-          [
-            'At the bottom of the warren, a throne of carrot tops and tangled roots.',
-            'The Hare King thumps the ground once, twice… and his guard bursts out of the walls!',
-          ],
-          ['hareking', 'rh3_fangbunny', 'rh3_fangbunny']
-        );
-        return null;
-      },
+      flag: 'hareKing',
+      lines: [
+        'At the bottom of the warren, a throne of carrot tops and tangled roots.',
+        'The Hare King thumps the ground once, twice… and his guard bursts out of the walls!',
+      ],
+      party: ['hareking', 'rh3_fangbunny', 'rh3_fangbunny'],
     });
   }
   const loot = [
@@ -265,34 +240,24 @@ function makeWarrenFloor(n) {
     { item: 'hiether', n: 1 },
     { item: 'elixir', n: 1 },
   ];
-  r.chests.forEach((k, j) => {
-    if (!chests[k]) chests[k] = loot[(n * 3 + j * 5) % Math.min(loot.length, 3 + t * 2)];
-  });
+  climbLoot(chests, r, loot, n, 3, 5, 3 + t * 2);
   const sp = r.spots.slice(0, 4);
   if (n === 1 && sp[0])
-    npcs.push({
-      x: sp[0].x,
-      y: sp[0].y,
+    climbGuide(npcs, {
+      at: sp[0],
       spr: 'farmer',
-      talk: () => {
-        const top = Math.min(15, Math.floor((S.flags.warrenMax || 1) / 5) * 5);
-        if (top < 5)
-          return [
-            'Burrow Warden: Twenty levels down, and nothing but hares the whole way. Good eating, if you can catch them.',
-            'Get down to the fifth level and I can slide you back there through my old tunnels.',
-          ];
-        showDialog(
-          [
-            `Burrow Warden: You’ve been down to level ${S.flags.warrenMax}. Tuck in your elbows; I’ll slide you down to level ${top}.`,
-          ],
-          () => {
-            const g = rhGen(top);
-            flash('#5a4028', 400);
-            enterInterior('rh' + top, { x: g.start.x * CT + 8, y: g.start.y * CT + 8 });
-          }
-        );
-        return null;
-      },
+      max: 'warrenMax',
+      step: 5,
+      cap: 15,
+      pre: 'rh',
+      gen: rhGen,
+      flash: '#5a4028',
+      early: [
+        'Burrow Warden: Twenty levels down, and nothing but hares the whole way. Good eating, if you can catch them.',
+        'Get down to the fifth level and I can slide you back there through my old tunnels.',
+      ],
+      says: (max, top) =>
+        `Burrow Warden: You’ve been down to level ${max}. Tuck in your elbows; I’ll slide you down to level ${top}.`,
     });
   const b = k => RH_HARES[(n + k * 2) % 5],
     id = k => `rh${t}_${b(k)}`;
@@ -316,32 +281,14 @@ function makeWarrenFloor(n) {
     links,
     chests,
     npcs,
-    enc: [
-      [id(0), id(0), id(0), id(0), id(0), id(0)],
-      [id(0), id(0), id(0), id(1), id(1), id(1)],
-      [id(1), id(1), id(1), id(1), id(2), id(2)],
-      [id(0), id(1), id(2), id(0), id(1), id(2)],
-      [id(2), id(2), id(2), id(0), id(0), id(0)],
-      [id(1), id(1), id(1), id(1), id(1), id(1)],
-    ],
+    enc: climbEnc(id),
     onEnter() {
       S.flags.warrenMax = Math.max(S.flags.warrenMax || 0, n);
     },
     ...(n === 1 ? { leave: 'Climb out of the Rabbit Hole', out: 'You climb out into the open air.' } : {}),
   };
 }
-hook(
-  'ensureMap',
-  'v3.116: the levels',
-  em1 =>
-    function (id) {
-      if (!MAPS[id] && /^rh\d+$/.test(id || '')) {
-        const n = +id.slice(2);
-        if (n >= 1 && n <= 20) MAPS[id] = makeWarrenFloor(n);
-      }
-      return em1(id);
-    }
-);
+climbDungeon('rh', 20, makeWarrenFloor);
 // #endregion
 // #region the way down is a burrow hole; the way back up a sunlit tunnel; the lowest…
 /* the way down is a burrow hole; the way back up a sunlit tunnel; the lowest levels glow with mushrooms */
@@ -403,19 +350,11 @@ hook(
       if (IM && /^rh\d+$/.test(IM.id)) warrenArt(c);
     }
 );
-hook(
-  'showOver',
+climbBossFalls(
   'v3.116: the way down is a burrow hole; the way back up…',
-  so6 =>
-    function (win) {
-      so6(win);
-      if (win && S.foes && S.foes.some(f => f.kind === 'hareking') && !S.flags.hareKing) {
-        S.flags.hareKing = true;
-        const p = $('overP');
-        if (p) p.textContent += ' The Hare King is defeated! His throne hides a treasure.';
-        saveGame();
-      }
-    }
+  'hareking',
+  'hareKing',
+  'The Hare King is defeated! His throne hides a treasure.'
 );
 // #endregion
 // #region the hole on the world map
@@ -436,23 +375,5 @@ hook(
       return G;
     }
 );
-hook(
-  'mapUpdate',
-  'v3.116: the hole on the world map',
-  mu2 =>
-    function (dt) {
-      mu2(dt);
-      const w = S.world;
-      if (!w || S.scene !== 'map' || S.cut || S.paused || w.camping) return;
-      const f = S.flags || {};
-      if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-      if (WORLD.at(Math.floor(w.x / TS), Math.floor(w.y / TS)) === T_HOLE) {
-        if (!w.holeLock) {
-          w.holeLock = true;
-          w.moving = false;
-          enterInterior('rh1');
-        }
-      } else w.holeLock = false;
-    }
-);
+climbEntrance('v3.116: the hole on the world map', T_HOLE, 'holeLock', 'rh1');
 // #endregion

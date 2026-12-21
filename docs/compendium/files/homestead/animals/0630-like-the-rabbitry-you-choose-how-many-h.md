@@ -12,7 +12,7 @@ shots: map_aviary map_farm map_greenhouse
 **Breeding**: each morning, a quarter more (rounded down, at least one), up to 40; the surplus over the breeders goes to the larder as **Harpy Wing**. Keeping `k` breeders gives about `k / 4` wings a day.
 
 @@ harpyRow
-**`harpyRow`**: the aviary's row in the sheet. **`harpyBuy()`**: buys a pair, if you can afford it and there's room, and refreshes the birds if you're inside.
+**`harpyRow`**: the aviary's row in the sheet. Its buttons buy a pair and turn sending on or off through the shared animal functions (`buyPair`, `toggleSending`, [[homestead/animals/0605-buying-and-selling-animals.js]]).
 
 @@ "() =>"
 **The sheet's buttons**, attached with `setTimeout`. That delay is needed here: the sheet (`fOv`) is declared with `const` further down this same file, and using a `const` before its declaration has run throws an error (the **temporal dead zone**). Waiting until the whole script has loaded avoids it.
@@ -21,7 +21,7 @@ shots: map_aviary map_farm map_greenhouse
 **`AV_CAGES`**: 48 cage positions in three rows, either side of the aisle, worked out once by an **immediately invoked function** (`(() => {…})()`). **`avNpcs()`**: one harpy per cage up to how many you own, every third a sea harpy, each with a line that changes every four seconds.
 
 @@ "MAPS.aviary = {"
-**The map**: 23 × 14, a flagstone floor (`ʙ`), stone walls (`ʁ`), the cages (`ǂ`), and the sign. (One line in `build` replaces `ʙ` with `ʙ` down the aisle, which changes nothing; see Optimizations & corrections.) The cages and walls are solid.
+**The map**: 23 × 14, a flagstone floor (`ʙ`), stone walls (`ʁ`), the cages (`ǂ`), and the sign. The cages and walls are solid.
 
 @@ "de7 =>"
 **Drawing** (flat view): flagstones with the odd darker stone, stone walls, iron cages with bars and a perch, and the sign.

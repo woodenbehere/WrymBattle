@@ -199,32 +199,20 @@ function makeDenFloor(n) {
     chests = {},
     npcs = [],
     grid = r.grid.map(row => row.slice());
-  if (n > 1) {
-    const p = wdGen(n - 1);
-    links[r.up.x + ',' + r.up.y] = { to: 'wd' + (n - 1), x: p.back.x, y: p.back.y };
-  }
-  if (n < 20) {
-    const q = wdGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'wd' + (n + 1), x: q.start.x, y: q.start.y };
-  } else {
+  if (n > 1) climbUp(links, r, 'wd', wdGen, n);
+  if (n < 20) climbDown(links, r, 'wd', wdGen, n);
+  else {
     grid[r.down.y][r.down.x] = 'c';
     chests[r.down.x + ',' + r.down.y] = { item: 'megalixir', n: 1 };
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'moonfang',
       sc: 1,
-      when: () => !S.flags.wolfAlpha,
-      talk: () => {
-        bossFight(
-          [
-            'Moonlight spills down a shaft onto a heap of old bones. A silver wolf the size of a horse rises from it.',
-            'Moonfang, the Pack Alpha, throws back her head and howls, and the pack answers!',
-          ],
-          ['moonfang', 'wd20_direwolf', 'wd20_shadowwolf', 'wd20_frostwolf', 'wd20_denwolf', 'wd20_direwolf']
-        );
-        return null;
-      },
+      flag: 'wolfAlpha',
+      lines: [
+        'Moonlight spills down a shaft onto a heap of old bones. A silver wolf the size of a horse rises from it.',
+        'Moonfang, the Pack Alpha, throws back her head and howls, and the pack answers!',
+      ],
+      party: ['moonfang', 'wd20_direwolf', 'wd20_shadowwolf', 'wd20_frostwolf', 'wd20_denwolf', 'wd20_direwolf'],
     });
   }
   const loot = [
@@ -236,34 +224,24 @@ function makeDenFloor(n) {
     { item: 'hiether', n: 1 },
     { item: 'elixir', n: 1 },
   ];
-  r.chests.forEach((k, j) => {
-    if (!chests[k]) chests[k] = loot[(n * 7 + j * 3) % Math.min(loot.length, 3 + t * 2)];
-  });
+  climbLoot(chests, r, loot, n, 7, 3, 3 + t * 2);
   const sp = r.spots.slice(0, 4);
   if (n === 1 && sp[0])
-    npcs.push({
-      x: sp[0].x,
-      y: sp[0].y,
+    climbGuide(npcs, {
+      at: sp[0],
       spr: 'ranger',
-      talk: () => {
-        const top = Math.min(15, Math.floor((S.flags.denMax || 1) / 5) * 5);
-        if (top < 5)
-          return [
-            'Hunter Rowan: Twenty levels of den, and the pack gets meaner the deeper you go. They hunt in sixes down here.',
-            'Make it to the fifth level and I can lead you back down by the hunters’ trail.',
-          ];
-        showDialog(
-          [
-            `Hunter Rowan: You’ve been as deep as level ${S.flags.denMax}. Stay close; I’ll take you down to level ${top}.`,
-          ],
-          () => {
-            const g = wdGen(top);
-            flash('#3a3a42', 400);
-            enterInterior('wd' + top, { x: g.start.x * CT + 8, y: g.start.y * CT + 8 });
-          }
-        );
-        return null;
-      },
+      max: 'denMax',
+      step: 5,
+      cap: 15,
+      pre: 'wd',
+      gen: wdGen,
+      flash: '#3a3a42',
+      early: [
+        'Hunter Rowan: Twenty levels of den, and the pack gets meaner the deeper you go. They hunt in sixes down here.',
+        'Make it to the fifth level and I can lead you back down by the hunters’ trail.',
+      ],
+      says: (max, top) =>
+        `Hunter Rowan: You’ve been as deep as level ${max}. Stay close; I’ll take you down to level ${top}.`,
     });
   const b = k => WD_WOLVES[(n + k * 2) % 5],
     id = k => `wd${n}_${b(k)}`;
@@ -287,32 +265,14 @@ function makeDenFloor(n) {
     links,
     chests,
     npcs,
-    enc: [
-      [id(0), id(0), id(0), id(0), id(0), id(0)],
-      [id(0), id(0), id(0), id(1), id(1), id(1)],
-      [id(1), id(1), id(1), id(1), id(2), id(2)],
-      [id(0), id(1), id(2), id(0), id(1), id(2)],
-      [id(2), id(2), id(2), id(0), id(0), id(0)],
-      [id(1), id(1), id(1), id(1), id(1), id(1)],
-    ],
+    enc: climbEnc(id),
     onEnter() {
       S.flags.denMax = Math.max(S.flags.denMax || 0, n);
     },
     ...(n === 1 ? { leave: 'Leave the Wolf Den', out: 'You step out of the den into the mountain wind.' } : {}),
   };
 }
-hook(
-  'ensureMap',
-  'v3.120: the levels',
-  em2 =>
-    function (id) {
-      if (!MAPS[id] && /^wd\d+$/.test(id || '')) {
-        const n = +id.slice(2);
-        if (n >= 1 && n <= 20) MAPS[id] = makeDenFloor(n);
-      }
-      return em2(id);
-    }
-);
+climbDungeon('wd', 20, makeDenFloor);
 // #endregion
 // #region tunnels down, lit passages up, bones in the caverns, moonlight in the lair
 /* tunnels down, lit passages up, bones in the caverns, moonlight in the lair */
@@ -373,19 +333,11 @@ hook(
       if (IM && /^wd\d+$/.test(IM.id)) denArt(c);
     }
 );
-hook(
-  'showOver',
+climbBossFalls(
   'v3.120: tunnels down, lit passages up, bones in the…',
-  so7 =>
-    function (win) {
-      so7(win);
-      if (win && S.foes && S.foes.some(f => f.kind === 'moonfang') && !S.flags.wolfAlpha) {
-        S.flags.wolfAlpha = true;
-        const p = $('overP');
-        if (p) p.textContent += ' Moonfang, the Pack Alpha, is defeated! Something glints among the bones.';
-        saveGame();
-      }
-    }
+  'moonfang',
+  'wolfAlpha',
+  'Moonfang, the Pack Alpha, is defeated! Something glints among the bones.'
 );
 // #endregion
 // #region Moonfang brings the whole pack: she stays big on the left, five wolves to…
@@ -473,23 +425,5 @@ hook(
       }
     }
 );
-hook(
-  'mapUpdate',
-  'v3.120: the cave mouth on the world map',
-  mu3 =>
-    function (dt) {
-      mu3(dt);
-      const w = S.world;
-      if (!w || S.scene !== 'map' || S.cut || S.paused || w.camping) return;
-      const f = S.flags || {};
-      if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-      if (WORLD.at(Math.floor(w.x / TS), Math.floor(w.y / TS)) === T_DEN) {
-        if (!w.denLock) {
-          w.denLock = true;
-          w.moving = false;
-          enterInterior('wd1');
-        }
-      } else w.denLock = false;
-    }
-);
+climbEntrance('v3.120: the cave mouth on the world map', T_DEN, 'denLock', 'wd1');
 // #endregion

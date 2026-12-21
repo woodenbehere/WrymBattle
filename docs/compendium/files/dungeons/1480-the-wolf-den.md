@@ -27,7 +27,7 @@ The third of the twenty-floor dungeons (v3.120), built like the Sky Tree ([[dung
 **`wdGen(n)`**: each level from the cave generator, with its own seeds.
 
 @@ makeDenFloor
-**`makeDenFloor(n)`**:
+**`makeDenFloor(n)`**, from the pieces every climbing dungeon shares ([[dungeons/0355-the-climbing-dungeons-kit.js]]):
 
 - **Stairs** link to the levels above and below.
 - **The bottom:** Moonfang guards a Grand Elixir with five level-20 wolves.
@@ -36,14 +36,14 @@ The third of the twenty-floor dungeons (v3.120), built like the Sky Tree ([[dung
 - **Encounters:** every group is **six** of this level's wolves.
 - **Deepest level:** recorded as `denMax`.
 
-@@ "'ensureMap',"
-Levels `wd1` to `wd20` are made on demand.
+@@ "climbDungeon('wd'"
+Levels `wd1` to `wd20` are made on demand (`climbDungeon`).
 
 @@ denArt
 **`denArt(c)`**: tunnels leading down, **lit passages** leading up, bones scattered in the Bone Caverns, and in the Alpha's Lair, **moonlight** falling through a crack.
 
-@@ "'showOver',"
-Moonfang's defeat is recorded.
+@@ "climbBossFalls("
+Moonfang's defeat is recorded (`climbBossFalls`).
 
 @@ "'layoutFoes',"
 **Placing the pack.** The battle normally lays enemies out in rows. When the first of five or more enemies is **Moonfang** (or the Frog King, who also comes with a crowd), she's drawn big (scale 4) on the left, and the five others at half size (scale 2) in two columns to her right. `by` is where each stands, and `ay` (where attacks aim) is the middle of its body, worked out from its map's height and scale.

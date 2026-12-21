@@ -8,22 +8,9 @@ Senna, the summoner, calls twelve great spirits. Version 3.180 drew each from sc
 It also contains `sumHD`, the **first version of the palette-snapping painter**; the general-purpose `hdPaint` ([[art/0055-the-drawing-toolkit.js]]) was copied from it. The entrances themselves, how each summon arrives and attacks, are in [[battle/1000-summon-entrances.js]].
 
 @@ sumHD
-**`sumHD(id)`: painting a summon.** A canvas of 330 × 312 real pixels (110 × 104 at 3×) is made and scaled by 3 (`setTransform(K, 0, 0, K, …)`), so designs are written in 110 × 104 units.
+**`sumHD(id)`: painting a summon.** Since v3.260 it's the shared painter `hdPaint` ([[art/0055-the-drawing-toolkit.js]]), which until then it had a copy of: a canvas of 330 × 312 real pixels (110 × 104 at 3×), designs written in 110 × 104 units, and when the design is done, every pixel **snapped** to the colours the design used and a two-pixel **outline** drawn round it in the summon's own dark colour (`out`). Summons ask for a softer cut-off (`cut: 96`, so pixels from about 38% solid count) and a slightly larger smallest ellipse (`emin`), the values the copy had used, so every summon comes out pixel for pixel as before (checked when the copy was removed).
 
-`use(c)` remembers every colour the design uses: that set is the palette the picture will be snapped to.
-
-The toolkit (`api`) passed to the design: `P` polygon, `E` ellipse (optionally rotated), `R` rectangle, `L` a round-ended line through points, `B` a smooth curve through points (`quadraticCurveTo` between midpoints, the standard way to draw a smooth line through a list of points), `clip` to draw only inside a shape, and `dot`.
-
-@@ sumHD / snap to the palette
-**Snapping to the palette.** Smooth drawing leaves soft edges and blended colours. So, reading the pixels back:
-
-- any pixel less than about 38% solid (alpha below 96) becomes fully transparent, and every other one fully solid: hard edges;
-- each solid pixel's colour is replaced by the **closest colour in the design's palette**, measuring distance with red counted ×2, green ×3 and blue ×1, a rough match for how bright each looks to the eye.
-
-The picture now uses only the colours the artist chose, like hand-made pixel art.
-
-@@ sumHD / a two-pixel dark outline
-**The outline.** A map of which pixels are solid is made; then every empty pixel within two pixels of a solid one is painted the design's outline colour (`out`), giving a bold dark border.
+The designs get one extra tool, `eyes(xs, y, iris, glow, o)`: a pair of eyes (an iris shape with a glowing pupil), with optional brows and lashes.
 
 @@ sumHD / sparkles and motes
 **Sparkles, after the snap.** Some designs have an `after` step for tiny bright details that must not be snapped or outlined: single pixels (`px`), snowflakes (`flake`: a plus, a diagonal cross and a white centre) and four-point stars. `rnd` is a small **seeded random number generator** (the Park–Miller "minimal standard": multiply by 16807, keep the remainder after dividing by 2³¹ − 1). Seeded at 1, it gives the same sequence every time, so the sparkles land in the same places every time the picture is drawn.

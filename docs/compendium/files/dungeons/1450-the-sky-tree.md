@@ -24,7 +24,7 @@ Version 3.115 added the Sky Tree: a dungeon you **climb**, twenty floors of boug
 - a strength multiplier `m` (0.8 to 1.75);
 - a palette for the floors.
 
-For each tier and each of the five birds (`SK_BIRDS`), a new monster is made (`sk2_skowl`, "Canopy Owl"):
+For each tier and each of the five birds (`SK_BIRDS`), `climbTierMons` ([[dungeons/0355-the-climbing-dungeons-kit.js]], shared with the Rabbit Hole) makes a new monster (`sk2_skowl`, "Canopy Owl"):
 
 - **Stats:** HP × `m`; experience and gold × 1.4`m`.
 - **Attacks:** damage × (0.75 + 0.3`m`), so damage grows more slowly than HP.
@@ -36,17 +36,17 @@ Twenty monsters from five definitions, so the climb gets harder and looks differ
 **`skyGen(n)`**: floor `n`'s layout, from the cave generator ([[dungeons/0350-deepdelve-seeded-cave-generator.js]]), seeded by the floor number, cached in `SKG`. Sizes vary a little with `n`. `tower: true` makes the stairs **up** the goal. Every fifth floor has two chests and a save circle halfway (and floor 19, before the boss).
 
 @@ makeSkyFloor
-**`makeSkyFloor(n)`** builds the map:
+**`makeSkyFloor(n)`** builds the map, with the pieces every climbing dungeon shares ([[dungeons/0355-the-climbing-dungeons-kit.js]]):
 
-- **Stairs** link to the floors above and below, with arrival positions taken from their generated layouts.
-- **The top floor:** the stairs become a **chest** (a Grand Elixir), guarded by the Harpy Queen and two Cloud Harpies.
-- **Chest contents:** picked from a list; higher tiers can give better things (`3 + t × 2` items of the list are possible).
-- **The Old Druid** on floor 1 can send you back up to the highest fifth floor you've reached (5, 10 or 15), with a green flash.
-- **Encounters:** six groups of the tier's birds. Which birds is rotated by floor number, so neighbouring floors have different mixes.
+- **Stairs** link to the floors above and below (`climbUp`, `climbDown`), with arrival positions taken from their generated layouts.
+- **The top floor:** the stairs become a **chest** (a Grand Elixir), guarded by the Harpy Queen and two Cloud Harpies (`climbBoss`).
+- **Chest contents:** picked from a list by `climbLoot`; higher tiers can give better things (`3 + t × 2` items of the list are possible).
+- **The Old Druid** on floor 1 can send you back up to the highest fifth floor you've reached (5, 10 or 15), with a green flash (`climbGuide`).
+- **Encounters:** six groups of the tier's birds (`climbEnc`). Which birds is rotated by floor number, so neighbouring floors have different mixes.
 - **Highest floor:** entering a floor records the highest reached (`skyMax`).
 
-@@ "'ensureMap',"
-**Floors are made on demand.** `ensureMap('sk7')` creates floor 7 the first time it's needed. Twenty floors aren't built at start-up.
+@@ "climbDungeon('sk'"
+**Floors are made on demand.** `climbDungeon` registers the Sky Tree's twenty floors, so `ensureMap('sk7')` creates floor 7 the first time it's needed. Twenty floors aren't built at start-up.
 
 @@ skyVinesArt
 **`skyVinesArt(c)`**: drawn over each floor's tiles.
@@ -54,8 +54,8 @@ Twenty monsters from five definitions, so the climb gets harder and looks differ
 - **The way up** is a **vine ladder**: two vines with rungs, leaves, and a little glow bobbing above.
 - **The way down** is a dark **hole in the bough** ringed with vines.
 
-@@ "'showOver',"
-**The Harpy Queen's defeat** is recorded, and the result card mentions the treasure in her nest.
+@@ "climbBossFalls("
+**The Harpy Queen's defeat** is recorded (`climbBossFalls`), and the result card mentions the treasure in her nest.
 
 @@ "const T_TREE = 22,"
 ### The tree on the world map
@@ -85,5 +85,5 @@ If it's been wiped, the world is rebuilt (see [[core/1310-phones-can-throw-away-
 @@ "'drawWalker',"
 **Walking behind it**, in the 16 rows above its base, the hero is drawn and then the tree is drawn **again** over them, clipped to the hero's box (the same trick as walking behind walls, [[world/1570-on-the-world-map-castle-walls-and-house.js]]).
 
-@@ "'mapUpdate',"
-**Stepping onto the doorway** enters floor 1, once (`treeLock` until you step off). Because this file loads after the world was first built, it rebuilds the world once at the end so the tree appears.
+@@ "climbEntrance("
+**Stepping onto the doorway** enters floor 1, once (`treeLock` until you step off; `climbEntrance`). Because this file loads after the world was first built, it rebuilds the world once at the end so the tree appears.

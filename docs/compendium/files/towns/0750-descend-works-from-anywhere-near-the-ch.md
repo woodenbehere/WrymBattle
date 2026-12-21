@@ -83,10 +83,10 @@ A dim violet backdrop, and three new monsters, the **Acolyte** (a recoloured Bla
 - **Encounters**: six groups, rotated through the base monsters by floor.
 - **The deepest floor** reached is recorded (`bwMax`).
 
-This is the same design as the Tower of Aether and three later dungeons (see Optimizations & corrections).
+The stairs, chests and boss come from the pieces every climbing dungeon shares ([[dungeons/0355-the-climbing-dungeons-kit.js]]).
 
-@@ "em7 =>"
-`ensureMap` builds `bw1`–`bw20` when first needed.
+@@ "climbDungeon('bw'"
+`climbDungeon` registers the Depths, so `ensureMap` builds `bw1`–`bw20` when first needed.
 
 @@ "Object.assign(PROMO.black, {"
 ### The Archmage

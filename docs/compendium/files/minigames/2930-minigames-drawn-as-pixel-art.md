@@ -27,7 +27,7 @@ The scenes themselves are in the homestead's coffee and sugar folders; this file
 `c.getTransform()` gives the current drawing transform (a matrix `a b c d e f`): applying it to `(x, y)` gives where the text would land on the big canvas, and `hypot(a, b)` its current scale. Nearly invisible text is skipped. The font size is scaled to match, and the text's measured width (`mw`) is kept, so the sharp version is squeezed to the same width as the original and fits its space.
 
 @@ "'smLabel',"
-**Hooks.** The two text helpers the mini-games use, `smLabel` (labels with an outline) and `baText` (the coffee bar's serif text), queue their text when they can. The three drawing functions, `smDraw` (sugar), `prDraw` (processing and roasting coffee) and `baDraw` (the coffee bar), are wrapped in `pxmgFrame` whenever their game is open.
+**Hooks.** The two text helpers the mini-games use, `smLabel` (labels with an outline) and `baText` (the coffee bar's serif text), queue their text when they can. The two drawing functions, `prDraw` (the step runner: the sugar mill, processing and roasting coffee) and `baDraw` (the coffee bar), are wrapped in `pxmgFrame` whenever their game is open.
 
 @@ "const st = document.createElement('style');"
 A small stylesheet gives the mini-games' HTML panels (score boxes, messages, teaching tips, close buttons) square corners and pixel fonts to match.

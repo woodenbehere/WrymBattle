@@ -71,7 +71,7 @@ Each guild master's usual talk is wrapped: once you're eligible to challenge the
 **The dagger game.** `DG` is the game in progress. `DG_DIST` sets each distance (3, 5 and 7 paces): the board's radius on screen, the hand's sway, and how fast the spin cycles (`rate`). The board's centre is at (128, 60), and a release counts as good when the spin is at least 84% (`DG_GOLD`).
 
 @@ dgStart
-**`dgStart(mode, town)`**: Vesh throws (or the first hero standing). An overlay with its own canvas, like archery's. In a duel, the master's level and board swing apply; in practice, only the longest distance swings a little. `S.dgOn` marks the game open. Press winds up, drag aims, release throws; the loop steps and draws every frame.
+**`dgStart(mode, town)`**: Vesh throws (or the first hero standing). The overlay, pointer, keys and loop come from the aiming games' shared shell ([[minigames/2045-the-aiming-games-shell.js]]), as in archery. In a duel, the master's level and board swing apply; in practice, only the longest distance swings a little. `S.dgOn` marks the game open. Press winds up (`dgWind`), drag aims, release throws (`dgRelease`); the loop steps 60 times a second and draws every frame.
 
 @@ "const dgRate ="
 **The spin.** `dgRate()` is how fast the spin meter cycles: faster at longer range, and 12% faster per master level. `dgSpin()`: as you hold, the phase `holdT × rate` goes round and round, and the meter's value is `(1 − cos(phase × 2π)) / 2`: it rises smoothly from 0 to 1 and falls back, again and again. `rising` says which half you're in.
@@ -79,7 +79,7 @@ Each guild master's usual talk is wrapped: once you're eligible to challenge the
 `dgTX()` is the board's position across the screen: centred, or swinging with a sine wave whose size and speed depend on the distance and the master.
 
 @@ dgSway
-**`dgSway()`**: the hand's sway, two sine waves per axis like archery's, a little steadier while winding up.
+**`dgSway()`**: the hand's sway (`aimSway`, from the shell, with the daggers' own speeds), a little steadier while winding up.
 
 @@ dgRelease
 **`dgRelease()`: where it lands.** The aim plus sway and a tiny wobble. Then the spin: at or above the gold line, it flies true. Between half and the gold line, it lands off by up to 80 × the shortfall: low if you let go on the way up (under-spun), high on the way down (over-spun). Below half, it won't stick at all: the hilt hits. The flight spins more at longer range.
@@ -114,4 +114,4 @@ The master's throw adds to their score with their comment, then the round goes o
 **A dagger in flight**, spinning end over end and shrinking with distance. The **sight**. **The dagger in hand**, held point-up at the right: it draws back and rocks with the spin as you wind up, so you can feel the timing. In a duel, the master's hand at the left. And the **spin meter**, gold at the top, with the score line (yours and, in a duel, the master's) and messages.
 
 @@ dgEnd
-**`dgEnd(quit)`** closes the game and refreshes the map. The key listeners work exactly as in archery: aim with arrows or WASD, wind up with Space or Enter, release to throw, Escape to quit, and nothing reaches the game behind.
+**`dgEnd(quit)`** closes the game and refreshes the map. The shell's keys work exactly as in archery: aim with arrows or WASD, wind up with Space or Enter, release to throw, Escape to quit, and nothing reaches the game behind.

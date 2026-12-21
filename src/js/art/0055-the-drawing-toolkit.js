@@ -171,7 +171,7 @@ function hdPaint(wl, hl, o) {
     E(cx, cy, rx, ry, c, rot) {
       g.fillStyle = use(c);
       g.beginPath();
-      g.ellipse(cx, cy, Math.max(0.05, rx), Math.max(0.05, ry), rot || 0, 0, Math.PI * 2);
+      g.ellipse(cx, cy, Math.max(o.emin || 0.05, rx), Math.max(o.emin || 0.05, ry), rot || 0, 0, Math.PI * 2);
       g.fill();
     },
     R(x, y, w, h, c) {

@@ -30,88 +30,36 @@ function mmStart(where) {
   if (MM || (typeof AG !== 'undefined' && AG)) return;
   const lead = S.heroes.find(h => h.key === 'black' && !h.ko) || S.heroes.find(h => !h.ko) || S.heroes[0];
   hdmgReset();
-  const w = document.createElement('div');
-  w.id = 'agOv';
-  w.innerHTML =
-    '<canvas width="768" height="432"></canvas><div class="vbsc"></div><div class="vbmsg" hidden></div><button type="button" class="vbx" aria-label="Leave the ward">✕</button>';
-  document.body.appendChild(w);
-  const cvs = w.querySelector('canvas'),
-    c = hdmgCtx(cvs.getContext('2d', { willReadFrequently: true }));
-  c.imageSmoothingEnabled = false;
-  MM = {
-    w,
-    cvs,
-    c,
-    lead,
-    where: where === 'farm' ? 'farm' : 'shop',
-    round: 0,
-    shot: 0,
-    score: 0,
-    hits: [],
-    sparks: [],
-    trail: [],
-    aim: { x: MM_CX, y: MM_CY + 4 },
-    ch: 0,
-    holdT: 0,
-    chan: false,
-    state: 'aim',
-    msg: '',
-    msgT: 0,
-    t: 0,
-    fly: null,
-    keys: {},
-    drag: null,
-    raf: 0,
-    flash: 0,
-  };
+  MM = aimOpen({
+    leave: 'Leave the ward',
+    size: [768, 432],
+    ctx: cvs => hdmgCtx(cvs.getContext('2d', { willReadFrequently: true })),
+    press: mmChannel,
+    held: () => MM.chan,
+    release: mmRelease,
+    end: mmEnd,
+    step: mmStep,
+    draw: mmDraw,
+    state: {
+      lead,
+      where: where === 'farm' ? 'farm' : 'shop',
+      round: 0,
+      shot: 0,
+      score: 0,
+      hits: [],
+      sparks: [],
+      trail: [],
+      aim: { x: MM_CX, y: MM_CY + 4 },
+      ch: 0,
+      holdT: 0,
+      chan: false,
+      flash: 0,
+    },
+  });
   if (where === 'farm') S.agOn = true;
-  const place = () => {
-    const r = cv.getBoundingClientRect();
-    Object.assign(w.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  };
-  place();
-  MM.place = place;
-  const pt = e => {
-    const r = cvs.getBoundingClientRect(),
-      s = Math.min(r.width / 256, r.height / 144),
-      ox = r.left + (r.width - 256 * s) / 2,
-      oy = r.top + (r.height - 144 * s) / 2;
-    return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s };
-  };
-  cvs.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    cvs.setPointerCapture(e.pointerId);
-    if (MM.state === 'over') {
-      mmEnd();
-      return;
-    }
-    if (MM.state !== 'aim') return;
-    MM.drag = pt(e);
-    mmChannel();
-  });
-  cvs.addEventListener('pointermove', e => {
-    if (!MM || !MM.drag) return;
-    const p = pt(e);
-    MM.aim.x += (p.x - MM.drag.x) * 0.6;
-    MM.aim.y += (p.y - MM.drag.y) * 0.6;
-    MM.drag = p;
-  });
-  const up = () => {
-    if (!MM) return;
-    MM.drag = null;
-    if (MM.chan) mmRelease();
-  };
-  cvs.addEventListener('pointerup', up);
-  cvs.addEventListener('pointercancel', up);
-  w.querySelector('.vbx').onclick = () => mmEnd(true);
   MM.msg = `${MM_DIST[0].n}. Hold to channel, let go in the gold.`;
   MM.msgT = 260;
-  fixedLoop(
-    () => !!MM,
-    mmStep,
-    mmDraw,
-    id => MM && (MM.raf = id)
-  );
+  aimRun(MM);
 }
 const mmTX = () => {
   const D = MM_DIST[MM.round];
@@ -121,10 +69,7 @@ const mmTY = () => MM_CY + Math.sin((MM.t / 60) * 1.7) * 1.6;
 function mmSway() {
   const t = MM.t / 60,
     a = (2 + MM.round * 1.2) * (MM.chan ? 0.8 : 1.15);
-  return {
-    x: Math.sin(t * 1.6) * a + Math.sin(t * 4.1) * a * 0.25,
-    y: Math.sin(t * 2.2 + 1) * a * 0.7 + Math.cos(t * 5.3) * a * 0.2,
-  };
+  return aimSway(t, a, [1.6, 4.1, 2.2, 0.7, 5.3]);
 }
 function mmChannel() {
   MM.chan = true;
@@ -162,7 +107,7 @@ function mmLand() {
     tx = mmTX(),
     ty = mmTY(),
     d = Math.hypot(F.x - tx, F.y - ty) / D.r,
-    pts = d > 1 ? 0 : Math.max(1, 10 - Math.floor(d * 10));
+    pts = ringScore(d);
   if (d <= 1.15) G.hits.push({ dx: F.x - tx, dy: F.y - ty });
   for (let k = 0; k < 18; k++) {
     const a = Math.random() * 7,
@@ -310,8 +255,7 @@ function mmFinish() {
 }
 function mmEnd(quit) {
   if (!MM) return;
-  cancelAnimationFrame(MM.raf);
-  MM.w.remove();
+  aimClose(MM);
   MM = null;
   S.agOn = false;
   if (quit) say('The ward stops humming. You let the last of the mana fade from your fingers.');
@@ -322,31 +266,6 @@ function mmEnd(quit) {
     errNote(e, 'mm1');
   }
 }
-window.addEventListener(
-  'keydown',
-  e => {
-    if (!MM) return;
-    MM.keys[e.code] = true;
-    if (e.code === 'Escape') mmEnd(true);
-    else if (e.code === 'Space' || e.code === 'Enter') {
-      if (MM.state === 'over') mmEnd();
-      else if (MM.state === 'aim' && !MM.chan) mmChannel();
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  },
-  true
-);
-window.addEventListener(
-  'keyup',
-  e => {
-    if (!MM) return;
-    MM.keys[e.code] = false;
-    if ((e.code === 'Space' || e.code === 'Enter') && MM.chan) mmRelease();
-    e.stopImmediatePropagation();
-  },
-  true
-);
 // #region the art: drawn at 3× and finished like the summons and the archery range
 /* ---- the art: drawn at 3× and finished like the summons and the archery range ---- */
 function mmHex(h) {

@@ -73,8 +73,8 @@ Pixels are packed as one 32-bit number each (`Uint32Array` over the same bytes a
 @@ hdmgTrim
 **`hdmgTrim()`**: as the light changes through a long session (dusk tinting everything), colours can pile up; past 2,400 the palette starts fresh.
 
-@@ "'smStart',"
-Each minigame (sugar, the step runner, the coffee bar) starts with a fresh palette.
+@@ "'prRun',"
+Each minigame (the step runner, which the sugar mill and the coffee steps use, and the coffee bar) starts with a fresh palette.
 
 @@ "pxmgOff = function (G) {"
 **`pxmgOff`**, replaced: one 768 × 432 working canvas, with `willReadFrequently` (telling the browser its pixels will be read back often, so it keeps them in ordinary memory), and its context made to report colours.

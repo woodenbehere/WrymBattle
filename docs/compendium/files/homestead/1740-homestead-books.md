@@ -17,11 +17,8 @@ shots: map_farm
 @@ "dd9 =>"
 **Supplies to the diners**: when the diners' daily update runs (`dinerDay`), a global flag `window.__runner` is set (cleared in `finally`); any food taken from the homestead (`takeHome`) while it's set was taken by a **runner**, so its market value is recorded as **supplied**, revenue in kind rather than cash.
 
-@@ "hb9 =>"
-Buying a harpy pair is recorded as an animal purchase.
-
 @@ "setTimeout(() => {"
-**Purchases from the homestead sheet**: a click listener in the **capture** phase (`true`, so it runs before the button's own handler) notes the gold before the click and the kind of button (seeds, animals, buildings, trees and hives, selling animals back), then, after the click has been handled (`setTimeout(…, 0)` runs it once the current event is finished), records the **difference** in gold. Sales buttons are skipped (the sale wrapper covers them).
+**Purchases from the homestead sheet**: a click listener in the **capture** phase (`true`, so it runs before the button's own handler) notes the gold before the click and the kind of button (seeds, buildings, trees and hives), then, after the click has been handled (`setTimeout(…, 0)` runs it once the current event is finished), records the **difference** in gold. Sales buttons are skipped (the sale wrapper covers them), and so are animals, which record themselves when bought or sold ([[homestead/animals/0605-buying-and-selling-animals.js]]).
 
 @@ finPeriod
 **`finPeriod(days)`**: totals by type over the last `days` days.

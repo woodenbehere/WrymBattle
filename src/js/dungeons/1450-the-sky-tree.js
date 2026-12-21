@@ -167,27 +167,14 @@ const SK_TIERS = [
     },
   },
 ];
-SK_TIERS.forEach((T, t) => {
-  for (const b of SK_BIRDS) {
-    const m = MON[b],
-      nm = m.name.split(' ').pop(),
-      id = `sk${t}_${b}`;
-    MON[id] = {
-      ...m,
-      name: `${T.p} ${nm}`,
-      hp: Math.round(m.hp * T.m),
-      exp: Math.round(m.exp * 1.4 * T.m),
-      gil: Math.round(m.gil * 1.4 * T.m),
-      bg: t === 3 ? 'skycloud' : 'skytree',
-      atk: m.atk.map(a => ({
-        ...a,
-        lo: Math.round(a.lo * (0.75 + 0.3 * T.m)),
-        hi: Math.round(a.hi * (0.75 + 0.3 * T.m)),
-      })),
-      pal: Object.fromEntries(Object.entries(m.pal).map(([k, v]) => [k, tintHex(v, T.c, 0.3)])),
-    };
-    CUT_OF[id] = 'harpy';
-  }
+climbTierMons({
+  pre: 'sk',
+  tiers: SK_TIERS,
+  kinds: SK_BIRDS,
+  name: (T, nm) => `${T.p} ${nm}`,
+  bg: ['skytree', 'skycloud'],
+  tint: 0.3,
+  cut: 'harpy',
 });
 CUT_OF.harpyqueen = 'harpy';
 // #endregion
@@ -216,32 +203,20 @@ function makeSkyFloor(n) {
     chests = {},
     npcs = [],
     grid = r.grid.map(row => row.slice());
-  if (n > 1) {
-    const p = skyGen(n - 1);
-    links[r.up.x + ',' + r.up.y] = { to: 'sk' + (n - 1), x: p.back.x, y: p.back.y };
-  }
-  if (n < 20) {
-    const q = skyGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'sk' + (n + 1), x: q.start.x, y: q.start.y };
-  } else {
+  if (n > 1) climbUp(links, r, 'sk', skyGen, n);
+  if (n < 20) climbDown(links, r, 'sk', skyGen, n);
+  else {
     grid[r.down.y][r.down.x] = 'c';
     chests[r.down.x + ',' + r.down.y] = { item: 'megalixir', n: 1 };
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'harpyqueen',
       sc: 1,
-      when: () => !S.flags.harpyQueen,
-      talk: () => {
-        bossFight(
-          [
-            'A nest the size of a cottage, woven from whole branches and wrapped in cloud.',
-            'The Harpy Queen rises from it, her crown flashing, and screams for her guard!',
-          ],
-          ['harpyqueen', 'sk3_harpy', 'sk3_harpy']
-        );
-        return null;
-      },
+      flag: 'harpyQueen',
+      lines: [
+        'A nest the size of a cottage, woven from whole branches and wrapped in cloud.',
+        'The Harpy Queen rises from it, her crown flashing, and screams for her guard!',
+      ],
+      party: ['harpyqueen', 'sk3_harpy', 'sk3_harpy'],
     });
   }
   const loot = [
@@ -253,34 +228,24 @@ function makeSkyFloor(n) {
     { item: 'hiether', n: 1 },
     { item: 'elixir', n: 1 },
   ];
-  r.chests.forEach((k, j) => {
-    if (!chests[k]) chests[k] = loot[(n * 5 + j * 3) % Math.min(loot.length, 3 + t * 2)];
-  });
+  climbLoot(chests, r, loot, n, 5, 3, 3 + t * 2);
   const sp = r.spots.slice(0, 4);
   if (n === 1 && sp[0])
-    npcs.push({
-      x: sp[0].x,
-      y: sp[0].y,
+    climbGuide(npcs, {
+      at: sp[0],
       spr: 'elder',
-      talk: () => {
-        const top = Math.min(15, Math.floor((S.flags.skyMax || 1) / 5) * 5);
-        if (top < 5)
-          return [
-            'Old Druid: Twenty boughs to the clouds, and only birds live up there. Every one of them sheds harpy wings, if that’s what you’re after.',
-            'Climb to the fifth bough and I can lift you back up there along the vines.',
-          ];
-        showDialog(
-          [
-            `Old Druid: You have climbed to bough ${S.flags.skyMax}. Hold on to the vine; I’ll send you up to bough ${top}.`,
-          ],
-          () => {
-            const g = skyGen(top);
-            flash('#9ae86a', 400);
-            enterInterior('sk' + top, { x: g.start.x * CT + 8, y: g.start.y * CT + 8 });
-          }
-        );
-        return null;
-      },
+      max: 'skyMax',
+      step: 5,
+      cap: 15,
+      pre: 'sk',
+      gen: skyGen,
+      flash: '#9ae86a',
+      early: [
+        'Old Druid: Twenty boughs to the clouds, and only birds live up there. Every one of them sheds harpy wings, if that’s what you’re after.',
+        'Climb to the fifth bough and I can lift you back up there along the vines.',
+      ],
+      says: (max, top) =>
+        `Old Druid: You have climbed to bough ${max}. Hold on to the vine; I’ll send you up to bough ${top}.`,
     });
   const b = k => SK_BIRDS[(n + k * 2) % 5],
     id = k => `sk${t}_${b(k)}`;
@@ -304,32 +269,14 @@ function makeSkyFloor(n) {
     links,
     chests,
     npcs,
-    enc: [
-      [id(0), id(0), id(0), id(0), id(0), id(0)],
-      [id(0), id(0), id(0), id(1), id(1), id(1)],
-      [id(1), id(1), id(1), id(1), id(2), id(2)],
-      [id(0), id(1), id(2), id(0), id(1), id(2)],
-      [id(2), id(2), id(2), id(0), id(0), id(0)],
-      [id(1), id(1), id(1), id(1), id(1), id(1)],
-    ],
+    enc: climbEnc(id),
     onEnter() {
       S.flags.skyMax = Math.max(S.flags.skyMax || 0, n);
     },
     ...(n === 1 ? { leave: 'Leave the Sky Tree', out: 'You step out under the roots of the Sky Tree.' } : {}),
   };
 }
-hook(
-  'ensureMap',
-  'v3.115: the floors',
-  em0 =>
-    function (id) {
-      if (!MAPS[id] && /^sk\d+$/.test(id || '')) {
-        const n = +id.slice(2);
-        if (n >= 1 && n <= 20) MAPS[id] = makeSkyFloor(n);
-      }
-      return em0(id);
-    }
-);
+climbDungeon('sk', 20, makeSkyFloor);
 // #endregion
 // #region vines: the way up is a vine ladder, the way down a vine-ringed hole in the bough
 /* vines: the way up is a vine ladder, the way down a vine-ringed hole in the bough */
@@ -400,19 +347,11 @@ hook(
 // #endregion
 // #region the Harpy Queen falls
 /* the Harpy Queen falls */
-hook(
-  'showOver',
+climbBossFalls(
   'v3.115: the Harpy Queen falls',
-  so5 =>
-    function (win) {
-      so5(win);
-      if (win && S.foes && S.foes.some(f => f.kind === 'harpyqueen') && !S.flags.harpyQueen) {
-        S.flags.harpyQueen = true;
-        const p = $('overP');
-        if (p) p.textContent += ' The Harpy Queen is defeated! Her nest holds a treasure.';
-        saveGame();
-      }
-    }
+  'harpyqueen',
+  'harpyQueen',
+  'The Harpy Queen is defeated! Her nest holds a treasure.'
 );
 // #endregion
 // #region the tree on the world map
@@ -657,24 +596,6 @@ hook(
 // #endregion
 // #region stepping into the doorway
 /* stepping into the doorway */
-hook(
-  'mapUpdate',
-  'v3.115: stepping into the doorway',
-  mu1 =>
-    function (dt) {
-      mu1(dt);
-      const w = S.world;
-      if (!w || S.scene !== 'map' || S.cut || S.paused || w.camping) return;
-      const f = S.flags || {};
-      if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-      if (WORLD.at(Math.floor(w.x / TS), Math.floor(w.y / TS)) === T_TREE) {
-        if (!w.treeLock) {
-          w.treeLock = true;
-          w.moving = false;
-          enterInterior('sk1');
-        }
-      } else w.treeLock = false;
-    }
-);
+climbEntrance('v3.115: stepping into the doorway', T_TREE, 'treeLock', 'sk1');
 if (WORLD) buildWorld();
 // #endregion

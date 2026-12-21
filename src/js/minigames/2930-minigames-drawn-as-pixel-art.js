@@ -105,14 +105,6 @@ hook(
     }
 );
 hook(
-  'smDraw',
-  'v3.241: text is queued during the 1x pass and drawn…',
-  f =>
-    function () {
-      return SMG ? pxmgFrame(SMG, f, this, arguments) : f.apply(this, arguments);
-    }
-);
-hook(
   'prDraw',
   'v3.241: text is queued during the 1x pass and drawn…',
   f =>

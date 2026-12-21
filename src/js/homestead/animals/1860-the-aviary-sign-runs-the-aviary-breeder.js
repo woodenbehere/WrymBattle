@@ -17,7 +17,7 @@ function harpSign() {
     ]
   ).then(c => {
     const set = n => {
-      R.keep = Math.max(2, Math.min(HARP_KEEP_MAX, n));
+      setBreeders('harp', n);
       saveGame();
       return harpSign();
     };
@@ -26,14 +26,13 @@ function harpSign() {
     if (c === 2) return set(k - 2);
     if (c === 3) return set(k - 10);
     if (c === 4) {
-      R.auto = !R.auto;
+      toggleSending('harp');
       saveGame();
       return harpSign();
     }
     if (c === 5) {
-      if (can) harpyBuy();
+      if (can) buyPair('harp');
       return harpSign();
     }
   });
 }
-

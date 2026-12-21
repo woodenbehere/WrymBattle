@@ -105,55 +105,30 @@ lOv.addEventListener(
       n = +nq || 0;
     if (act === 'ani') {
       const a = ANIMALS[k],
-        room = (a.home === 'coop' ? COOP_CAP : BARN_CAP) - (F.animals[k] || 0),
-        q = Math.min(n, room);
-      if (q > 0 && S.gil >= a.cost * q) {
-        S.gil -= a.cost * q;
-        finRec('ani', a.cost * q);
-        F.animals[k] = (F.animals[k] || 0) + q;
-        lmNote = `Bought ${q} ${a.n.toLowerCase()}${q > 1 && k !== 'sheep' ? 's' : ''}.`;
-      }
+        q = buyAnimals(k, n);
+      if (q) lmNote = `Bought ${q} ${a.n.toLowerCase()}${q > 1 && k !== 'sheep' ? 's' : ''}.`;
     } else if (act === 'sell') {
       const a = ANIMALS[k],
-        q = Math.min(n, F.animals[k] || 0);
-      if (q > 0) {
-        F.animals[k] -= q;
-        const g = Math.round(a.cost * 0.6) * q;
-        S.gil += g;
-        finRec('aniSell', g);
-        F.earned = (F.earned || 0) + g;
+        [q, g] = sellAnimals(k, n);
+      if (q) {
         lmNote = `Sold ${q} ${a.n.toLowerCase()}${q > 1 && k !== 'sheep' ? 's' : ''} to Bobby for ${fmtG(g)}.`;
       }
     } else if (act === 'rk') {
-      const R = rabbits();
-      R.keep = Math.max(2, Math.min(RAB_KEEP_MAX, rabKeep() + +k));
-      lmNote = `The rabbitry will keep ${R.keep} breeders.`;
+      lmNote = `The rabbitry will keep ${setBreeders('rab', rabKeep() + +k)} breeders.`;
     } else if (act === 'rauto') {
-      const R = rabbits();
-      R.auto = !R.auto;
-      lmNote = R.auto
+      lmNote = toggleSending('rab')
         ? 'Extra rabbits will go to the larder each morning.'
         : 'The rabbits will be left to fill the hutches.';
     } else if (act === 'rbuy') {
-      const R = rabbits();
-      if (S.gil >= RAB_PAIR && R.n < RAB_CAP - 1) {
-        S.gil -= RAB_PAIR;
-        finRec('ani', RAB_PAIR);
-        R.n = Math.min(RAB_CAP, R.n + 2);
-        lmNote = 'A pair of rabbits hops into the rabbitry.';
-      }
+      if (buyPair('rab')) lmNote = 'A pair of rabbits hops into the rabbitry.';
     } else if (act === 'hk') {
-      const R = harpies();
-      R.keep = Math.max(2, Math.min(HARP_KEEP_MAX, harpKeep() + +k));
-      lmNote = `The aviary will keep ${R.keep} breeders.`;
+      lmNote = `The aviary will keep ${setBreeders('harp', harpKeep() + +k)} breeders.`;
     } else if (act === 'hauto') {
-      const R = harpies();
-      R.auto = !R.auto;
-      lmNote = R.auto
+      lmNote = toggleSending('harp')
         ? 'Extra harpies will go to the larder each morning.'
         : 'The harpies will be left to fill the cages.';
     } else if (act === 'hbuy') {
-      if (harpyBuy()) lmNote = 'A pair of harpies screeches its way into the aviary.';
+      if (buyPair('harp')) lmNote = 'A pair of harpies screeches its way into the aviary.';
     }
     lmRefresh();
     saveGame();

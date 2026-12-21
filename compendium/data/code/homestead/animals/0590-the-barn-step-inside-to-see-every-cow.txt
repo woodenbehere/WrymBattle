@@ -168,4 +168,3 @@ for (const c of ['ĥ', 'ḿ', 'Ŧ']) C_BLOCK.add(c);
     return ia3(tx, ty);
   });
 }
-

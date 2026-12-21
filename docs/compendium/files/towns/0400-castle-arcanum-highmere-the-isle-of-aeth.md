@@ -59,7 +59,7 @@ The hidden village of the magi, in the valley only the airship can reach: floati
 @@ "const TW_TIERS = ["
 ### The Tower of Aether
 
-A hundred floors, **generated** like the mine ([[dungeons/0350-deepdelve-seeded-cave-generator.js]]). Five tiers of 20 floors, each with a name prefix, a tint, a strength multiplier and a palette. This is the design the later twenty-floor dungeons copied (see Optimizations & corrections).
+A hundred floors, **generated** like the mine ([[dungeons/0350-deepdelve-seeded-cave-generator.js]]). Five tiers of 20 floors, each with a name prefix, a tint, a strength multiplier and a palette. This is the design the later twenty-floor dungeons followed; the pieces they share are in [[dungeons/0355-the-climbing-dungeons-kit.js]].
 
 @@ "const TW_BASE = ["
 **The monsters**: eight base monsters, copied for each tier with HP × 1.3`m`, experience × 2.2`m`, gold × 2`m`, attacks × (0.9 + 0.35`m`) and colours tinted 40%. Two backdrops: the tower's white stone and the storm above.
@@ -74,7 +74,7 @@ Zephyrion's bestiary icon, and the **waystone** (see [[dungeons/0720-the-wayston
 **`towerGen(n)`**: floor `n` from the cave generator, seeded by its number, its size varying with `n`, with crystals in the walls and extra chests every tenth floor.
 
 @@ makeTowerFloor
-**`makeTowerFloor(n)`**:
+**`makeTowerFloor(n)`**, from the shared pieces ([[dungeons/0355-the-climbing-dungeons-kit.js]]: `climbUp`, `climbDown`, `climbBoss`, `climbLoot`, `climbGuide`):
 
 - **Stairs** to the floors above and below.
 - **The Colossi** on floors 25, 50 and 75, guarding the stairs.
@@ -85,8 +85,10 @@ Zephyrion's bestiary icon, and the **waystone** (see [[dungeons/0720-the-wayston
 - **Encounters:** five groups, rotated through the base monsters by floor number.
 - **Highest floor:** recorded as `towerMax`.
 
-@@ ensureMap
-**`ensureMap(id)`**: makes maps that are generated on demand: houses (`h_…`) and tower floors (`tw1`–`tw100`). Other files hook it to add their own (the Sky Tree, the Rabbit Hole…).
+@@ "climbDungeon('tw'"
+The tower is registered as a climbing dungeon of 100 floors.
+
+**`ensureMap(id)`**: makes maps that are generated on demand: houses (`h_…`), and the floors of every registered climbing dungeon (`climbEnsure`: the tower, the Depths, the Sky Tree, the Rabbit Hole and the Wolf Den). Other files hook it to add their own maps.
 
 @@ doHero3
 ### The magi's spells in battle

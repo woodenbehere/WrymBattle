@@ -13,7 +13,7 @@ Version 3.251 gave Morrow, the sorcerer, a practice game of his own, the third i
 **`mmOffer(where)`**: a practice ward over a carved pedestal. Cast a round, read how it works, or leave. The rules: hold to channel and let go in the gold; early is weak and sags low; too long overloads, so the bolt wobbles off course, and holding on fizzles the spell; aim by dragging, and lead the drifting ward, because the missile takes a moment to get there. Prizes: Mana Tonics at 50, a Greater Tonic at 70, an Elixir at 85.
 
 @@ mmStart
-**`mmStart(where)`**: won't start if this or the archery game is already open. Morrow casts if he's standing (otherwise the first hero standing). Unlike the older two games, the canvas is **768 × 432 from the start** and wrapped with `hdmgCtx`, so the whole game is drawn at 3× and finished like the summons (the finisher is in [[homestead/coffee/2980-the-coffee-and-sugar-minigames-finished.js]]).
+**`mmStart(where)`**: won't start if this or the archery game is already open. Morrow casts if he's standing (otherwise the first hero standing). It uses the aiming games' shared shell ([[minigames/2045-the-aiming-games-shell.js]]) like the other two, but asks for a canvas of **768 × 432 from the start** and wrapped with `hdmgCtx`, so the whole game is drawn at 3× and finished like the summons (the finisher is in [[homestead/coffee/2980-the-coffee-and-sugar-minigames-finished.js]]).
 
 `MM` holds the state: the place (the shop's hall or the farm yard), the distance, shots, score, hits (scorch marks on the ward), sparks, the missile's trail, the aim, how much mana is channelled (`ch`), the hold time, and the game state. On the farm, `S.agOn` is set so the rest of the game knows a mini-game is open. Pointer controls work like the other two: press to channel, drag to aim (at 60% speed), let go to cast.
 
@@ -54,7 +54,7 @@ The flight starts at Morrow's hand at the lower right. Each flight gets a random
 The prizes go into `S.items`, where potions and tonics are kept and which the item menu lists. (Before v3.256 they went into the gear bag by mistake; a hook at the end of the file moves any such prizes across when a save loads.)
 
 @@ mmEnd
-**`mmEnd(quit)`** closes the game. The keyboard listeners match the other games: aim with arrows or WASD, channel with Space or Enter, release to cast, Escape to quit.
+**`mmEnd(quit)`** closes the game. The shell's keys match the other games: aim with arrows or WASD, channel with Space or Enter, release to cast, Escape to quit.
 
 @@ mmHex
 **The art**, drawn at 3× and then finished. `mmHex` and `mmMix` mix two colours (used for day and night on the farm).

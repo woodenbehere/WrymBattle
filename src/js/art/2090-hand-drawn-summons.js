@@ -1,170 +1,58 @@
 /* ================= v3.180: hand-drawn summons — each one drawn at 3× detail (330×312) and snapped to its own palette ================= */
 const SUMMON_HD = {};
+/* a summon at 3× on a 110 × 104 grid: the shared painter (hdPaint, art/0055) with a softer cut-off (96), a
+   two-pixel outline in the summon's own dark colour, an eyes() helper for the designs, and then the sparkles
+   and motes (after), drawn crisp on top without an outline */
 function sumHD(id) {
   const A = SUMMON_HD[id];
   if (!A) return null;
-  const K = 3,
-    cv = document.createElement('canvas');
-  cv.width = 110 * K;
-  cv.height = 104 * K;
-  const g = cv.getContext('2d');
-  g.setTransform(K, 0, 0, K, 0, 0);
-  const pal = new Set(),
-    use = c => {
-      pal.add(c);
-      return c;
-    };
-  const api = {
-    g,
-    P(pts, c) {
-      g.fillStyle = use(c);
-      g.beginPath();
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      g.closePath();
-      g.fill();
-    },
-    E(cx, cy, rx, ry, c, rot) {
-      g.fillStyle = use(c);
-      g.beginPath();
-      g.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, Math.PI * 2);
-      g.fill();
-    },
-    R(x, y, w, h, c) {
-      g.fillStyle = use(c);
-      g.fillRect(x, y, w, h);
-    },
-    L(pts, w, c) {
-      g.strokeStyle = use(c);
-      g.lineWidth = w;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      g.stroke();
-    },
-    B(pts, w, c) {
-      /* a smooth curve through points */ g.strokeStyle = use(c);
-      g.lineWidth = w;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      g.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const xc = (pts[i][0] + pts[i + 1][0]) / 2,
-          yc = (pts[i][1] + pts[i + 1][1]) / 2;
-        g.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
-      }
-      const n = pts.length - 1;
-      g.lineTo(pts[n][0], pts[n][1]);
-      g.stroke();
-    },
-    eyes(xs, y, iris, glow, o) {
-      o = o || {};
-      for (const ex of xs) {
-        api.P(
-          [
-            [ex - 1.6, y],
-            [ex + 1.6, y],
-            [ex + 1.4, y + 1.6],
-            [ex - 1.4, y + 1.6],
-          ],
-          iris
-        );
-        api.E(ex, y + 0.8, 0.7, 0.7, glow);
-      }
-      if (o.brow)
-        for (const ex of xs)
-          api.L(
+  const K = 3;
+  const cv = hdPaint(110, 104, {
+    cut: 96,
+    emin: 0.1,
+    out: A.out || '#141420',
+    ow: 2,
+    draw(api) {
+      api.eyes = (xs, y, iris, glow, o) => {
+        o = o || {};
+        for (const ex of xs) {
+          api.P(
             [
-              [ex - 1.8, y - 1.7],
-              [ex + 1.4, y - 2.2],
+              [ex - 1.6, y],
+              [ex + 1.6, y],
+              [ex + 1.4, y + 1.6],
+              [ex - 1.4, y + 1.6],
             ],
-            0.35,
-            o.brow
+            iris
           );
-      if (o.lash)
-        for (const ex of xs)
-          api.L(
-            [
-              [ex - 1.8, y - 0.4],
-              [ex + 1.8, y - 0.4],
-            ],
-            0.3,
-            o.lash
-          );
-    },
-  };
-  A.draw(api);
-  /* snap to the palette: no soft edges, no in-between colours */
-  const cols = [...pal].map(h => {
-    const n = parseInt(h.slice(1), 16);
-    return [n >> 16, (n >> 8) & 255, n & 255];
-  });
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  const im = g.getImageData(0, 0, cv.width, cv.height),
-    d = im.data,
-    Wd = cv.width,
-    Hd = cv.height;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 96) {
-      d[i + 3] = 0;
-      continue;
-    }
-    let best = 0,
-      bd = 1e9;
-    for (let k = 0; k < cols.length; k++) {
-      const c = cols[k],
-        dr = d[i] - c[0],
-        dg = d[i + 1] - c[1],
-        db = d[i + 2] - c[2],
-        dd = dr * dr * 2 + dg * dg * 3 + db * db;
-      if (dd < bd) {
-        bd = dd;
-        best = k;
-      }
-    }
-    d[i] = cols[best][0];
-    d[i + 1] = cols[best][1];
-    d[i + 2] = cols[best][2];
-    d[i + 3] = 255;
-  }
-  /* a two-pixel dark outline */ const on = new Uint8Array(Wd * Hd);
-  for (let i = 0; i < Wd * Hd; i++) on[i] = d[i * 4 + 3] ? 1 : 0;
-  const oc = parseInt((A.out || '#141420').slice(1), 16);
-  for (let y = 0; y < Hd; y++)
-    for (let x = 0; x < Wd; x++) {
-      const i = y * Wd + x;
-      if (on[i]) continue;
-      let near = false;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-        [2, 0],
-        [-2, 0],
-        [0, 2],
-        [0, -2],
-        [1, 1],
-        [-1, 1],
-        [1, -1],
-        [-1, -1],
-      ]) {
-        const X = x + dx,
-          Y = y + dy;
-        if (X >= 0 && Y >= 0 && X < Wd && Y < Hd && on[Y * Wd + X]) {
-          near = true;
-          break;
+          api.E(ex, y + 0.8, 0.7, 0.7, glow);
         }
-      }
-      if (near) {
-        d[i * 4] = oc >> 16;
-        d[i * 4 + 1] = (oc >> 8) & 255;
-        d[i * 4 + 2] = oc & 255;
-        d[i * 4 + 3] = 255;
-      }
-    }
-  g.putImageData(im, 0, 0);
+        if (o.brow)
+          for (const ex of xs)
+            api.L(
+              [
+                [ex - 1.8, y - 1.7],
+                [ex + 1.4, y - 2.2],
+              ],
+              0.35,
+              o.brow
+            );
+        if (o.lash)
+          for (const ex of xs)
+            api.L(
+              [
+                [ex - 1.8, y - 0.4],
+                [ex + 1.8, y - 0.4],
+              ],
+              0.3,
+              o.lash
+            );
+      };
+      A.draw(api);
+    },
+  });
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
   /* sparkles and motes, crisp and unoutlined */ if (A.after) {
     const px = (x, y, c, s) => {
       g.fillStyle = c;

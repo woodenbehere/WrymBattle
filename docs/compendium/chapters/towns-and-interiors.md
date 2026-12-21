@@ -42,4 +42,4 @@ The foundations above have barely changed since early versions. Everything since
 4. **Personalities**: every villager gets a lasting type, name and lines, and opinions about the heroes ([[towns/people/3150-everyone-has-something-to-say.js]]).
 5. **The party in town**: the heroes who aren't leading go where they like and can be talked to, joined or given the lead ([[towns/party/3070-the-party-spreads-out.js]]).
 
-Each layer reaches in through hooks, layers, wrapped `build` functions, or, in one case, by redefining a map's `npcs` as a getter so the party appears in any list of people without other code knowing. The cost is that some older code is now unused; the Optimizations & corrections list names what can go.
+Each layer reaches in through hooks, layers, wrapped `build` functions, or, in one case, by redefining a map's `npcs` as a getter so the party appears in any list of people without other code knowing. The cost was that some older code went unused as newer versions replaced it; that code was removed in v3.257.

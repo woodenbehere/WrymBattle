@@ -430,94 +430,40 @@ const DG_DIST = [
 function dgStart(mode, town) {
   const lead = S.heroes.find(h => h.key === 'thief') || S.heroes.find(h => !h.ko) || S.heroes[0],
     M = DG_MASTER[town] || DG_MASTER.village;
-  const w = document.createElement('div');
-  w.id = 'agOv';
-  w.innerHTML =
-    '<canvas width="256" height="144"></canvas><div class="vbsc"></div><div class="vbmsg" hidden></div><button type="button" class="vbx" aria-label="Leave the board">✕</button>';
-  document.body.appendChild(w);
-  const cvs = w.querySelector('canvas'),
-    c = cvs.getContext('2d');
-  c.imageSmoothingEnabled = false;
-  DG = {
-    w,
-    cvs,
-    c,
-    lead,
-    mode,
-    town,
-    M,
-    mname: (GUILD_MASTERS[town] || { name: 'Master' }).name,
-    lvl: mode === 'duel' ? M.lvl : 0,
-    amp: mode === 'duel' ? M.amp : [0, 0, 10],
-    round: 0,
-    shot: 0,
-    score: 0,
-    mscore: 0,
-    hits: [],
-    drops: [],
-    aim: { x: DG_CX, y: DG_CY + 4 },
-    holdT: 0,
-    winding: false,
-    state: 'aim',
-    msg: '',
-    msgT: 0,
-    t: 0,
-    fly: null,
-    keys: {},
-    drag: null,
-    raf: 0,
-  };
+  DG = aimOpen({
+    leave: 'Leave the board',
+    press: dgWind,
+    held: () => DG.winding,
+    release: dgRelease,
+    end: dgEnd,
+    step: dgStep,
+    draw: dgDraw,
+    state: {
+      lead,
+      mode,
+      town,
+      M,
+      mname: (GUILD_MASTERS[town] || { name: 'Master' }).name,
+      lvl: mode === 'duel' ? M.lvl : 0,
+      amp: mode === 'duel' ? M.amp : [0, 0, 10],
+      round: 0,
+      shot: 0,
+      score: 0,
+      mscore: 0,
+      hits: [],
+      drops: [],
+      aim: { x: DG_CX, y: DG_CY + 4 },
+      holdT: 0,
+      winding: false,
+    },
+  });
   S.dgOn = true;
-  const place = () => {
-    const r = cv.getBoundingClientRect();
-    Object.assign(w.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  };
-  place();
-  DG.place = place;
-  const pt = e => {
-    const r = cvs.getBoundingClientRect(),
-      s = Math.min(r.width / 256, r.height / 144),
-      ox = r.left + (r.width - 256 * s) / 2,
-      oy = r.top + (r.height - 144 * s) / 2;
-    return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s };
-  };
-  cvs.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    cvs.setPointerCapture(e.pointerId);
-    if (DG.state === 'over') {
-      dgEnd();
-      return;
-    }
-    if (DG.state !== 'aim') return;
-    DG.drag = pt(e);
-    dgWind();
-  });
-  cvs.addEventListener('pointermove', e => {
-    if (!DG || !DG.drag) return;
-    const p = pt(e);
-    DG.aim.x += (p.x - DG.drag.x) * 0.6;
-    DG.aim.y += (p.y - DG.drag.y) * 0.6;
-    DG.drag = p;
-  });
-  const up = () => {
-    if (!DG) return;
-    DG.drag = null;
-    if (DG.winding) dgRelease();
-  };
-  cvs.addEventListener('pointerup', up);
-  cvs.addEventListener('pointercancel', up);
-  w.querySelector('.vbx').onclick = () => dgEnd(true);
   DG.msg =
     mode === 'duel'
       ? `${DG.mname} throws after you, dagger for dagger. ${DG_DIST[0].n}.`
       : `${DG_DIST[0].n}. Hold to wind up, let go in the gold.`;
   DG.msgT = 260;
-  fixedLoop(
-    () => !!DG,
-    dgStep,
-    dgDraw,
-    id => DG && (DG.raf = id)
-  );
+  aimRun(DG);
 }
 const dgRate = () => DG_DIST[DG.round].rate * (1 + DG.lvl * 0.12);
 const dgSpin = () => {
@@ -532,10 +478,7 @@ function dgSway() {
   const G = DG,
     a = DG_DIST[G.round].sway * (G.winding ? 0.85 : 1.2),
     t = G.t / 60;
-  return {
-    x: Math.sin(t * 1.9) * a + Math.sin(t * 4.7) * a * 0.25,
-    y: Math.sin(t * 2.6 + 1) * a * 0.75 + Math.cos(t * 5.3) * a * 0.2,
-  };
+  return aimSway(t, a, [1.9, 4.7, 2.6, 0.75, 5.3]);
 }
 function dgWind() {
   DG.winding = true;
@@ -593,7 +536,7 @@ function dgLand() {
     D = DG_DIST[G.round],
     tx = dgTX();
   const dist = Math.hypot(F.x - tx, F.y - DG_CY) / D.r,
-    pts = F.who === 'master' ? F.pts : !F.stick || dist > 1 ? 0 : Math.max(1, 10 - Math.floor(dist * 10));
+    pts = F.who === 'master' ? F.pts : !F.stick ? 0 : ringScore(dist);
   if (!F.stick) {
     G.drops.push({ x: F.x, y: F.y, vx: rnd(-30, 30), vy: -40, a: 0, t: 0 });
     SND.fx('back');
@@ -920,8 +863,7 @@ function dgDraw() {
 }
 function dgEnd(quit) {
   if (!DG) return;
-  cancelAnimationFrame(DG.raf);
-  DG.w.remove();
+  aimClose(DG);
   DG = null;
   S.dgOn = false;
   if (quit) say('You pull the daggers out of the board and put them away.');
@@ -932,29 +874,4 @@ function dgEnd(quit) {
     errNote(e, 100);
   }
 }
-window.addEventListener(
-  'keydown',
-  e => {
-    if (!DG) return;
-    DG.keys[e.code] = true;
-    if (e.code === 'Escape') dgEnd(true);
-    else if (e.code === 'Space' || e.code === 'Enter') {
-      if (DG.state === 'over') dgEnd();
-      else if (DG.state === 'aim' && !DG.winding) dgWind();
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  },
-  true
-);
-window.addEventListener(
-  'keyup',
-  e => {
-    if (!DG) return;
-    DG.keys[e.code] = false;
-    if ((e.code === 'Space' || e.code === 'Enter') && DG.winding) dgRelease();
-    e.stopImmediatePropagation();
-  },
-  true
-);
 // #endregion

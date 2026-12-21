@@ -52,24 +52,15 @@ function harpyRow(row, btn) {
     btn(`Buy a pair · ${fmtG(HARP_PAIR)}`, 'data-harp="buy"', S.gil < HARP_PAIR || R.n >= HARP_CAP - 1)
   );
 }
-function harpyBuy() {
-  const R = harpies();
-  if (S.gil < HARP_PAIR || R.n >= HARP_CAP - 1) return false;
-  S.gil -= HARP_PAIR;
-  R.n += 2;
-  if (IM && IM.id === 'aviary') NPCS = MAPS.aviary.npcs;
-  saveGame();
-  return true;
-}
 setTimeout(
   () =>
     fOv.addEventListener('click', e => {
       const b = e.target.closest('[data-harp]');
       if (!b || b.disabled) return;
       const R = harpies();
-      if (b.dataset.harp === 'buy' && harpyBuy()) fNote = 'A pair of harpies screeches its way into the aviary.';
+      if (b.dataset.harp === 'buy' && buyPair('harp')) fNote = 'A pair of harpies screeches its way into the aviary.';
       if (b.dataset.harp === 'auto') {
-        R.auto = !R.auto;
+        toggleSending('harp');
         fNote = R.auto
           ? `Extras over ${harpKeep()} will go to the larder each morning.`
           : 'The harpies will be left to fill the cages.';
@@ -770,19 +761,13 @@ fOv.addEventListener('click', e => {
   }
   if (b.dataset.ani) {
     const [k, nq] = b.dataset.ani.split(':'),
-      a = ANIMALS[k];
-    const room = (a.home === 'coop' ? COOP_CAP : BARN_CAP) - (F.animals[k] || 0);
-    const n = Math.min(+nq || 1, room);
-    if (n < 1 || S.gil < a.cost * n) return;
-    S.gil -= a.cost * n;
-    F.animals[k] += n;
+      a = ANIMALS[k],
+      n = buyAnimals(k, +nq || 1);
+    if (!n) return;
     fNote =
       n > 1
         ? `${n} new ${a.n.toLowerCase()}${k === 'sheep' ? '' : 's'} join the homestead!`
         : `A new ${a.n.toLowerCase()} joins the homestead!`;
-    if (k === 'chicken' && IM && IM.id === 'coop') NPCS = MAPS.coop.npcs;
-    if (k !== 'chicken' && IM && IM.id === 'barn') NPCS = MAPS.barn.npcs;
-    if (IM && IM.id === 'farm') NPCS = MAPS.farm.npcs;
   }
   if (b.dataset.bld) {
     const k = b.dataset.bld,
@@ -808,14 +793,10 @@ fOv.addEventListener('click', e => {
   }
   if (b.dataset.sellani) {
     const k = b.dataset.sellani,
-      a = ANIMALS[k];
-    if (!(F.animals[k] > 0)) return;
-    F.animals[k]--;
-    const g = Math.round(a.cost * 0.6);
-    S.gil += g;
-    F.earned = (F.earned || 0) + g;
+      a = ANIMALS[k],
+      [q, g] = sellAnimals(k, 1);
+    if (!q) return;
     fNote = `Sold a ${a.n.toLowerCase()} to Bobby for ${fmtG(g)}.`;
-    if (IM && IM.id === 'farm') NPCS = MAPS.farm.npcs;
   }
   if (b.dataset.sellall) {
     sellAll();

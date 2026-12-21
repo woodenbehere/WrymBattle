@@ -378,87 +378,33 @@ const AR_DIST = [
 ];
 function arStart() {
   const lead = S.heroes.find(h => h.key === 'white' && !h.ko) || S.heroes.find(h => !h.ko) || S.heroes[0];
-  const w = document.createElement('div');
-  w.id = 'agOv';
-  w.innerHTML =
-    '<canvas width="256" height="144"></canvas><div class="vbsc"></div><div class="vbmsg" hidden></div><button type="button" class="vbx" aria-label="Leave the range">✕</button>';
-  document.body.appendChild(w);
-  const cvs = w.querySelector('canvas'),
-    c = cvs.getContext('2d');
-  c.imageSmoothingEnabled = false;
-  AG = {
-    w,
-    cvs,
-    c,
-    lead,
-    round: 0,
-    shot: 0,
-    score: 0,
-    ends: [[], [], []],
-    aim: { x: TCX, y: 66 },
-    draw: 0,
-    drawing: false,
-    holdT: 0,
-    wind: 0,
-    state: 'aim',
-    msg: '',
-    msgT: 0,
-    t: 0,
-    hits: [],
-    fly: null,
-    keys: {},
-    drag: null,
-    raf: 0,
-  };
+  AG = aimOpen({
+    leave: 'Leave the range',
+    press: arDrawStart,
+    held: () => AG.drawing,
+    release: arRelease,
+    end: arEnd,
+    step: arStep,
+    draw: arDraw,
+    state: {
+      lead,
+      round: 0,
+      shot: 0,
+      score: 0,
+      ends: [[], [], []],
+      aim: { x: TCX, y: 66 },
+      draw: 0,
+      drawing: false,
+      holdT: 0,
+      wind: 0,
+      hits: [],
+    },
+  });
   S.agOn = true;
   arNewArrow();
-  const place = () => {
-    const r = cv.getBoundingClientRect();
-    Object.assign(w.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  };
-  place();
-  AG.place = place;
-  const pt = e => {
-    const r = cvs.getBoundingClientRect(),
-      s = Math.min(r.width / 256, r.height / 144),
-      ox = r.left + (r.width - 256 * s) / 2,
-      oy = r.top + (r.height - 144 * s) / 2;
-    return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s };
-  };
-  cvs.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    cvs.setPointerCapture(e.pointerId);
-    if (AG.state === 'over') {
-      arEnd();
-      return;
-    }
-    if (AG.state !== 'aim') return;
-    AG.drag = pt(e);
-    arDrawStart();
-  });
-  cvs.addEventListener('pointermove', e => {
-    if (!AG || !AG.drag) return;
-    const p = pt(e);
-    AG.aim.x += (p.x - AG.drag.x) * 0.6;
-    AG.aim.y += (p.y - AG.drag.y) * 0.6;
-    AG.drag = p;
-  });
-  const up = () => {
-    if (!AG) return;
-    AG.drag = null;
-    if (AG.drawing) arRelease();
-  };
-  cvs.addEventListener('pointerup', up);
-  cvs.addEventListener('pointercancel', up);
-  w.querySelector('.vbx').onclick = () => arEnd(true);
   AG.msg = `${AR_DIST[0].n}. Hold to draw, drag to aim, let go to loose.`;
   AG.msgT = 260;
-  fixedLoop(
-    () => !!AG,
-    arStep,
-    arDraw,
-    id => AG && (AG.raf = id)
-  );
+  aimRun(AG);
 }
 function arNewArrow() {
   AG.wind = (Math.random() * 2 - 1) * AR_DIST[AG.round].wind;
@@ -492,15 +438,12 @@ function arSway() {
     tired = Math.max(0, G.holdT - 2.2) * 2.2,
     steady = G.drawing ? (G.draw > 0.86 ? 0.75 : 1) : 1.2,
     a = D.sway * steady * (1 + tired);
-  return {
-    x: Math.sin(t * 1.7) * a + Math.sin(t * 4.3) * a * 0.25,
-    y: Math.sin(t * 2.3 + 1) * a * 0.8 + Math.cos(t * 5.1) * a * 0.2,
-  };
+  return aimSway(t, a, [1.7, 4.3, 2.3, 0.8, 5.1]);
 }
 function arScore(x, y) {
   const D = AR_DIST[AG.round],
     d = Math.hypot(x - TCX, y - 62) / D.r;
-  return d > 1 ? 0 : Math.max(1, 10 - Math.floor(d * 10));
+  return ringScore(d);
 }
 function arStep() {
   const G = AG;
@@ -860,8 +803,7 @@ function arDraw() {
 }
 function arEnd(quit) {
   if (!AG) return;
-  cancelAnimationFrame(AG.raf);
-  AG.w.remove();
+  aimClose(AG);
   AG = null;
   S.agOn = false;
   if (quit) say('You unstring the bow and hang it back on the rack.');
@@ -872,31 +814,6 @@ function arEnd(quit) {
     errNote(e, 96);
   }
 }
-window.addEventListener(
-  'keydown',
-  e => {
-    if (!AG) return;
-    AG.keys[e.code] = true;
-    if (e.code === 'Escape') arEnd(true);
-    else if (e.code === 'Space' || e.code === 'Enter') {
-      if (AG.state === 'over') arEnd();
-      else if (AG.state === 'aim' && !AG.drawing) arDrawStart();
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  },
-  true
-);
-window.addEventListener(
-  'keyup',
-  e => {
-    if (!AG) return;
-    AG.keys[e.code] = false;
-    if ((e.code === 'Space' || e.code === 'Enter') && AG.drawing) arRelease();
-    e.stopImmediatePropagation();
-  },
-  true
-);
 hook(
   'sndPick',
   'v3.176: the archery game: a view down the range',

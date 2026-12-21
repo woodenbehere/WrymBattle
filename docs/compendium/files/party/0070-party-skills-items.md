@@ -31,7 +31,7 @@ These are values at level 10, where the game starts. Garrick also takes only 80%
 @@ newGame
 **`newGame(noBattle)`** builds a fresh `S`, keeping the battle mode and auto-battle settings from the previous game if there was one.
 
-- **Items**: 4 potions, 2 Mana Tonics, 2 Life Feathers, 3 tents, 2 antidotes and a Stonebalm; every other item is listed at 0, so adding one is just `++` (see the related finding under Optimizations & corrections).
+- **Items**: 4 potions, 2 Mana Tonics, 2 Life Feathers, 3 tents, 2 antidotes and a Stonebalm; every other item is listed at 0, so adding one is just `++` (code that adds items from elsewhere still counts from 0 if an entry is missing).
 - **Heroes**: each a copy of its class (spread syntax), with current and maximum HP/MP, its gauge partly full at random (Vesh's nearly full, so the thief acts first, true to form), every status off, in its starting row.
 - **The world**: the party starts at `WORLD.start`, with a danger counter of 16 steps, encounters on.
 

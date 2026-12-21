@@ -7,7 +7,7 @@ The mini-games were written over many versions, but they follow the same pattern
 
 ## One state object, null when closed
 
-Each game keeps everything about the game in progress in one object, `null` when the game isn't open: `CHG` for chess, `PK` for poker, `AG` for archery, `DG` for daggers, `MM` for magic missile, `S.fishing` for fishing, `VB` for volleyball, `SMG`, `PRG` and `BA` for the sugar, coffee-processing and coffee-bar games. Code everywhere checks it: "if a chess game is open, stop the clock".
+Each game keeps everything about the game in progress in one object, `null` when the game isn't open: `CHG` for chess, `PK` for poker, `AG` for archery, `DG` for daggers, `MM` for magic missile, `S.fishing` for fishing, `VB` for volleyball, `PRG` for the step-by-step games (the sugar mill, processing and roasting coffee) and `BA` for the coffee bar. Code everywhere checks it: "if a chess game is open, stop the clock".
 
 Many also set a short flag on `S` while open (`S.pkOn`, `S.agOn`, `S.dgOn`, `S.flOn`, `S.chOn`), which the rest of the game reads to change the music or stand still.
 
@@ -35,7 +35,7 @@ At the end: update a record in `S.flags` (best score, plays, wins), give prizes,
 
 ## The three aiming games
 
-Archery ([[minigames/archery/2050-archery.js]]), dagger throwing ([[minigames/daggers/2060-dagger-throwing.js]]) and Magic Missile practice ([[minigames/magic-missile/3040-magic-missile-practice.js]]) are one design with three skins:
+Archery ([[minigames/archery/2050-archery.js]]), dagger throwing ([[minigames/daggers/2060-dagger-throwing.js]]) and Magic Missile practice ([[minigames/magic-missile/3040-magic-missile-practice.js]]) are one design with three skins, and since v3.260 they share one shell for the overlay, the pointer, the keys, the loop, the sway and the scoring ([[minigames/2045-the-aiming-games-shell.js]]):
 
 | | Archery | Daggers | Magic Missile |
 |---|---|---|---|

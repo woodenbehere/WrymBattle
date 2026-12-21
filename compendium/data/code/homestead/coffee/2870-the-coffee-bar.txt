@@ -1193,7 +1193,7 @@ function baArtFill(c, s, cx, cy) {
 // #region the shift
 /* ---------- the shift ---------- */
 function baStart(t) {
-  if (BA || PRG || SMG) return;
+  if (BA || PRG) return;
   const D = dinerOf(t),
     w = document.createElement('div');
   w.id = 'smOv';

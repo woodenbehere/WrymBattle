@@ -16,7 +16,7 @@ function rabSign() {
     ]
   ).then(c => {
     const set = n => {
-      R.keep = Math.max(2, Math.min(RAB_KEEP_MAX, n));
+      setBreeders('rab', n);
       saveGame();
       return rabSign();
     };
@@ -25,19 +25,13 @@ function rabSign() {
     if (c === 2) return set(k - 2);
     if (c === 3) return set(k - 10);
     if (c === 4) {
-      R.auto = !R.auto;
+      toggleSending('rab');
       saveGame();
       return rabSign();
     }
-    if (c === 5 && can) {
-      S.gil -= RAB_PAIR;
-      R.n += 2;
-      if (typeof finRec === 'function') finRec('ani', RAB_PAIR);
-      NPCS = MAPS.rabbitry.npcs;
-      saveGame();
+    if (c === 5) {
+      if (can) buyPair('rab');
       return rabSign();
     }
-    if (c === 5) return rabSign();
   });
 }
-

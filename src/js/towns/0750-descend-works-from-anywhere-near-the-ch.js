@@ -677,33 +677,19 @@ function makeBwFloor(n) {
     chests = {},
     npcs = [];
   links[r.up.x + ',' + r.up.y] =
-    n === 1
-      ? { to: 'umbra', x: 16, y: 21 }
-      : (() => {
-          const p = bwGen(n - 1);
-          return { to: 'bw' + (n - 1), x: p.back.x, y: p.back.y };
-        })();
-  if (n < 20) {
-    const q = bwGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'bw' + (n + 1), x: q.start.x, y: q.start.y };
-  } else
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+    n === 1 ? { to: 'umbra', x: 16, y: 21 } : { to: 'bw' + (n - 1), x: bwGen(n - 1).back.x, y: bwGen(n - 1).back.y };
+  if (n < 20) climbDown(links, r, 'bw', bwGen, n);
+  else
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'bwkingicon',
       sc: 2,
-      when: () => !S.flags.bwKing,
-      talk: () => {
-        bossFight(
-          [
-            'A throne of black glass rises from the cavern floor. Upon it sits a wizard in a hat so tall it scrapes the stone above.',
-            'King Nocturne: So. Surface mages, come to claim the hat.',
-            'King Nocturne: Every spell you know, I knew before your grandmothers were born. Show me something new, or join the bones.',
-          ],
-          ['bwking']
-        );
-        return null;
-      },
+      flag: 'bwKing',
+      lines: [
+        'A throne of black glass rises from the cavern floor. Upon it sits a wizard in a hat so tall it scrapes the stone above.',
+        'King Nocturne: So. Surface mages, come to claim the hat.',
+        'King Nocturne: Every spell you know, I knew before your grandmothers were born. Show me something new, or join the bones.',
+      ],
+      party: ['bwking'],
     });
   const loot = [
     { item: 'ether', n: 4 },
@@ -714,9 +700,7 @@ function makeBwFloor(n) {
     { item: 'megalixir', n: 1 },
     { item: 'hiether', n: 3 },
   ];
-  r.chests.forEach((k, j) => {
-    chests[k] = j === 0 && BW_ECO[n] ? { gear: 'economizer' } : loot[(n * 5 + j * 3) % Math.min(loot.length, 3 + tier)];
-  });
+  climbLoot(chests, r, loot, n, 5, 3, 3 + tier, BW_ECO[n] && { gear: 'economizer' });
   const sp = r.spots.slice(0, 6);
   if (n % 5 === 0 && sp[0])
     npcs.push({
@@ -762,18 +746,7 @@ function makeBwFloor(n) {
     },
   };
 }
-hook(
-  'ensureMap',
-  'v3.21: the Depths: twenty floors, harder each one down',
-  em7 =>
-    function (id) {
-      if (!MAPS[id] && /^bw\d+$/.test(id || '')) {
-        const n = +id.slice(2);
-        if (n >= 1 && n <= 20) MAPS[id] = makeBwFloor(n);
-      }
-      return em7(id);
-    }
-);
+climbDungeon('bw', 20, makeBwFloor);
 
 // #endregion
 // #region the Archmage promotion now comes from King Nocturne

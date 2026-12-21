@@ -379,15 +379,6 @@ function hdmgTrim() {
   }
 }
 hook(
-  'smStart',
-  'v3.245: a long session (the light changing through…',
-  f =>
-    function () {
-      hdmgReset();
-      return f.apply(this, arguments);
-    }
-);
-hook(
   'prRun',
   'v3.245: a long session (the light changing through…',
   f =>

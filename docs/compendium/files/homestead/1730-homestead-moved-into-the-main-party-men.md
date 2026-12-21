@@ -38,7 +38,7 @@ To draw charts, the homestead needs history. Around each morning's update (`farm
 **`LEDGER`**: the fourteen tabs. The sheet is built once as HTML; clicks on a tab chip redraw it and scroll to the top. Closing returns to the main menu (`ffmReturn`). **`openLedger()`** brings the farm up to date first.
 
 @@ plotStats
-**`plotStats(gh)`**: counts the field's (or greenhouse's) plots by state (tilled, planted, needing water, ready, withered) and, per crop, how many and the soonest harvest. (Its `total` variable reads `plotsWhere.length`, the number of parameters of the `plotsWhere` function, which is always 1; it's never used. See Optimizations & corrections.)
+**`plotStats(gh)`**: counts the field's (or greenhouse's) plots by state (tilled, planted, needing water, ready, withered) and, per crop, how many and the soonest harvest.
 
 @@ drawLedger
 **`drawLedger()`**, one branch per tab:

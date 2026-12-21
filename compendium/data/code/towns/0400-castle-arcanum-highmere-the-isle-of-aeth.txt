@@ -845,48 +845,26 @@ function makeTowerFloor(n) {
     links = {},
     chests = {},
     npcs = [];
-  if (n > 1) {
-    const p = towerGen(n - 1);
-    links[r.up.x + ',' + r.up.y] = { to: 'tw' + (n - 1), x: p.back.x, y: p.back.y };
-  }
-  if (n < 100 && !(n % 25 === 0)) {
-    const q = towerGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'tw' + (n + 1), x: q.start.x, y: q.start.y };
-  }
-  if (n % 25 === 0 && n < 100) {
-    const q = towerGen(n + 1);
-    links[r.down.x + ',' + r.down.y] = { to: 'tw' + (n + 1), x: q.start.x, y: q.start.y };
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+  if (n > 1) climbUp(links, r, 'tw', towerGen, n);
+  if (n < 100) climbDown(links, r, 'tw', towerGen, n);
+  /* every 25th floor, a guardian stands on the stairs */
+  if (n % 25 === 0 && n < 100)
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'tg' + n,
-      when: () => !S.flags['tg' + n],
-      talk: () => {
-        bossFight(
-          [`A ${MON['tg' + n].name} stands guard over the stairs!`, 'It raises fists the size of boulders.'],
-          ['tg' + n]
-        );
-        return null;
-      },
+      flag: 'tg' + n,
+      lines: [`A ${MON['tg' + n].name} stands guard over the stairs!`, 'It raises fists the size of boulders.'],
+      party: ['tg' + n],
     });
-  }
   if (n === 100)
-    npcs.push({
-      x: r.down.x,
-      y: r.down.y,
+    climbBoss(npcs, r.down.x, r.down.y, {
       mon: 'skyicon',
       sc: 2,
-      when: () => !S.flags.skyWyrm,
-      talk: () => {
-        bossFight(
-          [
-            'Wind screams across the summit. Lightning splits the clouds.',
-            'Zephyrion, the Sky Dragon, wakes and descends on the heroes!',
-          ],
-          ['skywyrm']
-        );
-        return null;
-      },
+      flag: 'skyWyrm',
+      lines: [
+        'Wind screams across the summit. Lightning splits the clouds.',
+        'Zephyrion, the Sky Dragon, wakes and descends on the heroes!',
+      ],
+      party: ['skywyrm'],
     });
   const loot = [
     { item: 'hipotion', n: 3 },
@@ -898,33 +876,22 @@ function makeTowerFloor(n) {
     { item: 'remedy', n: 2 },
     { item: 'megalixir', n: 1 },
   ];
-  r.chests.forEach((k, j) => {
-    chests[k] =
-      j === 0 && TW_GEAR[n] ? { gear: TW_GEAR[n] } : loot[(n * 7 + j * 3) % Math.min(loot.length, 3 + tier * 2)];
-  });
+  climbLoot(chests, r, loot, n, 7, 3, 3 + tier * 2, TW_GEAR[n] && { gear: TW_GEAR[n] });
   const sp = r.spots.slice(0, 6);
   if (n === 1 && sp[0])
-    npcs.push({
-      x: sp[0].x,
-      y: sp[0].y,
+    climbGuide(npcs, {
+      at: sp[0],
       spr: 'magus',
-      talk: () => {
-        const top = Math.min(90, Math.floor((S.flags.towerMax || 1) / 10) * 10);
-        if (top < 10)
-          return [
-            'Tower Warden: A hundred floors stand above you. Touch the waystone on the tenth floor, and I can send you there directly.',
-          ];
-        showDialog(
-          [
-            `Tower Warden: You have climbed as high as floor ${S.flags.towerMax}. I will send you to the waystone on floor ${top}.`,
-          ],
-          () => {
-            const g = towerGen(top);
-            enterInterior('tw' + top, { x: g.start.x * CT + 8, y: g.start.y * CT + 8 });
-          }
-        );
-        return null;
-      },
+      max: 'towerMax',
+      step: 10,
+      cap: 90,
+      pre: 'tw',
+      gen: towerGen,
+      early: [
+        'Tower Warden: A hundred floors stand above you. Touch the waystone on the tenth floor, and I can send you there directly.',
+      ],
+      says: (max, top) =>
+        `Tower Warden: You have climbed as high as floor ${max}. I will send you to the waystone on floor ${top}.`,
     });
   if (n % 10 === 0 && n < 100 && sp[0])
     npcs.push({
@@ -964,15 +931,13 @@ function makeTowerFloor(n) {
     ...(n === 1 ? { leave: 'Leave the tower', out: 'You step out onto the windswept isle.' } : {}),
   };
 }
+climbDungeon('tw', 100, makeTowerFloor);
 function ensureMap(id) {
   if (!MAPS[id] && id && id.startsWith('h_')) {
     const m = makeHouse(id);
     if (m) MAPS[id] = m;
   }
-  if (!MAPS[id] && /^tw\d+$/.test(id)) {
-    const n = +id.slice(2);
-    if (n >= 1 && n <= 100) MAPS[id] = makeTowerFloor(n);
-  }
+  climbEnsure(id);
   return MAPS[id];
 }
 

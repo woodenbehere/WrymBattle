@@ -1,13 +1,15 @@
 /* ================= v3.235: processing coffee by hand — a general step runner (shared with the roaster), and the coffee steps ================= */
 let PRG = null;
 // #region run a list of steps in the overlay; cfg: {title, steps:[keys],…
-/* run a list of steps in the overlay; cfg: {title, steps:[keys], defs:{key:step}, finish(scores)->{lines,head,note}, close} */
+/* run a list of steps in the overlay. cfg: title (shown before the step), leave (the ✕ button's label), steps (keys),
+   defs ({key: step}), scoreOr (count a step with no score as this; otherwise such steps are left out),
+   finish(quality) -> {lines, head, note, btn, ...}, summary(c, over, t) (draw the result card's middle instead of the
+   lines), bg (the room behind the card), close(done, quit). The coffee steps, the roaster and the sugar mill all use it. */
 function prRun(cfg) {
-  if (PRG || SMG) return;
+  if (PRG) return;
   const w = document.createElement('div');
   w.id = 'smOv';
-  w.innerHTML =
-    '<canvas width="768" height="432"></canvas><div class="vbsc"></div><div class="smteach"></div><div class="vbmsg" hidden></div><div class="smbtns"></div><button type="button" class="vbx" aria-label="Leave">✕</button>';
+  w.innerHTML = `<canvas width="768" height="432"></canvas><div class="vbsc"></div><div class="smteach"></div><div class="vbmsg" hidden></div><div class="smbtns"></div><button type="button" class="vbx" aria-label="${esc(cfg.leave || 'Leave')}">✕</button>`;
   document.body.appendChild(w);
   const cvs = w.querySelector('canvas'),
     c = cvs.getContext('2d');
@@ -81,14 +83,16 @@ function prRun(cfg) {
 }
 function prNext() {
   const G = PRG;
-  if (G.s && G.s.score != null) G.scores.push(G.s.score);
+  if (G.s && G.cfg.scoreOr != null) G.scores.push(G.s.score || G.cfg.scoreOr);
+  else if (G.s && G.s.score != null) G.scores.push(G.s.score);
   G.i++;
   if (G.i >= G.steps.length) return prFinish();
   const D = G.cfg.defs[G.steps[G.i]];
   G.s = {};
   D.init(G.s, G);
   const n = G.steps.length;
-  G.w.querySelector('.vbsc').textContent = `${G.cfg.title} · Step ${G.i + 1} of ${n} · ${D.title}`;
+  G.w.querySelector('.vbsc').textContent =
+    `${G.cfg.title ? G.cfg.title + ' · ' : ''}Step ${G.i + 1} of ${n} · ${D.title}`;
   G.w.querySelector('.smteach').textContent = D.teach;
   G.lastBtns = '';
   prBtns();
@@ -193,6 +197,7 @@ function prDrawSummary(c) {
     );
     c.restore();
   }
+  if (G.cfg.summary) G.cfg.summary(c, O, t);
   let y = 56;
   for (const [l, col] of O.lines || []) {
     smLabel(c, l, 128, y, col || '#ffffff', 6.5);

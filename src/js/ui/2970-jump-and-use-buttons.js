@@ -248,7 +248,6 @@ onFrame(() => {
     !S.lock &&
     !FRAME.sheet &&
     !(typeof PZG !== 'undefined' && PZG.on) &&
-    !(typeof SMG !== 'undefined' && SMG) &&
     !(typeof PRG !== 'undefined' && PRG) &&
     !(typeof BA !== 'undefined' && BA) &&
     !(typeof CHG !== 'undefined' && CHG)

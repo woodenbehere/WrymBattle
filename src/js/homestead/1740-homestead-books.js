@@ -71,16 +71,6 @@ hook(
       return g;
     }
 );
-hook(
-  'harpyBuy',
-  'v3.136: food the runners take from the homestead for…',
-  hb9 =>
-    function () {
-      const ok = hb9();
-      if (ok) finRec('ani', HARP_PAIR);
-      return ok;
-    }
-);
 // #endregion
 // #region purchases from Bobby's menu: measure the gold that changed hands on each tap
 /* purchases from Bobby's menu: measure the gold that changed hands on each tap */
@@ -91,24 +81,14 @@ setTimeout(() => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
       const ds = b.dataset;
-      if (ds.sellk || ds.sellall || ds.harp || ds.ft) return;
-      const type = ds.seed
-        ? 'seed'
-        : ds.sellani
-          ? 'aniSell'
-          : ds.ani || ds.rab
-            ? 'ani'
-            : ds.bld
-              ? 'bld'
-              : ds.orch || ds.vine || ds.hive
-                ? 'plant'
-                : null;
+      /* animals record themselves (buyAnimals, sellAnimals and buyPair, homestead/animals/0605) */
+      if (ds.sellk || ds.sellall || ds.harp || ds.ft || ds.ani || ds.rab || ds.sellani) return;
+      const type = ds.seed ? 'seed' : ds.bld ? 'bld' : ds.orch || ds.vine || ds.hive ? 'plant' : null;
       if (!type) return;
       const g0 = S.gil;
       setTimeout(() => {
         const dg = S.gil - g0;
-        if (type === 'aniSell' && dg > 0) finRec('aniSell', dg);
-        else if (dg < 0) finRec(type, -dg);
+        if (dg < 0) finRec(type, -dg);
       }, 0);
     },
     true
@@ -248,4 +228,3 @@ function finReport() {
   return h;
 }
 // #endregion
-

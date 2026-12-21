@@ -223,292 +223,295 @@ async function doHero(h, kind, id, tg) {
   }
   h.mp -= mpCost(h, sk);
   banner(sk.name);
-  switch (id) {
-    case 'rage': {
-      const cost = Math.min(h.hp - 1, Math.round(h.maxhp * 0.1));
-      h.hp -= cost;
-      await stepIn(h, 22);
-      slashFx(DX + 4, DY, '#ffd34a');
-      await sleep(60);
-      slashFx(DX - 2, DY + 6, '#ff8a4a');
-      shake();
-      strike(h, 2.2);
-      await sleep(200);
-      await stepOut(h, 22);
-      break;
-    }
-    case 'guard': {
-      h.guard = true;
-      pop(h.x, h.y - 12, 'Guard', 'lbl');
-      say(`${h.name} stands ready to shield the party.`);
-      await sleep(300);
-      break;
-    }
-    case 'steal': {
-      await stepIn(h, 18);
-      await sleep(120);
-      trySteal(h, 0.72);
-      await sleep(300);
-      await stepOut(h, 18);
-      break;
-    }
-    case 'mug': {
-      await stepIn(h, 18);
-      slashFx(DX + 4, DY, '#ffffff');
-      await sleep(100);
-      strike(h, 1);
-      if (S.dragon.steals > 0) trySteal(h, 0.45);
-      await sleep(250);
-      await stepOut(h, 18);
-      break;
-    }
-    case 'cure': {
-      await castPose(h, '#9df29a');
-      healFx(tg);
-      heal(tg, h.mag * HEAL_FX.cure.mag * rnd(0.95, 1.05));
-      await sleep(450);
-      break;
-    }
-    case 'cureall': {
-      await castPose(h, '#9df29a');
-      for (const a of alive()) {
-        healFx(a);
-        heal(a, h.mag * HEAL_FX.cureall.mag * rnd(0.95, 1.05));
-      }
-      await sleep(500);
-      break;
-    }
-    case 'protect': {
-      await castPose(h, '#86b4f2');
-      protectFx(tg);
-      tg.protect = 30;
-      pop(tg.x, tg.y - 12, 'Bulwark', 'lbl');
-      await sleep(450);
-      break;
-    }
-    case 'shell': {
-      await castPose(h, '#86b4f2');
-      shellFx(tg);
-      tg.shell = 30;
-      pop(tg.x, tg.y - 12, 'Spellguard', 'mpp');
-      await sleep(450);
-      break;
-    }
-    case 'regen': {
-      await castPose(h, '#9df29a');
-      healFx(tg);
-      tg.regen = 30;
-      tg.rtick = 0;
-      pop(tg.x, tg.y - 12, 'Renew', 'heal');
-      await sleep(450);
-      break;
-    }
-    case 'revive': {
-      await castPose(h, '#ffffff');
-      healFx(tg);
-      revive(tg, HEAL_FX.revive.revive);
-      await sleep(450);
-      break;
-    }
-    case 'flame': {
-      await castPose(h, '#ff8a2a');
-      await fireFx(DX, DY);
-      hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'fire');
-      await sleep(250);
-      break;
-    }
-    case 'frost': {
-      await castPose(h, '#9fe6ff');
-      await frostFx(DX, DY);
-      hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'ice');
-      await sleep(300);
-      break;
-    }
-    case 'thunder': {
-      await castPose(h, '#ffe14a');
-      await boltFx(DX, DY);
-      hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'thunder');
-      await sleep(250);
-      break;
-    }
-    case 'cura': {
-      await castPose(h, '#9df29a');
-      healFx(tg);
-      heal(tg, h.mag * HEAL_FX.cura.mag * rnd(0.95, 1.05));
-      await sleep(450);
-      break;
-    }
-    case 'holy': {
-      await castPose(h, '#ffffff');
-      flash('#fff8d8', 300);
-      await addFx(650, (c, p) => {
-        c.globalAlpha = 1 - p * 0.6;
-        c.fillStyle = '#fff8d8';
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * 6.283 + p * 4,
-            r = 34 * (1 - p);
-          c.fillRect(DX + Math.cos(a) * r - 1, DY + Math.sin(a) * r * 0.8 - 1, 3, 3);
-        }
-        c.globalAlpha = 1;
-      });
-      hitDragon(h.mag * POW.holy * rnd(0.95, 1.05), 'holy');
-      await sleep(250);
-      break;
-    }
-    case 'fira': {
-      await castPose(h, '#ff8a2a');
-      fireFx(DX - 8, DY);
-      await fireFx(DX + 8, DY + 4);
-      hitDragon(h.mag * POW.fira * rnd(0.92, 1.08), 'fire');
-      await sleep(250);
-      break;
-    }
-    case 'blizzara': {
-      await castPose(h, '#9fe6ff');
-      frostFx(DX - 6, DY - 4);
-      await frostFx(DX + 6, DY + 4);
-      hitDragon(h.mag * POW.blizzara * rnd(0.92, 1.08), 'ice');
-      await sleep(300);
-      break;
-    }
-    case 'thundara': {
-      await castPose(h, '#ffe14a');
-      boltFx(DX - 8, DY);
-      await sleep(120);
-      await boltFx(DX + 8, DY);
-      hitDragon(h.mag * POW.thundara * rnd(0.92, 1.08), 'thunder');
-      await sleep(250);
-      break;
-    }
-    case 'glacia': {
-      await castPose(h, '#bfefff', 300);
-      await summonIntro('#bfefff');
-      banner('Glacia · Frozen Gale');
-      shake();
-      await addFx(1000, (c, p) => {
-        for (let k = 0; k < 6; k++)
-          part(170 - p * 160 + rnd(-10, 10), rnd(30, 135), {
-            vx: rnd(-90, -50),
-            vy: rnd(-10, 10),
-            life: 0.4,
-            c: pick(['#ffffff', '#bfefff', '#6fc3f0']),
-          });
-        c.fillStyle = `rgba(200,240,255,${0.35 * Math.sin(p * Math.PI)})`;
-        c.fillRect(0, 0, W, H);
-      });
-      hitAll(h.mag * POW.glacia, 'ice');
-      await sleep(350);
-      break;
-    }
-    case 'raijin': {
-      await castPose(h, '#ffe14a', 300);
-      await summonIntro('#ffe14a');
-      banner('Raijin · Storm Drum');
-      addFx(1700, (c, p) => {
-        c.fillStyle = `rgba(10,10,30,${0.45 * Math.sin(p * Math.PI)})`;
-        c.fillRect(0, 0, W, H);
-      });
-      {
-        const ex = Math.max(40, Math.min(...S.heroes.map(q => q.x)) - 18);
-        for (let k = 0; k < 14; k++) {
-          if (k % 3 === 0) shake();
-          boltFx(rnd(8, ex), rnd(36, H - 16));
-          if (k % 2) boltFx(rnd(8, ex), rnd(36, H - 16));
-          await sleep(95);
-        }
-      }
-      hitAll(h.mag * POW.raijin, 'thunder');
-      await sleep(350);
-      break;
-    }
-    case 'undine': {
-      await castPose(h, '#6fb3ff', 300);
-      await summonIntro('#6fb3ff');
-      banner('Undine · Tidal Surge');
-      shake();
-      await addFx(1150, (c, p) => {
-        const f = 196 - p * 270;
-        c.fillStyle = 'rgba(30,100,190,.6)';
-        c.fillRect(f, 40, 64, 104);
-        c.fillStyle = 'rgba(120,190,255,.5)';
-        c.fillRect(f, 40, 8, 104);
-        c.fillStyle = '#dff3ff';
-        for (let y = 40; y < H; y += 4) c.fillRect(Math.round(f + Math.sin(y * 0.3 + p * 20) * 3), y, 3, 2);
-        if (Math.random() < 0.7) part(f, rnd(40, H), { vx: rnd(-40, 10), vy: rnd(-40, 0), life: 0.4, c: '#cfeaff' });
-      });
-      hitAll(h.mag * 22, 'water');
-      await sleep(350);
-      break;
-    }
-    case 'sylph': {
-      await castPose(h, '#9df29a', 300);
-      await summonIntro('#9df29a');
-      banner('Sylph · Mend, Haste, Spellguard, Renew');
-      await addFx(1000, (c, p) => {
-        for (let k = 0; k < 20; k++) {
-          const a = k * 0.9 + p * 10,
-            x = 212 + Math.cos(a) * (10 + k * 0.6),
-            y = 40 + ((k * 13 + p * 150) % 96);
-          c.fillStyle = k % 3 ? '#9df29a' : '#e6ffd8';
-          c.fillRect(x | 0, y | 0, 2, 1);
-        }
-      });
-      for (const a of alive()) {
-        healFx(a);
-        heal(a, h.mag * HEAL_FX.sylph.mag * rnd(0.95, 1.05));
-      }
-      await sleep(350);
-      for (const a of alive()) {
-        a.haste = 30;
-        pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Haste', 'lbl');
-        for (let k = 0; k < 6; k++)
-          part(a.x, a.y - 6, { vx: rnd(-40, -10), vy: rnd(-8, 8), life: 0.4, c: '#ffe14a', s: 1 });
-      }
-      await sleep(350);
-      for (const a of alive()) {
-        a.shell = 30;
-        pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Spellguard', 'mpp');
-        shellFx(a);
-      }
-      await sleep(350);
-      for (const a of alive()) {
-        a.regen = 30;
-        a.rtick = 0;
-        pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Renew', 'heal');
-        healFx(a);
-      }
-      await sleep(400);
-      break;
-    }
-    case 'golem': {
-      await castPose(h, '#c9a074', 300);
-      await summonIntro('#c9a074');
-      banner('Golem · Earthen Wall');
-      shake();
-      await addFx(1100, (c, p) => {
-        const k2 = p < 0.6 ? p / 0.6 : 1 - (p - 0.6) / 0.4;
-        for (let k = 0; k < 5; k++) {
-          const x = 188 + (k % 2) * 6,
-            by = 60 + k * 18,
-            hh = Math.round(17 * k2);
-          c.fillStyle = '#6a5240';
-          c.fillRect(x, by - hh, 7, hh);
-          c.fillStyle = '#9a7e5e';
-          c.fillRect(x, by - hh, 7, 2);
-        }
-      });
-      for (const a of alive()) {
-        a.protect = 30;
-        protectFx(a);
-      }
-      say('Stone guards the party.');
-      await sleep(300);
-      break;
-    }
-    default:
-      await doHero2(h, id, tg);
-  }
+  await (Object.prototype.hasOwnProperty.call(HERO_ACTS, id) ? HERO_ACTS[id] : HERO_ACTS._default)?.({ h, id, tg });
 }
+const HERO_ACTS = {
+  async rage($k) {
+    const { h } = $k;
+    const cost = Math.min(h.hp - 1, Math.round(h.maxhp * 0.1));
+    h.hp -= cost;
+    await stepIn(h, 22);
+    slashFx(DX + 4, DY, '#ffd34a');
+    await sleep(60);
+    slashFx(DX - 2, DY + 6, '#ff8a4a');
+    shake();
+    strike(h, 2.2);
+    await sleep(200);
+    await stepOut(h, 22);
+  },
+  async guard($k) {
+    const { h } = $k;
+    h.guard = true;
+    pop(h.x, h.y - 12, 'Guard', 'lbl');
+    say(`${h.name} stands ready to shield the party.`);
+    await sleep(300);
+  },
+  async steal($k) {
+    const { h } = $k;
+    await stepIn(h, 18);
+    await sleep(120);
+    trySteal(h, 0.72);
+    await sleep(300);
+    await stepOut(h, 18);
+  },
+  async mug($k) {
+    const { h } = $k;
+    await stepIn(h, 18);
+    slashFx(DX + 4, DY, '#ffffff');
+    await sleep(100);
+    strike(h, 1);
+    if (S.dragon.steals > 0) trySteal(h, 0.45);
+    await sleep(250);
+    await stepOut(h, 18);
+  },
+  async cure($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#9df29a');
+    healFx(tg);
+    heal(tg, h.mag * HEAL_FX.cure.mag * rnd(0.95, 1.05));
+    await sleep(450);
+  },
+  async cureall($k) {
+    const { h } = $k;
+    await castPose(h, '#9df29a');
+    for (const a of alive()) {
+      healFx(a);
+      heal(a, h.mag * HEAL_FX.cureall.mag * rnd(0.95, 1.05));
+    }
+    await sleep(500);
+  },
+  async protect($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#86b4f2');
+    protectFx(tg);
+    tg.protect = 30;
+    pop(tg.x, tg.y - 12, 'Bulwark', 'lbl');
+    await sleep(450);
+  },
+  async shell($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#86b4f2');
+    shellFx(tg);
+    tg.shell = 30;
+    pop(tg.x, tg.y - 12, 'Spellguard', 'mpp');
+    await sleep(450);
+  },
+  async regen($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#9df29a');
+    healFx(tg);
+    tg.regen = 30;
+    tg.rtick = 0;
+    pop(tg.x, tg.y - 12, 'Renew', 'heal');
+    await sleep(450);
+  },
+  async revive($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#ffffff');
+    healFx(tg);
+    revive(tg, HEAL_FX.revive.revive);
+    await sleep(450);
+  },
+  async flame($k) {
+    const { h } = $k;
+    await castPose(h, '#ff8a2a');
+    await fireFx(DX, DY);
+    hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'fire');
+    await sleep(250);
+  },
+  async frost($k) {
+    const { h } = $k;
+    await castPose(h, '#9fe6ff');
+    await frostFx(DX, DY);
+    hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'ice');
+    await sleep(300);
+  },
+  async thunder($k) {
+    const { h } = $k;
+    await castPose(h, '#ffe14a');
+    await boltFx(DX, DY);
+    hitDragon(h.mag * 13 * rnd(0.92, 1.08), 'thunder');
+    await sleep(250);
+  },
+  async cura($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#9df29a');
+    healFx(tg);
+    heal(tg, h.mag * HEAL_FX.cura.mag * rnd(0.95, 1.05));
+    await sleep(450);
+  },
+  async holy($k) {
+    const { h } = $k;
+    await castPose(h, '#ffffff');
+    flash('#fff8d8', 300);
+    await addFx(650, (c, p) => {
+      c.globalAlpha = 1 - p * 0.6;
+      c.fillStyle = '#fff8d8';
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * 6.283 + p * 4,
+          r = 34 * (1 - p);
+        c.fillRect(DX + Math.cos(a) * r - 1, DY + Math.sin(a) * r * 0.8 - 1, 3, 3);
+      }
+      c.globalAlpha = 1;
+    });
+    hitDragon(h.mag * POW.holy * rnd(0.95, 1.05), 'holy');
+    await sleep(250);
+  },
+  async fira($k) {
+    const { h } = $k;
+    await castPose(h, '#ff8a2a');
+    fireFx(DX - 8, DY);
+    await fireFx(DX + 8, DY + 4);
+    hitDragon(h.mag * POW.fira * rnd(0.92, 1.08), 'fire');
+    await sleep(250);
+  },
+  async blizzara($k) {
+    const { h } = $k;
+    await castPose(h, '#9fe6ff');
+    frostFx(DX - 6, DY - 4);
+    await frostFx(DX + 6, DY + 4);
+    hitDragon(h.mag * POW.blizzara * rnd(0.92, 1.08), 'ice');
+    await sleep(300);
+  },
+  async thundara($k) {
+    const { h } = $k;
+    await castPose(h, '#ffe14a');
+    boltFx(DX - 8, DY);
+    await sleep(120);
+    await boltFx(DX + 8, DY);
+    hitDragon(h.mag * POW.thundara * rnd(0.92, 1.08), 'thunder');
+    await sleep(250);
+  },
+  async glacia($k) {
+    const { h } = $k;
+    await castPose(h, '#bfefff', 300);
+    await summonIntro('#bfefff');
+    banner('Glacia · Frozen Gale');
+    shake();
+    await addFx(1000, (c, p) => {
+      for (let k = 0; k < 6; k++)
+        part(170 - p * 160 + rnd(-10, 10), rnd(30, 135), {
+          vx: rnd(-90, -50),
+          vy: rnd(-10, 10),
+          life: 0.4,
+          c: pick(['#ffffff', '#bfefff', '#6fc3f0']),
+        });
+      c.fillStyle = `rgba(200,240,255,${0.35 * Math.sin(p * Math.PI)})`;
+      c.fillRect(0, 0, W, H);
+    });
+    hitAll(h.mag * POW.glacia, 'ice');
+    await sleep(350);
+  },
+  async raijin($k) {
+    const { h } = $k;
+    await castPose(h, '#ffe14a', 300);
+    await summonIntro('#ffe14a');
+    banner('Raijin · Storm Drum');
+    addFx(1700, (c, p) => {
+      c.fillStyle = `rgba(10,10,30,${0.45 * Math.sin(p * Math.PI)})`;
+      c.fillRect(0, 0, W, H);
+    });
+    {
+      const ex = Math.max(40, Math.min(...S.heroes.map(q => q.x)) - 18);
+      for (let k = 0; k < 14; k++) {
+        if (k % 3 === 0) shake();
+        boltFx(rnd(8, ex), rnd(36, H - 16));
+        if (k % 2) boltFx(rnd(8, ex), rnd(36, H - 16));
+        await sleep(95);
+      }
+    }
+    hitAll(h.mag * POW.raijin, 'thunder');
+    await sleep(350);
+  },
+  async undine($k) {
+    const { h } = $k;
+    await castPose(h, '#6fb3ff', 300);
+    await summonIntro('#6fb3ff');
+    banner('Undine · Tidal Surge');
+    shake();
+    await addFx(1150, (c, p) => {
+      const f = 196 - p * 270;
+      c.fillStyle = 'rgba(30,100,190,.6)';
+      c.fillRect(f, 40, 64, 104);
+      c.fillStyle = 'rgba(120,190,255,.5)';
+      c.fillRect(f, 40, 8, 104);
+      c.fillStyle = '#dff3ff';
+      for (let y = 40; y < H; y += 4) c.fillRect(Math.round(f + Math.sin(y * 0.3 + p * 20) * 3), y, 3, 2);
+      if (Math.random() < 0.7) part(f, rnd(40, H), { vx: rnd(-40, 10), vy: rnd(-40, 0), life: 0.4, c: '#cfeaff' });
+    });
+    hitAll(h.mag * 22, 'water');
+    await sleep(350);
+  },
+  async sylph($k) {
+    const { h } = $k;
+    await castPose(h, '#9df29a', 300);
+    await summonIntro('#9df29a');
+    banner('Sylph · Mend, Haste, Spellguard, Renew');
+    await addFx(1000, (c, p) => {
+      for (let k = 0; k < 20; k++) {
+        const a = k * 0.9 + p * 10,
+          x = 212 + Math.cos(a) * (10 + k * 0.6),
+          y = 40 + ((k * 13 + p * 150) % 96);
+        c.fillStyle = k % 3 ? '#9df29a' : '#e6ffd8';
+        c.fillRect(x | 0, y | 0, 2, 1);
+      }
+    });
+    for (const a of alive()) {
+      healFx(a);
+      heal(a, h.mag * HEAL_FX.sylph.mag * rnd(0.95, 1.05));
+    }
+    await sleep(350);
+    for (const a of alive()) {
+      a.haste = 30;
+      pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Haste', 'lbl');
+      for (let k = 0; k < 6; k++)
+        part(a.x, a.y - 6, { vx: rnd(-40, -10), vy: rnd(-8, 8), life: 0.4, c: '#ffe14a', s: 1 });
+    }
+    await sleep(350);
+    for (const a of alive()) {
+      a.shell = 30;
+      pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Spellguard', 'mpp');
+      shellFx(a);
+    }
+    await sleep(350);
+    for (const a of alive()) {
+      a.regen = 30;
+      a.rtick = 0;
+      pop(a.x + (a.mx || 0), a.y + (a.my || 0) - 20, 'Renew', 'heal');
+      healFx(a);
+    }
+    await sleep(400);
+  },
+  async golem($k) {
+    const { h } = $k;
+    await castPose(h, '#c9a074', 300);
+    await summonIntro('#c9a074');
+    banner('Golem · Earthen Wall');
+    shake();
+    await addFx(1100, (c, p) => {
+      const k2 = p < 0.6 ? p / 0.6 : 1 - (p - 0.6) / 0.4;
+      for (let k = 0; k < 5; k++) {
+        const x = 188 + (k % 2) * 6,
+          by = 60 + k * 18,
+          hh = Math.round(17 * k2);
+        c.fillStyle = '#6a5240';
+        c.fillRect(x, by - hh, 7, hh);
+        c.fillStyle = '#9a7e5e';
+        c.fillRect(x, by - hh, 7, 2);
+      }
+    });
+    for (const a of alive()) {
+      a.protect = 30;
+      protectFx(a);
+    }
+    say('Stone guards the party.');
+    await sleep(300);
+  },
+  async _default($k) {
+    const { h, id, tg } = $k;
+    await doHero2(h, id, tg);
+  },
+};
 function queueHero(h, kind, id, tg, foe) {
   h.ready = false;
   h.queued = true;

@@ -21,7 +21,7 @@ Damage numbers are always **attribute × a fixed power × a little randomness**:
 The effects are drawn with `addFx(ms, draw)`, which calls `draw(c, p)` every frame for `ms` milliseconds, with `p` going from 0 to 1. Almost every animation in the battle is a function of `p`.
 
 @@ doHero
-**`doHero(h, kind, id, tg)`** runs one action. `kind` is the command, `id` which item or skill, `tg` the target hero.
+**`doHero(h, kind, id, tg)`** runs one action. `kind` is the command, `id` which item or skill, `tg` the target hero. Each skill or spell is its own function in the table `HERO_ACTS`, keyed by its id; skills not in the table go on to `doHero2` (`_default`). (Until v3.261 they were the cases of one long `switch`; as a table, each is a named function of its own, and the dispatcher stays short.)
 
 - **Confused** heroes act at random (`confusedAct`).
 - **Limit** empties the gauge and runs the limit (checked again, since it was queued earlier).
@@ -35,24 +35,24 @@ The effects are drawn with `addFx(ms, draw)`, which calls `draw(c, p)` every fra
 **Items.** The count is checked (another hero may have used the last one while this action waited) and so is the target, then one is used. What it does comes from `HEAL_FX` ([[data/0115-heal-fx.js]]), shared with the Party screen, and one loop applies it to the target (or the whole standing party), with the healing sparkle and an "+60 MP"-style number. Potions heal 500, greater potions 1500, X-potions fully; ethers restore 60 MP, greater ethers 200; Phoenix Feathers revive at 30%; an elixir restores everything; antidotes, gold needles and remedies cure poison, stone or both; a **megalixir** fully restores the whole party.
 
 @@ "const sk = SK[id];"
-**Skills and spells.** The target is checked, then the MP. The cost is `mpCost(h, sk)`, which can be less than the listed cost (equipment can reduce it). Then a banner shows the name and the `switch` runs the right one.
+**Skills and spells.** The target is checked, then the MP. The cost is `mpCost(h, sk)`, which can be less than the listed cost (equipment can reduce it). Then a banner shows the name and the skill's own function in `HERO_ACTS` runs.
 
-@@ "case 'rage': {"
+@@ "rage($k) {"
 **Garrick's Arts.** *Rage Strike* costs 10% of his maximum HP (never his last point) and strikes for 2.2 × a normal attack. *Guard* makes him take hits meant for weaker allies (handled in the enemy's turn).
 
-@@ "case 'steal': {"
+@@ "steal($k) {"
 **Vesh's Tricks.** *Steal* has a 72% chance. *Plunder* (`mug`) attacks and has a 45% chance to steal too.
 
-@@ "case 'cure': {"
+@@ "cure($k) {"
 **Ilse's white magic.** Mend heals magic × 15 (× 32 for Greater Mend, `cura`), Mend All heals everyone magic × 9; Bulwark (`protect`) and Spellguard (`shell`) cut physical or magic damage to 60% for 30 seconds of battle time; Renew (`regen`) heals a little at a time for 30 seconds; Revive brings a fallen hero back at 25%.
 
-@@ "case 'flame': {"
+@@ "flame($k) {"
 **Morrow's black magic.** Ember, Frost and Spark (`flame`, `frost`, `thunder`) hit for magic × 13 in fire, ice and lightning. The stronger versions (`fira`, `blizzara`, `thundara`) and Holy use powers from the `POW` table ([[towns/0230-spells-sold-at-the-magic-shop.js]]), and play their effect twice.
 
-@@ "case 'holy': {"
+@@ "holy($k) {"
 **Holy**: a white flash, then eight points of light spiral in to the enemy (their angle turns with `p`, their distance shrinks to nothing).
 
-@@ "case 'glacia': {"
+@@ "glacia($k) {"
 **Senna's summons.** Each begins with `summonIntro` (a coloured flash and the summon's entrance), then a banner and its effect:
 
 - **Glacia**, Frozen Gale: an ice storm across the enemies, ice damage to all.
@@ -61,7 +61,7 @@ The effects are drawn with `addFx(ms, draw)`, which calls `draw(c, p)` every fra
 - **Sylph** helps the party instead: green wind swirls, then four rounds one after another (heal magic × 11, Haste, Spellguard, Renew) for everyone.
 - **Golem**, Earthen Wall: stone pillars rise in front of the party then sink (their height follows `k2`, rising for 60% of the time and falling after) and everyone gets Bulwark.
 
-@@ "default:"
+@@ "_default($k) {"
 Every skill added later is handled by `doHero2` ([[battle/0380-status-effects-new-magic-monk-arts-and-t.js]]), which in turn passes on what it doesn't know. This chain is how the battle grew without rewriting this file.
 
 @@ queueHero

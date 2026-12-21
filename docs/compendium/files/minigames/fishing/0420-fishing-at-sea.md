@@ -40,22 +40,22 @@ Later files changed a lot of it: [[minigames/fishing/2130-hand-drawn-fishing.js]
 **`fishLose(f, msg, remove)`**: the fish gets away. If the line snapped or ran out, it's gone from the school; otherwise it swims off and won't bite again for 5 seconds.
 
 @@ fishUpdate
-**`fishUpdate(dt)`: the fishing scene, every frame.** Gill's Master Reel reels 40% faster (`reelMul`) and his Sturdy Line builds tension 30% slower (`lineMul`). Bubbles rise from the seabed. Swimming fish move along, turn at the edges or every few seconds, and drift gently up and down within their depth range.
+**`fishUpdate(dt)`: the fishing scene, every frame.** What happens in each state of a cast (casting, the lure sinking, a bite, the fight, hauling treasure, landing) is its own function in the table `FISH_STATE`. (Until v3.261 they were the cases of one long `switch`; as a table, each is a named function of its own, and the dispatcher stays short.) Gill's Master Reel reels 40% faster (`reelMul`) and his Sturdy Line builds tension 30% slower (`lineMul`). Bubbles rise from the seabed. Swimming fish move along, turn at the edges or every few seconds, and drift gently up and down within their depth range.
 
-@@ "case 'cast': {"
+@@ "cast($k) {"
 **Casting**: the lure flies from the rod tip to the chosen spot in 0.6 s, in an arc up to 26 pixels high, then splashes in.
 
-@@ "case 'lure': {"
+@@ "lure($k) {"
 **The lure.** Holding Reel draws it toward the boat and up; letting go lets it sink. Reeled all the way in, you're back to casting. If it sinks onto the chest, you've snagged the treasure.
 
 **Attracting fish**: while the lure is moving (reeled in the last 1.1 s, or still sinking), a free fish close enough starts to **approach** it. Its range is 48 pixels for a weak fish, less for strong ones, more with a boost.
 
 An approaching fish swims its mouth to the lure. Then it **nibbles** one to three times, 0.6 s apart, each tugging the lure down a little. **Reeling during a nibble scares it off**: you have to keep still. After the last nibble, it **bites**.
 
-@@ "case 'bite': {"
+@@ "bite($k) {"
 **The bite.** You have a short window to tap HOOK: 0.8 s, less for strong fish (never under 0.35 s). Hooked, the fight begins: the fish's stamina is its species' stamina, more for bigger fish, and the line starts at some tension. Too slow, and it steals the bait and swims off.
 
-@@ "case 'fight': {"
+@@ "fight($k) {"
 **The fight** (the original version; the catch bar replaced it later). The fish alternates between **pulling** (for longer the stronger it is) and resting, until its stamina runs out and it can only rest.
 
 - **While it pulls**, it swims away from the boat and down. Reeling against it pulls it in a little but builds **tension** fast (more for strong fish) and tires it faster; easing off lets tension fall.
@@ -63,10 +63,10 @@ An approaching fish swims its mouth to the lure. Then it **nibbles** one to thre
 
 At 100 tension the line **snaps**; if the fish runs to the far edge it takes all your line. Bring it to the boat and it's **landed**. The skill is reeling when it rests and easing off when it thrashes.
 
-@@ "case 'treasure': {"
+@@ "treasure($k) {"
 **Treasure**: a chest is heavy and slow to reel in, but it can't snap the line (tension stops at 60). At the boat, it opens.
 
-@@ "case 'land': {"
+@@ "land($k) {"
 **Landed**: a 2.4 s pause showing the catch, then back to casting (or a note that the school has scattered).
 
 @@ landFish

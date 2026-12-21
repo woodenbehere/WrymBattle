@@ -202,99 +202,120 @@ function aiChoose(h) {
   // attack, using the dragon's weaknesses for this phase
   const p2 = d.phase === 2,
     use = id => (k === 'aggressive' ? can(id) : spare(id));
-  switch (h.key) {
-    case 'fighter': {
-      const kn = id => h.skills.includes(id),
-        nf = liveFoes().length;
-      if (kn('layhands') && h.mp >= 16) {
-        const w = S.heroes.filter(x => !x.ko).sort((a, b) => pct(a) - pct(b))[0];
-        if (w && (pct(w) < 0.35 || ((w.stone || w.confuse) && k !== 'aggressive')))
-          return { kind: 'skill', id: 'layhands', tg: w };
-      }
-      if (kn('chakra') && (pct(h) < 0.45 || (h.poison && pct(h) < 0.7))) return { kind: 'skill', id: 'chakra' };
-      if (kn('holyblade') && (k !== 'conserve' || liveFoes().some(f => elemMult('holy', f) > 1)))
-        return { kind: 'skill', id: 'holyblade' };
-      if (kn('earthslash') && nf >= 2 && k !== 'conserve') return { kind: 'skill', id: 'earthslash' };
-      if (kn('wavefist') && h.row === 'back') return { kind: 'skill', id: 'wavefist' };
-      if (kn('pummel') && k !== 'conserve') return { kind: 'skill', id: 'pummel' };
-      return (k === 'aggressive' && pct(h) > 0.4) || (k === 'balanced' && pct(h) > 0.75)
-        ? { kind: 'skill', id: 'rage' }
-        : { kind: 'fight' };
-    }
-    case 'thief': {
-      if (liveFoes().some(f => f.steals > 0)) return { kind: 'skill', id: k === 'aggressive' ? 'mug' : 'steal' };
-      const kn = id => h.skills.includes(id);
-      {
-        const nin = ['katon', 'suiton', 'raiton']
-          .filter(kn)
-          .map(id => ({ id, v: liveFoes().reduce((a, f) => a + Math.max(0, elemMult(SK_EL[id], f)), 0) }))
-          .sort((a, b) => b.v - a.v)[0];
-        if (nin && nin.v >= 1.5) return { kind: 'skill', id: nin.id };
-      }
-      if (kn('shuriken') && liveFoes().length >= 3) return { kind: 'skill', id: 'shuriken' };
-      if (kn('backstab')) return { kind: 'skill', id: 'backstab' };
-      const big = liveFoes()
-        .slice()
-        .sort((a, b) => b.hp - a.hp)[0];
-      if (kn('venomedge') && big && !big.poison && big.kind !== 'wyrm' && big.hp > big.max * 0.5 && k !== 'aggressive')
-        return { kind: 'skill', id: 'venomedge', foe: big };
-      if (kn('assassinate')) return { kind: 'skill', id: 'assassinate' };
-      if (kn('twinstrike')) return { kind: 'skill', id: 'twinstrike' };
-      return { kind: 'fight' };
-    }
-    case 'black':
-      {
-        const off = h.skills
-          .filter(id => POW[id] && SK[id].t === 'enemy')
-          .map(id => {
-            const v =
-              POW[id] *
-              (SK[id].all
-                ? liveFoes().reduce((a, f) => a + Math.max(0, elemMult(SK_EL[id], f)), 0)
-                : bestMult(SK_EL[id]));
-            return { id, v, s: k === 'conserve' ? v / SK[id].mp : v };
-          })
-          .filter(o => o.v > 0);
-        // finish off a weakened enemy with the cheapest spell that will do it
-        const weak = liveFoes()
-          .slice()
-          .sort((a, b) => a.hp - b.hp)[0];
-        if (weak) {
-          const kill = off
-            .filter(
-              o =>
-                !SK[o.id].all &&
-                elemMult(SK_EL[o.id], weak) > 0 &&
-                h.mag * POW[o.id] * elemMult(SK_EL[o.id], weak) * 0.9 >= weak.hp
-            )
-            .sort((a, b) => SK[a.id].mp - SK[b.id].mp)[0];
-          if (kill && can(kill.id)) return { kind: 'skill', id: kill.id, foe: weak };
-        }
-        off.sort((a, b) => b.s - a.s);
-        for (const o of off) if (use(o.id)) return { kind: 'skill', id: o.id };
-      }
-      if (h.mp < 10 && I.ether && k !== 'aggressive') return { kind: 'item', id: 'ether', tg: h };
-      return { kind: 'fight' };
-    case 'summoner': {
-      const off = ['undine', 'glacia', 'raijin', 'ifrit', 'titan', 'odin', 'bahamut']
-        .filter(id => h.skills.includes(id))
-        .map(id => {
-          const tot = liveFoes().reduce((a, f) => a + elemMult(SK_EL[id], f), 0);
-          return { id, m: bestMult(SK_EL[id]), v: POW[id] * tot };
-        })
-        .filter(o => o.v > 0 && (k !== 'conserve' || o.m >= 2))
-        .sort((a, b) => b.v - a.v);
-      for (const o of off) if (use(o.id)) return { kind: 'skill', id: o.id };
-      return { kind: 'fight' };
-    }
-    case 'white': {
-      if (h.skills.includes('holy')) {
-        const hm = bestMult('holy');
-        if ((k === 'aggressive' || hm > 1 || (k === 'balanced' && h.mp > h.maxmp * 0.6)) && use('holy'))
-          return { kind: 'skill', id: 'holy' };
-      }
-      return { kind: 'fight' };
-    }
+  {
+    const res = (Object.prototype.hasOwnProperty.call(AI_PICK, h.key) ? AI_PICK[h.key] : AI_PICK._default)?.({
+      I,
+      can,
+      h,
+      k,
+      ko,
+      pct,
+      use,
+    });
+    if (res) return res.v;
   }
   return { kind: 'fight' };
 }
+const AI_PICK = {
+  fighter($k) {
+    const { h, k, ko, pct } = $k;
+    const kn = id => h.skills.includes(id),
+      nf = liveFoes().length;
+    if (kn('layhands') && h.mp >= 16) {
+      const w = S.heroes.filter(x => !x.ko).sort((a, b) => pct(a) - pct(b))[0];
+      if (w && (pct(w) < 0.35 || ((w.stone || w.confuse) && k !== 'aggressive')))
+        return { v: { kind: 'skill', id: 'layhands', tg: w } };
+    }
+    if (kn('chakra') && (pct(h) < 0.45 || (h.poison && pct(h) < 0.7))) return { v: { kind: 'skill', id: 'chakra' } };
+    if (kn('holyblade') && (k !== 'conserve' || liveFoes().some(f => elemMult('holy', f) > 1)))
+      return { v: { kind: 'skill', id: 'holyblade' } };
+    if (kn('earthslash') && nf >= 2 && k !== 'conserve') return { v: { kind: 'skill', id: 'earthslash' } };
+    if (kn('wavefist') && h.row === 'back') return { v: { kind: 'skill', id: 'wavefist' } };
+    if (kn('pummel') && k !== 'conserve') return { v: { kind: 'skill', id: 'pummel' } };
+    return {
+      v:
+        (k === 'aggressive' && pct(h) > 0.4) || (k === 'balanced' && pct(h) > 0.75)
+          ? { kind: 'skill', id: 'rage' }
+          : { kind: 'fight' },
+    };
+  },
+  thief($k) {
+    const { h, k } = $k;
+    if (liveFoes().some(f => f.steals > 0)) return { v: { kind: 'skill', id: k === 'aggressive' ? 'mug' : 'steal' } };
+    const kn = id => h.skills.includes(id);
+    {
+      const nin = ['katon', 'suiton', 'raiton']
+        .filter(kn)
+        .map(id => ({ id, v: liveFoes().reduce((a, f) => a + Math.max(0, elemMult(SK_EL[id], f)), 0) }))
+        .sort((a, b) => b.v - a.v)[0];
+      if (nin && nin.v >= 1.5) return { v: { kind: 'skill', id: nin.id } };
+    }
+    if (kn('shuriken') && liveFoes().length >= 3) return { v: { kind: 'skill', id: 'shuriken' } };
+    if (kn('backstab')) return { v: { kind: 'skill', id: 'backstab' } };
+    const big = liveFoes()
+      .slice()
+      .sort((a, b) => b.hp - a.hp)[0];
+    if (kn('venomedge') && big && !big.poison && big.kind !== 'wyrm' && big.hp > big.max * 0.5 && k !== 'aggressive')
+      return { v: { kind: 'skill', id: 'venomedge', foe: big } };
+    if (kn('assassinate')) return { v: { kind: 'skill', id: 'assassinate' } };
+    if (kn('twinstrike')) return { v: { kind: 'skill', id: 'twinstrike' } };
+    return { v: { kind: 'fight' } };
+  },
+  black($k) {
+    const { I, can, h, k, use } = $k;
+    {
+      const off = h.skills
+        .filter(id => POW[id] && SK[id].t === 'enemy')
+        .map(id => {
+          const v =
+            POW[id] *
+            (SK[id].all
+              ? liveFoes().reduce((a, f) => a + Math.max(0, elemMult(SK_EL[id], f)), 0)
+              : bestMult(SK_EL[id]));
+          return { id, v, s: k === 'conserve' ? v / SK[id].mp : v };
+        })
+        .filter(o => o.v > 0);
+      // finish off a weakened enemy with the cheapest spell that will do it
+      const weak = liveFoes()
+        .slice()
+        .sort((a, b) => a.hp - b.hp)[0];
+      if (weak) {
+        const kill = off
+          .filter(
+            o =>
+              !SK[o.id].all &&
+              elemMult(SK_EL[o.id], weak) > 0 &&
+              h.mag * POW[o.id] * elemMult(SK_EL[o.id], weak) * 0.9 >= weak.hp
+          )
+          .sort((a, b) => SK[a.id].mp - SK[b.id].mp)[0];
+        if (kill && can(kill.id)) return { v: { kind: 'skill', id: kill.id, foe: weak } };
+      }
+      off.sort((a, b) => b.s - a.s);
+      for (const o of off) if (use(o.id)) return { v: { kind: 'skill', id: o.id } };
+    }
+    if (h.mp < 10 && I.ether && k !== 'aggressive') return { v: { kind: 'item', id: 'ether', tg: h } };
+    return { v: { kind: 'fight' } };
+  },
+  summoner($k) {
+    const { h, k, use } = $k;
+    const off = ['undine', 'glacia', 'raijin', 'ifrit', 'titan', 'odin', 'bahamut']
+      .filter(id => h.skills.includes(id))
+      .map(id => {
+        const tot = liveFoes().reduce((a, f) => a + elemMult(SK_EL[id], f), 0);
+        return { id, m: bestMult(SK_EL[id]), v: POW[id] * tot };
+      })
+      .filter(o => o.v > 0 && (k !== 'conserve' || o.m >= 2))
+      .sort((a, b) => b.v - a.v);
+    for (const o of off) if (use(o.id)) return { v: { kind: 'skill', id: o.id } };
+    return { v: { kind: 'fight' } };
+  },
+  white($k) {
+    const { h, k, use } = $k;
+    if (h.skills.includes('holy')) {
+      const hm = bestMult('holy');
+      if ((k === 'aggressive' || hm > 1 || (k === 'balanced' && h.mp > h.maxmp * 0.6)) && use('holy'))
+        return { v: { kind: 'skill', id: 'holy' } };
+    }
+    return { v: { kind: 'fight' } };
+  },
+};

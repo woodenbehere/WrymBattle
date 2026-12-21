@@ -98,7 +98,7 @@ The menu button **arms** for 3 seconds (tap twice, so it's never cast by acciden
 **`eachFoe(fn)`**: runs `fn` for every living enemy, each one made the **current target** first (since [[hitDragon]] and the effects work on the current target). Then the original target is put back, or, if it died, the first enemy left.
 
 @@ doHero2
-**`doHero2(h, id, tg)`**: the new skills.
+**`doHero2(h, id, tg)`**: the new skills. Each is a function in the table `HERO_ACTS2`, keyed by its id; anything else goes on to `doHero3`. (Until v3.261 they were the cases of one long `switch`; as a table, each is a named function of its own, and the dispatcher stays short.)
 
 - **Heal**, **Purification**: cure every status.
 - **Inner Focus** (`chakra`): Garrick heals 30% of his HP and shakes off poison and confusion, in a rising swirl of gold.
@@ -106,19 +106,19 @@ The menu button **arms** for 3 seconds (tap twice, so it's never cast by acciden
 - **Smite** (`wavefist`): a streak of gold from Garrick to the enemy (its position moves from his hand to the target as `p` goes 0 → 1), then 1.6 × a strike, ignoring rows.
 - **Consecration** (`earthslash`): a line of light runs across the ground (its length grows with `p`), then every enemy is struck.
 
-@@ "case 'phoenixpalm': {"
+@@ "phoenixpalm($k) {"
 - **Martyr's Grace**: Garrick gives 15% of his own HP (never his last point) to revive an ally at 30%.
 - **Twin Strike**: two strikes at 0.9.
 - **Venom Edge**: a strike with a 70% chance to poison.
 - **Smoke Bomb**: smoke over the party, then escape, which never fails, except from the dragon or a boss.
 - **Assassinate**: against anything but a boss, a 20% chance to strike a **vital point**, dealing damage equal to its remaining HP (an instant kill); otherwise 2.2 × a strike.
 
-@@ "case 'firaga': {"
+@@ "firaga($k) {"
 - **Firestorm**, **Glacier**: the effect on every enemy at once (`eachFoe`), then damage to all.
 - **Stormcall**: a bolt on each enemy in turn.
 - **Blight**: green poison bubbles, damage and an 80% chance to poison.
 
-@@ "case 'ifrit': {"
+@@ "ifrit($k) {"
 **The new summons.**
 
 - **Pyralis**: a firestorm over the enemies, fire damage to all.

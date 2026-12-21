@@ -369,313 +369,321 @@ function eachFoe(fn) {
 }
 async function doHero2(h, id, tg) {
   const d = S.dragon;
-  switch (id) {
-    case 'heal': {
-      await castPose(h, '#e6ffd8');
-      healFx(tg);
-      cureStatus(tg);
-      await sleep(400);
-      break;
-    }
-    case 'purify': {
-      await castPose(h, '#ffd34a', 300);
-      healFx(tg);
-      cureStatus(tg);
-      await sleep(400);
-      break;
-    }
-    case 'chakra': {
-      await castPose(h, '#ffd34a', 380);
-      for (let k = 0; k < 18; k++)
-        part(h.x + rnd(-8, 8), h.y - rnd(0, 16), {
-          vy: rnd(-40, -15),
-          life: rnd(0.4, 0.8),
-          c: pick(['#ffd34a', '#fff3c4', '#ffffff']),
-        });
-      healFx(h);
-      heal(h, h.maxhp * 0.3);
-      if (h.poison || h.confuse) {
-        h.poison = false;
-        h.confuse = false;
-        pop(h.x, h.y - 22, 'Cleansed', 'lbl');
-      }
-      await sleep(350);
-      break;
-    }
-    case 'pummel': {
-      await stepIn(h, 24);
-      const n = 2 + Math.floor(Math.random() * 3);
-      let k = 0;
-      for (; k < n && !d.dead; k++) {
-        punchFx(DX + rnd(-10, 10), DY + rnd(-10, 8));
-        strike(h, 0.75);
-        h.dx = -24 + rnd(-4, 4);
-        await sleep(150);
-      }
-      say(`${h.name} lands ${k} blows!`);
-      h.dx = -24;
-      await sleep(120);
-      await stepOut(h, 24);
-      break;
-    }
-    case 'wavefist': {
-      await castPose(h, '#ffd34a', 260);
-      const x0 = h.x - 8,
-        y0 = h.y - 8;
-      await addFx(360, (c, p) => {
-        const x = x0 + (DX - x0) * p,
-          y = y0 + (DY - y0) * p;
-        c.fillStyle = '#ffd34a';
-        c.beginPath();
-        c.arc(x, y, 3 + p * 3, 0, 7);
-        c.fill();
-        c.fillStyle = '#ffffff';
-        c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
-        if (Math.random() < 0.8) part(x, y, { vx: rnd(10, 30), vy: rnd(-10, 10), life: 0.25, c: '#ffd34a' });
+  await (Object.prototype.hasOwnProperty.call(HERO_ACTS2, id) ? HERO_ACTS2[id] : HERO_ACTS2._default)?.({
+    d,
+    h,
+    id,
+    tg,
+  });
+}
+const HERO_ACTS2 = {
+  async heal($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#e6ffd8');
+    healFx(tg);
+    cureStatus(tg);
+    await sleep(400);
+  },
+  async purify($k) {
+    const { h, tg } = $k;
+    await castPose(h, '#ffd34a', 300);
+    healFx(tg);
+    cureStatus(tg);
+    await sleep(400);
+  },
+  async chakra($k) {
+    const { h } = $k;
+    await castPose(h, '#ffd34a', 380);
+    for (let k = 0; k < 18; k++)
+      part(h.x + rnd(-8, 8), h.y - rnd(0, 16), {
+        vy: rnd(-40, -15),
+        life: rnd(0.4, 0.8),
+        c: pick(['#ffd34a', '#fff3c4', '#ffffff']),
       });
-      punchFx(DX, DY);
-      shake();
-      strike(h, 1.6, true);
-      await sleep(300);
-      break;
+    healFx(h);
+    heal(h, h.maxhp * 0.3);
+    if (h.poison || h.confuse) {
+      h.poison = false;
+      h.confuse = false;
+      pop(h.x, h.y - 22, 'Cleansed', 'lbl');
     }
-    case 'earthslash': {
-      await stepIn(h, 10);
-      shake();
-      await addFx(650, (c, p) => {
-        c.fillStyle = '#5a3a24';
-        const L = Math.round(170 * p);
-        c.fillRect(h.x - 14 - L, h.y - 1, L, 2);
-        for (let k = 0; k < 3; k++)
-          part(h.x - 14 - L + rnd(-4, 4), h.y, {
-            vx: rnd(-20, 20),
-            vy: rnd(-70, -30),
-            g: 120,
-            life: 0.5,
-            c: pick(['#8a6a48', '#c8a070', '#5a3a24']),
-            s: 2,
-          });
-      });
-      eachFoe(f => {
-        for (let k = 0; k < 14; k++)
-          part(f.bx + rnd(-14, 14), f.by, {
-            vx: rnd(-30, 30),
-            vy: rnd(-90, -40),
-            g: 160,
-            life: rnd(0.4, 0.7),
-            c: pick(['#8a6a48', '#c8a070', '#ffffff']),
-            s: 2,
-          });
-        strike(h, 1.05, true);
-      });
-      shake();
-      await sleep(300);
-      await stepOut(h, 10);
-      break;
-    }
-    case 'phoenixpalm': {
-      const cost = Math.min(h.hp - 1, Math.round(h.maxhp * 0.15));
-      h.hp -= cost;
-      pop(h.x, h.y - 12, cost, '');
-      await castPose(h, '#ff9a3a', 360);
-      for (let k = 0; k < 26; k++)
-        part(tg.x + rnd(-8, 8), tg.y - rnd(0, 6), {
-          vx: rnd(-10, 10),
-          vy: rnd(-60, -25),
-          life: rnd(0.4, 0.9),
-          c: pick(FIRE),
-        });
-      healFx(tg);
-      revive(tg, 0.3);
-      await sleep(400);
-      break;
-    }
-    case 'twinstrike': {
-      await stepIn(h, 18);
-      for (let k = 0; k < 2 && !d.dead; k++) {
-        slashFx(DX + 4 - k * 6, DY + k * 6, k ? '#d9b8ff' : '#ffffff');
-        strike(h, 0.9);
-        await sleep(150);
-      }
-      await sleep(120);
-      await stepOut(h, 18);
-      break;
-    }
-    case 'venomedge': {
-      await stepIn(h, 18);
-      slashFx(DX + 4, DY, '#a8f05a');
-      await sleep(100);
-      strike(h, 1);
-      if (!d.dead) poisonFoe(d, 0.7);
-      await sleep(250);
-      await stepOut(h, 18);
-      break;
-    }
-    case 'smokebomb': {
-      for (const x of alive())
-        for (let k = 0; k < 14; k++)
-          part(x.x + rnd(-8, 8), x.y - rnd(0, 14), {
-            vx: rnd(-25, 25),
-            vy: rnd(-25, -5),
-            life: rnd(0.6, 1.1),
-            c: pick(['#c8c8d0', '#9a9aa8', '#e8e8f0']),
-            s: 2,
-          });
-      if (S.foes.some(f => f.kind === 'wyrm' || (MON[f.kind] && MON[f.kind].boss))) {
-        say("The smoke clears. There's no slipping away from this foe!");
-        await sleep(500);
-        break;
-      }
-      say(`${h.name} throws a smoke bomb! The party slips away.`);
-      await sleep(250);
-      await Promise.all(alive().map(x => tween(420, p => (x.dx = 70 * p))));
-      S.escaped = true;
-      break;
-    }
-    case 'assassinate': {
-      await stepIn(h, 40);
+    await sleep(350);
+  },
+  async pummel($k) {
+    const { d, h } = $k;
+    await stepIn(h, 24);
+    const n = 2 + Math.floor(Math.random() * 3);
+    let k = 0;
+    for (; k < n && !d.dead; k++) {
+      punchFx(DX + rnd(-10, 10), DY + rnd(-10, 8));
+      strike(h, 0.75);
+      h.dx = -24 + rnd(-4, 4);
       await sleep(150);
-      const boss = d.kind === 'wyrm' || MON[d.kind].boss;
-      slashFx(DX, DY, '#ee7ad6');
-      if (!boss && Math.random() < 0.2) {
-        flash('#000000', 300);
-        pop(DX, DY - 14, 'Vital point!', 'lbl');
-        say(`${h.name} strikes a vital point!`);
-        hitDragon(d.hp, null, true);
-      } else strike(h, 2.2, true);
-      await sleep(250);
-      await stepOut(h, 40);
-      break;
     }
-    case 'firaga': {
-      await castPose(h, '#ff8a2a');
-      eachFoe(f => fireFx(f.ax, f.ay));
-      await sleep(560);
-      hitAll(h.mag * POW.firaga, 'fire');
-      await sleep(250);
-      break;
+    say(`${h.name} lands ${k} blows!`);
+    h.dx = -24;
+    await sleep(120);
+    await stepOut(h, 24);
+  },
+  async wavefist($k) {
+    const { h } = $k;
+    await castPose(h, '#ffd34a', 260);
+    const x0 = h.x - 8,
+      y0 = h.y - 8;
+    await addFx(360, (c, p) => {
+      const x = x0 + (DX - x0) * p,
+        y = y0 + (DY - y0) * p;
+      c.fillStyle = '#ffd34a';
+      c.beginPath();
+      c.arc(x, y, 3 + p * 3, 0, 7);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+      if (Math.random() < 0.8) part(x, y, { vx: rnd(10, 30), vy: rnd(-10, 10), life: 0.25, c: '#ffd34a' });
+    });
+    punchFx(DX, DY);
+    shake();
+    strike(h, 1.6, true);
+    await sleep(300);
+  },
+  async earthslash($k) {
+    const { h } = $k;
+    await stepIn(h, 10);
+    shake();
+    await addFx(650, (c, p) => {
+      c.fillStyle = '#5a3a24';
+      const L = Math.round(170 * p);
+      c.fillRect(h.x - 14 - L, h.y - 1, L, 2);
+      for (let k = 0; k < 3; k++)
+        part(h.x - 14 - L + rnd(-4, 4), h.y, {
+          vx: rnd(-20, 20),
+          vy: rnd(-70, -30),
+          g: 120,
+          life: 0.5,
+          c: pick(['#8a6a48', '#c8a070', '#5a3a24']),
+          s: 2,
+        });
+    });
+    eachFoe(f => {
+      for (let k = 0; k < 14; k++)
+        part(f.bx + rnd(-14, 14), f.by, {
+          vx: rnd(-30, 30),
+          vy: rnd(-90, -40),
+          g: 160,
+          life: rnd(0.4, 0.7),
+          c: pick(['#8a6a48', '#c8a070', '#ffffff']),
+          s: 2,
+        });
+      strike(h, 1.05, true);
+    });
+    shake();
+    await sleep(300);
+    await stepOut(h, 10);
+  },
+  async phoenixpalm($k) {
+    const { h, tg } = $k;
+    const cost = Math.min(h.hp - 1, Math.round(h.maxhp * 0.15));
+    h.hp -= cost;
+    pop(h.x, h.y - 12, cost, '');
+    await castPose(h, '#ff9a3a', 360);
+    for (let k = 0; k < 26; k++)
+      part(tg.x + rnd(-8, 8), tg.y - rnd(0, 6), {
+        vx: rnd(-10, 10),
+        vy: rnd(-60, -25),
+        life: rnd(0.4, 0.9),
+        c: pick(FIRE),
+      });
+    healFx(tg);
+    revive(tg, 0.3);
+    await sleep(400);
+  },
+  async twinstrike($k) {
+    const { d, h } = $k;
+    await stepIn(h, 18);
+    for (let k = 0; k < 2 && !d.dead; k++) {
+      slashFx(DX + 4 - k * 6, DY + k * 6, k ? '#d9b8ff' : '#ffffff');
+      strike(h, 0.9);
+      await sleep(150);
     }
-    case 'blizzaga': {
-      await castPose(h, '#9fe6ff');
-      eachFoe(f => frostFx(f.ax, f.ay));
-      await sleep(620);
-      hitAll(h.mag * POW.blizzaga, 'ice');
-      await sleep(300);
-      break;
+    await sleep(120);
+    await stepOut(h, 18);
+  },
+  async venomedge($k) {
+    const { d, h } = $k;
+    await stepIn(h, 18);
+    slashFx(DX + 4, DY, '#a8f05a');
+    await sleep(100);
+    strike(h, 1);
+    if (!d.dead) poisonFoe(d, 0.7);
+    await sleep(250);
+    await stepOut(h, 18);
+  },
+  async smokebomb($k) {
+    const { h } = $k;
+    for (const x of alive())
+      for (let k = 0; k < 14; k++)
+        part(x.x + rnd(-8, 8), x.y - rnd(0, 14), {
+          vx: rnd(-25, 25),
+          vy: rnd(-25, -5),
+          life: rnd(0.6, 1.1),
+          c: pick(['#c8c8d0', '#9a9aa8', '#e8e8f0']),
+          s: 2,
+        });
+    if (S.foes.some(f => f.kind === 'wyrm' || (MON[f.kind] && MON[f.kind].boss))) {
+      say("The smoke clears. There's no slipping away from this foe!");
+      await sleep(500);
+      return;
     }
-    case 'thundaga': {
-      await castPose(h, '#ffe14a');
-      for (const f of liveFoes()) {
-        boltFx(f.ax, f.ay);
-        await sleep(140);
-      }
-      await sleep(250);
-      hitAll(h.mag * POW.thundaga, 'thunder');
-      await sleep(250);
-      break;
+    say(`${h.name} throws a smoke bomb! The party slips away.`);
+    await sleep(250);
+    await Promise.all(alive().map(x => tween(420, p => (x.dx = 70 * p))));
+    S.escaped = true;
+  },
+  async assassinate($k) {
+    const { d, h } = $k;
+    await stepIn(h, 40);
+    await sleep(150);
+    const boss = d.kind === 'wyrm' || MON[d.kind].boss;
+    slashFx(DX, DY, '#ee7ad6');
+    if (!boss && Math.random() < 0.2) {
+      flash('#000000', 300);
+      pop(DX, DY - 14, 'Vital point!', 'lbl');
+      say(`${h.name} strikes a vital point!`);
+      hitDragon(d.hp, null, true);
+    } else strike(h, 2.2, true);
+    await sleep(250);
+    await stepOut(h, 40);
+  },
+  async firaga($k) {
+    const { h } = $k;
+    await castPose(h, '#ff8a2a');
+    eachFoe(f => fireFx(f.ax, f.ay));
+    await sleep(560);
+    hitAll(h.mag * POW.firaga, 'fire');
+    await sleep(250);
+  },
+  async blizzaga($k) {
+    const { h } = $k;
+    await castPose(h, '#9fe6ff');
+    eachFoe(f => frostFx(f.ax, f.ay));
+    await sleep(620);
+    hitAll(h.mag * POW.blizzaga, 'ice');
+    await sleep(300);
+  },
+  async thundaga($k) {
+    const { h } = $k;
+    await castPose(h, '#ffe14a');
+    for (const f of liveFoes()) {
+      boltFx(f.ax, f.ay);
+      await sleep(140);
     }
-    case 'bio': {
-      await castPose(h, '#a8f05a');
-      await addFx(650, (c, p) => {
-        for (let k = 0; k < 3; k++)
-          part(DX + rnd(-14, 14), DY + rnd(-10, 10), {
-            vy: rnd(-30, -5),
-            life: 0.5,
-            c: pick(['#a8f05a', '#5aa040', '#d8ff8a']),
-            s: 2,
+    await sleep(250);
+    hitAll(h.mag * POW.thundaga, 'thunder');
+    await sleep(250);
+  },
+  async bio($k) {
+    const { d, h } = $k;
+    await castPose(h, '#a8f05a');
+    await addFx(650, (c, p) => {
+      for (let k = 0; k < 3; k++)
+        part(DX + rnd(-14, 14), DY + rnd(-10, 10), {
+          vy: rnd(-30, -5),
+          life: 0.5,
+          c: pick(['#a8f05a', '#5aa040', '#d8ff8a']),
+          s: 2,
+        });
+      c.globalAlpha = (1 - p) * 0.5;
+      c.fillStyle = '#7ad05a';
+      c.beginPath();
+      c.arc(DX, DY, 6 + p * 16, 0, 7);
+      c.fill();
+      c.globalAlpha = 1;
+    });
+    hitDragon(h.mag * POW.bio * rnd(0.92, 1.08), null);
+    if (!d.dead) poisonFoe(d, 0.8);
+    await sleep(250);
+  },
+  async ifrit($k) {
+    const { h } = $k;
+    await castPose(h, '#ff7a2a', 300);
+    await summonIntro('#ff7a2a');
+    banner('Pyralis · Cinderstorm');
+    shake();
+    await addFx(1200, (c, p) => {
+      c.fillStyle = `rgba(255,90,20,${0.35 * Math.sin(p * Math.PI)})`;
+      c.fillRect(0, 0, W, H);
+      for (let k = 0; k < 6; k++)
+        part(rnd(0, 170), -2, { vx: rnd(-10, 20), vy: rnd(130, 190), life: 0.8, c: pick(FIRE), s: 2 });
+    });
+    eachFoe(f => fireFx(f.ax, f.ay));
+    hitAll(h.mag * POW.ifrit, 'fire');
+    await sleep(400);
+  },
+  async titan($k) {
+    const { h } = $k;
+    await castPose(h, '#c9a074', 300);
+    await summonIntro('#c9a074');
+    banner('Gaian · Worldbreaker');
+    for (let k = 0; k < 4; k++) {
+      shake();
+      eachFoe(f => {
+        for (let j = 0; j < 10; j++)
+          part(f.bx + rnd(-18, 18), f.by, {
+            vx: rnd(-25, 25),
+            vy: rnd(-110, -50),
+            g: 200,
+            life: rnd(0.5, 0.8),
+            c: pick(['#8a6a48', '#c8a070', '#5a3a24']),
+            s: pick([2, 3]),
           });
-        c.globalAlpha = (1 - p) * 0.5;
-        c.fillStyle = '#7ad05a';
+      });
+      await sleep(200);
+    }
+    hitAll(h.mag * POW.titan, 'earth');
+    await sleep(400);
+  },
+  async bahamut($k) {
+    const { h } = $k;
+    await castPose(h, '#b48cff', 300);
+    await summonIntro('#b48cff');
+    banner('Drakonis · Sovereign Flame');
+    await addFx(1500, (c, p) => {
+      const cx = 80,
+        cy = 90;
+      c.fillStyle = `rgba(10,4,20,${0.6 * Math.sin(p * Math.PI)})`;
+      c.fillRect(0, 0, W, H);
+      if (p < 0.5) {
+        c.strokeStyle = '#b48cff';
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * 6.283 + p * 6,
+            r = 70 * (1 - p * 2) + 6;
+          c.beginPath();
+          c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7);
+          c.lineTo(cx, cy);
+          c.stroke();
+        }
+      } else {
+        const r = (p - 0.5) * 2 * 120;
+        c.globalAlpha = 1 - (p - 0.5) * 1.6;
+        c.fillStyle = '#ffffff';
         c.beginPath();
-        c.arc(DX, DY, 6 + p * 16, 0, 7);
+        c.arc(cx, cy, r, 0, 7);
+        c.fill();
+        c.fillStyle = '#b48cff';
+        c.beginPath();
+        c.arc(cx, cy, r * 0.6, 0, 7);
         c.fill();
         c.globalAlpha = 1;
-      });
-      hitDragon(h.mag * POW.bio * rnd(0.92, 1.08), null);
-      if (!d.dead) poisonFoe(d, 0.8);
-      await sleep(250);
-      break;
-    }
-    case 'ifrit': {
-      await castPose(h, '#ff7a2a', 300);
-      await summonIntro('#ff7a2a');
-      banner('Pyralis · Cinderstorm');
-      shake();
-      await addFx(1200, (c, p) => {
-        c.fillStyle = `rgba(255,90,20,${0.35 * Math.sin(p * Math.PI)})`;
-        c.fillRect(0, 0, W, H);
-        for (let k = 0; k < 6; k++)
-          part(rnd(0, 170), -2, { vx: rnd(-10, 20), vy: rnd(130, 190), life: 0.8, c: pick(FIRE), s: 2 });
-      });
-      eachFoe(f => fireFx(f.ax, f.ay));
-      hitAll(h.mag * POW.ifrit, 'fire');
-      await sleep(400);
-      break;
-    }
-    case 'titan': {
-      await castPose(h, '#c9a074', 300);
-      await summonIntro('#c9a074');
-      banner('Gaian · Worldbreaker');
-      for (let k = 0; k < 4; k++) {
-        shake();
-        eachFoe(f => {
-          for (let j = 0; j < 10; j++)
-            part(f.bx + rnd(-18, 18), f.by, {
-              vx: rnd(-25, 25),
-              vy: rnd(-110, -50),
-              g: 200,
-              life: rnd(0.5, 0.8),
-              c: pick(['#8a6a48', '#c8a070', '#5a3a24']),
-              s: pick([2, 3]),
-            });
-        });
-        await sleep(200);
       }
-      hitAll(h.mag * POW.titan, 'earth');
-      await sleep(400);
-      break;
-    }
-    case 'bahamut': {
-      await castPose(h, '#b48cff', 300);
-      await summonIntro('#b48cff');
-      banner('Drakonis · Sovereign Flame');
-      await addFx(1500, (c, p) => {
-        const cx = 80,
-          cy = 90;
-        c.fillStyle = `rgba(10,4,20,${0.6 * Math.sin(p * Math.PI)})`;
-        c.fillRect(0, 0, W, H);
-        if (p < 0.5) {
-          c.strokeStyle = '#b48cff';
-          for (let k = 0; k < 12; k++) {
-            const a = (k / 12) * 6.283 + p * 6,
-              r = 70 * (1 - p * 2) + 6;
-            c.beginPath();
-            c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7);
-            c.lineTo(cx, cy);
-            c.stroke();
-          }
-        } else {
-          const r = (p - 0.5) * 2 * 120;
-          c.globalAlpha = 1 - (p - 0.5) * 1.6;
-          c.fillStyle = '#ffffff';
-          c.beginPath();
-          c.arc(cx, cy, r, 0, 7);
-          c.fill();
-          c.fillStyle = '#b48cff';
-          c.beginPath();
-          c.arc(cx, cy, r * 0.6, 0, 7);
-          c.fill();
-          c.globalAlpha = 1;
-        }
-      });
-      flash('#ffffff', 600);
-      shake();
-      hitAll(h.mag * POW.bahamut, null);
-      await sleep(450);
-      break;
-    }
-    default:
-      await doHero3(h, id, tg);
-  }
-}
+    });
+    flash('#ffffff', 600);
+    shake();
+    hitAll(h.mag * POW.bahamut, null);
+    await sleep(450);
+  },
+  async _default($k) {
+    const { h, id, tg } = $k;
+    await doHero3(h, id, tg);
+  },
+};
 // #endregion

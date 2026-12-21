@@ -36,7 +36,7 @@ The `case` for the three elements has no `break` or `return` for heroes who aren
 **`aiFoe(c)`**: which enemy an action should target. Steals go to an enemy that still has something to steal. Elemental spells go to the enemy most **weak** to that element (highest multiplier), and among equals the one with least HP. Everything else goes to the enemy with the least HP, to finish enemies off and reduce the number attacking.
 
 @@ aiChoose
-**`aiChoose(h)`** gathers what it needs to know, as small helpers:
+**`aiChoose(h)`** gathers what it needs to know, as small helpers: (Each class's choices are then a function in the table `AI_PICK`, which returns the chosen action; until v3.261 they were the cases of one long `switch`.)
 
 - `pct(x)` is a hero's HP fraction;
 - `can(id)` asks whether they know a skill and can afford it, and `spare(id)` whether casting it still leaves the strategy's reserve;
@@ -97,9 +97,9 @@ Then the questions, in order:
   - Venom Edge on a big, healthy, unpoisoned enemy;
   - Assassinate, Twin Strike, or Fight.
 
-@@ "case 'black':"
+@@ "black($k) {"
 - **Morrow** scores every attack spell he knows: power × the element's multiplier (summed over every enemy for spells that hit all, or the best single enemy otherwise). When saving MP, the score is per point of MP. First he looks for a **kill**: the **cheapest** single-target spell that would finish off the weakest enemy (allowing 10% for bad luck). Otherwise he casts the best-scoring spell he can spare MP for. Out of MP, an ether; otherwise Fight.
 
-@@ "case 'summoner': {"
+@@ "summoner($k) {"
 - **Senna** scores her attack summons by power × the total multiplier across all enemies (an enemy that absorbs the element counts against it), and when saving MP only uses one that hits a weakness.
 - **Ilse** casts Radiance (Holy) when going all out, against something weak to holy, or when balanced with MP to spare; otherwise she hits with her staff.

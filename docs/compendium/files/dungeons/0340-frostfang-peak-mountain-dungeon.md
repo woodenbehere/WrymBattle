@@ -48,14 +48,14 @@ Sizes are measured from the maps. Two battle backdrops (the mountainside and the
 **The Frozen Summit**: Frostfang rises from the snow (`bossFight` with the frost dragon).
 
 @@ drawMtTile
-**`drawMtTile(t, tx, ty, f, ch)`** draws one 16 × 16 dungeon tile of type `t` at tile `(tx, ty)`, using `f(colour, x, y, w, h)` to fill rectangles, and `ch(x, y)` to look at neighbouring tiles.
+**`drawMtTile(t, tx, ty, f, ch)`** draws one 16 × 16 dungeon tile of type `t` at tile `(tx, ty)`, using `f(colour, x, y, w, h)` to fill rectangles, and `ch(x, y)` to look at neighbouring tiles. Each kind of tile has its own painter in the table `MT_TILE`. (Until v3.261 they were the cases of one long `switch`; as a table, each is a named function of its own, and the dispatcher stays short.)
 
 - **`r(k)`**: a repeatable random number for this tile (a hash of its position and `k`), so every rock and speck is placed the same way every time.
 - **Palette:** the map's own (`IM.pal`) or the default brown rock. Other dungeons (the mine, the tower) reuse this function just by giving their map a palette.
 - **Floor:** snowy (pale with blue-white flecks), in the map's palette (with **slab** joints if it's a flagstone floor, offset on alternate tiles like brickwork), or bare rock.
 - **Rock:** a block with a lighter inner face, two highlights and a dark base. In the snow, a rock with open floor **above** it gets a **cap of snow**, and one with floor **below** a frosty edge. Looking at neighbours like this (**autotiling**) makes walls look snow-covered on top without separate tile types.
 
-@@ "case 'y': {"
+@@ "y($k) {"
 **The other tiles**:
 
 | Letter | Tile |

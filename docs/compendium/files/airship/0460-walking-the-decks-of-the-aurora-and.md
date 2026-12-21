@@ -9,7 +9,7 @@ Once you have the airship, you can leave the helm and walk around it. The two de
 **Ship tiles.** `SHIP_T` lists the ship's own tile letters; most are added to `C_BLOCK` (tiles you can't walk through). The top deck counts as **outdoors** (weather, light).
 
 @@ drawShipTile
-**`drawShipTile(t, tx, ty, f, ch)`** draws them, using the same `f(colour, x, y, w, h)` convention as other tile painters:
+**`drawShipTile(t, tx, ty, f, ch)`** draws them, using the same `f(colour, x, y, w, h)` convention as other tile painters: (each kind of tile has its own painter in the table `SHIP_TILE`; until v3.261 they were the cases of one long `switch`)
 
 - `plank()`: deck planks with grain, nails at positions that vary by tile, and an occasional seam;
 - `hull()`: horizontal strakes, with a shadow at the bottom if the tile below isn't hull;

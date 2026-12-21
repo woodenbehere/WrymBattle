@@ -268,223 +268,230 @@ function fishUpdate(dt) {
     }
   }
   const engaged = F.fish.find(f => f.state === 'approach' || f.state === 'nibble' || f.state === 'bite');
-  switch (F.state) {
-    case 'cast': {
-      F.castT += dt / 0.6;
-      const p = Math.min(1, F.castT);
-      F.lx = FTIP.x + (F.castTo - FTIP.x) * p;
-      F.ly = FTIP.y + (FSURF - FTIP.y) * p - Math.sin(p * Math.PI) * 26;
-      if (p >= 1) {
-        F.state = 'lure';
-        F.ly = FSURF + 1;
-        for (let k = 0; k < 8; k++)
-          part(F.lx, FSURF, { vx: rnd(-20, 20), vy: rnd(-40, -10), g: 90, life: 0.5, c: '#e8f6ff' });
-        renderMenu();
-      }
-      break;
-    }
-    case 'lure': {
-      if (F.reel) {
-        const dx = FTIP.x - 4 - F.lx;
-        F.lx += Math.sign(dx) * Math.min(Math.abs(dx), 44 * reelMul * dt);
-        F.ly = Math.max(FSURF + 1, F.ly - 20 * reelMul * dt);
-        F.lastReel = F.t;
-      } else F.ly = Math.min(FBOT - 2, F.ly + 13 * dt);
-      if (F.lx >= FTIP.x - 6 && F.ly <= FSURF + 3) {
-        for (const f of F.fish)
-          if (f.state !== 'swim') {
-            f.state = 'swim';
-            f.cool = 1;
-          }
-        F.state = 'aim';
-        F.lx = FTIP.x;
-        F.ly = FTIP.y;
-        say(
-          F.fish.length || (F.chest && !F.chest.got)
-            ? 'Reeled in. Tap the water to cast again.'
-            : 'The school has scattered. Stop fishing to sail on.'
-        );
-        renderMenu();
-        break;
-      }
-      if (F.chest && !F.chest.got && F.ly >= FBOT - 6 && Math.abs(F.lx - F.chest.x) < 9) {
-        F.state = 'treasure';
-        F.chest.got = true;
-        say('Snagged something heavy on the seabed! Reel it in.');
-        renderMenu();
-        break;
-      }
-      const moving = F.t - F.lastReel < 1.1 || F.ly < FBOT - 3;
-      if (!engaged && moving)
-        for (const f of F.fish) {
-          if (f.state !== 'swim' || f.cool > 0) continue;
-          const R = (48 / (0.7 + f.sp.str * 0.3)) * (1 + 0.35 * fishBoost());
-          if (Math.hypot(f.x - F.lx, f.y - F.ly) < R) {
-            f.state = 'approach';
-            break;
-          }
-        }
-      for (const f of F.fish) {
-        if (f.state === 'approach') {
-          const mx = f.x + (f.dir * f.len) / 2,
-            dx = F.lx - mx,
-            dy = F.ly - f.y;
-          f.dir = dx > 0 ? 1 : -1;
-          const d = Math.hypot(dx, dy),
-            v = f.spd * 1.5 * dt;
-          if (d < 3) {
-            f.state = 'nibble';
-            f.nib = 1 + Math.floor(Math.random() * 3);
-            f.nibT = 0.6;
-          } else {
-            f.x += (dx / d) * v;
-            f.y += (dy / d) * v;
-          }
-        } else if (f.state === 'nibble') {
-          f.x = F.lx - (f.dir * f.len) / 2;
-          f.y = F.ly;
-          if (F.reel) {
-            f.state = 'swim';
-            f.cool = 3;
-            f.dir = -f.dir;
-            say('The fish darts away! Keep still while it nibbles.');
-            continue;
-          }
-          f.nibT -= dt;
-          if (f.nibT <= 0) {
-            f.nib--;
-            F.ly += 1.5;
-            if (f.nib <= 0) {
-              f.state = 'bite';
-              F.state = 'bite';
-              F.biteT = Math.max(0.35, 0.8 - 0.09 * f.sp.str);
-              F.hookPress = false;
-              say('!  Tap HOOK now!');
-              renderMenu();
-            } else f.nibT = 0.6;
-          }
-        }
-      }
-      break;
-    }
-    case 'bite': {
-      const f = engaged;
-      if (!f) {
-        F.state = 'lure';
-        renderMenu();
-        break;
-      }
-      f.x = F.lx - (f.dir * f.len) / 2;
-      F.ly = Math.min(FBOT - 2, F.ly + 6 * dt);
-      f.y = F.ly;
-      F.biteT -= dt;
-      if (F.hookPress) {
-        F.hookPress = false;
-        f.state = 'hooked';
-        F.hooked = f;
-        F.state = 'fight';
-        f.stam = f.sp.sta * (0.7 + (0.6 * (f.size - f.sp.min)) / Math.max(1, f.sp.max - f.sp.min));
-        f.pull = true;
-        f.phaseT = rnd(0.8, 1.6) * (0.8 + f.sp.str * 0.2);
-        F.tension = 10;
-        say(`Hooked! Hold Reel, and ease off when it thrashes.`);
-        shake();
-        renderMenu();
-      } else if (F.biteT <= 0) {
-        f.state = 'swim';
-        f.cool = 4;
-        f.dir = -f.dir;
-        F.state = 'lure';
-        say('Too slow! It stole a nibble and swam off.');
-        renderMenu();
-      }
-      break;
-    }
-    case 'fight': {
-      const f = F.hooked;
-      f.phaseT -= dt;
-      if (f.phaseT <= 0) {
-        if (f.stam <= 0) f.pull = false;
-        else f.pull = !f.pull;
-        f.phaseT = f.pull ? rnd(0.8, 1.8) * (0.7 + f.sp.str * 0.25) : rnd(0.8, 1.6);
-      }
-      const tx = FTIP.x - 4,
-        ty = FSURF + 3,
-        dx = tx - f.x,
-        dy = ty - f.y,
-        d = Math.max(1, Math.hypot(dx, dy)),
-        heavy = 1 / (0.75 + f.sp.str * 0.22);
-      if (f.pull) {
-        f.dir = dx > 0 ? -1 : 1;
-        const ps = (6 + f.sp.str * 7) * dt;
-        f.x -= (dx / d) * ps * 0.9;
-        f.y = Math.min(FBOT - 4, f.y - (dy / d) * ps * 0.5 + ps * 0.3);
-        f.stam -= dt * (F.reel ? 1.6 : 1);
-        if (F.reel) {
-          F.tension += (14 + f.sp.str * 10) * lineMul * dt;
-          f.x += (dx / d) * 12 * reelMul * heavy * dt;
-          f.y += (dy / d) * 12 * reelMul * heavy * dt;
-        } else F.tension -= 26 * dt;
-        if (Math.random() < dt * 10) part(f.x, f.y, { vx: rnd(-20, 20), vy: rnd(-20, 5), life: 0.3, c: '#e8f6ff' });
-      } else {
-        f.dir = dx > 0 ? 1 : -1;
-        if (F.reel) {
-          f.x += (dx / d) * 36 * reelMul * heavy * dt;
-          f.y += (dy / d) * 36 * reelMul * heavy * dt;
-          F.tension -= 8 * dt;
-        } else F.tension -= 34 * dt;
-      }
-      F.tension = Math.max(0, Math.min(100, F.tension));
-      F.lx = f.x + (f.dir * f.len) / 2;
-      F.ly = f.y;
-      if (F.tension >= 100) {
-        fishLose(f, 'SNAP! The line broke and the fish got away.', true);
-        shake();
-        break;
-      }
-      if (f.x < 4) {
-        fishLose(f, 'The fish ran out all your line and got away.', true);
-        break;
-      }
-      if (f.x >= tx - 6 && f.y <= ty + 6) landFish(f);
-      break;
-    }
-    case 'treasure': {
-      if (F.reel) {
-        const dx = FTIP.x - 4 - F.lx;
-        F.lx += Math.sign(dx) * Math.min(Math.abs(dx), 18 * reelMul * dt);
-        F.ly = Math.max(FSURF + 1, F.ly - 14 * reelMul * dt);
-        F.tension = Math.min(60, F.tension + 6 * dt);
-      } else {
-        F.ly = Math.min(FBOT - 2, F.ly + 6 * dt);
-        F.tension = Math.max(0, F.tension - 20 * dt);
-      }
-      if (F.lx >= FTIP.x - 8 && F.ly <= FSURF + 4) {
-        F.state = 'land';
-        F.landT = 2.4;
-        F.landing = { chest: true, msg: openSeaChest() };
-        F.tension = 0;
-        banner('Treasure!');
-        say(F.landing.msg);
-        renderMenu();
-        saveGame();
-      }
-      break;
-    }
-    case 'land': {
-      F.landT -= dt;
-      if (F.landT <= 0) {
-        F.state = 'aim';
-        F.landing = null;
-        F.lx = FTIP.x;
-        F.ly = FTIP.y;
-        if (!F.fish.length && !(F.chest && !F.chest.got)) say('The school has scattered. Stop fishing to sail on.');
-        renderMenu();
-      }
-      break;
-    }
-  }
+  (Object.prototype.hasOwnProperty.call(FISH_STATE, F.state) ? FISH_STATE[F.state] : FISH_STATE._default)?.({
+    F,
+    dt,
+    engaged,
+    lineMul,
+    reelMul,
+  });
 }
+const FISH_STATE = {
+  cast($k) {
+    const { F, dt } = $k;
+    F.castT += dt / 0.6;
+    const p = Math.min(1, F.castT);
+    F.lx = FTIP.x + (F.castTo - FTIP.x) * p;
+    F.ly = FTIP.y + (FSURF - FTIP.y) * p - Math.sin(p * Math.PI) * 26;
+    if (p >= 1) {
+      F.state = 'lure';
+      F.ly = FSURF + 1;
+      for (let k = 0; k < 8; k++)
+        part(F.lx, FSURF, { vx: rnd(-20, 20), vy: rnd(-40, -10), g: 90, life: 0.5, c: '#e8f6ff' });
+      renderMenu();
+    }
+  },
+  lure($k) {
+    const { F, dt, engaged, reelMul } = $k;
+    if (F.reel) {
+      const dx = FTIP.x - 4 - F.lx;
+      F.lx += Math.sign(dx) * Math.min(Math.abs(dx), 44 * reelMul * dt);
+      F.ly = Math.max(FSURF + 1, F.ly - 20 * reelMul * dt);
+      F.lastReel = F.t;
+    } else F.ly = Math.min(FBOT - 2, F.ly + 13 * dt);
+    if (F.lx >= FTIP.x - 6 && F.ly <= FSURF + 3) {
+      for (const f of F.fish)
+        if (f.state !== 'swim') {
+          f.state = 'swim';
+          f.cool = 1;
+        }
+      F.state = 'aim';
+      F.lx = FTIP.x;
+      F.ly = FTIP.y;
+      say(
+        F.fish.length || (F.chest && !F.chest.got)
+          ? 'Reeled in. Tap the water to cast again.'
+          : 'The school has scattered. Stop fishing to sail on.'
+      );
+      renderMenu();
+      return;
+    }
+    if (F.chest && !F.chest.got && F.ly >= FBOT - 6 && Math.abs(F.lx - F.chest.x) < 9) {
+      F.state = 'treasure';
+      F.chest.got = true;
+      say('Snagged something heavy on the seabed! Reel it in.');
+      renderMenu();
+      return;
+    }
+    const moving = F.t - F.lastReel < 1.1 || F.ly < FBOT - 3;
+    if (!engaged && moving)
+      for (const f of F.fish) {
+        if (f.state !== 'swim' || f.cool > 0) continue;
+        const R = (48 / (0.7 + f.sp.str * 0.3)) * (1 + 0.35 * fishBoost());
+        if (Math.hypot(f.x - F.lx, f.y - F.ly) < R) {
+          f.state = 'approach';
+          break;
+        }
+      }
+    for (const f of F.fish) {
+      if (f.state === 'approach') {
+        const mx = f.x + (f.dir * f.len) / 2,
+          dx = F.lx - mx,
+          dy = F.ly - f.y;
+        f.dir = dx > 0 ? 1 : -1;
+        const d = Math.hypot(dx, dy),
+          v = f.spd * 1.5 * dt;
+        if (d < 3) {
+          f.state = 'nibble';
+          f.nib = 1 + Math.floor(Math.random() * 3);
+          f.nibT = 0.6;
+        } else {
+          f.x += (dx / d) * v;
+          f.y += (dy / d) * v;
+        }
+      } else if (f.state === 'nibble') {
+        f.x = F.lx - (f.dir * f.len) / 2;
+        f.y = F.ly;
+        if (F.reel) {
+          f.state = 'swim';
+          f.cool = 3;
+          f.dir = -f.dir;
+          say('The fish darts away! Keep still while it nibbles.');
+          continue;
+        }
+        f.nibT -= dt;
+        if (f.nibT <= 0) {
+          f.nib--;
+          F.ly += 1.5;
+          if (f.nib <= 0) {
+            f.state = 'bite';
+            F.state = 'bite';
+            F.biteT = Math.max(0.35, 0.8 - 0.09 * f.sp.str);
+            F.hookPress = false;
+            say('!  Tap HOOK now!');
+            renderMenu();
+          } else f.nibT = 0.6;
+        }
+      }
+    }
+  },
+  bite($k) {
+    const { F, dt, engaged } = $k;
+    const f = engaged;
+    if (!f) {
+      F.state = 'lure';
+      renderMenu();
+      return;
+    }
+    f.x = F.lx - (f.dir * f.len) / 2;
+    F.ly = Math.min(FBOT - 2, F.ly + 6 * dt);
+    f.y = F.ly;
+    F.biteT -= dt;
+    if (F.hookPress) {
+      F.hookPress = false;
+      f.state = 'hooked';
+      F.hooked = f;
+      F.state = 'fight';
+      f.stam = f.sp.sta * (0.7 + (0.6 * (f.size - f.sp.min)) / Math.max(1, f.sp.max - f.sp.min));
+      f.pull = true;
+      f.phaseT = rnd(0.8, 1.6) * (0.8 + f.sp.str * 0.2);
+      F.tension = 10;
+      say(`Hooked! Hold Reel, and ease off when it thrashes.`);
+      shake();
+      renderMenu();
+    } else if (F.biteT <= 0) {
+      f.state = 'swim';
+      f.cool = 4;
+      f.dir = -f.dir;
+      F.state = 'lure';
+      say('Too slow! It stole a nibble and swam off.');
+      renderMenu();
+    }
+  },
+  fight($k) {
+    const { F, dt, lineMul, reelMul } = $k;
+    const f = F.hooked;
+    f.phaseT -= dt;
+    if (f.phaseT <= 0) {
+      if (f.stam <= 0) f.pull = false;
+      else f.pull = !f.pull;
+      f.phaseT = f.pull ? rnd(0.8, 1.8) * (0.7 + f.sp.str * 0.25) : rnd(0.8, 1.6);
+    }
+    const tx = FTIP.x - 4,
+      ty = FSURF + 3,
+      dx = tx - f.x,
+      dy = ty - f.y,
+      d = Math.max(1, Math.hypot(dx, dy)),
+      heavy = 1 / (0.75 + f.sp.str * 0.22);
+    if (f.pull) {
+      f.dir = dx > 0 ? -1 : 1;
+      const ps = (6 + f.sp.str * 7) * dt;
+      f.x -= (dx / d) * ps * 0.9;
+      f.y = Math.min(FBOT - 4, f.y - (dy / d) * ps * 0.5 + ps * 0.3);
+      f.stam -= dt * (F.reel ? 1.6 : 1);
+      if (F.reel) {
+        F.tension += (14 + f.sp.str * 10) * lineMul * dt;
+        f.x += (dx / d) * 12 * reelMul * heavy * dt;
+        f.y += (dy / d) * 12 * reelMul * heavy * dt;
+      } else F.tension -= 26 * dt;
+      if (Math.random() < dt * 10) part(f.x, f.y, { vx: rnd(-20, 20), vy: rnd(-20, 5), life: 0.3, c: '#e8f6ff' });
+    } else {
+      f.dir = dx > 0 ? 1 : -1;
+      if (F.reel) {
+        f.x += (dx / d) * 36 * reelMul * heavy * dt;
+        f.y += (dy / d) * 36 * reelMul * heavy * dt;
+        F.tension -= 8 * dt;
+      } else F.tension -= 34 * dt;
+    }
+    F.tension = Math.max(0, Math.min(100, F.tension));
+    F.lx = f.x + (f.dir * f.len) / 2;
+    F.ly = f.y;
+    if (F.tension >= 100) {
+      fishLose(f, 'SNAP! The line broke and the fish got away.', true);
+      shake();
+      return;
+    }
+    if (f.x < 4) {
+      fishLose(f, 'The fish ran out all your line and got away.', true);
+      return;
+    }
+    if (f.x >= tx - 6 && f.y <= ty + 6) landFish(f);
+  },
+  treasure($k) {
+    const { F, dt, reelMul } = $k;
+    if (F.reel) {
+      const dx = FTIP.x - 4 - F.lx;
+      F.lx += Math.sign(dx) * Math.min(Math.abs(dx), 18 * reelMul * dt);
+      F.ly = Math.max(FSURF + 1, F.ly - 14 * reelMul * dt);
+      F.tension = Math.min(60, F.tension + 6 * dt);
+    } else {
+      F.ly = Math.min(FBOT - 2, F.ly + 6 * dt);
+      F.tension = Math.max(0, F.tension - 20 * dt);
+    }
+    if (F.lx >= FTIP.x - 8 && F.ly <= FSURF + 4) {
+      F.state = 'land';
+      F.landT = 2.4;
+      F.landing = { chest: true, msg: openSeaChest() };
+      F.tension = 0;
+      banner('Treasure!');
+      say(F.landing.msg);
+      renderMenu();
+      saveGame();
+    }
+  },
+  land($k) {
+    const { F, dt } = $k;
+    F.landT -= dt;
+    if (F.landT <= 0) {
+      F.state = 'aim';
+      F.landing = null;
+      F.lx = FTIP.x;
+      F.ly = FTIP.y;
+      if (!F.fish.length && !(F.chest && !F.chest.got)) say('The school has scattered. Stop fishing to sail on.');
+      renderMenu();
+    }
+  },
+};
 function landFish(f) {
   const F = S.fishing,
     b = fbook(),

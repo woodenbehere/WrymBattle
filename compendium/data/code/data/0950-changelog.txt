@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.260","t":"2026-12-21T02:49:21-06:00","d":"One copy of each: the climbing dungeons, aiming games, songwriter, sugar mill and animal trading share their code"},
+  {"v":"3.261","t":"2026-12-21T03:03:36-06:00","d":"Big switches into tables: battle backdrops, skills and spells, tiles, fishing and auto-battle"},
+  {"v":"3.260","t":"2026-12-21T02:52:57-06:00","d":"Remove duplicated code found by the compendium (wave 4b)"},
   {"v":"3.259","t":"2026-12-21T02:26:38-06:00","d":"Structure and repetition fixes from the compendium (wave 4a)"},
   {"v":"3.258","t":"2026-12-21T02:07:29-06:00","d":"Performance fixes from the compendium (wave 3): one frame loop, shared timers, incremental minigame finishing"},
   {"v":"3.257","t":"2026-12-21T01:47:42-06:00","d":"Remove dead code found by the compendium (wave 2)"},

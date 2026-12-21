@@ -40,7 +40,12 @@ Otherwise its name decides: icy names get the icy ledges, towers the tower, anyt
 - `hint`, the first monster's home ground, which can choose between variants;
 - `glows` and `fx`, collected while painting, for the live effects.
 
-**Basic helpers:**
+The painting tools (below) come from `dbgTools`, and the painting itself from `DBG_PAINT`, a table with one painter per dungeon kind: `paintDunBg` hands the painter for this kind its tools and values (`k`). Until v3.261 all thirteen painters were cases of one 1,600-line `switch`; as a table each is its own named function, found by its dungeon.
+
+**A vignette** finishes every picture: a radial gradient from clear in the middle to 45% black at the edges darkens the corners, framing the scene and drawing the eye to the fight.
+
+@@ dbgTools
+**`dbgTools`**: the painting tools, made for one picture (they share its canvas, its seeded generator and its list of glows):
 
 - `lin(y0, y1, stops)` fills a band with a vertical gradient through any number of colours;
 - `poly`, `line` (round-ended, round-jointed) and `ell` draw shapes;
@@ -69,49 +74,46 @@ Otherwise its name decides: icy names get the icy ledges, towers the tower, anyt
 @@ "const bones = (x, y, s = 1) => {"
 **`bones`** (a skull and crossed bones) and **`ribcage`** (a row of curved ribs), for the Wolf Den.
 
-@@ "case 'dd1': {"
+@@ "dd1(k) {"
 ### The scenes
 
 **Deepdelve Mine**: a rock wall with a dark **tunnel mouth** going back into the dark (nested ellipses getting darker). A series of **timber frames** recedes into it, each smaller, like a corridor in perspective. **Rails** run into the tunnel, with mine **carts**, torches and drifting dust.
 
-@@ "case 'dd2': {"
+@@ "dd2(k) {"
 **Crystal Galleries**: rock, stalactites and **clusters of glowing crystal** at the back and in front, with sparkles.
 
-@@ "case 'dd3': {"
+@@ "dd3(k) {"
 **Old Sky Road**: an ancient paved road (with radial joints) under **arches** whose sky-glass glows blue.
 
-@@ "case 'dd4': {"
+@@ "dd4(k) {"
 **Fungal Hollow**: giant glowing **mushrooms** in a damp green dark, with drifting **spores**.
 
-@@ "case 'dd5': {"
+@@ "dd5(k) {"
 **Magma Depths**: a burning cavern with a **river of lava**, glowing stalactites, and **embers** rising.
 
-@@ "case 'mt1': {"
+@@ "mt1(k) {"
 **Frostfang Trail**: a mountain pass under a cold afternoon sky: two ranges of **mountains** (far and near) and clouds.
 
-@@ "case 'mt2': {"
+@@ "mt2(k) {"
 **Icy Ledges**: wind-scoured ice above a **sea of cloud**, with ice crystals.
 
-@@ "case 'mt3': {"
+@@ "mt3(k) {"
 **Frozen Summit**: a night sky full of stars and an **aurora**: three wide wavy bands of green, cyan and violet, semi-transparent, each a sine wave. A great peak rises at the centre.
 
-@@ "case 'tower': {"
+@@ "tower(k) {"
 **Tower of Aether**: a marble hall with four tall **arched windows**. Through them, the **sky changes with height**: blue for floors 1–25, sunset for 26–50, dusk for 51–75, night for 76–100. Climbing the tower, you watch the day pass. Runes drift up.
 
-@@ "case 'sky': {"
+@@ "sky(k) {"
 **The Sky Tree**: standing on a great **bough** in open air, the trunk behind with bark ridges and moss, mountains and clouds below; or, at the tree's crown (when the monster is from the cloud tops), standing on the clouds. **Leaves** drift by.
 
-@@ "case 'warren': {"
+@@ "warren(k) {"
 **The Rabbit Hole**: a round **earthen burrow**: nested ellipses for the curved walls, a dark hole at the back, 40 stones set in the walls around it, and **roots** hanging down. A variant is lit by moonlight.
 
-@@ "case 'den': {"
+@@ "den(k) {"
 **The Wolf Den**: a cave with **moonlight** falling through a crack overhead, and **bones** and a **ribcage** on the floor.
 
-@@ "case 'gloam': {"
+@@ "gloam(k) {"
 **Gloamhollow Depths**: a drowned **cathedral**: a round **rose window** of violet glass (circles with eight spokes, glowing), Gothic arches, candles and floating **pages**.
-
-@@ "/* a soft vignette ties it together */"
-**A vignette.** A radial gradient from clear in the middle to 45% black at the edges darkens the corners, framing the scene and drawing the eye to the fight.
 
 @@ "'startBattle',"
 **When it's used.** For a battle in a dungeon (not one returning to the world map, not a practice simulation), except against a dragon (each has its own lair), the backdrop is painted and kept in `S.dunBg`. The mine's own glows are switched off (this replaces them), and snow falls in the mountain scenes.

@@ -1,15 +1,12 @@
 ---
 title: Shops, towns, the inn, and the command menus
-summary: Every shop's stock; the original town screen (now superseded by walk-in towns); shop signs; resting at the inn (and letting Vesh slip out at night); the command menu on the world map; and mapCmd, which carries out its commands.
+summary: Every shop's stock; the list of towns; shop signs; resting at the inn (and letting Vesh slip out at night); the command menu on the world map; and mapCmd, which carries out its commands.
 ---
 @@ ^
 **`SHOPS`**: each shop's name, greeting and **stock** (a list of item, gear or spell ids). The weapon, armour, item and magic shops of Valemont come first; every later town adds its own with `Object.assign(SHOPS, …)`. The shop screen itself is in [[towns/0250-shop-screen.js]].
 
-@@ "const PLACE_NAME ="
-**`PLACE_NAME`**: what each kind of place is called. **`TOWNS`**: the first two towns' names, which shops they have and greetings, from when towns were a single screen with a menu. **`INN_COST`**: 80 gold a night.
-
-@@ makeTownBg
-**The original town screen.** In the first versions, entering a town showed one painted picture (`makeTownBg`: sky, the castle on the hill, houses with chimneys, a road) with a menu of its shops. **Towns have been walk-in maps for a long time** ([[towns/0320-towns-shared-interior-engine.js]]): nothing calls `enterTown` any more, so this picture, `townRender`, `leaveTown`, `renderTownMenu` and the `'town'` branches elsewhere are left over (see Optimizations & corrections). A save that was made in a town opens the walk-in town instead.
+@@ "const TOWNS = {"
+**`TOWNS`**: the list of towns by map id, with their names (later files add the rest). Other code checks it to know whether a map is a town (for zooming out, for example). The `shops` and `hello` fields date from the first versions, when a town was a single painted screen with a menu of its shops; towns have long been walk-in maps ([[towns/0320-towns-shared-interior-engine.js]]), and that screen was removed in v3.257. A save from a town opens the walk-in town. **`INN_COST`**: 80 gold a night.
 
 @@ drawSign
 **`drawSign(f, id, x, y)`**, still used: the little pictures on shop signs: a sword for weapons, a shield for armour, a potion for items, a star for magic, a fist for the dojo, a bed for the inn.

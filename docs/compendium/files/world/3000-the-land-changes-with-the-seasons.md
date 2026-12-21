@@ -74,7 +74,7 @@ While the map is drawn, `tex` and `tex2` are **temporarily swapped** for the sea
 **Lighter tints.** Before this, seasons were shown only by a flat colour wash over the screen (`SEASON_TINT`). Now that the land itself changes, the wash is made much fainter.
 
 @@ snowWord
-**`snowWord(st)`** describes the snow ("a dusting of snow", "deep drifts") for the calendar line, though nothing calls it yet (see Optimizations & corrections).
+**`snowWord(st)`** describes the snow for the calendar line ([[world/1750-the-day-and-season-on-one-line-just-abo.js]]): nothing when there's none, "snow melting" in spring, then "a dusting of snow", "snow on the ground", "deep snow" and "deep drifts" as the cover and its depth grow.
 
 @@ "const MSEA = { key: '', c: null };"
 **The minimap** is recoloured too (with no depth, so drifts don't swamp its single pixels), in the same way: cached per day and swapped in while drawing.

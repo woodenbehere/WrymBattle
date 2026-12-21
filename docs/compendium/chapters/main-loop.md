@@ -41,7 +41,7 @@ let last = performance.now();
 
 ## What render draws, in order
 
-1. The scene, chosen by `S.scene`: `battleRender`, `townRender`, `castleRender` (every walk-in map), `fishRender` or `mapRender` (the world).
+1. The scene, chosen by `S.scene`: `battleRender`, `castleRender` (every walk-in map), `fishRender` or `mapRender` (the world).
 2. On the world map, whirlpools.
 3. Outside battle and fishing: weather, season effects, night (a dark tint with lights cut out of it), the blood moon, and the sky icon in the corner.
 4. The lock-picking overlay, and the mini-map.

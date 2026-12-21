@@ -2,7 +2,7 @@
 title: Dungeons that feel like dungeons
 summary: Version 3.207 rewrote the isometric dungeon view: walls with dark caps, rooms and hallways told apart, archways, torches on the walls, clutter (cracks, puddles, moss, rubble, bones, mushrooms, webs), a light map where the hero's torch and wall torches cut pools out of the dark, drifting dust, rats, dripping water with a little synthesised plink, and markers so the stairs are never lost.
 ---
-The first isometric dungeons ([[dungeons/2300-every-dungeon-in-isometric.js]]) were correct but bare. This version adds the things that make a place feel underground. It extends `dunBuild` with more stamps and data, and **replaces `dunRender` entirely** with a new version (so the old one in 2300 no longer runs; see Optimizations & corrections). The numbered comments in the code (1 to 7) match the features.
+The first isometric dungeons ([[dungeons/2300-every-dungeon-in-isometric.js]]) were correct but bare. This version adds the things that make a place feel underground. It extends `dunBuild` with more stamps and data, and holds `dunRender`, the function that draws a dungeon every frame. (The first version's own `dunRender` was removed in v3.257, since this one had long replaced it.) The numbered comments in the code (1 to 7) match the features.
 
 @@ ^
 **`dunUnder()`**: is this dungeon underground? (Not the mountain, the Sky Tree or the tower, and not snowy.) Light and caps depend on it. **`dunHash(x, y, k)`**: a repeatable random number for a tile (the `sin × 43758.5453` trick), with `k` selecting independent values for the same tile.
@@ -39,12 +39,13 @@ The first isometric dungeons ([[dungeons/2300-every-dungeon-in-isometric.js]]) w
 @@ dunPlink
 **7. A drip in the dark.** `dunPlink(vol)` **synthesises** the sound of a water drop with the Web Audio API (see [[audio-basics|Audio basics]]): three short **sine** tones at about 1,400–1,900 Hz, each falling in pitch quickly (an exponential ramp to 45% over 90 ms, the "plink"), with a sharp start and a fast fade. The second and third are quieter and come 0.19 and 0.38 seconds later: an **echo**. It plays through the game's own audio, into its sound-effects channel (`SND.sfxOut()`, [[audio/1830-16-bit-music-and-sound-effects.js]]), so it follows the volume, mute and pause, and the page keeps a single `AudioContext`.
 
-@@ "dunRender = function () {"
-**The new `dunRender`.** It starts the same way as the old one:
+@@ dunRender
+**`dunRender()`**, every frame:
 
-- **The camera** follows smoothly.
-- **The floor** is drawn through the isometric transform, this time with smoothing **on**, since the detailed floors are higher resolution.
-- **Fog:** unexplored tiles are covered.
+- **The camera.** The hero's position is projected, and the camera aims to put them in the middle (a little above), **clamped** so it doesn't show far past the map's edges. It moves **20% of the way** there each frame (smooth following), rounded to thirds of a pixel so the picture doesn't shimmer.
+- **The floor in one call.** The flat floor texture is drawn through a canvas **transform** that is exactly the isometric projection: one pixel step right in the texture moves (10s/16, 5s/16) on screen, one step down moves (−10s/16, 5s/16). The canvas skews the whole floor picture into its diamond shape in a single `drawImage`, instead of drawing hundreds of tile diamonds. Smoothing is **on**, since the detailed floors are higher resolution.
+- **Fog:** every tile not yet explored (the fog of war from [[dungeons/0710-fog-of-war-on-dungeon-minimaps-and-a-clo.js]]) is covered with a black diamond.
+- Everything standing up is collected into a list of `items`, each with a **depth** `z` = x + y (tiles further back have smaller x + y) and a function to draw it. At the end the list is **sorted by depth** and drawn back to front, so nearer things cover further ones: the **painter's algorithm**, how isometric games handle overlap without a depth buffer.
 
 @@ "/* hallways sit in shadow even before the lights go down */"
 Then:
@@ -52,10 +53,10 @@ Then:
 - **Hallways** are darkened a little, so rooms read as open spaces.
 - **Glows:** save circles and lava glow (with the additive `'lighter'` mode).
 
-@@ "/* 2. cutaway: walls between you and the room drop to a low ledge, with a faint ghost of their full height */"
-**2. Walls.** Each visible wall is drawn full height with its cap. The code to **cut away** walls in front of the hero (drop them to a ledge with a faint ghost of their full height) is still here, but switched off (`cut = false`). Later versions show a hero behind a wall as a ghost instead (below). The leftover pieces are listed under Optimizations & corrections.
+@@ "/* 2. walls at full height"
+**2. Walls.** Each visible wall is drawn full height with its cap, one of three variations picked by position. (Isometric games often **cut away** walls in front of the hero; this game once did, but since v3.209 a hero behind a wall shows through it as a ghost instead, below, and the cutaway code was removed.)
 
-Chests, mushrooms, ice and lilies are drawn at the smaller people scale (`stampR` scales a stamp around its tile's centre by `DUN_R`). Then clutter and archways (skipped next to a cut wall).
+Chests, mushrooms, ice and lilies are drawn at the smaller people scale (`stampR` scales a stamp around its tile's centre by `DUN_R`). Then clutter and archways.
 
 @@ "/* torches: an iron bracket, a flickering flame */"
 **Torches**: an iron bracket and a flame whose size flickers; each is recorded as a light, visible or not.

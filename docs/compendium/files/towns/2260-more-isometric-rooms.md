@@ -25,11 +25,6 @@ Each painter gets `f(u0, u1, y0, y1, colour)`, a rectangle on the wall in wall c
 @@ "hrR =>"
 **Single-room maps**: the farmhouse renderer works out which room you're in (`HOME_CUR`) from your tile; standing on a doorway can belong to no room. For maps with only one room, that room is always the one shown.
 
-@@ "const runOf = (nb, ch) =>"
-### Isometric tiles
-
-**`runOf(nb, ch)`**: how many tiles of the same kind continue to the left and right, for furniture that joins up.
-
 @@ "Object.assign(HOME_TILE, {"
 New tile painters:
 

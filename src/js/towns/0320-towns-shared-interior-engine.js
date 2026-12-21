@@ -730,7 +730,7 @@ function enterInterior(id, pos) {
   S.cam = null;
   bumpKey = '';
   S.soloLast = null;
-  stage.classList.remove('map', 'town');
+  stage.classList.remove('map');
   stage.classList.add('castle');
   S.parts = [];
   say(M.hello);

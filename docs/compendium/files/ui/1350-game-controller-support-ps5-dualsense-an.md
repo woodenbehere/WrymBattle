@@ -25,7 +25,7 @@ summary: Version 3.98's controller support for the PS5 DualSense and any standar
 @@ gpLayer
 ### What the controller is talking to
 
-**`gpLayer()`**: decides, each frame, which part of the screen the buttons should act on, in priority order: the opening, a dialogue, the **topmost** open sheet (sorted by its `z-index`, then by its order in the page), the lockpick, the battle-result card, aiming at a foe or ally, the touch ring, the battle commands, fishing, a town's menu, the command panel, or the **field** (walking about).
+**`gpLayer()`**: decides, each frame, which part of the screen the buttons should act on, in priority order: the opening, a dialogue, the **topmost** open sheet (sorted by its `z-index`, then by its order in the page), the lockpick, the battle-result card, aiming at a foe or ally, the touch ring, the battle commands, fishing, the command panel, or the **field** (walking about).
 
 @@ gpFocus
 **`gpFocus(el)`**: moves the gold focus ring (the `gpf` class) to a control, gives it the browser's focus too, and scrolls it into view if needed.
@@ -46,7 +46,7 @@ The best control ahead is the one with the smallest `along + 2.2 × perp`, so a 
 @@ gpBack
 ### The buttons
 
-**`gpBack(ly)`** (○): what "back" means depends on the layer: next line of the opening or dialogue; the ring's ‹ Back or close it; stop picking a lock; the battle menu's Back; leave the command panel (and leave a town's menu); Escape for fishing. For a **sheet**, it first sends an **Escape key press** to it (most sheets already close on Escape); if nothing changed, it clicks a button whose text looks like going back (‹, Back, Close, Cancel, Done, Leave, Not now, No), or the sheet's ✕. The title screen can't be backed out of.
+**`gpBack(ly)`** (○): what "back" means depends on the layer: next line of the opening or dialogue; the ring's ‹ Back or close it; stop picking a lock; the battle menu's Back; leave the command panel; Escape for fishing. For a **sheet**, it first sends an **Escape key press** to it (most sheets already close on Escape); if nothing changed, it clicks a button whose text looks like going back (‹, Back, Close, Cancel, Done, Leave, Not now, No), or the sheet's ✕. The title screen can't be backed out of.
 
 @@ gpOk
 **`gpOk(ly, down)`** (✕): for fishing, sends Space down and up (it's a hold control); otherwise the next line, aiming, setting a lock pin, opening the menu in the field, or **clicking** the focused control. Afterwards (60 ms later, once the screen has redrawn), if nothing is focused in whatever's now on top, its first control is.

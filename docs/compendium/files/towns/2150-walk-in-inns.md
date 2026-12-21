@@ -1,6 +1,6 @@
 ---
 title: Walk-in inns and drinks
-summary: Version 3.184 turned each town's inn into a place to walk around, with a bar, a piano, a stage, a reception desk and a guest room with five beds, and added drinks that help in the next few battles. Townsfolk are also drawn in the 3× detailed style. Three versions later the inns were rebuilt as isometric dioramas, which replaced this file's room layout and painting; the people, drinks, bar and desk are still used.
+summary: Version 3.184 turned each town's inn into a place to walk around, with a bar, a piano, a stage, a reception desk and a guest room with five beds, and added drinks that help in the next few battles. Townsfolk are also drawn in the 3× detailed style. Three versions later the inns were rebuilt as isometric dioramas ([[towns/2180-isometric-inns.js]]); this file keeps the people, drinks, bar and desk they use.
 shots: inn_village inn_ironhold inn_umbra
 ---
 @@ ^
@@ -47,15 +47,10 @@ Only one drink at a time. **`drinkNow()`**: the current drink if it has battles 
 @@ "hiD =>"
 **The effects**: damage dealt is multiplied in `hitDragon`, damage taken in `hurt`; turn speed and rewards are read by the battle loop in [[core/0830-flow.js]] through **`drinkHaste()`** and **`drinkRew()`**, which return 1 (no change) when there's no drink.
 
-@@ "const INN_W = 26,"
-### The original inn layout (replaced)
+@@ "const INN_TILES = {"
+### The inn's furniture
 
-A 26 × 18 room: the bar along the top left, the piano, the stage on the left, the guest room behind a wall at the top right with five beds (`BEDX`), tables, the reception desk, plants, the fireplace and a bench by the door. **`INN_TILES`**: each piece of furniture has its own tile character (circled numbers: `①`, `③`…), all solid (`C_BLOCK`) and "bumpable" (`BUMP_EXTRA`), so walking into one does something.
-
-**This layout, `innGrid` and `innPaint` below are no longer used**: [[towns/2180-isometric-inns.js]] replaces `makeInn`, so inns are isometric hall and room maps. The furniture tiles are still used there. See Optimizations & corrections.
-
-@@ innPaint
-**`innPaint(st)`**: painted the whole room once at 3× with the hand-drawing kit (`hdPaint`, from [[minigames/fishing/2130-hand-drawn-fishing.js]]), in the inn's own colours (`INN_STYLE`, from [[data/2140-inn-style.js]]): floorboards with staggered joints, nails and grain; walls with wainscot and stripes; windows with curtains; the bar with shelves of bottles, a mirror, kegs and stools; the piano with a candelabra; the stage with red drapes and footlights; tables with candles and mugs; the reception desk with a bell and a ledger; the guest room with beds in the party's colours; the fireplace; wall sconces; and the inn's name over the bar. A seeded random generator (`hdRand`, from the inn's name) places the wood grain, so each inn is the same every visit.
+**`INN_TILES`**: each piece of furniture (the bar, the piano, beds, tables, the desk, the fire…) has its own tile character (circled numbers: `①`, `③`…), all solid (`C_BLOCK`) and "bumpable" (`BUMP_EXTRA`), so walking into one does something. The isometric inns lay them out. (The first, flat 26 × 18 inn and its hand-painted picture were removed in v3.257, long after the isometric inns replaced them.)
 
 @@ "Object.assign(NPCSPR, {"
 ### The people of the inn
@@ -65,8 +60,8 @@ The barkeep, the desk clerk, a bard, a pianist, a dancer, patrons and a snoring 
 @@ innNpcs
 **`innNpcs(town)`**: everyone's place and lines. Talking to the barkeep opens the bar; the clerk, the desk. The pianist plays only **in the evening** (18:00 to 2:00, `eve`). `g(name, lines)` makes a talker who says one of their lines at random. The isometric hall reuses this list, moving everyone to new spots.
 
-@@ makeInn
-**`makeInn(town, back)`**: the original single-room inn map; replaced by the isometric version. **`innEnter(k)`**: entering through a town's inn door, from [[towns/0300-castle-valemont-interior.js]]; it records where to come back out (the tile below the door) and builds the inn on the first visit.
+@@ innEnter
+**`innEnter(k)`**: entering through a town's inn door, from [[towns/0300-castle-valemont-interior.js]]; it records where to come back out (the tile below the door) and builds the inn (`makeInn`, [[towns/2180-isometric-inns.js]]) on the first visit.
 
 @@ "layer('interact', 'camp@11496'"
 ### Bumping into things
@@ -89,18 +84,9 @@ Walking into furniture (an `interact` [[hooks-and-layers|layer]]):
 @@ ibDraw
 **`ibDraw()`**: draws the panel: the barkeep's last remark, what you're drinking, and each drink with its price and effect (greyed out if you can't afford it).
 
-@@ innOverlay
-### Lights, fire and music (unused)
-
-**`innOverlay()`**: drew the living parts of the painted room each frame: the party asleep in their beds while resting (with the blanket drawn back over them and floating "z"s), warm **pools of light** around every lamp and candle (brighter at night), flickering candle flames (ellipses whose height wobbles with a sine), the **hearth fire** (five tongues of flame, each two quadratic curves meeting at a swaying tip, with rising sparks), a spotlight on the stage at night, footlights, and **music notes** drifting up from the bard and the pianist.
-
-It runs only when the room has its painting (`IM.hd`), which the isometric inns never set, so today it returns immediately. The isometric version has its own ([[towns/2180-isometric-inns.js]]).
-
 @@ "const irI = innRest;"
 **Waking up**: after paying for a night, the party wakes in the guest room.
 
 @@ "spI =>"
 The footsteps are quiet inside (`sndPick` returns the sneaking sound).
 
-@@ "eiI =>"
-Leaving an inn throws away its painting, to free the memory.

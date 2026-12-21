@@ -105,7 +105,6 @@ const SHOP_KEEPER = {
 };
 // #region the furniture
 /* the furniture */
-const shopBox = (a, K, x0, x1, y0, y1, z0, z1, c, t) => K.box(a, x0, x1, y0, y1, z0, z1, c, t);
 Object.assign(HOME_TILE, {
   /* the shop counter: panelled front, a worn top, a till and a bell on the middle stretch */
   'Ω': (a, K, X, Z, nb) => {

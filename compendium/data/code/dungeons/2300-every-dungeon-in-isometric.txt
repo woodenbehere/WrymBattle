@@ -1,7 +1,6 @@
 /* ================= v3.198: every dungeon in isometric — rock walls stand up as blocks, the floor is the dungeon's own art, and the view scrolls with you ================= */
 const DUN_S = 1.6,
   DUN_H = 1.45,
-  DUN_STUB = 0.25,
   DUN_R = 0.6; /* v3.208: people and things are drawn at DUN_R of a tile, so every room and hall is about 3x roomier */
 let DUN = null;
 // #region a stamp: one tile's worth of art painted once, then drawn wherever it stands
@@ -150,22 +149,12 @@ function dunBuild() {
     }
   };
   const W = {};
-  for (let k = 0; k < 3; k++) {
-    W['R' + k] = block(DUN_H, k);
-    W['r' + k] = block(DUN_STUB, k);
-  }
-  W.flat = dunStamp((a, K) => {
-    const d = snow ? '#9aa8b8' : sh(dark, -0.45);
-    K.box(a, 0, 1, 0, DUN_STUB, 0, 1, sh(d, 0.1), d);
-  }, 1);
+  for (let k = 0; k < 3; k++) W['R' + k] = block(DUN_H, k);
   W.G = block(DUN_H, 1, gem);
-  W.g = block(DUN_STUB, 1);
   W.M = block(DUN_H, 0, metal);
-  W.m = block(DUN_STUB, 0);
   W.j = dunStamp((a, K) => {
     K.box(a, 0, 1, 0, DUN_H, 0, 1, '#1a1820', '#2a2630');
   }, DUN_H);
-  W.J = dunStamp((a, K) => K.box(a, 0, 1, 0, DUN_STUB, 0, 1, '#1a1820', '#2a2630'), 1);
   const chest = (open, gr) =>
     dunStamp((a, K) => {
       const B = K.box,
@@ -290,205 +279,6 @@ function dunBuild() {
 }
 const dunSig = () => IM.id + '|' + JSON.stringify(S.flags.chests || {}) + '|' + JSON.stringify(S.flags.lilies || {});
 const DUN_UP = { R: 1, G: 1, M: 1, j: 1 };
-function dunRender() {
-  if (!DUN || DUN.id !== IM.id || DUN.sig !== dunSig()) dunBuild();
-  const D = DUN,
-    c = ctx,
-    s = DUN_S,
-    p = S.cpos,
-    w = S.world,
-    t = S.t,
-    HX = p.x / CT,
-    HZ = p.y / CT;
-  /* camera: the map's corner (0,0) sits at the origin of world-screen space */
-  const wx = (X, Z) => (X - Z) * ISO_A * s,
-    wy = (X, Y, Z) => ((X + Z) * ISO_B - Y * ISO_C) * s,
-    minX = wx(0, CH),
-    maxX = wx(CW, 0),
-    maxY = wy(CW, 0, CH);
-  let tx = wx(HX, HZ) - W / 2,
-    ty = wy(HX, 1, HZ) - H * 0.55;
-  tx = Math.max(minX - 8, Math.min(maxX + 8 - W, tx));
-  ty = Math.max(-DUN_H * ISO_C * s - 8, Math.min(maxY + 8 - H, ty));
-  if (!D.cam) D.cam = { x: tx, y: ty };
-  D.cam.x += (tx - D.cam.x) * 0.2;
-  D.cam.y += (ty - D.cam.y) * 0.2;
-  const cx = Math.round(D.cam.x * 3) / 3,
-    cy = Math.round(D.cam.y * 3) / 3;
-  const V = { W: CW, D: CH, RH: 3.6, s, x0: -cx, y0: -cy },
-    P = (X, Y, Z) => isoP(V, X, Y, Z);
-  c.save();
-  c.imageSmoothingEnabled = false;
-  c.fillStyle = IM.snow ? '#c8d4e0' : '#16141c';
-  c.fillRect(0, 0, W, H);
-  c.save();
-  c.transform((ISO_A * s) / CT, (ISO_B * s) / CT, (-ISO_A * s) / CT, (ISO_B * s) / CT, -cx, -cy);
-  c.drawImage(D.fl, 0, 0);
-  c.restore();
-  /* anything you haven't explored yet stays black */
-  const FG = fogArr(IM),
-    seen = (x, y) => fogHas(FG, x, y);
-  c.fillStyle = IM.snow ? '#c8d4e0' : '#16141c';
-  for (let y = 0; y < CH; y++)
-    for (let x = 0; x < CW; x++) {
-      if (seen(x, y)) continue;
-      const [px, py] = P(x, 0, y);
-      if (px < -40 || px > W + 40 || py < -40 || py > H + 20) continue;
-      c.beginPath();
-      for (const q of [
-        [x - 0.02, y - 0.02],
-        [x + 1.02, y - 0.02],
-        [x + 1.02, y + 1.02],
-        [x - 0.02, y + 1.02],
-      ])
-        c.lineTo(...P(q[0], 0, q[1]));
-      c.fill();
-    }
-  /* save circles shine, lava glows */
-  c.globalCompositeOperation = 'lighter';
-  for (let y = 0; y < CH; y++)
-    for (let x = 0; x < CW; x++) {
-      const ch = CASTLE[y][x];
-      if ((ch !== '*' && ch !== 'V') || !seen(x, y)) continue;
-      const [px, py] = P(x + 0.5, 0, y + 0.5);
-      if (px < -30 || px > W + 30 || py < -40 || py > H + 30) continue;
-      if (ch === '*') {
-        const g = c.createRadialGradient(px, py, 0, px, py, 12);
-        g.addColorStop(0, `rgba(160,210,255,${0.3 + 0.08 * Math.sin(t * 3)})`);
-        g.addColorStop(1, 'rgba(134,180,242,0)');
-        c.fillStyle = g;
-        c.beginPath();
-        c.ellipse(px, py, 12, 6, 0, 0, 7);
-        c.fill();
-        c.fillStyle = 'rgba(220,240,255,.8)';
-        for (let k = 0; k < 3; k++) {
-          const u = (t * 0.5 + k / 3) % 1;
-          c.fillRect(Math.round(px - 4 + k * 4 + Math.sin(t * 2 + k)), Math.round(py - 2 - u * 14), 1, 1);
-        }
-      } else {
-        const g = c.createRadialGradient(px, py, 0, px, py, 14);
-        g.addColorStop(0, `rgba(255,120,40,${0.22 + 0.06 * Math.sin(t * 4 + x)})`);
-        g.addColorStop(1, 'rgba(255,90,20,0)');
-        c.fillStyle = g;
-        c.fillRect(px - 14, py - 14, 28, 28);
-      }
-    }
-  c.globalCompositeOperation = 'source-over';
-  /* hero's screen box: anything standing in front of it is cut down to a stub so you can always see the party */
-  const [hpx, hpy] = P(HX, 0, HZ),
-    items = [];
-  const x0 = Math.max(0, Math.floor(Math.min(HX, HZ) - 30)),
-    stampAt = (st, x, y, z) => {
-      const [px, py] = P(x, 0, y);
-      items.push({ z, f: () => c.drawImage(hrEnsure(st.cv), px + st.dx, py + st.dy, st.w, st.h) });
-    };
-  for (let y = 0; y < CH; y++)
-    for (let x = 0; x < CW; x++) {
-      const ch = CASTLE[y][x];
-      const [px, py] = P(x, 0, y);
-      if (px < -40 || px > W + 40 || py < -20 || py > H + DUN_H * ISO_C * s + 20) continue;
-      if (!seen(x, y) || D.kind[y][x] === 3) continue;
-      if (DUN_UP[ch] && D.kind[y][x] === 2) {
-        const solid = !(D.kind[y][x + 1] === 0 || (D.kind[y + 1] || [])[x] === 0);
-        stampAt(
-          solid
-            ? D.W.flat
-            : ch === 'G'
-              ? D.W.g
-              : ch === 'M'
-                ? D.W.m
-                : ch === 'j'
-                  ? D.W.J
-                  : D.W['r' + ((x * 7 + y * 13) % 3)],
-          x,
-          y,
-          x + y + 1
-        );
-        continue;
-      }
-      if (DUN_UP[ch]) {
-        const front =
-          x + y > HX + HZ - 1 &&
-          ((Math.abs(px - hpx) < 17 * s && py - DUN_H * ISO_C * s < hpy && py + ISO_B * 2 * s > hpy - 16 * s) ||
-            (x + y < HX + HZ + 3.2 && Math.abs(x - y - (HX - HZ)) < 2.6));
-        const k = (x * 7 + y * 13) % 3;
-        const st =
-          ch === 'G'
-            ? front
-              ? D.W.g
-              : D.W.G
-            : ch === 'M'
-              ? front
-                ? D.W.m
-                : D.W.M
-              : ch === 'j'
-                ? front
-                  ? D.W.J
-                  : D.W.j
-                : front
-                  ? D.W['r' + k]
-                  : D.W['R' + k];
-        stampAt(st, x, y, x + y + 1);
-        continue;
-      }
-      if (ch === 'c' || ch === 'C') {
-        const op = S.flags.chests && S.flags.chests[chestKey(x, y)];
-        stampAt(D.W[ch + (op ? 1 : 0)], x, y, x + y + 1);
-        continue;
-      }
-      if (ch === 'z' && (S.flags.lilies || {})[chestKey(x, y)]) continue;
-      if (D.W[ch] && 'OeIzU'.includes(ch)) stampAt(D.W[ch], x, y, x + y + 1);
-    }
-  for (const q of NPCS) {
-    if (q.when && !q.when()) continue;
-    if (!seen(q.x, q.y)) continue;
-    const spr = q.spr ? NPCSPR[q.spr] : MON[q.mon];
-    if (!spr) continue;
-    const X = q.x + 0.5 + (q.ox || 0) / CT,
-      Z = q.y + 0.5 + (q.oy || 0) / CT;
-    items.push({
-      z: X + Z + 0.05,
-      f: () => {
-        const [px, py] = isoPerson(c, V, spr, X, 0, Z, { flip: q.face > 0 });
-        if (q.glow && q.mon === 'seraph') 0;
-      },
-    });
-  }
-  const lead = S.flags.solo ? thief() : S.heroes.find(hh => !hh.ko) || S.heroes[0];
-  if (!S.resting)
-    items.push({
-      z: HX + HZ + 0.05,
-      f: () => {
-        const [px, py] = isoPerson(c, V, heroSpr(lead), HX, 0, HZ, { flip: w.face > 0, pose: heroPoseOf(w) });
-        S.pScreen = { x: px, y: py - 8 * s };
-        S.pRaw = S.pScreen;
-        const top = stage.classList.contains('msgTop');
-        if (!top && py > H * 0.62) stage.classList.add('msgTop');
-        else if (top && py < H * 0.5) stage.classList.remove('msgTop');
-      },
-    });
-  items.sort((a, b) => a.z - b.z).forEach(i => i.f());
-  if (!/^(mt|sk)/.test(IM.id) && !IM.snow) {
-    const lx = hpx,
-      ly = hpy - 9 * s * DUN_R,
-      fl = 1 + 0.03 * Math.sin(t * 7) * Math.sin(t * 3.1),
-      g = c.createRadialGradient(lx, ly, 26 * s * fl, lx, ly, 78 * s * fl);
-    g.addColorStop(0, 'rgba(8,6,14,0)');
-    g.addColorStop(0.55, 'rgba(8,6,14,.55)');
-    g.addColorStop(1, 'rgba(8,6,14,.93)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = 'lighter';
-    const g2 = c.createRadialGradient(lx, ly, 0, lx, ly, 40 * s);
-    g2.addColorStop(0, 'rgba(255,170,80,.10)');
-    g2.addColorStop(1, 'rgba(255,140,60,0)');
-    c.fillStyle = g2;
-    c.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = 'source-over';
-  }
-  c.restore();
-  S.camOff = { x: 0, y: 0 };
-}
 const dunOn = () =>
   !!(
     IM &&

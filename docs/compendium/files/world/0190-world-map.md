@@ -151,7 +151,7 @@ This **height + moisture** method is a classic, and gives believable geography: 
 **Input.** `keys` holds which movement keys are down (arrows and WASD), ignored while typing or in a sheet. Losing focus releases them all (otherwise a key held while switching windows would stick).
 
 @@ setSteer
-**Touch and mouse steering.** Holding the screen sets `steer` to the direction from the party to the finger, so you walk towards where you touch. Tapping the minimap enlarges it; in the old town screens, tapping a building opens it.
+**Touch and mouse steering.** Holding the screen sets `steer` to the direction from the party to the finger, so you walk towards where you touch. Tapping the minimap enlarges it.
 
 @@ nearLand
 `nearLand()` finds a landmark within 22 pixels (40 for the volcano). `placeName()` is its name, or the tile's.

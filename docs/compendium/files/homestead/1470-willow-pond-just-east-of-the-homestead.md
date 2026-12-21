@@ -23,5 +23,3 @@ On the dock, the nearest "school" for the Fish command is the pond's (or none, i
 @@ "'mapUpdate',"
 Stepping onto or off the dock redraws the menu, and on stepping on, says how many fish are rising (or that it's fished out until tomorrow).
 
-@@ pondDock
-**`pondDock()`** and **`pondSurface()`**: the fishing view's pond version: a wooden dock with posts instead of the boat, and reeds and lily pads bobbing on the water. They're called by the original fishing view, which the hand-drawn fishing ([[minigames/fishing/2130-hand-drawn-fishing.js]]) has since replaced with its own dock and hills, so these two are no longer used.

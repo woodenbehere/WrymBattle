@@ -25,7 +25,6 @@ function saveGame() {
       bag: S.bag,
       gil: S.gil,
       world: { x: S.world.x, y: S.world.y, enc: S.world.enc },
-      town: S.scene === 'town' ? S.town : null,
       castle: S.scene === 'castle' ? { id: S.imap || 'castle', x: S.cpos.x, y: S.cpos.y } : null,
       quests: S.quests,
       kills: S.kills,

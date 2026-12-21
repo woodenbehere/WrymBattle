@@ -53,7 +53,7 @@ Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which
 **`castleRender()`**, each frame.
 
 1. **The camera** centres on the hero (or a cutscene's camera point), clamped to the map, allowing for zoom.
-2. **The map:** one `drawImage` from the texture (or the inns' high-detail picture).
+2. **The map:** one `drawImage` from the texture.
 3. **The people** (skipping anyone off screen):
    - the airship in Ironhold (rising during the blast);
    - monsters and objects (a boss, the waystone) drawn as monster sprites;

@@ -4,15 +4,11 @@ summary: Version 3.219 filled the streets with life: townsfolk who walk between 
 shots: street_quay street_chapel street_north street_south
 ---
 @@ ^
-### The first townsfolk painter (replaced)
+### Who lives here, and where they stop
 
-**`folkCanvas(sp, pose, fr)`** and **`folkDraw`**: the first version of the street townsfolk, each a small figure painted by hand at 3× in a given pose and frame: legs as bent lines with boots, a dress or tunic with an apron or sash, arms placed by pose (sweeping, fishing, reaching, praying), and a head with a face, hair, beard and hat. Cached per figure, pose and frame.
-
-Within this same file, version 3.219.1 replaced how townsfolk are drawn (below), and this painter is no longer called. See Optimizations & corrections.
+This file begins with pointers to its data: what each kind of townsperson looks like and the spots where they stop live in data files (below).
 
 @@ "const ST_AMBIENT = {"
-### Who lives here
-
 **`FOLK_SP`** (what each kind of townsperson looks like) and **`ST_SPOTS`** (places in each scene where people stop and do something: a spot's position, the way to face, and the activity) are data files: [[data/2570-folk-sp.js]] and [[data/2560-st-spots.js]].
 
 **`ST_AMBIENT`**: extra people for each street beyond the town's own: a fisher and a sailor on the quay, Brother Tomas, Old Ada and a little girl by the chapel, a fishwife and a farmer on North Street, and their lines.
@@ -37,16 +33,10 @@ Each walker starts near a spot (with a seeded random offset, `dbgRng`) and is gi
 @@ "'castleUpdate',"
 **Bumping into folk**: they're solid (you're pushed back to 9 pixels, depth stretched × 1.6), and walking into someone makes them stop, face you and talk.
 
-@@ "let stDrawFolk = function (c, f) {"
-**`stDrawFolk(c, f)`** (first version): a shadow, then the figure's painting at perspective scale, flipped to face the right way, bobbing when walking; a fisher also gets a **fishing line** curving down to a red float that bobs on the water. Replaced in 3.219.1 below.
-
 @@ stJoseph
 ### The statues
 
 **`stJoseph(g, x, yb)`**: St. Joseph in white stone, painted with polygons, ellipses and lines: a pedestal, his staff with lilies in his right hand, a robe and mantle with folds, the **Child Jesus** on his left arm in a little white robe with his arms open and a small halo, Joseph's arm cradling him, his hair, beard, gentle face and halo, and a soft shine on the stone.
-
-@@ "let stMary = function (g, x, yb) {"
-**`stMary`** (first version): Our Lady in white and sea blue, on a pedestal carved with a crescent moon and a serpent, hands folded in prayer, a crown of twelve stars, and a red rose at her feet. Replaced in 3.219.1 below.
 
 @@ "'stPaint',"
 ### Richer scenery
@@ -61,7 +51,7 @@ Each walker starts near a spot (with a seeded random offset, `dbgRng`) and is gi
 @@ "layer('castleRender', 'coralhaven@14653'"
 **Gulls and smoke** (Coralhaven only, fading out as night falls): three **gulls** flying across, each a pair of quadratic curves (a shallow "m") whose wingtips flap with a sine; and puffs of **chimney smoke** rising, drifting sideways and growing as they go (`u` runs from 0 to 1 over each puff's life).
 
-@@ "stMary = function (g, x, yb) {"
+@@ "let stMary = function (g, x, yb) {"
 ### Our Lady of Grace (3.219.1)
 
 **`stMary`** redone as a painted statue, arms open: a dark wooden plinth, a band of sea waves, the **globe of the world**, the **serpent** coiled around it with an apple in its jaws; the blue mantle falling from her shoulders to her ankles with its gold lining showing; a cream gown gathered with a gold sash, folds falling to her bare feet; arms open and lowered, palms forward, the sleeves draping; a white veil under the blue, a gentle face; soft highlights; and a rose and candles at her feet. `Q` draws smooth shapes from a list of points, using every other point as a curve's control point.
@@ -77,8 +67,8 @@ The painted-scene cache is cleared so the new statue appears.
 @@ folkSpr
 **`folkSpr(id)`**: makes (once) a sprite for a townsperson kind by copying the base villager and recolouring it, and registers its kit options (`TF_SPEC`), so the 3× detailed version is built like the heroes'. Ids starting `npc:` are a town's own sprite.
 
-@@ "stDrawFolk = function (c, f) {"
-**`stDrawFolk`** (new): the figure, with the pose suggested by **transforming** it: tilting a little each step while walking, swaying while sweeping, leaning when reaching, bobbing while chatting, squashed (`scale(1, 0.8)`) when kneeling or sitting, and gently breathing (a 1.5% stretch) when standing. Then **what they're doing with their hands**: a broom sweeping (kicking up the odd speck of dust), a fishing rod with its line and float, a watering can with falling drops for Old Ada at the window boxes, a basket for anyone else reaching (fish, or the farmer's coconuts), now and then a "…" while chatting, and a soft candle-glow for someone kneeling.
+@@ "let stDrawFolk = function (c, f) {"
+**`stDrawFolk(c, f)`**: draws a townsperson in the heroes' own style (the first, hand-painted townsfolk and the first statue of Our Lady were removed in v3.257, since these versions replaced them): the figure, with the pose suggested by **transforming** it: tilting a little each step while walking, swaying while sweeping, leaning when reaching, bobbing while chatting, squashed (`scale(1, 0.8)`) when kneeling or sitting, and gently breathing (a 1.5% stretch) when standing. Then **what they're doing with their hands**: a broom sweeping (kicking up the odd speck of dust), a fishing rod with its line and float, a watering can with falling drops for Old Ada at the window boxes, a basket for anyone else reaching (fish, or the farmer's coconuts), now and then a "…" while chatting, and a soft candle-glow for someone kneeling.
 
 @@ folkPose
 ### Walking like the heroes (3.219.2)

@@ -17,7 +17,8 @@ hook(
           sr = stage.getBoundingClientRect(),
           k = r.width / W,
           d = S.flags.day || 1,
-          txt = `<b>Day ${d}</b> · ${season()} ${((d - 1) % 45) + 1}/45 · Year ${Math.floor((d - 1) / 180) + 1}`,
+          sw = snowWord(seasonState()),
+          txt = `<b>Day ${d}</b> · ${season()} ${((d - 1) % 45) + 1}/45 · Year ${Math.floor((d - 1) / 180) + 1}${sw ? ' · ' + sw : ''}`,
           key = txt + k.toFixed(2) + r.left + r.top;
         if (key !== skyDayK) {
           skyDayK = key;

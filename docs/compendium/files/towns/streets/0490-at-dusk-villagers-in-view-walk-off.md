@@ -40,19 +40,6 @@ The moment dusk falls in a town (not during Vesh's night), a line says so.
 
 **`fishBoost()`**: 1 for rain, plus 1 at night within a day of the **full moon** (`moonIx()` counts the lunar cycle; 7 is full). Fishing ([[minigames/fishing/0420-fishing-at-sea.js]]) uses it for more fish, more schools, and a gentler line. **`fishSky()`**: the sky gradient for the fishing view: deep blue on a clear night, grey for rain and storms, pale for clouds.
 
-@@ "fr0 =>"
-**Drawing the weather over the fishing view** (`fishRender`):
-
-- **Night**: a dark wash, twinkling stars when clear, and the **moon in its phase**. For every pixel of a disc of radius 6, the terminator (the line between light and dark) is at `x = cos(phase × 2π) × half-width` for that row; pixels on one side are lit (the right side while waxing, the left while waning). Red under a Blood Moon.
-- **Clouds** drifting across (faster in a storm).
-- **Winter snow** falling and melting into the water with little rings; otherwise **rain**, splashes on the surface and a darker sea.
-- **Lightning** flashes in storms, and when the fish are biting more, their positions glint.
-
-This is no longer shown: the hand-drawn fishing ([[minigames/fishing/2130-hand-drawn-fishing.js]]) replaced `fishRender` outright, with its own weather. See Optimizations & corrections.
-
-@@ fishUI
-**`fishUI(F)`**: the line-tension bar (green, then yellow above 45%, red above 75%), "THRASHING!" when the fish pulls, and the catch's size card. Also superseded by the hand-drawn version.
-
 @@ "const bigX = document.createElement('button');"
 ### The canvas zoom
 

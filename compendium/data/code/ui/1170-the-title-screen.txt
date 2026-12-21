@@ -106,7 +106,7 @@ $('tStart').onclick = () => {
     return;
   }
   useSlot(free || curSlot);
-  stage.classList.remove('town', 'map', 'castle');
+  stage.classList.remove('map', 'castle');
   newGame();
   leaveTitle();
 };
@@ -114,7 +114,7 @@ $('tCont').onclick = () => {
   const L = latestSlot();
   if (!L) return;
   useSlot(L.n);
-  stage.classList.remove('town', 'map', 'castle');
+  stage.classList.remove('map', 'castle');
   if (!loadGame()) say('That save could not be read.');
   leaveTitle();
 };

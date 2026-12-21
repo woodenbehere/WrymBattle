@@ -7,10 +7,6 @@ function opt(a, label, right, sub, dis, cls) {
   return `<button class="opt${cls ? ' ' + cls : ''}" data-a="${a}"${dis ? ' disabled' : ''}><span class="l">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${right != null ? `<span class="r">${esc(right)}</span>` : ''}</button>`;
 }
 function renderMenu(focus) {
-  if (S.scene === 'town') {
-    renderTownMenu();
-    return;
-  }
   if (S.scene === 'castle') {
     renderCastleMenu();
     return;

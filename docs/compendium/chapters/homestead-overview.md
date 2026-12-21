@@ -31,7 +31,7 @@ Each step **costs** something real: cut cane loses its sugar within a day, roast
 
 ## Hired hands
 
-Every production building can be run by hand, by starting a batch, or by a **hired hand** who does it each morning for a daily wage: the mill hand, the roaster, the pickers in the grove, the diners' cooks and servers. They're paid from your gold in the morning hook, and if you can't pay, the work stops and the news says so. That turns the homestead from chores into a small business, and the books ([[homestead/1740-homestead-books.js]]) and the diners' statements keep track.
+Every production building can be run by hand, by starting a batch, or by a **hired hand** who does it each morning for a wage: the mill hand, the roaster, the pickers in the grove, the diners' cooks and servers. They're paid from your gold in the morning hook (the mill hand and the roaster only on days there's something to process), and if you can't pay, the work stops and the news says so. That turns the homestead from chores into a small business, and the books ([[homestead/1740-homestead-books.js]]) and the diners' statements keep track.
 
 ## Learning by doing
 

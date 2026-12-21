@@ -138,7 +138,6 @@ MAPS.aviary = {
     }
     for (const [x, y] of AV_CAGES) g[y][x] = 'ǂ';
     g[1][11] = 'ć';
-    for (let y = 1; y < this.h - 1; y++) if (g[y][11] === 'ʙ') g[y][11] = 'ʙ';
     g[this.h - 1][11] = 'E';
     return g;
   },
@@ -634,7 +633,6 @@ function hobTalk() {
     return ia1(tx, ty);
   });
 }
-'0789'.split('').forEach(c => {});
 
 // #region the Homestead sheet
 /* the Homestead sheet */

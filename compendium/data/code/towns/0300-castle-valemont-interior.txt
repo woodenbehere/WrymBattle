@@ -542,9 +542,7 @@ function castleRender() {
   S.camOff = { x: cx, y: cy };
   ctx.fillStyle = '#22222e';
   ctx.fillRect(0, 0, VW, VH);
-  if (IM && IM.id === 'ship_top' && typeof shipBackdrop === 'function') shipBackdrop(cx, cy, VW, VH);
-  if (IM && IM.inn && IM.hd) ctx.drawImage(hrEnsure(IM.hd), cx * 3, cy * 3, VW * 3, VH * 3, 0, 0, VW, VH);
-  else ctx.drawImage(ctex, cx, cy, VW, VH, 0, 0, VW, VH);
+  ctx.drawImage(ctex, cx, cy, VW, VH, 0, 0, VW, VH);
   for (const n of NPCS) {
     if (n.when && !n.when()) continue;
     const sx = n.x * CT + 8 - cx + (n.ox || 0),
@@ -629,9 +627,7 @@ function castleRender() {
           x1 = Math.min(tx * CT + CT, Math.round(p.x) + 10),
           hh = Math.min(CT, py + cy + 3 - top);
         if (x1 > x0 && hh > 0) {
-          if (IM && IM.inn && IM.hd)
-            ctx.drawImage(IM.hd, x0 * 3, top * 3, (x1 - x0) * 3, hh * 3, x0 - cx, top - cy, x1 - x0, hh);
-          else ctx.drawImage(ctex, x0, top, x1 - x0, hh, x0 - cx, top - cy, x1 - x0, hh);
+          ctx.drawImage(ctex, x0, top, x1 - x0, hh, x0 - cx, top - cy, x1 - x0, hh);
         }
       }
     }
@@ -965,7 +961,7 @@ function toCastle(msg) {
   $('over').hidden = true;
   bannerEl.hidden = true;
   popsEl.innerHTML = '';
-  stage.classList.remove('map', 'town');
+  stage.classList.remove('map');
   stage.classList.add('castle');
   drawCastleTex();
   if (msg) say(msg);

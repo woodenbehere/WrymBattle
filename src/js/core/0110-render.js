@@ -3,7 +3,6 @@ function render(dt) {
   zWorld();
   const shk = shakeBegin();
   if (S.scene === 'battle') battleRender(dt);
-  else if (S.scene === 'town') townRender(dt);
   else if (S.scene === 'castle' || (S.scene === 'trans' && S.transIn)) castleRender();
   else if (S.scene === 'fish') fishRender(dt);
   else mapRender(dt);

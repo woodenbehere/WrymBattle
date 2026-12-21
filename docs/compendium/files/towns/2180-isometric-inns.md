@@ -44,7 +44,7 @@ This is done once per visit, but each piece paints and scans a whole 768 × 432 
 @@ isoShell
 ### The room's shell
 
-**`isoShell(a, K, v, S, o)`**: everything that never moves, painted into one background picture:
+**`isoShell(a, K, v, st, o)`**: everything that never moves, painted into one background picture:
 
 - A dark backdrop and a soft shadow under the room.
 - **The floor slab's cut edges** at the front, in the trim colour, so it reads as a cut-away model.
@@ -70,10 +70,10 @@ Each piece's depth is the **X + Z** of its front corner: further back and furthe
 @@ isoPaintRoom
 **`isoPaintRoom(st)`**: a window over the street, pictures, and as pieces: five beds (frame, mattress, pillow and quilt), four nightstands with lamps, the wardrobe and a plant.
 
-@@ "makeInn = function (town, back) {"
+@@ makeInn
 ### The maps
 
-**`makeInn`** is **replaced**: an inn is now two maps, `inn_<town>` (the hall) and `innr_<town>` (the room), joined by the stairs (`links`). Each paints its diorama on entry (`isoArt`).
+**`makeInn(town, back)`** builds an inn as two maps (it replaced the first, single-room inn): `inn_<town>` (the hall) and `innr_<town>` (the room), joined by the stairs (`links`). Each paints its diorama on entry (`isoArt`).
 
 @@ isoHallNpcs
 **`isoHallNpcs(town)`**: the same people as the original inn ([[towns/2150-walk-in-inns.js]]), moved: the barkeep, clerk, bard, pianist and drunk to set spots, the dancer and traveller given new areas to wander, everyone else to free seats in turn. The maid works upstairs.

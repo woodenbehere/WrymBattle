@@ -91,28 +91,26 @@ Every other fish is its cached picture, with the tail frame changing four times 
 @@ fishText
 **`fishText(c, txt, x, y, px, col, align)`**: crisp outlined text in the Silkscreen pixel font, for labels in the scene.
 
-@@ fishRenderHD
-**`fishRenderHD(dt)`: the scene, every frame.** The cached backdrop for this place and sky first (`fishSky()` picks the sky colours for the time and weather). Then, on a clear day, the **sun** with a soft glow; **clouds** drifting (more and greyer in cloudy and stormy weather).
+@@ fishRender
+**`fishRender(dt)`: the scene, every frame.** (The first fishing view had its own `fishRender` in [[minigames/fishing/0420-fishing-at-sea.js]]; this hand-drawn one replaced it, and the old one was removed in v3.257.) The cached backdrop for this place and sky first (`fishSky()` picks the sky colours for the time and weather). Then, on a clear day, the **sun** with a soft glow; **clouds** drifting (more and greyer in cloudy and stormy weather).
 
-@@ fishRenderHD / light shafts
+@@ fishRender / light shafts
 Then, under the water: slanting **light shafts**, **swaying weed** (curves whose tips sway with time), rising **bubbles**, the **sunken chest**, and the **fish** (and lily pads and reeds at the pond).
 
-@@ fishRenderHD / the surface: a moving wave line
+@@ fishRender / the surface: a moving wave line
 **The surface**: a moving wave line with a foam lip, and a brighter skin just under it.
 
-@@ fishRenderHD / Vesh, the rod and the line
+@@ fishRender / Vesh, the rod and the line
 **Vesh, the rod and the line**: Vesh on the boat (or the dock), the rod, the line with its sag and its colour from the tension, the lure, and splashes.
 
-@@ fishRenderHD / /* weather */
+@@ fishRender / /* weather */
 **Weather**: in winter, snow (more and windier in a storm) with small rings where flakes touch the water; rain as slanting streaks with splashes; a storm darkens the scene.
 
-@@ fishRenderHD / night: a blue hush
+@@ fishRender / night: a blue hush
 **Night**: a blue hush over everything, stars, and the moon in its current phase. Ripples show where fish are just under the surface.
 
-@@ fishRenderHD / the line gauge and the catch card
+@@ fishRender / the line gauge and the catch card
 **The line gauge**, during a fight or while hauling treasure: "LINE" and a bar that's green, then yellow above 45%, then flashing red above 75%, with marks at those two points, and "THRASHING!" flashing while the fish pulls.
 
 **The catch card** when you land a fish: a dark band across the screen, the fish drawn large, its name, its size in gold, and "NEW!" or "RECORD!".
 
-@@ "fishRender = fishRenderHD;"
-Finally, the old renderer is **replaced outright** with the new one. (One side effect: the earlier hook in [[minigames/fishing/1330-the-rod-and-the-line-above-the-water-dr.js]], which was attached to the old renderer, no longer runs. It's listed under Optimizations & corrections.)

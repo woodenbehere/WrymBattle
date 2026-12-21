@@ -19,7 +19,7 @@ Poker is the exception that proves the rule: its table is pure HTML, because car
 
 ## Its own loop
 
-While open, each game runs its own `requestAnimationFrame` loop: **step** (move things on) then **draw**, sixty times a second, and cancels it on close. The aiming games step in fixed amounts per frame (`G.t++`, `holdT += 1/60`) rather than using `dt`; that's simpler but means they run slower on a slow phone and faster on a 120 Hz screen (noted under Optimizations & corrections).
+While open, each game runs its own loop: **step** (move things on) then **draw**, and cancels it on close. The action games (archery, daggers, Magic Missile, volleyball) run on `fixedLoop` ([[core/0080-helpers-timing-fx-particles.js]]), a **fixed time step**: their steps move things by fixed amounts (`G.t++`, `holdT += 1/60`), and the loop runs exactly sixty of them per second of real time, however fast the screen refreshes, then draws once per frame. Fixed steps keep the physics simple and identical on every phone, which a game you get better at by practice needs.
 
 ## Time stops
 

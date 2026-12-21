@@ -525,7 +525,7 @@ svOv.addEventListener('click', e => {
     saveGame();
     useSlot(n);
     closeSheet(svOv);
-    stage.classList.remove('town', 'map', 'castle');
+    stage.classList.remove('map', 'castle');
     if (!loadGame()) {
       say('That save could not be read.');
     } else {
@@ -539,7 +539,7 @@ svOv.addEventListener('click', e => {
     saveGame();
     useSlot(n);
     closeSheet(svOv);
-    stage.classList.remove('town', 'map', 'castle');
+    stage.classList.remove('map', 'castle');
     newGame();
     renderMenu();
   }

@@ -56,9 +56,8 @@ function dinerReport(t, D) {
       ['', 'Served', 'Turned away', 'Rating', 'Profit'],
       [{ c: ['This diner', w.served, w.missed, w.served ? sr(w.rate / w.served) : '–', sg(a7.np)] }]
     );
-  /* daily profit bars */
-  const days = D.log.slice(0, 14).reverse(),
-    mx = Math.max(1, ...days.map(e => Math.abs((e.earned || 0) - (e.cogs || 0) - (e.wages || 0))));
+  /* daily profit chart */
+  const days = D.log.slice(0, 14).reverse();
   h += runnerReport(D);
   if (days.length)
     h += profitLine(

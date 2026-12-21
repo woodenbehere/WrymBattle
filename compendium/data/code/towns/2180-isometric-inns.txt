@@ -632,7 +632,7 @@ function isoPaintRoom(st) {
 // #endregion
 // #region maps
 /* ---------- maps ---------- */
-makeInn = function (town, back) {
+function makeInn(town, back) {
   const st = INN_STYLE[town] || INN_STYLE.village,
     id = 'inn_' + town,
     rid = 'innr_' + town;
@@ -699,7 +699,7 @@ makeInn = function (town, back) {
   MAPS[id] = H;
   MAPS[rid] = R;
   return H;
-};
+}
 function isoHallNpcs(town) {
   const L = innNpcs(town),
     at = { barkeep: [3, 1], clerk: [12, 8], bard: [1, 5], pianist: [11, 2], drunk: [3, 10] },

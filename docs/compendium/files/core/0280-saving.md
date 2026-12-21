@@ -14,7 +14,7 @@ It then builds `d`, the save, picking out only what needs remembering:
 
 - each hero's key, level, experience, HP and MP, knocked-out state, row, limit gauge, skills, equipment and ailments; stats like strength aren't saved, because they're worked out again from level and equipment;
 - items, the bag, gold, the world map position and whether encounters are on;
-- which town or walk-in map the party is in, if any, with the position inside;
+- which walk-in map (town, castle, dungeon…) the party is in, if any, with the position inside; (older saves may name a `town` instead, which opens that walk-in town);
 - quests, kills, the last save circle used, every flag, the auto-battle settings and the battle mode.
 
 `v: 1` is the save format's version; `at` is when it was saved. Any failure is logged (site 2) rather than interrupting play.

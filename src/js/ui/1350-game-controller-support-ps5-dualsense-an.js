@@ -107,7 +107,6 @@ function gpLayer() {
   if (!S) return { k: 'none' };
   if (S.scene === 'battle') return { k: 'battle', el: cmdEl };
   if (S.scene === 'fish') return { k: 'fish' };
-  if (S.scene === 'town') return { k: 'panel', el: cmdEl };
   if (GP.panel && !TUI.on) return { k: 'panel', el: cmdEl };
   return { k: 'field' };
 }
@@ -233,8 +232,6 @@ function gpBack(ly) {
     GP.panel = false;
     if (GP.foc) GP.foc.classList.remove('gpf');
     if (cmdEl.contains(document.activeElement)) document.activeElement.blur();
-    const b = cmdEl.querySelector('[data-a="back"],[data-a="leave"]');
-    if (S.scene === 'town' && b) b.click();
     return;
   }
   if (ly.k === 'fish') {

@@ -53,7 +53,7 @@ $('newGameBtn').onclick = () => {
     saveGame();
     useSlot(free);
     closeSheet(helpOv);
-    stage.classList.remove('town', 'map', 'castle');
+    stage.classList.remove('map', 'castle');
     newGame();
     say(`New game started in empty slot ${free}. Your other saves are untouched.`);
     renderMenu();
@@ -76,7 +76,7 @@ $('newGameBtn').onclick = () => {
     errNote(e, 13);
   }
   closeSheet(helpOv);
-  stage.classList.remove('town', 'map');
+  stage.classList.remove('map');
   newGame();
 };
 let pickStrat = 'balanced',

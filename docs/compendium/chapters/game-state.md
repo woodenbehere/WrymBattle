@@ -15,7 +15,7 @@ let S = null;
 
 | Field | What it holds |
 |---|---|
-| `S.scene` | Where the player is: `'battle'`, `'map'` (the world map), `'castle'` (any walk-in map: castles, towns' insides, dungeons, the homestead, the airship's decks), `'town'` (the older town view), `'fish'` (fishing) or `'trans'` (a transition between two). The renderer and the update step both choose what to do from this. |
+| `S.scene` | Where the player is: `'battle'`, `'map'` (the world map), `'castle'` (any walk-in map: castles, towns' insides, dungeons, the homestead, the airship's decks), `'fish'` (fishing) or `'trans'` (a transition between two). The renderer and the update step both choose what to do from this. |
 | `S.t` | Seconds since the page opened. Anything that bobs, flickers or animates uses it, like `Math.sin(S.t * 3)`. |
 | `S.heroes` | The five heroes in party order: Garrick the fighter, Vesh the thief, Ilse the cleric, Morrow the sorcerer and Senna the summoner. Each hero object holds stats, level, equipment (`eq`), skills, HP and MP, status (`ko`, `poison`, `stone`, `confuse`), and battle bookkeeping like the gauge (`atb`) and screen position. |
 | `S.items`, `S.bag` | Consumables by id (potions, ethers, tents…) and everything else carried: equipment, key items, ingredients. |

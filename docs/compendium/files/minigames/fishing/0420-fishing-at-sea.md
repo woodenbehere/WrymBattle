@@ -75,16 +75,12 @@ At 100 tension the line **snaps**; if the fish runs to the far edge it takes all
 @@ openSeaChest
 **`openSeaChest()`**: 30% of the time (until you have all three), one of the sea treasures; otherwise often 500–3,000 gold in old coins, or a rare potion.
 
-@@ drawFishShape
-**`drawFishShape(c, f, x, y, dir, L)`**: a fish drawn from its species' description: its height from its body type (round, flat, eel, squid or ordinary), a tail, fins and an eye, plus stripes, spots or a sword bill when the species has them; eels and squid are shaped specially.
-
-@@ fishRender
-**`fishRender(dt)`: the scene**: a sky gradient above the surface and a deep-water gradient below it, slanting light shafts, the sandy seabed with swaying weed, bubbles, the chest, the fish, waves on the surface, the boat with Vesh, the rod, and the **line**, which turns red above 70% tension and sags less the tighter it is. During a fight, a tension meter.
-
 @@ renderFishMenu
+(The scene itself is drawn by `fishRender` in [[minigames/fishing/2130-hand-drawn-fishing.js]].)
+
 **`renderFishMenu()`**: the command panel while fishing: a hint for the current state, Cast (or HOOK!, or Reel) and Stop fishing, and how many fish (and whether a chest) are left.
 
-@@ fishBookSub
+@@ openFishBook
 **The Fish Book**: each species you've caught, with its biggest size and when, and how many; species you haven't caught show as "???" with a hint (island fish are said to lurk only around the Isle of Aether). A note reminds you to bring your basket to Old Gill.
 
 @@ FISH_MILES

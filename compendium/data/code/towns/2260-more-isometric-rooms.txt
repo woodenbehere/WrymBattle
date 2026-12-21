@@ -89,13 +89,6 @@ hook(
 // #endregion
 // #region the new fixtures
 /* the new fixtures */
-const runOf = (nb, ch) => {
-  let l = 0,
-    r = 0;
-  while (nb(-l - 1, 0) === ch) l++;
-  while (nb(r + 1, 0) === ch) r++;
-  return [l, r];
-};
 Object.assign(HOME_TILE, {
   p: (a, K, X, Z) => {
     const o = isoOr(a, K, X, Z, 'z');

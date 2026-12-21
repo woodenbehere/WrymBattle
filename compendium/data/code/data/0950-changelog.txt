@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.256","t":"2026-12-21T01:22:19-06:00","d":"Fixes from the code compendium: tea table, Magic Missile prizes, minigame speed, wages, sugar stages, diner cooking, change log, and more"},
+  {"v":"3.257","t":"2026-12-21T01:44:04-06:00","d":"Dead code removed: old towns, inn, airship deck, dungeon renderer and fishing renderer; the calendar line mentions snow"},
+  {"v":"3.256","t":"2026-12-21T01:25:59-06:00","d":"Fix the first wave of compendium findings (bugs and correctness)"},
   {"v":"3.255","t":"2026-12-20T09:40:21-06:00","d":"Poker all-ins follow real no-limit rules"},
   {"v":"3.254.2","t":"2026-12-18T11:21:48-06:00","d":"Poker music and keys moved into the poker folder"},
   {"v":"3.254.1","t":"2026-12-18T11:01:27-06:00","d":"Every small change in its own file, in the right feature folder"},

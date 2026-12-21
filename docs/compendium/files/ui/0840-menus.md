@@ -10,7 +10,7 @@ shots: battle_goblin_slime_wolf
 **`opt(a, label, right, sub, dis, cls)`**: one command button: its action as `data-a`, the label with a small line under it, a value on the right (MP cost, count, %).
 
 @@ renderMenu
-**`renderMenu(focus)`**: outside battle, the town, castle, fishing or map menu is drawn instead (each defined with its scene). In battle:
+**`renderMenu(focus)`**: outside battle, the castle, fishing or map menu is drawn instead (each defined with its scene). In battle:
 
 - **No hero ready**: "Waiting" (or "Victory" / "Defeat"), whether auto battle is on, and the last five lines of the battle log.
 - **A hero's commands** (`root`): their **Fury** first when the limit gauge is full; **Fight** (with a note in the back row that it does half damage) or, for an archer, **Shoot** with the arrow loaded and how many, plus **Quiver**; **Throw** for Vesh (no back-row penalty); their skills under the class's name for them (Skills, White Magic, Summons…); **Item**; **Defend**; **Row** (to front or back); **Run**, except against a dragon.

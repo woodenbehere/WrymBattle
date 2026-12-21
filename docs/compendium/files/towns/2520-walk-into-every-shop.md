@@ -12,13 +12,6 @@ shots: map_shop_village_weapon map_shop_ironhold_dwarfarmor map_shop_highmere_ar
 @@ "const SHOP_KEEPER = {"
 **`SHOP_KEEPER`**: who keeps each kind of shop in each town: a smith in Valemont, a dwarf smith in Ironhold, a magus in Highmere, sorcerers in Gloamhollow, and so on. A town without its own falls back to Valemont's keeper, then to a plain man.
 
-@@ "const shopBox ="
-### The furniture
-
-New isometric tiles (using Greek letters, which no map uses for anything else), each painted in 3D with the toolkit from [[towns/2180-isometric-inns.js]]:
-
-- **`Ω`, the counter**: a panelled front, a worn top with a darker lip. Pieces side by side read as one counter; the tile with counter on both sides (and not two to its left) gets the **till**, and the last tile on the right a little brass **bell**.
-
 @@ "'Ψ': (a, K, X, Z) =>"
 - **`Ψ`, a weapon rack**: swords, a spear and an axe on pegs.
 

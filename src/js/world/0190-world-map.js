@@ -1482,17 +1482,6 @@ stage.addEventListener('pointerdown', e => {
     miniEl.classList.toggle('big');
     return;
   }
-  if (S.scene === 'town' && !e.target.closest('.overlay')) {
-    const r = cv.getBoundingClientRect(),
-      x = ((e.clientX - r.left) / r.width) * W,
-      y = ((e.clientY - r.top) / r.height) * H;
-    const hit = (S.townHits || []).find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
-    if (hit) {
-      if (hit.id === 'inn') innRest();
-      else openShop(hit.id);
-    }
-    return;
-  }
   if ((S.scene !== 'map' && S.scene !== 'castle') || e.target.closest('.overlay,.dlg,button')) return;
   steerId = e.pointerId;
   try {
@@ -1984,7 +1973,7 @@ function startBattle(kind) {
   $('over').hidden = true;
   bannerEl.hidden = true;
   popsEl.innerHTML = '';
-  stage.classList.remove('map', 'town', 'castle');
+  stage.classList.remove('map', 'castle');
   renderMenu();
 }
 function toMap(msg) {
@@ -2024,7 +2013,6 @@ function toMap(msg) {
   bannerEl.hidden = true;
   popsEl.innerHTML = '';
   stage.classList.add('map');
-  stage.classList.remove('town');
   if (msg) say(msg);
   renderMenu();
   saveGame();

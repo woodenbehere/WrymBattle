@@ -3,7 +3,7 @@ title: The Aurora's top deck in isometric
 summary: Version 3.190 draws the top deck as a 3D model high above the real world: a hull built from its outline, planks, hatch, railings, a golden dragon figurehead, lift propellers, exhausts and a balloon whose outline is a convex hull of its cross-sections; the ground below made by un-projecting the minimap; and climbing through the hatch.
 shots: map_ship_top
 ---
-This file replaces the flat top deck ([[airship/1990-the-aurora-s-top-deck-redrawn-in-the-sty.js]]) with an **isometric** view, using the same projection as the rest of the game ([[maps-and-isometric|Maps and the isometric view]]): tile `(X, Z)` at height `Y` goes to `((X − Z) × 10, (X + Z) × 5 − Y × 9)`. It's one of the most elaborate pieces of drawing code in the game.
+This file draws the top deck (laid out in [[airship/1990-the-aurora-s-top-deck-redrawn-in-the-sty.js]]) in an **isometric** view, using the same projection as the rest of the game ([[maps-and-isometric|Maps and the isometric view]]): tile `(X, Z)` at height `Y` goes to `((X − Z) × 10, (X + Z) × 5 − Y × 9)`. It's one of the most elaborate pieces of drawing code in the game.
 
 @@ ^
 **Constants.** `SH_A`, `SH_B`, `SH_C` are the projection's numbers. `SH_X0`, `SH_Z0` are the deck map's offset. `SH_WX0` … `SH_WH` give the painted picture's bounds in projected space. `shP` projects a point; `shDeck(gx, gy)` tests whether a map tile is deck (not sky).

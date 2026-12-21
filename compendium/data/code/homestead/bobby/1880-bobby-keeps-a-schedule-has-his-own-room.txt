@@ -454,10 +454,6 @@ hook(
   });
 }
 // #endregion
-// #region Bobby will also offer a game when you talk to him by the court
-/* Bobby will also offer a game when you talk to him by the court */
-
-// #endregion
 // #region the game itself: a side view, you on the left, Bobby on the right
 /* ---- the game itself: a side view, you on the left, Bobby on the right ---- */
 let VB = null;

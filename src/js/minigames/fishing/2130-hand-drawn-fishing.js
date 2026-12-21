@@ -1221,7 +1221,7 @@ function fishText(c, txt, x, y, px, col, align) {
   c.fillText(txt, x, y);
   c.textAlign = 'left';
 }
-function fishRenderHD(dt) {
+function fishRender(dt) {
   const F = S.fishing;
   if (!F) return;
   const c = ctx,
@@ -1611,5 +1611,4 @@ function fishRenderHD(dt) {
   }
   c.restore();
 }
-fishRender = fishRenderHD;
 // #endregion

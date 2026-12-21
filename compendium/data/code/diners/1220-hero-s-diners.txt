@@ -294,8 +294,7 @@ const TRAITS = {
   ],
 };
 function makeCandidates(D, t) {
-  const n = Object.keys(dinersAll()).indexOf(t),
-    out = [],
+  const out = [],
     st = dStars(D);
   for (const role of ['cook', 'cook', 'server', 'server']) {
     const sk = Math.max(1, Math.min(3, 1 + Math.floor(Math.random() * (1 + st * 0.6)))),

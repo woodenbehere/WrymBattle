@@ -4,7 +4,6 @@ const dunHash = (x, y, k) => {
   const v = Math.sin(x * 127.1 + y * 311.7 + (k || 0) * 74.7) * 43758.5453;
   return v - Math.floor(v);
 };
-const DUN_CUT = 0.3;
 hook(
   'dunBuild',
   'v3.207: dungeons that feel like dungeons',
@@ -41,23 +40,6 @@ hook(
           }
         }, h);
       D.capT = cap(DUN_H);
-      D.capS = cap(DUN_CUT);
-      D.stub = {};
-      for (let k = 0; k < 3; k++)
-        D.stub[k] = dunStamp((a, K) => {
-          K.box(a, 0, 1, 0, DUN_CUT, 0, 1, RC[1], RC[2]);
-          K.q(
-            a,
-            [
-              [1, 0, 0],
-              [1, DUN_CUT, 0],
-              [1, DUN_CUT, 1],
-              [1, 0, 1],
-            ],
-            sh(RC[1], -0.22)
-          );
-          a.L([K.P(0.15 + k * 0.2, DUN_CUT * 0.5, 1), K.P(0.45 + k * 0.2, DUN_CUT * 0.5, 1)], 0.4, sh(RC[1], -0.15));
-        }, 1);
       /* 3. rooms and hallways: a tile is a room if it sits in an open 2x2 of floor; the rest is hallway */
       const room = [];
       for (let y = 0; y < CH; y++) {
@@ -376,7 +358,7 @@ function dunPlink(vol) {
     errNote(e, 116);
   }
 }
-dunRender = function () {
+function dunRender() {
   if (!DUN || DUN.id !== IM.id || DUN.sig !== dunSig()) dunBuild();
   const D = DUN,
     c = ctx,
@@ -495,12 +477,7 @@ dunRender = function () {
       return isoPerson(c, { x0: px, y0: py, s: s * DUN_R, W: 1, D: 1, RH: 3.6 }, spr, 0, 0, 0, o);
     };
   const fr = (x, y) => y >= 0 && y < CH && x >= 0 && x < CW && !DUN_UP[CASTLE[y][x]];
-  /* 2. cutaway: walls between you and the room drop to a low ledge, with a faint ghost of their full height */
-  const occl = (x, y, px, py) =>
-    x + y > HX + HZ - 1 &&
-    ((Math.abs(px - hpx) < 17 * s && py - DUN_H * ISO_C * s < hpy && py + ISO_B * 2 * s > hpy - 16 * s) ||
-      (x + y < HX + HZ + 3.2 && Math.abs(x - y - (HX - HZ)) < 2.6));
-  const cutSet = new Set();
+  /* 2. walls at full height (a hero behind one is shown as a ghost, below) */
   for (let y = 0; y < CH; y++)
     for (let x = 0; x < CW; x++) {
       const ch = CASTLE[y][x];
@@ -508,31 +485,15 @@ dunRender = function () {
       if (!onScr(px, py, 40)) continue;
       if (!seen(x, y) || D.kind[y][x] === 3) continue;
       if (DUN_UP[ch]) {
-        const facing = (fr(x - 1, y) || fr(x, y - 1) || fr(x - 1, y - 1)) && !fr(x + 1, y) && !fr(x, y + 1),
-          closeBy = Math.abs(x - HX) + Math.abs(y - HZ) < 9 && x + y >= HX + HZ - 1,
-          cut = false,
-          k = (x * 7 + y * 13) % 3;
-        const full = ch === 'G' ? D.W.G : ch === 'M' ? D.W.M : ch === 'j' ? D.W.j : D.W['R' + k];
-        if (cut) {
-          cutSet.add(x + ',' + y);
-          items.push({
-            z: x + y + 1,
-            f: () => {
-              img(D.stub[k], x, y);
-              img(D.capS, x, y);
-              c.globalAlpha = 0.16;
-              img(full, x, y);
-              c.globalAlpha = 1;
-            },
-          });
-        } else
-          items.push({
-            z: x + y + 1,
-            f: () => {
-              img(full, x, y);
-              img(D.capT, x, y);
-            },
-          });
+        const k = (x * 7 + y * 13) % 3,
+          full = ch === 'G' ? D.W.G : ch === 'M' ? D.W.M : ch === 'j' ? D.W.j : D.W['R' + k];
+        items.push({
+          z: x + y + 1,
+          f: () => {
+            img(full, x, y);
+            img(D.capT, x, y);
+          },
+        });
         continue;
       }
       if (ch === 'c' || ch === 'C') {
@@ -554,24 +515,7 @@ dunRender = function () {
     if (!seen(A.x, A.y)) continue;
     const [px, py] = P(A.x, 0, A.y);
     if (!onScr(px, py, 40)) continue;
-    if (
-      [
-        [A.x - 1, A.y],
-        [A.x + 1, A.y],
-        [A.x, A.y - 1],
-        [A.x, A.y + 1],
-      ].some(([x, y]) => cutSet.has(x + ',' + y))
-    )
-      continue;
-    const fade = false;
-    items.push({
-      z: A.x + A.y + 1.02,
-      f: () => {
-        if (fade) c.globalAlpha = 0.25;
-        img(A.ax ? D.archX : D.archZ, A.x, A.y);
-        c.globalAlpha = 1;
-      },
-    });
+    items.push({ z: A.x + A.y + 1.02, f: () => img(A.ax ? D.archX : D.archZ, A.x, A.y) });
   }
   /* torches: an iron bracket, a flickering flame */
   const lights = [];
@@ -581,7 +525,7 @@ dunRender = function () {
     if (!onScr(px, py, 90) || (!vis && Math.abs(T.wx - HX) + Math.abs(T.wy - HZ) > 10)) continue;
     const fl = 0.85 + 0.15 * Math.sin(t * 9 + T.ph) * Math.sin(t * 5.3 + T.ph * 2);
     lights.push({ px, py, fl, vis });
-    if (vis && !cutSet.has(T.wx + ',' + T.wy))
+    if (vis)
       items.push({
         z: T.wx + T.wy + 1.03,
         f: () => {
@@ -948,6 +892,6 @@ dunRender = function () {
   }
   c.restore();
   S.camOff = { x: 0, y: 0 };
-};
+}
 // #endregion
 

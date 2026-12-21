@@ -156,34 +156,25 @@ function stFreeFrom(sc, x, y) {
 // #endregion
 // #region the hero
 /* ---- the hero ---- */
-hook(
-  'castleUpdate',
-  'v3.248: the hero',
-  cu =>
-    function (dt) {
-      if (!stActive()) return cu.apply(this, arguments);
-      const ox = ST.x,
-        oy = ST.y;
-      const r = cu.apply(this, arguments);
-      if (!stActive()) return r;
-      const sc = ST.scene;
-      if (stObsAt(sc, ST.x, ST.y)) {
-        const nx = ST.x,
-          ny = ST.y;
-        if (!stObsAt(sc, nx, oy) && !stObsAt(sc, ox, oy)) ST.y = oy;
-        else if (!stObsAt(sc, ox, ny) && !stObsAt(sc, ox, oy)) ST.x = ox;
-        else if (!stObsAt(sc, ox, oy)) {
-          ST.x = ox;
-          ST.y = oy;
-        } else {
-          const p = stFreeFrom(sc, ST.x, ST.y);
-          ST.x = p.x;
-          ST.y = p.y;
-        }
-      }
-      return r;
+/* (v3.248) the hero can't walk through the street's obstacles: back out along one axis, or to the nearest free spot
+   (ox, oy: where the hero stood before the step) */
+function streetObstacles(ox, oy) {
+  const sc = ST.scene;
+  if (stObsAt(sc, ST.x, ST.y)) {
+    const nx = ST.x,
+      ny = ST.y;
+    if (!stObsAt(sc, nx, oy) && !stObsAt(sc, ox, oy)) ST.y = oy;
+    else if (!stObsAt(sc, ox, ny) && !stObsAt(sc, ox, oy)) ST.x = ox;
+    else if (!stObsAt(sc, ox, oy)) {
+      ST.x = ox;
+      ST.y = oy;
+    } else {
+      const p = stFreeFrom(sc, ST.x, ST.y);
+      ST.x = p.x;
+      ST.y = p.y;
     }
-);
+  }
+}
 // #endregion
 // #region the villagers: spots moved out of the props, then no standing inside them,…
 /* ---- the villagers: spots moved out of the props, then no standing inside them, and room between people ---- */

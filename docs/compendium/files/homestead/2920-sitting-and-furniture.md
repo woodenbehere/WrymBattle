@@ -10,13 +10,13 @@ shots: map_farmhouse map_diner_village
 
 **`sitDown(tx, ty, spec, what)`**: remembers where you were standing, moves you onto the seat, and records the sitting pose in `S.sitting`. **`sitStand()`**: puts you back where you were.
 
-@@ "'castleUpdate',"
-**Getting up**: any step stands you up, but only after you've **let go** of the controls once (`armed`), because you sat down by walking into the seat and would otherwise stand straight back up. While seated, the townsfolk carry on moving. Entering another map or going to the world map also stands you up.
+@@ stillSeated
+**Getting up** (`stillSeated`, which `castleUpdate` asks first): any step stands you up, but only after you've **let go** of the controls once (`armed`), because you sat down by walking into the seat and would otherwise stand straight back up. While seated, the townsfolk carry on moving. Entering another map or going to the world map also stands you up.
 
-@@ "'isoPerson',"
+@@ drawSeatedHero
 ### Drawing a seated hero
 
-The heroes' sprites only stand, so sitting is **assembled**:
+The heroes' sprites only stand, so sitting is **assembled** (`drawSeatedHero`):
 
 - Lying on the daybed uses the lying-down drawing.
 - Otherwise, the trouser colour is found by counting colours in the sprite's lowest rows and taking the most common one that isn't the outline (`k`).

@@ -109,28 +109,11 @@ hook(
       trkOn = t;
     }
 );
-hook(
-  'startBattle',
-  'v3.5: the journal and save slots',
-  sb1 =>
-    function (k) {
-      if (!S.sim && S.wyrmDone) stObj().bat++;
-      return sb1(k);
-    }
-);
-hook(
-  'showOver',
-  'v3.5: the journal and save slots',
-  so1 =>
-    function (win) {
-      if (!S.sim && S.wyrmDone) {
-        const st = stObj();
-        if (win) st.win++;
-        else st.lose++;
-      }
-      return so1(win);
-    }
-);
+/* the journal counts the battle (v3.5) */
+function journalCountsBattle(k) {
+  if (!S.sim && S.wyrmDone) stObj().bat++;
+}
+BATTLE_START_BEFORE.unshift(journalCountsBattle);
 hook(
   'toMap',
   'v3.5: the journal and save slots',
@@ -199,150 +182,11 @@ function drawJournal() {
     .join('');
   let h = '';
   if (jTab === 'stats') {
-    const kills = Object.values(S.kills).reduce((a, b) => a + (b || 0), 0),
-      fb = typeof fbook === 'function' ? fbook() : {},
-      nf = Object.keys(fb).length,
-      big = Object.entries(fb).sort((a, b) => b[1].best - a[1].best)[0];
-    const lv = S.heroes.map(x => `${x.name} ${x.lv}`).join(', ');
-    h =
-      '<div class="slist">' +
-      [
-        ['Time played', hm(st.play)],
-        ['Days passed', (f.day || 1) + ''],
-        ['Season', seasonText()],
-        ['Homestead earnings', fmtG((f.farm && f.farm.earned) || 0)],
-        ['Time of day', `${clockText()} · ${moonName()}`],
-        ['Steps on foot', Math.round(st.px / 8).toLocaleString()],
-        ['Leagues sailed', Math.round(st.sail / TS).toLocaleString()],
-        ['Leagues flown', Math.round(st.fly / TS).toLocaleString()],
-        ['Battles fought', st.bat.toLocaleString()],
-        ['Won · lost · fled', `${st.win} · ${st.lose} · ${st.run}`],
-        ['Monsters slain', kills.toLocaleString()],
-        ['Gold on hand', fmtG(S.gil)],
-        ['Gold earned', fmtG(st.earn)],
-        ['Gold spent', fmtG(st.spend)],
-        ['Chests opened', Object.keys(f.chests || {}).length + ''],
-        [
-          'Fish caught',
-          `${nf} of ${FISH.length} kinds${big ? ` · biggest ${FISH.find(x => x.id === big[0]).name}, ${big[1].best} cm` : ''}`,
-        ],
-        ['Blood Moon Hunt best', f.bmqBest ? `${f.bmqBest} slain` : '—'],
-        ['Thieves’ rank', RANK_NAME[thiefRank()]],
-        ['Thieves’ sign', f.tsign ? esc(f.tsign.join(' → ')) : 'Not learned yet'],
-        ['Party levels', esc(lv)],
-      ]
-        .map(([a, b]) => jRow(a, b))
-        .join('') +
-      '</div>';
+    h = drawJournalStats(st, f, h);
   } else if (jTab === 'beasts') {
-    const ks = Object.keys(S.kills).filter(k => S.kills[k] && MON[k]);
-    const seen = Object.keys(f.seen || {}).filter(k => MON[k] && !S.kills[k]);
-    /* v3.172: sort the bestiary several ways; region and weakness also group it under headings */
-    const BS = [
-        ['kills', 'Most slain'],
-        ['name', 'Name'],
-        ['hp', 'HP'],
-        ['exp', 'EXP'],
-        ['gil', 'Gold'],
-        ['region', 'Region'],
-        ['weak', 'Weakness'],
-      ],
-      so = f.beastSort || 'kills';
-    const REG = {
-      plains: 'Plains',
-      hills: 'Hills',
-      forest: 'Forest',
-      mtn: 'Mountains',
-      storm: 'Storm lands',
-      desert: 'Desert',
-      deep: 'The deep mine',
-      ash: 'Ashlands',
-      vault: 'Vaults',
-      magma: 'Magma caves',
-      umbral: 'Umbral depths',
-      crystal: 'Crystal caves',
-      sea: 'At sea',
-      skytree: 'Skytree',
-      warren: 'Warren',
-      wolfden: 'Wolf den',
-      alphalair: 'Alpha’s lair',
-      swamp: 'Swamp',
-      tower: 'Tower of Aether',
-      skycloud: 'Above the clouds',
-      moonhollow: 'Moon Hollow',
-    };
-    const reg = k => REG[MON[k].bg] || 'Elsewhere',
-      wk = k => {
-        const w = MON[k].weak || [];
-        return w.length ? 'Weak to ' + w[0] : 'No weakness';
-      },
-      nm = k => MON[k].name;
-    const cmp =
-      {
-        kills: (a, b) => S.kills[b] - S.kills[a],
-        name: (a, b) => nm(a).localeCompare(nm(b)),
-        hp: (a, b) => MON[b].hp - MON[a].hp,
-        exp: (a, b) => (MON[b].exp || 0) - (MON[a].exp || 0),
-        gil: (a, b) => (MON[b].gil || 0) - (MON[a].gil || 0),
-        region: (a, b) => reg(a).localeCompare(reg(b)) || nm(a).localeCompare(nm(b)),
-        weak: (a, b) => wk(a).localeCompare(wk(b)) || nm(a).localeCompare(nm(b)),
-      }[so] || ((a, b) => S.kills[b] - S.kills[a]);
-    ks.sort(cmp);
-    const grpOf = so === 'region' ? reg : so === 'weak' ? wk : null;
-    const sub = k => {
-      const m = MON[k],
-        w = (m.weak || []).length ? ' · weak to ' + esc(m.weak.join(', ')) : '';
-      return so === 'exp'
-        ? `${(m.exp || 0).toLocaleString()} EXP · ${S.kills[k]} slain`
-        : so === 'gil'
-          ? `${(m.gil || 0).toLocaleString()} G · ${S.kills[k]} slain`
-          : so === 'hp'
-            ? `${m.hp.toLocaleString()} HP · ${S.kills[k]} slain${w}`
-            : `${S.kills[k]} slain · ${m.hp.toLocaleString()} HP${w}`;
-    };
-    let last = null,
-      rows = '';
-    for (const k of ks) {
-      const g = grpOf && grpOf(k);
-      if (g && g !== last) {
-        if (last !== null) rows += '</div>';
-        rows += `<p class="lab">${esc(g)} · ${ks.filter(x => grpOf(x) === g).length}</p><div class="slist">`;
-        last = g;
-      } else if (!grpOf && last === null) {
-        rows += '<div class="slist">';
-        last = '';
-      }
-      rows += jRow(nm(k), sub(k));
-    }
-    if (ks.length) rows += '</div>';
-    h =
-      `<div class="bsort" role="group" aria-label="Sort the bestiary"><span>Sort:</span>${BS.map(([k, n]) => `<button type="button" data-bs="${k}" aria-pressed="${k === so}">${n}</button>`).join('')}</div>` +
-      (ks.length ? rows : '<p class="tip">Nothing slain yet.</p>') +
-      (seen.length
-        ? '<p class="lab">Seen but not yet beaten</p><div class="slist">' +
-          seen.map(k => jRow(MON[k].name, '—')).join('') +
-          '</div>'
-        : '');
+    h = drawJournalBeasts(f, h);
   } else if (jTab === 'items') {
-    const ids = [...new Set([...Object.keys(st.got), ...Object.keys(st.used)])].filter(k => ITEMS[k]);
-    const gear = Object.keys(st.gear).filter(k => GEAR[k]);
-    h =
-      (ids.length
-        ? '<p class="lab">Items · collected and used or sold</p><div class="slist">' +
-          ids
-            .sort()
-            .map(k => jRow(jName(k), `+${st.got[k] || 0} · −${st.used[k] || 0} · have ${S.items[k] || 0}`))
-            .join('') +
-          '</div>'
-        : '<p class="tip">Items you find, buy and use are tallied here from now on.</p>') +
-      (gear.length
-        ? '<p class="lab">Gear collected</p><div class="slist">' +
-          gear
-            .sort()
-            .map(k => jRow(jName(k), `×${st.gear[k]}`))
-            .join('') +
-          '</div>'
-        : '');
+    h = drawJournalItems(st, h);
   } else if (jTab === 'fish') {
     if (typeof drawFishBook === 'function') {
       drawFishBook();
@@ -365,6 +209,160 @@ function drawJournal() {
       clearTimeout(drawJournal.t);
       drawJournal.t = setTimeout(saveGame, 800);
     });
+}
+/* part of drawJournal */
+function drawJournalStats(st, f, h) {
+  const kills = Object.values(S.kills).reduce((a, b) => a + (b || 0), 0),
+    fb = typeof fbook === 'function' ? fbook() : {},
+    nf = Object.keys(fb).length,
+    big = Object.entries(fb).sort((a, b) => b[1].best - a[1].best)[0];
+  const lv = S.heroes.map(x => `${x.name} ${x.lv}`).join(', ');
+  h =
+    '<div class="slist">' +
+    [
+      ['Time played', hm(st.play)],
+      ['Days passed', (f.day || 1) + ''],
+      ['Season', seasonText()],
+      ['Homestead earnings', fmtG((f.farm && f.farm.earned) || 0)],
+      ['Time of day', `${clockText()} · ${moonName()}`],
+      ['Steps on foot', Math.round(st.px / 8).toLocaleString()],
+      ['Leagues sailed', Math.round(st.sail / TS).toLocaleString()],
+      ['Leagues flown', Math.round(st.fly / TS).toLocaleString()],
+      ['Battles fought', st.bat.toLocaleString()],
+      ['Won · lost · fled', `${st.win} · ${st.lose} · ${st.run}`],
+      ['Monsters slain', kills.toLocaleString()],
+      ['Gold on hand', fmtG(S.gil)],
+      ['Gold earned', fmtG(st.earn)],
+      ['Gold spent', fmtG(st.spend)],
+      ['Chests opened', Object.keys(f.chests || {}).length + ''],
+      [
+        'Fish caught',
+        `${nf} of ${FISH.length} kinds${big ? ` · biggest ${FISH.find(x => x.id === big[0]).name}, ${big[1].best} cm` : ''}`,
+      ],
+      ['Blood Moon Hunt best', f.bmqBest ? `${f.bmqBest} slain` : '—'],
+      ['Thieves’ rank', RANK_NAME[thiefRank()]],
+      ['Thieves’ sign', f.tsign ? esc(f.tsign.join(' → ')) : 'Not learned yet'],
+      ['Party levels', esc(lv)],
+    ]
+      .map(([a, b]) => jRow(a, b))
+      .join('') +
+    '</div>';
+  return h;
+}
+/* part of drawJournal */
+function drawJournalBeasts(f, h) {
+  const ks = Object.keys(S.kills).filter(k => S.kills[k] && MON[k]);
+  const seen = Object.keys(f.seen || {}).filter(k => MON[k] && !S.kills[k]);
+  /* v3.172: sort the bestiary several ways; region and weakness also group it under headings */
+  const BS = [
+      ['kills', 'Most slain'],
+      ['name', 'Name'],
+      ['hp', 'HP'],
+      ['exp', 'EXP'],
+      ['gil', 'Gold'],
+      ['region', 'Region'],
+      ['weak', 'Weakness'],
+    ],
+    so = f.beastSort || 'kills';
+  const REG = {
+    plains: 'Plains',
+    hills: 'Hills',
+    forest: 'Forest',
+    mtn: 'Mountains',
+    storm: 'Storm lands',
+    desert: 'Desert',
+    deep: 'The deep mine',
+    ash: 'Ashlands',
+    vault: 'Vaults',
+    magma: 'Magma caves',
+    umbral: 'Umbral depths',
+    crystal: 'Crystal caves',
+    sea: 'At sea',
+    skytree: 'Skytree',
+    warren: 'Warren',
+    wolfden: 'Wolf den',
+    alphalair: 'Alpha’s lair',
+    swamp: 'Swamp',
+    tower: 'Tower of Aether',
+    skycloud: 'Above the clouds',
+    moonhollow: 'Moon Hollow',
+  };
+  const reg = k => REG[MON[k].bg] || 'Elsewhere',
+    wk = k => {
+      const w = MON[k].weak || [];
+      return w.length ? 'Weak to ' + w[0] : 'No weakness';
+    },
+    nm = k => MON[k].name;
+  const cmp =
+    {
+      kills: (a, b) => S.kills[b] - S.kills[a],
+      name: (a, b) => nm(a).localeCompare(nm(b)),
+      hp: (a, b) => MON[b].hp - MON[a].hp,
+      exp: (a, b) => (MON[b].exp || 0) - (MON[a].exp || 0),
+      gil: (a, b) => (MON[b].gil || 0) - (MON[a].gil || 0),
+      region: (a, b) => reg(a).localeCompare(reg(b)) || nm(a).localeCompare(nm(b)),
+      weak: (a, b) => wk(a).localeCompare(wk(b)) || nm(a).localeCompare(nm(b)),
+    }[so] || ((a, b) => S.kills[b] - S.kills[a]);
+  ks.sort(cmp);
+  const grpOf = so === 'region' ? reg : so === 'weak' ? wk : null;
+  const sub = k => {
+    const m = MON[k],
+      w = (m.weak || []).length ? ' · weak to ' + esc(m.weak.join(', ')) : '';
+    return so === 'exp'
+      ? `${(m.exp || 0).toLocaleString()} EXP · ${S.kills[k]} slain`
+      : so === 'gil'
+        ? `${(m.gil || 0).toLocaleString()} G · ${S.kills[k]} slain`
+        : so === 'hp'
+          ? `${m.hp.toLocaleString()} HP · ${S.kills[k]} slain${w}`
+          : `${S.kills[k]} slain · ${m.hp.toLocaleString()} HP${w}`;
+  };
+  let last = null,
+    rows = '';
+  for (const k of ks) {
+    const g = grpOf && grpOf(k);
+    if (g && g !== last) {
+      if (last !== null) rows += '</div>';
+      rows += `<p class="lab">${esc(g)} · ${ks.filter(x => grpOf(x) === g).length}</p><div class="slist">`;
+      last = g;
+    } else if (!grpOf && last === null) {
+      rows += '<div class="slist">';
+      last = '';
+    }
+    rows += jRow(nm(k), sub(k));
+  }
+  if (ks.length) rows += '</div>';
+  h =
+    `<div class="bsort" role="group" aria-label="Sort the bestiary"><span>Sort:</span>${BS.map(([k, n]) => `<button type="button" data-bs="${k}" aria-pressed="${k === so}">${n}</button>`).join('')}</div>` +
+    (ks.length ? rows : '<p class="tip">Nothing slain yet.</p>') +
+    (seen.length
+      ? '<p class="lab">Seen but not yet beaten</p><div class="slist">' +
+        seen.map(k => jRow(MON[k].name, '—')).join('') +
+        '</div>'
+      : '');
+  return h;
+}
+/* part of drawJournal */
+function drawJournalItems(st, h) {
+  const ids = [...new Set([...Object.keys(st.got), ...Object.keys(st.used)])].filter(k => ITEMS[k]);
+  const gear = Object.keys(st.gear).filter(k => GEAR[k]);
+  h =
+    (ids.length
+      ? '<p class="lab">Items · collected and used or sold</p><div class="slist">' +
+        ids
+          .sort()
+          .map(k => jRow(jName(k), `+${st.got[k] || 0} · −${st.used[k] || 0} · have ${S.items[k] || 0}`))
+          .join('') +
+        '</div>'
+      : '<p class="tip">Items you find, buy and use are tallied here from now on.</p>') +
+    (gear.length
+      ? '<p class="lab">Gear collected</p><div class="slist">' +
+        gear
+          .sort()
+          .map(k => jRow(jName(k), `×${st.gear[k]}`))
+          .join('') +
+        '</div>'
+      : '');
+  return h;
 }
 jOv.addEventListener('click', e => {
   const c = e.target.closest('[data-jt]');
@@ -555,14 +553,4 @@ function openSaves() {
   drawSaves();
   openSheet(svOv, $('svClose'));
 }
-hook(
-  'mapCmd',
-  'v3.5: save slots',
-  mc2 =>
-    function (a) {
-      if (a === 'journal') return openJournal();
-      if (a === 'save') return openSaves();
-      return mc2(a);
-    }
-);
 // #endregion

@@ -17,33 +17,22 @@ function bmKey(k) {
   TF_SPEC[nk] = ['wiz', {}];
   return nk;
 }
-{
-  const tick = () => {
-    if (!S || S.scene !== 'castle' || !IM || !inUmbra()) return;
-    try {
-      for (const L of [NPCS, MAPS.umbra && Array.isArray(MAPS.umbra.npcs) ? MAPS.umbra.npcs : null])
-        if (L)
-          for (const n of L)
-            if (n && typeof n.spr === 'string' && !n.mon) {
-              const k = bmKey(n.spr);
-              if (k !== n.spr) n.spr = k;
-            }
-    } catch (e) {
-      errNote(e, 136);
-    }
-  };
-  every(300, tick, 'black mages');
-  hook(
-    'enterInterior',
-    'v3.226.2: Gloamhollow is all black mages',
-    ei =>
-      function () {
-        const r = ei.apply(this, arguments);
-        tick();
-        return r;
-      }
-  );
+/* every few moments, and on entering a room (enterInterior), Gloamhollow's folk are made black mages */
+function blackMagesTick() {
+  if (!S || S.scene !== 'castle' || !IM || !inUmbra()) return;
+  try {
+    for (const L of [NPCS, MAPS.umbra && Array.isArray(MAPS.umbra.npcs) ? MAPS.umbra.npcs : null])
+      if (L)
+        for (const n of L)
+          if (n && typeof n.spr === 'string' && !n.mon) {
+            const k = bmKey(n.spr);
+            if (k !== n.spr) n.spr = k;
+          }
+  } catch (e) {
+    errNote(e, 136);
+  }
 }
+every(300, blackMagesTick, 'black mages');
 hook(
   'folkSpr',
   'v3.226.2: gloamhollow the city underground is all',

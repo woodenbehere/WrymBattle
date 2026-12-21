@@ -76,17 +76,3 @@ for (const id of Object.keys(MAPS))
           pianoRequest();
           return null;
         };
-hook(
-  'sndPick',
-  'v3.224: request a song from the inn s pianist',
-  sp =>
-    function () {
-      const R = S && S.pianoReq;
-      if (R) {
-        if (!(S.scene === 'castle' && IM && IM.id === R.inn) || !pianoEve()) {
-          if (S.scene !== 'trans') S.pianoReq = null;
-        } else if (!S.flags.solo) return R.k;
-      }
-      return sp();
-    }
-);

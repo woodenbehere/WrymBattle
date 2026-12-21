@@ -41,8 +41,8 @@ The field moved in this version. The first time an older save's farm is read (`F
 @@ hsHave
 **`hsHave(id)`** and **`hsTake(id, n)`**: how much of something you have in the larder and crates plus what you carry, and taking it from the farm first, then from what you carry.
 
-@@ "fd3 =>"
-**Each morning** (`farmDay`):
+@@ orchardDay
+**Each morning** (`orchardDay`, one of the steps of `farmDay`):
 
 - **Trees** old enough, in their fruit's season, drop one fruit each into the crates.
 - **Vines** old enough give a grape a day in summer and two in fall.
@@ -68,8 +68,8 @@ Its buttons are handled by one listener on the sheet, attached with `setTimeout`
 @@ "layer('interact', 'farm@8627'"
 **Walking into things**: the brewery and winery doors open their menus; a **tree** tells you when it'll fruit or that Bobby picks it each morning; a **vine** and a **hive** describe themselves.
 
-@@ "'drawExtraTile',"
-**Drawing** (in 16 × 16 tiles): **wildflowers** under the hives and in the meadow (dots in five colours, placed by a small hash `r(n)`); empty orchard spots; the **vineyard trellis**, with vines and, in season, bunches of purple grapes; **fruit trees**, a sapling while young, then a full crown with fruit in its colour when in season, and pink **blossom** on every tree in spring that isn't fruiting; and **beehives** (white boxes with a lid), with three bees circling them except in winter.
+@@ orchardTiles
+**Drawing** (`orchardTiles`, one of `drawExtraTile`'s extra tiles) (in 16 × 16 tiles): **wildflowers** under the hives and in the meadow (dots in five colours, placed by a small hash `r(n)`); empty orchard spots; the **vineyard trellis**, with vines and, in season, bunches of purple grapes; **fruit trees**, a sapling while young, then a full crown with fruit in its colour when in season, and pink **blossom** on every tree in spring that isn't fruiting; and **beehives** (white boxes with a lid), with three bees circling them except in winter.
 
 @@ "'drawFarmBuilding',"
 **The brewery and winery** buildings on the farm: each roof drawn row by row, narrowing towards the top (the brewery's steep and brown, the winery's red-tiled and lower), with walls, windows and a door.

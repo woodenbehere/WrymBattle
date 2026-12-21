@@ -22,9 +22,6 @@ Each painter gets `f(u0, u1, y0, y1, colour)`, a rectangle on the wall in wall c
 @@ isoStone
 **`isoStone`**: a **stone finish** for the walls: horizontal mortar lines every 0.45 units of height on both walls, with vertical joints every tile, offset by half a block on alternate courses, like real masonry.
 
-@@ "hrR =>"
-**Single-room maps**: the farmhouse renderer works out which room you're in (`HOME_CUR`) from your tile; standing on a doorway can belong to no room. For maps with only one room, that room is always the one shown.
-
 @@ "Object.assign(HOME_TILE, {"
 New tile painters:
 

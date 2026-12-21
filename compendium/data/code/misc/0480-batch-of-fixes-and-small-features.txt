@@ -165,17 +165,5 @@ function villagersHome() {
     n.when = () => (!homeTime() || n._leaving) && (!w0 || w0());
   }
 }
-hook(
-  'enterInterior',
-  'v3.4: villagers head home at dusk',
-  ei0 =>
-    function (id, pos) {
-      const from = IM && S.scene === 'castle' ? IM.id : null;
-      const r = ei0(id, pos);
-      villagersHome();
-      if (id.startsWith('tg_') && !(from && from.startsWith('tg_'))) thiefSign();
-      return r;
-    }
-);
 let duskSaid = -1;
 // #endregion

@@ -12,8 +12,8 @@ shots: overworld
 
 It's marked as **running**, with a whistle and a sound.
 
-@@ "'mapUpdate',"
-**The gallop**: each frame it moves straight towards you at 150 pixels a second (never overshooting: the step is the smaller of the distance and `150 × dt`), facing the way it runs, and stops running within 10 pixels, after which walking into it mounts you as usual.
+@@ horseGallopUp
+**The gallop** (`horseGallopUp`, called by `mapUpdate`): each frame it moves straight towards you at 150 pixels a second (never overshooting: the step is the smaller of the distance and `150 × dt`), facing the way it runs, and stops running within 10 pixels, after which walking into it mounts you as usual.
 
 @@ "'drawParkedHorse',"
 **Drawing the gallop**: the view (side, front or back) from its direction of travel, as for the rider; trot frames 12 times a second with a bounce; and puffs of **dust** kicked up behind it.

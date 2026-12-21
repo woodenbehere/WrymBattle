@@ -16,8 +16,8 @@ shots: map_farmhouse
 
 The diners reuse this furniture (their floor drawn by `dinerFloorTile`, [[diners]]).
 
-@@ "ei4 =>"
-**Rebuilt walls**: the farmhouse's layout changed in this version. On entering, any placed furniture that's now inside a wall, on a kept-clear tile or on a fixed piece is put back in storage, with a message.
+@@ furnitureRehome
+**Rebuilt walls** (`furnitureRehome`, called by `enterInterior`): the farmhouse's layout changed in this version. On entering, any placed furniture that's now inside a wall, on a kept-clear tile or on a fixed piece is put back in storage, with a message.
 
 @@ "layer('interact', 'farmhouse@8492'"
 **Using the furniture** (walking into it): the **bed** offers sleep ([[homestead/1270-in-the-farmhouse-you-can-always-choose.js]]); the **icebox** says how many farm goods are ready to cook with; the **counters** have things on them; the **dining table and chairs** offer a family meal; the **sink** pumps water; the island, couches and low table each have a line.
@@ -55,3 +55,8 @@ When it runs out, every hero's stats are recalculated and you're told.
 4. **Eating**: second helpings, steam rising from the plates.
 
 `zOver()` makes sure the scene draws over the whole screen even when the view is zoomed.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `mealScene` is split into named parts, each a function of its own just below it: `mealSceneKitchen` (kitchen: icebox, counters, stove, sink; Ilse at the stove, Bobby chopping at the island); `mealSceneDining` (dining room: lantern, long table, everyone seated in a row). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
+@@ houseFurnitureTiles
+**`houseFurnitureTiles`**, in parts (v3.262). So that no function runs past 150 lines, `houseFurnitureTiles` is split into named parts, each a function of its own just below it: `houseIcebox` (icebox, kept cold by a frost rune); `houseCounterJars`; `houseStove` (iron stove with a pot on); `houseKitchenIsland` (kitchen island); `houseCouch`; `houseCardTable` (low table with a card game left out); `houseDiningTable` (dining table with a cloth, a runner and place settings); `houseChairBack`; `houseChairFront`; `houseBigBed`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

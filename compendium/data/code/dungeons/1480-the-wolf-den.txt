@@ -324,15 +324,6 @@ function denArt(c) {
       }
     }
 }
-hook(
-  'drawOverlays',
-  'v3.120: tunnels down, lit passages up, bones in the…',
-  dov10 =>
-    function (c) {
-      dov10(c);
-      if (IM && /^wd\d+$/.test(IM.id)) denArt(c);
-    }
-);
 climbBossFalls(
   'v3.120: tunnels down, lit passages up, bones in the…',
   'moonfang',
@@ -374,19 +365,14 @@ hook(
 const T_DEN = 25;
 ENTRANCES.add(T_DEN);
 TILE_NAME[T_DEN] = 'The Wolf Den';
-hook(
-  'genWorld',
-  'v3.120: the cave mouth on the world map',
-  gw3 =>
-    function (seed, opt) {
-      const G = gw3(seed, opt);
-      if (seed !== WSEED) return G;
-      const { x, y } = DEN_AT;
-      G.tiles[y * WT + x] = T_DEN;
-      G.lands.push({ id: 'wolfden', name: 'The Wolf Den', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
-      return G;
-    }
-);
+/* the Wolf Den's cave mouth (v3.120) */
+function wolfDenOnWorld(G, seed, opt) {
+  if (seed !== WSEED) return;
+  const { x, y } = DEN_AT;
+  G.tiles[y * WT + x] = T_DEN;
+  G.lands.push({ id: 'wolfden', name: 'The Wolf Den', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
+}
+WORLD_GEN_STEPS.push(wolfDenOnWorld);
 function drawDenMouth(c, X, Y) {
   const f = (col, x, y, w = 1, h = 1) => {
     c.fillStyle = col;
@@ -407,23 +393,19 @@ function drawDenMouth(c, X, Y) {
   f('#e8e0c8', 8, 15, 1, 1);
   f('#e8e0c8', 11, 15, 3, 1);
 }
-hook(
-  'buildWorld',
-  'v3.120: the cave mouth on the world map',
-  bw11 =>
-    function () {
-      bw11();
-      if (!tex || !WORLD) return;
-      const P = PAD / TS,
-        X = (DEN_AT.x + P) * TS,
-        Y = (DEN_AT.y + P) * TS;
-      for (const T of [tex, tex2]) if (T) drawDenMouth(T.getContext('2d'), X, Y);
-      if (worldMini) {
-        const m = worldMini.getContext('2d');
-        m.fillStyle = '#0e0a08';
-        m.fillRect(DEN_AT.x, DEN_AT.y, 1, 1);
-      }
-    }
-);
+/* the Wolf Den's cave mouth on the map texture and the mini-map (v3.120) */
+function drawWolfDenOnWorld() {
+  if (!tex || !WORLD) return;
+  const P = PAD / TS,
+    X = (DEN_AT.x + P) * TS,
+    Y = (DEN_AT.y + P) * TS;
+  for (const T of [tex, tex2]) if (T) drawDenMouth(T.getContext('2d'), X, Y);
+  if (worldMini) {
+    const m = worldMini.getContext('2d');
+    m.fillStyle = '#0e0a08';
+    m.fillRect(DEN_AT.x, DEN_AT.y, 1, 1);
+  }
+}
+WORLD_DRAW_STEPS.push(drawWolfDenOnWorld);
 climbEntrance('v3.120: the cave mouth on the world map', T_DEN, 'denLock', 'wd1');
 // #endregion

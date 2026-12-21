@@ -15,6 +15,8 @@ The rules of fishing are in [[minigames/fishing/0420-fishing-at-sea.js]] and [[m
 
 Squid are drawn their own way: a mantle shape with fins, two-tone with white spots, and eyes; their tentacles are added live when drawn (they wave).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `fishArt` is split into named parts, each a function of its own just below it: `fishArtBody`; `fishArtStripes`; `fishArtFins`; `fishArtFace`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ fishArt / /* tail */
 **The tail**: rounded for round fish, forked for the rest, in the fin or tail colour, flicking with the frame.
 
@@ -46,6 +48,8 @@ Every other fish is its cached picture, with the tail frame changing four times 
 - **The sky** in eight soft bands from its top colour to its horizon colour, with a checkerboard of the previous band's colour along each seam: **dithering**, the old trick for blending two colours with no in-between colour available.
 - **The far shore**: at the pond, rolling hills and a tree line (round trees and pointed pines, varied by arithmetic on their position); at sea, far islands, a sea stack and a lighthouse on the horizon.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `fishBG` is split into named parts, each a function of its own just below it: `fishBGSky`; `fishBGRocks`; `fishBGPondBed`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ fishBG / water: bands from bright at the top to dark at the floor
 - **The water** in bands from bright under the surface to dark at the floor.
 - **The floor**: sand at sea, mud at the pond, with rocks; at the pond a sunken log and someone's lost boot; at sea starfish, shells and coral.
@@ -58,6 +62,8 @@ Every other fish is its cached picture, with the tail frame changing four times 
 
 @@ fishRender
 **`fishRender(dt)`: the scene, every frame.** (The first fishing view had its own `fishRender` in [[minigames/fishing/0420-fishing-at-sea.js]]; this hand-drawn one replaced it, and the old one was removed in v3.257.) The cached backdrop for this place and sky first (`fishSky()` picks the sky colours for the time and weather). Then, on a clear day, the **sun** with a soft glow; **clouds** drifting (more and greyer in cloudy and stormy weather).
+
+**In parts (v3.262).** So that no function runs past 150 lines, `fishRender` is split into named parts, each a function of its own just below it: `fishRenderSky`; `fishRenderChest` (sunken chest); `fishRenderLine`; `fishRenderNightBlueHush` (night: a blue hush, stars, and the moon in its phase). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ fishRender / light shafts
 Then, under the water: slanting **light shafts**, **swaying weed** (curves whose tips sway with time), rising **bubbles**, the **sunken chest**, and the **fish** (and lily pads and reeds at the pond).

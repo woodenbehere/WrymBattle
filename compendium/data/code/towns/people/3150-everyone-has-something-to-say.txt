@@ -259,34 +259,6 @@ for (const id of Object.keys(MAPS)) {
 // #region PTY_BARK: see ../../data/3090-pty-bark.js
 /* PTY_BARK: see ../../data/3090-pty-bark.js */
 const PTY_SCR = new Map();
-hook(
-  'isoPerson',
-  'v3.253: the party, chatting where they stand: a speech…',
-  ip =>
-    function (c, v, spr, X, Y, Z, o) {
-      const r = ip.apply(this, arguments);
-      try {
-        if (spr && r) PTY_SCR.set(spr, { x: r[0], y: r[1] - 15 * (v.s || 1), t: S.t });
-      } catch (e) {
-        errNote(e, 'f3150');
-      }
-      return r;
-    }
-);
-hook(
-  'drawSprite',
-  'v3.253: the party, chatting where they stand: a speech…',
-  ds =>
-    function (c, spr, x, y, o) {
-      const r = ds.apply(this, arguments);
-      try {
-        if (spr && spr._pty && c === ctx) PTY_SCR.set(spr, { x, y: y - 17, t: S.t });
-      } catch (e) {
-        errNote(e, 'f3150');
-      }
-      return r;
-    }
-);
 function barkBubble(c, x, y, txt) {
   const px = 15;
   c.save();

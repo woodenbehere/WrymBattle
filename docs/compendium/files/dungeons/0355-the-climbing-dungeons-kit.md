@@ -23,5 +23,7 @@ The change was checked by building all 180 floors before and after and comparing
 @@ climbEntrance
 **The way in.** `climbEntrance(label, tile, lock, first)` hooks the world map's update: standing on the entrance tile (on foot, not camping or sailing) takes you to the first floor. A lock flag on `S.world` stops it happening again every frame until you step off.
 
+Since v3.262 `climbEntrance` and `climbBossFalls` don't hook `mapUpdate` and `showOver` any more: they add the entrance to **`CLIMB_ENTRANCES`** and the boss to **`CLIMB_BOSSES`**, and `mapUpdate` and `showOver` check each list (`climbEntrancesCheck`, `climbBossesOver`).
+
 @@ climbTierMons
 **The monsters.** `climbTierMons` makes, for each of the dungeon's tiers and each base monster, a stronger copy (`sk2_skowl`, "Canopy Owl"): HP × the tier's multiplier `m`, experience and gold × 1.4`m`, attacks × (0.75 + 0.3`m`) so damage grows more slowly than HP, and every palette colour tinted towards the tier's colour. The Sky Tree and the Rabbit Hole use it; the Wolf Den makes a copy per level instead, rising a little every level.

@@ -59,39 +59,34 @@ function gvSpot() {
     }
   return (WORLD.grove = best);
 }
-hook(
-  'mapUpdate',
-  'v3.235: where the grove hides: a forest tile on the…',
-  mu =>
-    function (dt) {
-      mu(dt);
-      try {
-        const w = S.world;
-        if (!w || S.scene !== 'map' || S.cut || S.paused || w.townLock) return;
-        const f = S.flags || {};
-        if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-        const g = gvSpot();
-        if (!g) return;
-        const tx = Math.floor(w.x / TS),
-          ty = Math.floor(w.y / TS);
-        if (tx === g.x && ty === g.y) {
-          const G = grove(),
-            first = !G.found;
-          G.found = true;
-          if (!G.lastDay) G.lastDay = S.flags.day || 1;
-          w.moving = false;
-          enterInterior('coffeegrove');
-          if (first)
-            showDialog([
-              'You push through a wall of ferns and vines… and step into a sunny clearing. Rows of glossy, dark-leaved bushes, tangled and gone wild, hung with red berries.',
-              'Coffee! Someone planted this grove long ago and walked away from it.',
-            ]);
-        }
-      } catch (e) {
-        errNote(e, 'grove:enter');
-      }
+/* walking onto the forest tile where the coffee grove hides (v3.235) goes inside */
+function groveEntranceCheck() {
+  try {
+    const w = S.world;
+    if (!w || S.scene !== 'map' || S.cut || S.paused || w.townLock) return;
+    const f = S.flags || {};
+    if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
+    const g = gvSpot();
+    if (!g) return;
+    const tx = Math.floor(w.x / TS),
+      ty = Math.floor(w.y / TS);
+    if (tx === g.x && ty === g.y) {
+      const G = grove(),
+        first = !G.found;
+      G.found = true;
+      if (!G.lastDay) G.lastDay = S.flags.day || 1;
+      w.moving = false;
+      enterInterior('coffeegrove');
+      if (first)
+        showDialog([
+          'You push through a wall of ferns and vines… and step into a sunny clearing. Rows of glossy, dark-leaved bushes, tangled and gone wild, hung with red berries.',
+          'Coffee! Someone planted this grove long ago and walked away from it.',
+        ]);
     }
-);
+  } catch (e) {
+    errNote(e, 'grove:enter');
+  }
+}
 // #endregion
 // #region once you've heard the rumor, a few red berries show through the trees on…
 /* once you've heard the rumor, a few red berries show through the trees on that tile */

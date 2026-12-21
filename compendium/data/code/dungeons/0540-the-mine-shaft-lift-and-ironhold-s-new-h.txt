@@ -116,19 +116,14 @@ function liftMenu() {
     }, 450);
   });
 }
-hook(
-  'enterInterior',
-  'v3.7: the mine shaft lift and ironhold s new h',
-  ei1 =>
-    function (id, pos) {
-      const M = ensureMap(id);
-      if (M && LIFT_STOPS.some(s => s[0] === id)) {
-        (S.flags.ddSeen || (S.flags.ddSeen = {}))[id] = 1;
-        liftNpc(M);
-      }
-      return ei1(id, pos);
-    }
-);
+/* (v3.7) a stop on the mine shaft lift: remembered as seen, and its lift operator is there */
+function liftStop(id) {
+  const M = ensureMap(id);
+  if (M && LIFT_STOPS.some(s => s[0] === id)) {
+    (S.flags.ddSeen || (S.flags.ddSeen = {}))[id] = 1;
+    liftNpc(M);
+  }
+}
 
 // #region Ironhold's upper ward and south lane: more homes (and more for Vesh to visit…
 /* Ironhold's upper ward and south lane: more homes (and more for Vesh to visit at night) */

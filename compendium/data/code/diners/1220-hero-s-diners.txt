@@ -337,6 +337,44 @@ function dinerDay(t, D, day) {
     earned = 0,
     cogs = 0,
     rateSum = 0;
+  let sold, used, short;
+  ({ sold, used, short, runNote, runLost } = dinerDaySupplies(D, day, news, deliv, runLost, runNote));
+  let wages;
+  ({ wages, served, earned, cogs, rateSum, missed } = dinerDayService(
+    t,
+    D,
+    T,
+    news,
+    served,
+    missed,
+    earned,
+    cogs,
+    rateSum,
+    sold,
+    used,
+    short
+  ));
+  const top = dinerDayTally(D, served, missed, earned, cogs, rateSum, sold, wages);
+  D.log.unshift({
+    day,
+    served,
+    missed,
+    earned,
+    wages,
+    cogs,
+    used,
+    short,
+    deliv,
+    runLost,
+    runNote,
+    rate: served ? rateSum / served : 0,
+    top: top ? RECIPES[top[0]].n : '',
+    news,
+  });
+  D.log = D.log.slice(0, 14);
+}
+/* part of dinerDay */
+function dinerDaySupplies(D, day, news, deliv, runLost, runNote) {
   const sold = {},
     used = {},
     short = {};
@@ -408,6 +446,10 @@ function dinerDay(t, D, day) {
       }
     }
   }
+  return { sold, used, short, runNote, runLost };
+}
+/* part of dinerDay */
+function dinerDayService(t, D, T, news, served, missed, earned, cogs, rateSum, sold, used, short) {
   if (!D.cook || !D.menu.length) {
     D.rep = Math.max(0, D.rep - 1);
     news.push(!D.cook ? 'Closed today: no cook.' : 'Closed today: nothing on the menu.');
@@ -478,6 +520,10 @@ function dinerDay(t, D, day) {
   }
   const wages = (D.cook ? D.cook.wage : 0) + (D.server ? D.server.wage : 0);
   D.till += earned - wages;
+  return { wages, served, earned, cogs, rateSum, missed };
+}
+/* part of dinerDay */
+function dinerDayTally(D, served, missed, earned, cogs, rateSum, sold, wages) {
   const top = Object.entries(sold).sort((a, b) => b[1] - a[1])[0];
   const L = D.life;
   L.days++;
@@ -487,22 +533,6 @@ function dinerDay(t, D, day) {
   L.cogs += cogs;
   L.wages += wages;
   L.rate += rateSum;
-  D.log.unshift({
-    day,
-    served,
-    missed,
-    earned,
-    wages,
-    cogs,
-    used,
-    short,
-    deliv,
-    runLost,
-    runNote,
-    rate: served ? rateSum / served : 0,
-    top: top ? RECIPES[top[0]].n : '',
-    news,
-  });
-  D.log = D.log.slice(0, 14);
+  return top;
 }
 // #endregion

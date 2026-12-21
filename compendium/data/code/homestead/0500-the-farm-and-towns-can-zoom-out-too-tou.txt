@@ -1,5 +1,26 @@
 /* v3.133: the farm and towns can zoom out too (touch magnifier); there the scene is drawn 1:1 into the bigger canvas */
 function czZoomable() {
+  /* rooms that are drawn their own way never use the zoom-out: the street scenes (v3.217), painted isometric rooms and
+     dungeons (v3.192, v3.197, v3.198), the airship decks (v3.190) and the inns (v3.184) */
+  if (stActive()) return false;
+  if (
+    IM &&
+    (IM.inn ||
+      (S &&
+        S.scene === 'castle' &&
+        (IM.isoHome ||
+          IM.iso ||
+          IM.isoShip ||
+          IM.isoBig ||
+          IM.dungeon ||
+          IM.id === 'ship_top' ||
+          IM.id === 'ship_below')))
+  )
+    return false;
+  return czPlace();
+}
+/* the places that can zoom out at all: the farm and its buildings, Ironhold, the towns and the diners */
+function czPlace() {
   return (
     S &&
     S.scene === 'castle' &&

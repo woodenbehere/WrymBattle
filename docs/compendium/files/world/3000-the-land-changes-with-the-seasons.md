@@ -111,7 +111,7 @@ The range ([[minigames/archery|Archery]]) is drawn from code, not textures, so h
 **Standing up is foolproof.** Finishing a chess game always leaves you standing. While seated, any push of a direction key or the stick stands you up, and the **Jump** button becomes **Stand** (its label, screen-reader label and icon, turned upside down, follow `S.sitting`, checked every frame by a frame job, `onFrame`).
 
 @@ unstick
-**Never wedged in furniture.** `unstick()`: if you're standing somewhere you can't walk (a save made mid-sit, a moved table), it searches **rings** of tiles at distance 1, 2, 3… up to 7, and in the first ring with a free tile moves you to the nearest one. It runs four times a second indoors.
+**Never wedged in furniture.** `unstick()`: if you're standing somewhere you can't walk (a save made mid-sit, a moved table), it searches **rings** of tiles at distance 1, 2, 3… up to 7, and in the first ring with a free tile moves you to the nearest one. It runs four times a second indoors (`unstickCheck`, which `castleUpdate` calls first).
 
 @@ "'saveGame',"
 **Saving while seated** stores the spot you'll stand up to, not the chair, so you never load inside furniture.

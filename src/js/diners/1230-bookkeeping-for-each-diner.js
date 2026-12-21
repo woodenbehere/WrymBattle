@@ -31,6 +31,12 @@ function rTable(head, rows) {
   return `<div class="rtabw"><table class="rtab"><thead><tr>${head.map((h, i) => `<th${i ? '' : ' style="text-align:left"'}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${r.cls ? ` class="${r.cls}"` : ''}>${r.c.map((c, i) => `<td${i ? '' : ' style="text-align:left"'}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function dinerReport(t, D) {
+  let { L, sum, aL, h } = dinerReportWeek(D);
+  h = dinerReportBalance(t, D, L, sum, aL, h);
+  return h;
+}
+/* part of dinerReport */
+function dinerReportWeek(D) {
   dinerStats(D);
   const L = D.life,
     W = D.log.slice(0, 7),
@@ -121,6 +127,10 @@ function dinerReport(t, D) {
         ]
       );
   }
+  return { L, sum, aL, h };
+}
+/* part of dinerReport */
+function dinerReportBalance(t, D, L, sum, aL, h) {
   const C = D.cash,
     inv = D.inv.lease + D.inv.up,
     stock = invValue(D.stock),
@@ -597,27 +607,22 @@ function roadFight(t) {
     flash('#000000', 450);
   });
 }
-hook(
-  'showOver',
-  'v3.70: road fight: clear the way for runners',
-  so3 =>
-    function (win) {
-      so3(win);
-      const t = S.dinerFight;
-      if (!t) return;
-      S.dinerFight = null;
-      if (!win) return;
-      const D = dinerOf(t);
-      if (!D) return;
-      D.raided = false;
-      D.safeUntil = (S.flags.day || 1) + 7;
-      D.rep = Math.min(100, D.rep + 5);
-      dnpcKey = '';
-      $('overP').textContent +=
-        ` The road to ${MAPS[t].name} is clear! Your runners will deliver again, and the road stays safe for a week.`;
-      saveGame();
-    }
-);
+/* after a road fight (v3.70): a win clears the way for the diner's runners for a week */
+function dinerRoadFightOver(win) {
+  const t = S.dinerFight;
+  if (!t) return;
+  S.dinerFight = null;
+  if (!win) return;
+  const D = dinerOf(t);
+  if (!D) return;
+  D.raided = false;
+  D.safeUntil = (S.flags.day || 1) + 7;
+  D.rep = Math.min(100, D.rep + 5);
+  dnpcKey = '';
+  $('overP').textContent +=
+    ` The road to ${MAPS[t].name} is clear! Your runners will deliver again, and the road stays safe for a week.`;
+  saveGame();
+}
 // #endregion
 // #region the diner sheet
 /* the diner sheet */

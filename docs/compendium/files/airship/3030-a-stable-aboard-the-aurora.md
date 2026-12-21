@@ -29,9 +29,6 @@ summary: Version 3.250 adds a stable below deck: ride your horse aboard and it f
 @@ "// #region the stable's fixtures aboard, and the empty stall"
 **Fixtures** for the stable's tiles (trough, hay, buckets, saddle), drawn in isometric, and an **empty** stall drawn when the horse isn't aboard.
 
-@@ "'farmNpcs',"
-**One horse, one place.** While aboard, the horse is removed from the homestead's paddock and stable (both through getters again), and the stable's greeting says it's away on the Aurora.
-
 @@ "let was = null;"
 **Boarding and landing.** The game's `update` is wrapped (directly, not through `hook`) to watch whether you're aboard the airship:
 

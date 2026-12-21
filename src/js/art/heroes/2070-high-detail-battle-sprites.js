@@ -135,6 +135,12 @@ function hrBuild(k) {
     P = spr.pal,
     base = k.replace('P', ''),
     prom = k.endsWith('P');
+  const { px, rect, has } = hrBuildTrimPixels(spr, G, C, P, base, prom);
+  /* ---- per-hero touches ---- */
+  return hrBuildPerHeroTouches(G, P, base, prom, px, rect, has);
+}
+/* part of hrBuild */
+function hrBuildTrimPixels(spr, G, C, P, base, prom) {
   const ok = (x, y) => x >= 0 && y >= 0 && x < G.W && y < G.H;
   const px = (x, y, c) => {
     if (ok(x, y)) C[y][x] = c;
@@ -236,7 +242,10 @@ function hrBuild(k) {
       }
     }
   }
-  /* ---- per-hero touches ---- */
+  return { px, rect, has };
+}
+/* part of hrBuild */
+function hrBuildPerHeroTouches(G, P, base, prom, px, rect, has) {
   if (base === 'fighter') {
     /* a proper sword in the left hand */
     for (let y = 18; y < 27; y++) {
@@ -351,7 +360,18 @@ function hrSet(k) {
 // #region the battle screen draws at 3× so each hero pixel lands on a real screen pixel
 /* the battle screen draws at 3× so each hero pixel lands on a real screen pixel */
 const hrBig = () => document.body.classList.contains('bigmap');
-let hrScene = () => S && (S.scene === 'battle' || S.scene === 'fish');
+/* where the 3× hand-drawn sprites are used: battles and fishing, towns and interiors (unless zoomed out, v3.184),
+   the inns (v3.184), the airship's decks (v3.190, v3.191), the painted isometric rooms (v3.192), the big farm buildings
+   (v3.197), the dungeons (v3.198, also while fading in) and the street scenes (v3.217) */
+function hrScene() {
+  if (S && (S.scene === 'battle' || S.scene === 'fish')) return true;
+  if (hrTown()) return true;
+  if (!S || !IM) return false;
+  if (S.scene === 'castle' && (IM.inn || IM.id === 'ship_top' || IM.id === 'ship_below')) return true;
+  if (S.scene === 'castle' && (IM.isoHome || IM.iso || IM.isoShip || IM.isoBig)) return true;
+  if ((S.scene === 'castle' || (S.scene === 'trans' && S.transIn)) && IM.dungeon) return true;
+  return stActive();
+}
 hook(
   'setZoom',
   'v3.178: the battle screen draws at 3× so each hero…',
@@ -389,74 +409,62 @@ hook(
       return rd.apply(this, arguments);
     }
 );
-hook(
-  'drawSprite',
-  'v3.178: the battle screen draws at 3× so each hero…',
-  dsH =>
-    function (c, spr, x, y, o) {
-      o = o || {};
-      if (
-        !HR.on ||
-        !S ||
-        !spr ||
-        !spr.hrKey ||
-        !((c === ctx && hrScene() && (S.zoom || 1) === HR.Z) || (HR.campCtx && c === HR.campCtx))
-      )
-        return dsH(c, spr, x, y, o);
-      const e = hrSet(spr.hrKey),
-        L = 1 / HR.Z,
-        hh = spr.map.length,
-        cw = (e.W + 2) * L,
-        ch = (e.H + 2) * L;
-      const img = hrEnsure(o.ko || o.stone ? e.grey : o.white ? e.white : o.poison && !o.lie ? e.sick : e.n);
-      c.save();
-      c.imageSmoothingEnabled = false;
-      if (o.ko || o.lie) {
-        const ox = Math.round(x - hh / 2),
-          oy = Math.round(y - 12 + 4);
-        c.translate(ox + e.H * L, oy - L);
-        c.rotate(Math.PI / 2);
-        c.drawImage(img, 0, 0, cw, ch);
-        c.restore();
-        return;
-      }
-      let ox = Math.round(x - 6),
-        oy = Math.round(y - hh);
-      if (o.flip) {
-        c.translate(2 * ox + 12, 0);
-        c.scale(-1, 1);
-      }
-      if (o.poison && !o.stone) {
-        /* crouched and sickly: the legs fold, the body sinks two pixels */ const wob = Math.round(
-            Math.sin(S.t * 5 + x) * 0.6
-          ),
-          top = e.H - 18 + 1;
-        ox += wob;
-        c.drawImage(img, 0, 0, e.W + 2, top, ox - L, oy - L + 2, cw, top * L);
-        c.drawImage(img, 0, top, e.W + 2, e.H + 2 - top, ox - L, oy - L + 2 + top * L, cw, (e.H + 2 - top - 6) * L);
-      } else c.drawImage(img, ox - L, oy - L, cw, ch);
-      if (spr.sparkle && !o.white && !o.stone && !o.ko && e.spk.length) {
-        const now = performance.now() / 1000;
-        for (let k = 0; k < 4; k++) {
-          const slot = Math.floor(now * 2.2 + k * 0.37),
-            hs = Math.sin((slot * 7.13 + k * 31.7 + ox * 0.01) * 12.9898) * 43758.5453,
-            r = hs - Math.floor(hs),
-            ph = (now * 2.2 + k * 0.37) % 1,
-            a = Math.sin(ph * Math.PI);
-          if (a < 0.15) continue;
-          const [i, j] = e.spk[Math.floor(r * e.spk.length)];
-          c.globalAlpha = a;
-          c.fillStyle = '#d8f4ff';
-          c.fillRect(ox + i * L, oy + j * L, L, L);
-          c.globalAlpha = a * 0.5;
-          c.fillRect(ox + (i - 1) * L, oy + j * L, L, L);
-          c.fillRect(ox + (i + 1) * L, oy + j * L, L, L);
-          c.fillRect(ox + i * L, oy + (j - 1) * L, L, L);
-          c.fillRect(ox + i * L, oy + (j + 1) * L, L, L);
-        }
-        c.globalAlpha = 1;
-      }
-      c.restore();
+/* (v3.178) a hero (or anyone with a hand-drawn sprite) on the battle screen, at the camp or in town: the 3× picture,
+   lying down, crouched when poisoned, with a sparkle for the shiny ones */
+function drawSpriteHd(c, spr, x, y, o) {
+  const e = hrSet(spr.hrKey),
+    L = 1 / HR.Z,
+    hh = spr.map.length,
+    cw = (e.W + 2) * L,
+    ch = (e.H + 2) * L;
+  const img = hrEnsure(o.ko || o.stone ? e.grey : o.white ? e.white : o.poison && !o.lie ? e.sick : e.n);
+  c.save();
+  c.imageSmoothingEnabled = false;
+  if (o.ko || o.lie) {
+    const ox = Math.round(x - hh / 2),
+      oy = Math.round(y - 12 + 4);
+    c.translate(ox + e.H * L, oy - L);
+    c.rotate(Math.PI / 2);
+    c.drawImage(img, 0, 0, cw, ch);
+    c.restore();
+    return;
+  }
+  let ox = Math.round(x - 6),
+    oy = Math.round(y - hh);
+  if (o.flip) {
+    c.translate(2 * ox + 12, 0);
+    c.scale(-1, 1);
+  }
+  if (o.poison && !o.stone) {
+    /* crouched and sickly: the legs fold, the body sinks two pixels */ const wob = Math.round(
+        Math.sin(S.t * 5 + x) * 0.6
+      ),
+      top = e.H - 18 + 1;
+    ox += wob;
+    c.drawImage(img, 0, 0, e.W + 2, top, ox - L, oy - L + 2, cw, top * L);
+    c.drawImage(img, 0, top, e.W + 2, e.H + 2 - top, ox - L, oy - L + 2 + top * L, cw, (e.H + 2 - top - 6) * L);
+  } else c.drawImage(img, ox - L, oy - L, cw, ch);
+  if (spr.sparkle && !o.white && !o.stone && !o.ko && e.spk.length) {
+    const now = performance.now() / 1000;
+    for (let k = 0; k < 4; k++) {
+      const slot = Math.floor(now * 2.2 + k * 0.37),
+        hs = Math.sin((slot * 7.13 + k * 31.7 + ox * 0.01) * 12.9898) * 43758.5453,
+        r = hs - Math.floor(hs),
+        ph = (now * 2.2 + k * 0.37) % 1,
+        a = Math.sin(ph * Math.PI);
+      if (a < 0.15) continue;
+      const [i, j] = e.spk[Math.floor(r * e.spk.length)];
+      c.globalAlpha = a;
+      c.fillStyle = '#d8f4ff';
+      c.fillRect(ox + i * L, oy + j * L, L, L);
+      c.globalAlpha = a * 0.5;
+      c.fillRect(ox + (i - 1) * L, oy + j * L, L, L);
+      c.fillRect(ox + (i + 1) * L, oy + j * L, L, L);
+      c.fillRect(ox + i * L, oy + (j - 1) * L, L, L);
+      c.fillRect(ox + i * L, oy + (j + 1) * L, L, L);
     }
-);
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
 // #endregion

@@ -105,15 +105,6 @@ function pcClose() {
     return tc.apply(this, __A);
   });
 }
-hook(
-  'sndPick',
-  'v3.225: while the piano is open: the world clock stops…',
-  sp =>
-    function () {
-      if (!pcOv.hidden) return PC.playing && PC.key ? PC.key : null;
-      return sp();
-    }
-);
 // #endregion
 // #region where to find a piano: the inn's (when the pianist is off duty), and your…
 /* where to find a piano: the inn's (when the pianist is off duty), and your own at home */
@@ -144,19 +135,6 @@ hook(
 // #endregion
 // #region your songs play wherever you started them, until you leave; and the pianist…
 /* your songs play wherever you started them, until you leave; and the pianist knows them too */
-hook(
-  'sndPick',
-  'v3.225: your songs play wherever you started them…',
-  sp =>
-    function () {
-      const R = S && S.pianoReq;
-      if (R && R.mine) {
-        if (S.scene === 'castle' && IM && IM.id === R.inn && !S.flags.solo) return R.k;
-        if (S.scene !== 'trans') S.pianoReq = null;
-      }
-      return sp();
-    }
-);
 hook(
   'pianoRequest',
   'v3.225: your songs play wherever you started them…',
@@ -1593,25 +1571,6 @@ const gramoHere = () => {
   const h = S.flags.home;
   return !!(h && h.placed && h.placed.some(p => p.id === 'gramophone'));
 };
-hook(
-  'sndPick',
-  'v3.226: your music around the homestead',
-  sp =>
-    function () {
-      if (!pcOv.hidden || !S || S.scene !== 'castle' || !IM) return sp();
-      const L = pcSongs(),
-        has = id => id && L.some(s => s.id === id);
-      if (IM.id === 'farmhouse' && S.flags.gramo && has(S.flags.gramo.id) && gramoHere())
-        return 'my_' + S.flags.gramo.id;
-      if ((IM.id === 'farmhouse' || IM.id === 'farm') && has(S.flags.homeSong)) {
-        const r = sp();
-        if (r === 'homestead' || r === 'night' || r === 'town' || r === 'overworld' || r == null)
-          return 'my_' + S.flags.homeSong;
-        return r;
-      }
-      return sp();
-    }
-);
 // #endregion
 // #region busking: play your song at the inn piano for tips
 /* ---- busking: play your song at the inn piano for tips ---- */

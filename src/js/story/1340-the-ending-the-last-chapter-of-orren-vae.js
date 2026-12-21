@@ -605,50 +605,40 @@ function playEnding(done) {
 // #endregion
 // #region Zephyrion's fall plays the ending, then returns you to the world to keep…
 /* Zephyrion's fall plays the ending, then returns you to the world to keep exploring */
-hook(
-  'showOver',
-  'v3.97: Zephyrion’s fall plays the ending, then returns…',
-  so4 =>
-    function (win) {
-      so4(win);
-      const d = S.foes && S.foes[0];
-      if (!(win && d && d.kind === 'wyrm' && d.variant === 'sky')) return;
-      $('overP').textContent = $('overP').textContent.replace(' Thank you for playing Ember Dragon!', '');
-      const cont = S.onContinue;
-      S.onContinue = () => {
-        S.flags.ending = true;
-        saveGame();
-        playEnding(() => {
-          if (cont) cont();
-          setTimeout(() => say('The storm is over, but the world is still yours to explore.'), 600);
-        });
-      };
-    }
-);
+/* Zephyrion's fall (v3.97): Continue plays the ending first, then returns to the game */
+function endingAfterSkyDragon(win) {
+  const d = S.foes && S.foes[0];
+  if (!(win && d && d.kind === 'wyrm' && d.variant === 'sky')) return;
+  $('overP').textContent = $('overP').textContent.replace(' Thank you for playing Ember Dragon!', '');
+  const cont = S.onContinue;
+  S.onContinue = () => {
+    S.flags.ending = true;
+    saveGame();
+    playEnding(() => {
+      if (cont) cont();
+      setTimeout(() => say('The storm is over, but the world is still yours to explore.'), 600);
+    });
+  };
+}
 // #endregion
 // #region Options › About: watch the ending again, once you've earned it
 /* Options › About: watch the ending again, once you've earned it */
-hook(
-  'drawOptions',
-  'v3.97: Options › About: watch the ending again, once…',
-  dOpt3 =>
-    function () {
-      dOpt3();
-      if (oTab !== 'about' || aboutLog || !S.flags || !S.flags.skyWyrm) return;
-      const ab = $('optCard').querySelector('.about');
-      if (!ab) return;
-      const row = document.createElement('div');
-      row.innerHTML = optRow(
-        'The ending',
-        'Watch the last chapter of the chronicle again.',
-        '<button type="button" class="btn sm" data-o="ending">Watch</button>'
-      );
-      const op = ab.querySelector('[data-o="intro"]'),
-        after = op ? op.closest('.orow') : ab.querySelector('.orow');
-      if (after) after.after(row.firstElementChild);
-      else ab.appendChild(row.firstElementChild);
-    }
-);
+/* Options › About: watch the ending again, once it has been seen (v3.97) */
+function endingOptions() {
+  if (oTab !== 'about' || aboutLog || !S.flags || !S.flags.skyWyrm) return;
+  const ab = $('optCard').querySelector('.about');
+  if (!ab) return;
+  const row = document.createElement('div');
+  row.innerHTML = optRow(
+    'The ending',
+    'Watch the last chapter of the chronicle again.',
+    '<button type="button" class="btn sm" data-o="ending">Watch</button>'
+  );
+  const op = ab.querySelector('[data-o="intro"]'),
+    after = op ? op.closest('.orow') : ab.querySelector('.orow');
+  if (after) after.after(row.firstElementChild);
+  else ab.appendChild(row.firstElementChild);
+}
 optOv.addEventListener(
   'click',
   e => {

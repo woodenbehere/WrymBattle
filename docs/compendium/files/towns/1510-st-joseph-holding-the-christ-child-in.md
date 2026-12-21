@@ -16,8 +16,5 @@ shots: map_coralhaven
 
 The code comments name each part of the figure.
 
-@@ "dov7 =>"
-Painted over Coralhaven's ground after the normal drawing.
-
 @@ "MAPS.coralhaven.npcs.push({"
 Talking to the statue (an invisible `blank` person on its tile) gives a short reflection on St. Joseph.

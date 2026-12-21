@@ -52,19 +52,6 @@ tInt.onclick = e => {
 };
 // #region bumping only counts while interactions are on; doors and gates always open
 /* bumping only counts while interactions are on; doors and gates always open */
-hook(
-  'castleUpdate',
-  'v3.199: bumping only counts while interactions are on…',
-  cu =>
-    function () {
-      INT.bump = true;
-      try {
-        return cu.apply(this, arguments);
-      } finally {
-        INT.bump = false;
-      }
-    }
-);
 {
   layer('interact', 'any@12634', function (ia, tx, ty) {
     const __A = Array.prototype.slice.call(arguments, 1);
@@ -78,23 +65,6 @@ hook(
 // #endregion
 // #region use what you face: remember which way the hero last walked
 /* use what you face: remember which way the hero last walked */
-hook(
-  'castleUpdate',
-  'v3.199: use what you face: remember which way the hero…',
-  cu =>
-    function () {
-      const p = S.cpos,
-        x0 = p && p.x,
-        y0 = p && p.y,
-        r = cu.apply(this, arguments);
-      if (p && S.cpos === p) {
-        const dx = p.x - x0,
-          dy = p.y - y0;
-        if (Math.abs(dx) + Math.abs(dy) > 0.05) INT.dir = [dx, dy];
-      }
-      return r;
-    }
-);
 function intFacing() {
   const p = S.cpos,
     d = INT.dir || [0, 1],

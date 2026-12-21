@@ -13,25 +13,24 @@ hook(
       return enc1.apply(this, arguments);
     }
 );
-hook(
-  'startBattle',
-  'v3.180: v3.182: random encounters at night are 20×…',
-  sbN =>
-    function () {
-      const m = S._nmNext || 1;
-      S._nmNext = 1;
-      S.battleNM = m;
-      const r = sbN.apply(this, arguments);
-      if (m > 1)
-        for (const f of S.foes || []) {
-          if (f._nm) continue;
-          f._nm = m;
-          f.max = Math.round(f.max * m);
-          f.hp = f.max;
-        }
-      return r;
+/* (v3.180, v3.182) a random encounter at night: the multiplier set for this battle (S._nmNext) is used once */
+function nightBattleBefore() {
+  S.battleNM = S._nmNext || 1;
+  S._nmNext = 1;
+}
+BATTLE_START_BEFORE.unshift(nightBattleBefore);
+/* ...and every foe's HP is multiplied by it */
+function nightBattleAfter() {
+  const m = S.battleNM;
+  if (m > 1)
+    for (const f of S.foes || []) {
+      if (f._nm) continue;
+      f._nm = m;
+      f.max = Math.round(f.max * m);
+      f.hp = f.max;
     }
-);
+}
+BATTLE_START_AFTER.push(nightBattleAfter);
 hook(
   'hurt',
   'v3.180: v3.182: random encounters at night are 20×…',

@@ -35,7 +35,7 @@ To hook a new function, add it to `HOOK_REF`. If you forget, `hook` throws an er
 
 ### Seeing a chain
 
-In the browser's console, `hooks('bobbyAsleep')` lists every label in the order the hooks were added, and `hooks()` counts them for every function. In this compendium, the **Connections** tab of the file that defines a function lists every change to it, and **Every hook chain** lists them all. Some functions, like `castleUpdate` and `enterInterior`, have been changed dozens of times.
+In the browser's console, `hooks('bobbyAsleep')` lists every label in the order the hooks were added, and `hooks()` counts them for every function. In this compendium, the **Connections** tab of the file that defines a function lists every change to it, and **Every hook chain** lists them all. No function is changed by more than five hooks any more (see below).
 
 ### The older pattern
 
@@ -62,6 +62,14 @@ layer('tickClock', 'any@10024', function (next, dt) {
 ```
 
 Each layer gets `next` as its first argument, followed by the original arguments. Calling `next(...)` passes the call on to the layer below. If a layer throws an error, it's written to the error log and the call carries on to the layer below as if that layer weren't there, so one bug costs one feature, not the whole map.
+
+## Folding long chains back in (v3.262)
+
+`castleUpdate` and `enterInterior` were once changed by about twenty hooks each, and eighteen other functions by six or more. Their real behaviour was spread over that many files. In v3.262 each of those chains was **folded back** into the function itself, so it reads in one place again. Three shapes were used, depending on the function:
+
+- **Written in.** The function calls each feature's step by name, in the order the hooks ran: `castleUpdate`, `enterInterior`, `showOver`, `farmDay`, `farmNpcs`, `wanderNPCs`, `mapUpdate`, `drawOptions`, `homeRender`, `drawSprite`, `isoPerson`, `drawOverlays`, `mapCmd`, `sndPick`, `czZoomable` and `hrScene`. Each step is a named function that stays in its feature's file (for example `pondsDay` in the ponds' file), so the feature's code is still with the feature.
+- **A list of tile drawers.** `drawExtraTile` asks each drawer in `EXTRA_TILES` in turn; a drawer returns `PASS` for a tile that isn't its own.
+- **Steps added as files load.** `genWorld`, `buildWorld` and `startBattle` run while the game is still loading (the first world and the opening battle), before every file has been read. So their steps are kept in lists that each file adds to when it loads (`WORLD_GEN_STEPS`, `WORLD_DRAW_STEPS`, `BATTLE_START_BEFORE` and `BATTLE_START_AFTER`), which keeps exactly the behaviour the hooks had.
 
 ## Reading code that's been hooked
 

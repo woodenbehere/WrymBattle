@@ -17,14 +17,10 @@ hook(
       return enc0.apply(this, arguments);
     }
 );
-hook(
-  'startBattle',
-  'v3.179: v3.179.1: island and open-sea encounters pay…',
-  sbR =>
-    function () {
-      S.battleRM = S._rmNext || 1;
-      S._rmNext = 1;
-      return sbR.apply(this, arguments);
-    }
-);
+/* island and open-sea encounters pay what was set for them (S._rmNext), once (v3.179: v3.179.1) */
+function islandBattlePay() {
+  S.battleRM = S._rmNext || 1;
+  S._rmNext = 1;
+}
+BATTLE_START_BEFORE.unshift(islandBattlePay);
 // #endregion

@@ -20,6 +20,8 @@ v3.238: the 3D board. `CHI` holds the camera: the current and target rotation an
 @@ chIsoPiece
 **chIsoPiece** draws one turned wooden piece. Project its base to the screen, choose cream or dark wood, draw a soft shadow, then build the silhouette: walk up the profile on the left side and back down the mirrored right side, and fill it with a left-to-right gradient so it looks lit from the upper left. An ellipse gives it a rounded bottom rim. (The rest of this function, past the lines quoted, adds the rings, the knight’s head and the crowns.)
 
+**In parts (v3.262).** So that no function runs past 150 lines, `chIsoPiece` is split into named parts, each a function of its own just below it: `chIsoPieceBase`; `chIsoPieceBody` (body: the outline from the profile, each side mirrored, filled with a soft left-to-right shade); `chIsoPieceTop`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ chDrawIso
 **chDrawIso()** draws the 3D scene. The angle eases toward its target each frame (18% of the gap), so turning is smooth. The canvas is drawn at 3× detail. A warm background and lamp glow, an oval table, then the board as a raised slab: only the sides facing the camera are drawn (a side whose middle is further away, `mid < 0`, is skipped). After this come the squares, highlights and pieces, sorted back to front.
 

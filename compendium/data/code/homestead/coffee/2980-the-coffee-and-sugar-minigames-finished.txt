@@ -161,6 +161,13 @@ function hdmgCtx(g) {
 // #region snap + outline, on the full 768×432 frame
 /* snap + outline, on the full 768×432 frame */
 function hdmgFinish(g, W, H) {
+  const { d, N, u32, L, n } = hdmgFinishRead(g, W, H);
+  if (!n) return;
+  const { raw, F, x0, y0, x1, y1 } = hdmgFinishLuminance(W, H, N, u32, L, n);
+  hdmgFinishApply(g, W, H, d, L, n, raw, F, x0, y0, x1, y1);
+}
+/* part of hdmgFinish */
+function hdmgFinishRead(g, W, H) {
   const im = g.getImageData(0, 0, W, H),
     d = im.data,
     N = W * H,
@@ -175,7 +182,10 @@ function hdmgFinish(g, W, H) {
   }
   const L = HDMG.list,
     n = L.length;
-  if (!n) return;
+  return { d, N, u32, L, n };
+}
+/* part of hdmgFinish */
+function hdmgFinishLuminance(W, H, N, u32, L, n) {
   if (HDMG.lum.length < n) {
     const lum = new Float32Array(Math.max(n, 64) * 2),
       px = new Uint32Array(lum.length),
@@ -251,6 +261,10 @@ function hdmgFinish(g, W, H) {
           if (y > y1) y1 = y;
         }
   }
+  return { raw, F, x0, y0, x1, y1 };
+}
+/* part of hdmgFinish */
+function hdmgFinishApply(g, W, H, d, L, n, raw, F, x0, y0, x1, y1) {
   if (x1 >= 0) {
     F.raw.set(raw);
     const lut = HDMG.lut,
@@ -530,6 +544,12 @@ function bkChrome(c, x, y, w, h, r) {
 // #region the espresso machine
 /* ---------- the espresso machine ---------- */
 function bkMachine(c, o) {
+  let x0, x1, yt, yb, gx;
+  ({ x0, x1, yt, yb, gx, o } = bkMachineBody(c, o));
+  /* group head */ return bkMachineGroupHead(c, o, x0, x1, yt, yb, gx);
+}
+/* part of bkMachine */
+function bkMachineBody(c, o) {
   o = o || {};
   const x0 = 116,
     x1 = 196,
@@ -628,7 +648,11 @@ function bkMachine(c, o) {
   smRR(c, x0 + 7, yt + 27, 3, 2, 1, BK.blk, false);
   smCirc(c, x1 - 9, yt + 30, 3.4, BK.blk, false);
   smCirc(c, x1 - 10, yt + 29, 1.2, BK.blkL, false);
-  /* group head */ const gy = yt + 34;
+  return { x0, x1, yt, yb, gx, o };
+}
+/* part of bkMachine */
+function bkMachineGroupHead(c, o, x0, x1, yt, yb, gx) {
+  const gy = yt + 34;
   smPoly(
     c,
     [

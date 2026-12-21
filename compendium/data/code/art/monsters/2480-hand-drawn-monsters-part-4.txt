@@ -1,7 +1,17 @@
 /* ================= hand-drawn monsters, part 4 — night prowlers and the birds of the Sky Tree ================= */
 // #region The great cats share one stalking pose; each breed adds its own markings
 /* The great cats share one stalking pose; each breed adds its own markings */
-const bigCat = kind => (a, C, sh) => {
+/* the big cats (panther, jaguar, tiger, lion, lynx, sabre-tooth) share one drawing: bigCat(kind) is the monster art for one of them */
+function bigCat(kind) {
+  return (a, C, sh) => bigCatArt(kind, a, C, sh);
+}
+function bigCatArt(kind, a, C, sh) {
+  const { b, B, e, n, t, s, m } = bigCatArtTail(kind, a, C, sh);
+  /* head */ bigCatArtHead(kind, a, sh, b, B, e, n, t, s, m);
+  bigCatArtMarkings(a, sh, t);
+}
+/* part of bigCatArt */
+function bigCatArtTail(kind, a, C, sh) {
   const b = C('b'),
     B = C('B'),
     e = C('e'),
@@ -111,7 +121,11 @@ const bigCat = kind => (a, C, sh) => {
     b
   );
   a.E(11.1, 9.4, 0.9, 0.35, B);
-  /* head */ if (m) {
+  return { b, B, e, n, t, s, m };
+}
+/* part of bigCatArt */
+function bigCatArtHead(kind, a, sh, b, B, e, n, t, s, m) {
+  if (m) {
     a.E(2.6, 3.6, 2.8, 3.0, m);
     for (let k = 0; k < 8; k++) {
       const an = k * 0.8;
@@ -213,6 +227,9 @@ const bigCat = kind => (a, C, sh) => {
   a.E(1.6, 3.0, 0.5, 0.35, e);
   a.E(1.6, 3.0, 0.15, 0.3, '#1b1012');
   a.dot(1.4, 2.9, '#ffffff');
+}
+/* part of bigCatArt */
+function bigCatArtMarkings(a, sh, t) {
   for (const y of [4.4, 4.8])
     a.L(
       [
@@ -222,7 +239,7 @@ const bigCat = kind => (a, C, sh) => {
       0.1,
       sh(t, -0.1)
     );
-};
+}
 for (const k of ['panther', 'jaguar', 'tiger', 'lion', 'lynx', 'saber']) MON_ART['n_' + k] = bigCat(k);
 
 // #endregion

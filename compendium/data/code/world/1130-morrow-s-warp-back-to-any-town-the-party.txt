@@ -4,23 +4,17 @@ TOMES.warp = { who: 'black', price: 2500 };
 SHOPS.magic.stock.push('warp');
 FIELD_SK.warp = 'warp';
 const WARP_TOWNS = ['village', 'town', 'highmere', 'coralhaven', 'stormhaven', 'farm'];
-hook(
-  'enterInterior',
-  'v3.59: morrow s warp back to any town the party',
-  eiW =>
-    function (id, ...a) {
-      const r = eiW.call(this, id, ...a);
-      try {
-        if (WARP_TOWNS.includes(id)) {
-          const v = S.flags.warps || (S.flags.warps = { village: 1 });
-          v[id] = 1;
-        }
-      } catch (e) {
-        errNote(e, 43);
-      }
-      return r;
+/* (v3.59) every town the party has been to is a place Morrow can warp back to */
+function warpRemember(id) {
+  try {
+    if (WARP_TOWNS.includes(id)) {
+      const v = S.flags.warps || (S.flags.warps = { village: 1 });
+      v[id] = 1;
     }
-);
+  } catch (e) {
+    errNote(e, 43);
+  }
+}
 function warpDest() {
   const v = S.flags.warps || (S.flags.warps = { village: 1 });
   const here = S.scene === 'castle' && IM ? IM.id : null;

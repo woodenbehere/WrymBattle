@@ -38,6 +38,8 @@ Before this version, dungeons were drawn flat from above, like the world map. Ve
   - Frost Lilies (`z`);
   - the stairs up (`U`).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `dunBuild` is split into named parts, each a function of its own just below it: `dunBuildPalette`; `dunBuildCrystals`; `dunBuildTileStamps`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* the floor: the dungeon's own tile art, with anything that now stands up painted over as plain floor */"
 **The floor** is the dungeon's own flat texture (`ctex`, drawn by [[drawMtTile]]), copied, with every tile that will now **stand up** (rock, chests, stairs…) repainted as plain floor, since those are drawn as blocks on top.
 
@@ -57,19 +59,13 @@ Before this version, dungeons were drawn flat from above, like the world map. Ve
 @@ "layer('castleRender'"
 **Taking over drawing.** In a dungeon (outside a cutscene), `dunRender` draws instead of the flat map.
 
-@@ "'castleUpdate',"
-**Movement.** While moving in a dungeon, `IM.iso` is set to `'dun'` so the movement code works in isometric directions, then cleared.
-
-@@ "'czZoomable',"
-Dungeons don't use the zoomed-out view, and always use the high-resolution scene (`hrScene`). Entering a map clears `DUN`, so it's rebuilt for the new one. Chests, mushrooms, ice, lilies, stairs and crystals become things you can **use** by facing them (`BUMP_EXTRA`).
-
 @@ "AUTO_ST.house = {"
 ### Night burglary in isometric
 
 The houses Vesh can sneak into at night (`h_…` maps) get an **automatic isometric room**: one 9 × 6 room with a door, two windows and a rug, in a house colour scheme (`AUTO_ST.house`).
 
-@@ "'homeRender',"
-They're **dark**: over the room, a radial gradient from clear around the thief to dark navy (82%), so you see only a small circle of light.
+@@ burglaryDark
+They're **dark** (`burglaryDark`, which `homeRender` calls): over the room, a radial gradient from clear around the thief to dark navy (82%), so you see only a small circle of light.
 
 @@ "HOME_TILE['ʮ'] ="
 ### The host's podium

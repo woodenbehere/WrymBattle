@@ -448,7 +448,44 @@ function gridFill(w, h, c) {
   for (let y = 0; y < h; y++) g.push(Array(w).fill(c));
   return g;
 }
+/* The room tiles later features add, newest first: each draws its own tiles and returns PASS for any other. A
+   tile that sits on the floor draws the floor first with below('u'), which asks the tiles after it in the list. */
+const PASS = Symbol('pass');
+const EXTRA_TILES = [
+  practiceWardTiles /* v3.251: the practice ward in magic shops */,
+  caneFieldTiles /* v3.234: sugarcane in the field */,
+  stableTiles /* v3.200: the empty lot, and the stable once it's built */,
+  daggerBoardTiles /* v3.177: the dagger board and dagger case */,
+  archeryRangeTiles /* v3.176: the archery range on the west lawn */,
+  porchTiles /* v3.170: the front porch */,
+  chessTableTiles /* v3.160: the chess table in Bobby's room */,
+  volleyballTiles /* v3.159: the volleyball court east of the house */,
+  bobbyRoomTiles /* v3.159: the farmhouse's east wing: Bobby's room */,
+  dinerFloorTiles /* v3.150: v3.154: each diner's chosen floor */,
+  orchardTiles /* v3.134: the orchard, the vineyard, the hives and the brewing buildings on the farm */,
+  houseFurnitureTiles /* v3.66: the farmhouse's bedroom, kitchen and living-room furniture, on the floor */,
+  dinerBoardTiles /* v3.70: a diner's chalkboard menu and till, on the floor */,
+  woodRoomTiles /* v3.11: wood-panelled rooms (the farmhouse and the diners): walls with windows, and rugs on the farmhouse floor */,
+  farmFieldTiles /* v3.8: v3.157: the farm's and the greenhouse's fields, crops and well */,
+  aviaryTiles /* v3.8: v3.157: the aviary's perches */,
+  rabbitryTiles /* v3.8: v3.141: the rabbitry's hutches */,
+  coopBarnTiles /* v3.8: v3.123: straw and boards in the coop and the barn */,
+  pondTiles /* v3.8: the farm's breeding ponds */,
+  shipDeckTiles /* v3.3: the airship's decks */,
+];
 function drawExtraTile(t, tx, ty, f, ch) {
+  extraTileFrom(0, t, tx, ty, f, ch);
+}
+/* the first tile drawer from position i in EXTRA_TILES that draws tile t, or else the town's own tiles */
+function extraTileFrom(i, t, tx, ty, f, ch) {
+  for (; i < EXTRA_TILES.length; i++) {
+    const k = i;
+    if (EXTRA_TILES[k](t, tx, ty, f, ch, t2 => extraTileFrom(k + 1, t2, tx, ty, f, ch)) !== PASS) return;
+  }
+  drawTownTile(t, tx, ty, f, ch);
+}
+/* the tiles of the towns' rooms: grass, cobbles, counters, barrels, beds, crates and the rest */
+function drawTownTile(t, tx, ty, f, ch) {
   const r = k => ((((tx * 73856093) ^ (ty * 19349663) ^ (k * 83492791)) >>> 0) % 1000) / 1000;
   const grass = () => {
     f('#48a838', 0, 0, 16, 16);
@@ -602,67 +639,100 @@ function drawOverlays(c) {
     f('#ffffff', 10, 12, 1, 1);
     f('#ffffff', 21, 17, 1, 1);
   }
-  for (const b of IM.buildings || []) {
-    const X = b.x * CT,
-      Y = b.y * CT,
-      w = b.w * CT,
-      h = b.h * CT,
-      f = (col, x, y, ww = 1, hh = 1) => {
-        c.fillStyle = col;
-        c.fillRect(X + x, Y + y, ww, hh);
-      },
-      rh = Math.round(h * 0.46);
-    f('#3a2418', 0, rh - 2, w, h - rh + 2);
-    f(b.wall || '#e8d8b0', 1, rh, w - 2, h - rh - 1);
-    f('#a88a5a', 1, rh, w - 2, 2);
-    for (let i = 0; i < b.w; i++) {
-      if (b.x + i === b.door) continue;
-      f('#3a2418', i * 16 + 4, rh + 7, 8, 8);
-      f('#7ab0e0', i * 16 + 5, rh + 8, 6, 6);
-      f('#bfe0f8', i * 16 + 5, rh + 8, 2, 2);
-      f('#a88a5a', i * 16 + 4, rh + 15, 8, 1);
+  /* houses drawn their own way: farm buildings (v3.125), Gloamhollow's hat houses (v3.21) and churches (v3.22);
+     a house with more than one of these marks is drawn as the last in that list */
+  const L = IM.buildings || [];
+  for (const b of L) if (!b.farmb && !b.hat && !b.church) drawTownHouse(c, b);
+  for (const b of L) if (b.farmb && !b.hat && !b.church) drawFarmBuilding(c, b);
+  for (const b of L) if (b.hat && !b.church) drawHatHouse(c, b);
+  for (const b of L) if (b.church) drawChurch(c, b);
+  /* the art laid over particular rooms */
+  const id = IM.id;
+  if (id === 'chapel') {
+    chapelArt(c); /* v3.22: pews, the runner and the altar */
+    tabernacleArt(c); /* v3.23 */
+  }
+  if (id === 'coralhaven') roseGardenArt(c); /* v3.24 */
+  if (id === 'chapel') chapelFixturesArt(c); /* v3.24: the confessional */
+  if (/^sk\d+$/.test(id)) skyVinesArt(c); /* v3.115: the Sky Tree */
+  if (/^rh\d+$/.test(id)) warrenArt(c); /* v3.116: the Rabbit Hole */
+  if (/^wd\d+$/.test(id)) denArt(c); /* v3.120: the Wolf Den */
+  if (id === 'coralhaven') lilyGardenArt(c); /* v3.113: St. Joseph's garden */
+}
+/* an ordinary town house: wall, windows, a sloping roof, the door and its sign */
+function drawTownHouse(c, b) {
+  const X = b.x * CT,
+    Y = b.y * CT,
+    w = b.w * CT,
+    h = b.h * CT,
+    f = (col, x, y, ww = 1, hh = 1) => {
+      c.fillStyle = col;
+      c.fillRect(X + x, Y + y, ww, hh);
+    },
+    rh = Math.round(h * 0.46);
+  f('#3a2418', 0, rh - 2, w, h - rh + 2);
+  f(b.wall || '#e8d8b0', 1, rh, w - 2, h - rh - 1);
+  f('#a88a5a', 1, rh, w - 2, 2);
+  for (let i = 0; i < b.w; i++) {
+    if (b.x + i === b.door) continue;
+    f('#3a2418', i * 16 + 4, rh + 7, 8, 8);
+    f('#7ab0e0', i * 16 + 5, rh + 8, 6, 6);
+    f('#bfe0f8', i * 16 + 5, rh + 8, 2, 2);
+    f('#a88a5a', i * 16 + 4, rh + 15, 8, 1);
+  }
+  for (let y = 0; y < rh; y++) {
+    const ins = Math.round((rh - 1 - y) * 0.3);
+    f(b.roof, ins, y, w - 2 * ins, 1);
+    if (y % 4 === 3) f('#00000030', ins, y, w - 2 * ins, 1);
+  }
+  f('#ffffff30', Math.round((rh - 1) * 0.3), 0, w - 2 * Math.round((rh - 1) * 0.3), 1);
+  f('#00000055', 0, rh - 1, w, 1);
+  if (b.sign === 'guild') {
+    for (const x of [6, w - 12]) {
+      f('#a82a2a', x, rh + 2, 6, 12);
+      f('#d8a840', x, rh + 2, 6, 1);
+      f('#d8a840', x + 2, rh + 6, 2, 2);
     }
-    for (let y = 0; y < rh; y++) {
-      const ins = Math.round((rh - 1 - y) * 0.3);
-      f(b.roof, ins, y, w - 2 * ins, 1);
-      if (y % 4 === 3) f('#00000030', ins, y, w - 2 * ins, 1);
-    }
-    f('#ffffff30', Math.round((rh - 1) * 0.3), 0, w - 2 * Math.round((rh - 1) * 0.3), 1);
-    f('#00000055', 0, rh - 1, w, 1);
+  }
+  const dx = (b.door - b.x) * 16;
+  f('#3a2418', dx + 2, h - 16, 12, 16);
+  f(b.sign === 'guild' ? '#5a2a1a' : '#7a4a24', dx + 3, h - 15, 10, 15);
+  f('#5a3418', dx + 8, h - 15, 1, 15);
+  f('#ffd34a', dx + 10, h - 8, 1, 2);
+  if (b.sign) {
+    const sx = X + dx + 8,
+      sy = Y + rh + 7;
+    c.fillStyle = '#5a3a24';
+    c.fillRect(sx - 7, sy - 5, 14, 10);
+    c.fillStyle = '#e8d0a0';
+    c.fillRect(sx - 6, sy - 4, 12, 8);
+    const fa = (col, x, y, ww = 1, hh = 1) => {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), ww, hh);
+    };
     if (b.sign === 'guild') {
-      for (const x of [6, w - 12]) {
-        f('#a82a2a', x, rh + 2, 6, 12);
-        f('#d8a840', x, rh + 2, 6, 1);
-        f('#d8a840', x + 2, rh + 6, 2, 2);
+      for (let k = 0; k < 7; k++) {
+        fa('#8a8a9a', sx - 3 + k, sy - 3 + k);
+        fa('#8a8a9a', sx + 3 - k, sy - 3 + k);
       }
-    }
-    const dx = (b.door - b.x) * 16;
-    f('#3a2418', dx + 2, h - 16, 12, 16);
-    f(b.sign === 'guild' ? '#5a2a1a' : '#7a4a24', dx + 3, h - 15, 10, 15);
-    f('#5a3418', dx + 8, h - 15, 1, 15);
-    f('#ffd34a', dx + 10, h - 8, 1, 2);
-    if (b.sign) {
-      const sx = X + dx + 8,
-        sy = Y + rh + 7;
-      c.fillStyle = '#5a3a24';
-      c.fillRect(sx - 7, sy - 5, 14, 10);
-      c.fillStyle = '#e8d0a0';
-      c.fillRect(sx - 6, sy - 4, 12, 8);
-      const fa = (col, x, y, ww = 1, hh = 1) => {
-        c.fillStyle = col;
-        c.fillRect(Math.round(x), Math.round(y), ww, hh);
-      };
-      if (b.sign === 'guild') {
-        for (let k = 0; k < 7; k++) {
-          fa('#8a8a9a', sx - 3 + k, sy - 3 + k);
-          fa('#8a8a9a', sx + 3 - k, sy - 3 + k);
-        }
-        fa('#d8a840', sx - 1, sy - 1, 2, 2);
-      } else drawSign(fa, b.sign, sx, sy);
-    }
+      fa('#d8a840', sx - 1, sy - 1, 2, 2);
+    } else drawSign(fa, b.sign, sx, sy);
   }
 }
 function wanderNPCs(dt) {
+  /* everyone who moves about a room by themselves, one frame (dt seconds) */
+  barnAnimalsRest(dt); /* v3.204 */
+  barnAnimalsWander(dt); /* v3.203 */
+  wanderTownsfolk(dt);
+  villagersGoHome(dt); /* v3.4 */
+  guardsInvestigate(dt); /* v3.57 */
+  bobbyWalkStep(dt); /* v3.159 */
+  horseWalkStep(dt); /* v3.200 */
+  farmhouseWalkStep(dt); /* v3.223 */
+  bobbyWorkWalkStep(dt); /* v3.224 */
+}
+/* townsfolk with a wander area take a step now and then */
+function wanderTownsfolk(dt) {
   const p = S.cpos,
     ptx = Math.floor(p.x / CT),
     pty = Math.floor(p.y / CT);
@@ -707,6 +777,78 @@ function wanderNPCs(dt) {
   }
 }
 function enterInterior(id, pos) {
+  S.sitting = null; /* v3.240: whoever was sitting stands up */
+  const r = enterShipRoom(id, pos);
+  /* the pictures of the room left behind are let go: the big farm buildings (v3.197), the isometric dungeons
+     (v3.198) and, once out of the dungeons, their painted floors (v3.258) */
+  BIGART = null;
+  BIGCAM = null;
+  DUN = null;
+  if (!(IM && IM.dungeon)) DFL_CACHE = {};
+  /* v3.217: a town with street scenes puts the hero in the right scene */
+  if (typeof STOWNS !== 'undefined' && STOWNS[id])
+    stPlace(pos && !(pos.x === MAPS[id].entry.x && pos.y === MAPS[id].entry.y) ? pos : null);
+  wizardsTick(); /* v3.226.1: Highmere's folk are wizards */
+  blackMagesTick(); /* v3.226.2: Gloamhollow's are black mages */
+  return r;
+}
+/* between the airship's decks, the hero first climbs the ladder (v3.191) or sinks through the hatch (v3.190): the
+   move waits until that's done (castleUpdate carries it out), and the new deck shows the climb finishing */
+function enterShipRoom(id, pos) {
+  if (IM && IM.id === 'ship_below' && id === 'ship_top' && !S._ladGo && S.scene === 'castle') {
+    if (!S._lad) S._lad = { t0: S.t, dir: 1, args: [id, pos] };
+    return;
+  }
+  const from = IM && IM.id;
+  let r;
+  if (IM && IM.id === 'ship_top' && id === 'ship_below' && !S._hatchGo && S.scene === 'castle') {
+    if (!S._hatch) {
+      S._hatch = { t0: S.t, dir: -1, args: [id, pos] };
+    }
+  } else {
+    r = enterRoom(id, pos);
+    if (id === 'ship_top' && from === 'ship_below') {
+      S._hatch = { t0: S.t, dir: 1 };
+    }
+    if (id !== 'ship_top') {
+      SHIPART = null;
+      SHIPGROUND = null;
+    }
+  }
+  if (id === 'ship_below' && from === 'ship_top') S._lad = { t0: S.t, dir: -1 };
+  return r;
+}
+/* entering a room, and everything later features do on the way in and once inside */
+function enterRoom(id, pos) {
+  const prev = IM,
+    from = IM && S.scene === 'castle' ? IM.id : null;
+  if (S.scene === 'castle' || S.scene === 'map') SND.fx('door'); /* v3.150 */
+  benchForRoom(id); /* v3.21 */
+  if (/^tw\d+$/.test(id)) S.flags.twEntered = true; /* v3.9: the Maelstrom's tower */
+  liftStop(id); /* v3.7 */
+  wasHomeTime = null; /* v3.4 */
+  const r = openRoom(id, pos);
+  /* v3.4: villagers head home at dusk; entering the Thieves' Guild shows its sign */
+  villagersHome();
+  if (id.startsWith('tg_') && !(from && from.startsWith('tg_'))) thiefSign();
+  villagersReset(); /* v3.4 */
+  /* v3.17: the fog of war on dungeon minimaps */
+  S.fogKey = null;
+  if (isFogMap()) fogReveal();
+  guardsClearAtNight(); /* v3.35.2 */
+  inkwellArrives(); /* v3.40 */
+  warpRemember(id); /* v3.59 */
+  furnitureRehome(id); /* v3.66 */
+  /* the cached pictures of the room left: its isometric art (v3.187), the farmhouse's furniture (v3.188) */
+  if (prev && prev.iso && prev !== IM) prev.isoArt = null;
+  if (prev !== IM) {
+    HOMEART = {};
+    HOME_CUR = null;
+  }
+  return r;
+}
+/* the room itself: its map, the hero's place in it, its people and its picture */
+function openRoom(id, pos) {
   const M = ensureMap(id);
   IM = M;
   CW = M.w;

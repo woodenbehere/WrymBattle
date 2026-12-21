@@ -6,6 +6,9 @@ shots: map_farm
 @@ ^
 **`czZoomable()`**: can this walk-in map be zoomed out? The homestead, its buildings (if they're big enough to need it), Ironhold, any town, and the diners; never the airship. Later files add exceptions, such as inns and street scenes, which always fill the screen.
 
+@@ czZoomable
+**`czZoomable()`**: can this map be zoomed out? Never in a street scene, an inn, an isometric room, a dungeon or on the airship's decks, which are drawn their own way (v3.262 gathers those six hooks here). Otherwise **`czPlace()`** decides: the farm and its buildings, Ironhold, the towns and the diners.
+
 @@ czMax
 **`czMax()`**: the furthest you can zoom out: until the whole map fits on screen (the map's width in pixels over the screen's, or its height over the screen's, whichever is smaller), and never less than 1.
 

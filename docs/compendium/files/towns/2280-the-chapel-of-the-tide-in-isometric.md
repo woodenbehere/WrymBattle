@@ -23,6 +23,8 @@ shots: map_chapel
 
 Each returns its **depth** for sorting against the people in the room.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `chapelPiece` is split into named parts, each a function of its own just below it: `chapelPiecePews`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "HOME_TILE['`'] ="
 The wall tile's painter is set to call `chapelPiece`, but only in the chapel. Elsewhere it draws nothing.
 
@@ -31,11 +33,12 @@ The wall tile's painter is set to call `chapelPiece`, but only in the chapel. El
 
 The chapel's flat artwork ([[towns/0770-the-chapel-of-the-tide-in-coralhaven.js]], [[towns/0800-the-tabernacle-and-sanctuary-lamp-and-th.js]], [[towns/0810-steeple-drawn-over-walkers-behind-it.js]]) is now seen only during cutscenes, when the isometric view steps aside (`S.cut`).
 
-@@ "hrC =>"
+@@ chapelLight
 ### Light
 
-After the room is drawn (`homeRender`), using **`lighter`** compositing so colours add like light:
+After the room is drawn (`chapelLight`, which `homeRender` calls), using **`lighter`** compositing so colours add like light:
 
 - **By day**, for each of the three side windows, three faint coloured bands (red, blue, gold) slanting across the floor from the wall: the sun shining through the glass.
 - **During the vision**, the Seraph's pulsing golden glow and three circling specks (the same effect as `seraphGlow`).
 - **The sanctuary lamp**: the same red glow and irregular flicker, the product of two sine waves, as the flat chapel.
+

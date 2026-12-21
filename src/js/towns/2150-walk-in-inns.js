@@ -55,42 +55,24 @@ hook(
       return e;
     }
 );
-hook(
-  'drawSprite',
-  'v3.184: townsfolk get the 3× treatment too, wherever…',
-  dsI =>
-    function (c, spr, x, y, o) {
-      if (
-        spr &&
-        !spr.hrKey &&
-        spr.map &&
-        spr.pal &&
-        S.scene === 'castle' &&
-        hrScene() &&
-        c === ctx &&
-        spr.map.length <= 16 &&
-        tfSpecFor(spr)
-      ) {
-        const k = 'npc:' + ++hrNpcN;
-        HR_REG[k] = spr;
-        spr.hrKey = k;
-      }
-      return dsI(c, spr, x, y, o);
-    }
-);
-{
-  const hsc = hrScene;
-  hrScene = () => hsc() || !!(S && S.scene === 'castle' && IM && IM.inn);
+/* (v3.184) townsfolk get a 3× hand-drawn sprite too, wherever one can be made for them */
+function hrRegisterTownsfolk(c, spr) {
+  if (
+    spr &&
+    !spr.hrKey &&
+    spr.map &&
+    spr.pal &&
+    S.scene === 'castle' &&
+    hrScene() &&
+    c === ctx &&
+    spr.map.length <= 16 &&
+    tfSpecFor(spr)
+  ) {
+    const k = 'npc:' + ++hrNpcN;
+    HR_REG[k] = spr;
+    spr.hrKey = k;
+  }
 }
-hook(
-  'czZoomable',
-  'v3.184: townsfolk get the 3× treatment too, wherever…',
-  czz =>
-    function () {
-      if (IM && IM.inn) return false;
-      return czz();
-    }
-);
 
 // #endregion
 // #region drinks: one at a time, each lasting a number of battles
@@ -132,38 +114,40 @@ const drinkNow = () => {
   return d && d.left > 0 && DRINKS[d.id] ? d : null;
 };
 const bDrink = () => (S && S.scene === 'battle' && S.battleDrink ? DRINKS[S.battleDrink] : null);
-hook(
-  'startBattle',
-  'v3.184: drinks: one at a time, each lasting a number of…',
-  sbD =>
-    function () {
-      const d = drinkNow();
-      S.battleDrink = d ? d.id : null;
-      if (d) {
-        d.left--;
-      }
-      const r = sbD.apply(this, arguments);
-      if (d) {
-        const D = DRINKS[d.id];
-        for (const h of S.heroes) {
-          if (h.ko || h.stone) continue;
-          if (D.hp) h.hp = Math.min(h.maxhp, h.hp + Math.round(h.maxhp * D.hp));
-          if (D.mp) h.mp = Math.min(h.maxmp, h.mp + Math.round(h.maxmp * D.mp));
-        }
-        setTimeout(() => {
-          try {
-            say(
-              `${D.n}: ${d.left > 0 ? d.left + ' more battle' + (d.left > 1 ? 's' : '') : 'this is the last battle'} before it wears off.`
-            );
-          } catch (e) {
-            errNote(e, 107);
-          }
-        }, 700);
-        if (d.left <= 0) S.flags.drink = null;
-      }
-      return r;
+/* (v3.184) the drink in effect, if any, counts this battle */
+let drinkThisBattle = null;
+function drinkBattleBefore() {
+  const d = drinkNow();
+  drinkThisBattle = d;
+  S.battleDrink = d ? d.id : null;
+  if (d) {
+    d.left--;
+  }
+}
+BATTLE_START_BEFORE.unshift(drinkBattleBefore);
+/* ...and tops the party up as the battle starts, saying how many battles it has left */
+function drinkBattleAfter() {
+  const d = drinkThisBattle;
+  if (d) {
+    const D = DRINKS[d.id];
+    for (const h of S.heroes) {
+      if (h.ko || h.stone) continue;
+      if (D.hp) h.hp = Math.min(h.maxhp, h.hp + Math.round(h.maxhp * D.hp));
+      if (D.mp) h.mp = Math.min(h.maxmp, h.mp + Math.round(h.maxmp * D.mp));
     }
-);
+    setTimeout(() => {
+      try {
+        say(
+          `${D.n}: ${d.left > 0 ? d.left + ' more battle' + (d.left > 1 ? 's' : '') : 'this is the last battle'} before it wears off.`
+        );
+      } catch (e) {
+        errNote(e, 107);
+      }
+    }, 700);
+    if (d.left <= 0) S.flags.drink = null;
+  }
+}
+BATTLE_START_AFTER.push(drinkBattleAfter);
 hook(
   'hitDragon',
   'v3.184: drinks: one at a time, each lasting a number of…',
@@ -491,13 +475,4 @@ function ibDraw() {
     return r;
   };
 }
-hook(
-  'sndPick',
-  'v3.184: drawing: the painted room replaces the tiles…',
-  spI =>
-    function () {
-      if (S && S.scene === 'castle' && IM && IM.inn) return 'sneak';
-      return spI();
-    }
-);
 // #endregion

@@ -13,7 +13,14 @@ The game's original sprite drawer. Sprites are maps of letters with a palette (s
 At start-up, every sprite gets a `grey` palette with the same letters as its normal one, each colour passed through `greyOf`.
 
 @@ drawSprite
-**`drawSprite(c, spr, x, y, o)`** draws sprite `spr` on canvas context `c` with its feet at `x, y`. `w` is the sprite's width (12 unless the sprite says otherwise with `wd`), `h` its height in rows.
+**`drawSprite(c, spr, x, y, o)`** picks how each sprite is drawn (v3.262; this used to be eight hooks and an older wrapper):
+
+- **A hero standing about on the farm** (flat): `drawPartyOnFarm`, which faces them the right way and draws Morrow's missile.
+- **Anything else** goes to **`drawSpriteDirect`**, which tries, in order: Bobby walking, front, back or side on (`drawBobbyWalking`); a horse's painting (`drawHorseSprite`); registering a townsperson for the 3× treatment (`hrRegisterTownsfolk`); the **3× hand-drawn** picture where that's used (`drawSpriteHd`); a **poisoned** hero's crouch (`drawSickSprite`); and otherwise the letter-map sprite, pixel by pixel (`drawSpritePixels`, below), with Morrow's sparkle on top (`drawSpriteSparkle`).
+- Afterwards a party member's place on screen is noted for their speech bubble (`PTY_SCR`).
+
+@@ drawSpritePixels
+**`drawSpritePixels(c, spr, x, y, o)`** draws sprite `spr` on canvas context `c` with its feet at `x, y`. `w` is the sprite's width (12 unless the sprite says otherwise with `wd`), `h` its height in rows.
 
 The palette is chosen first: grey when knocked out or stoned; `null` for the white hit flash (every pixel is then drawn white); otherwise the normal palette.
 

@@ -150,35 +150,26 @@ function simRestore() {
   put(S.kills, q.kills);
   S.gil = q.gil;
 }
-hook(
-  'startBattle',
-  'v3.3: v3.172.1: the simulator list sorts like the…',
-  sb0 =>
-    function (kind) {
-      if (!S.sim) {
-        const ks = Array.isArray(kind) ? kind : [kind];
-        const seen = S.flags.seen || (S.flags.seen = {});
-        for (const k of ks) if (MON[k]) seen[k] = 1;
-      }
-      return sb0(kind);
-    }
-);
-hook(
-  'showOver',
-  'v3.3: v3.172.1: the simulator list sorts like the…',
-  so0 =>
-    function (win) {
-      if (!S.sim) return so0(win);
-      $('overT').textContent = win ? 'Simulation complete' : 'Simulation ended';
-      $('overP').textContent = win
-        ? `All foes down in ${fmt(S.clock)}. The simulator grants no EXP, gold or items. The party will be restored to how it stood before the fight.`
-        : `The party fell after ${fmt(S.clock)}. No harm done: the crystal restores everyone to how they stood before the fight.`;
-      $('again').textContent = 'Back to the ship';
-      S.onContinue = () => toCastle();
-      $('over').hidden = false;
-      $('again').focus({ preventScroll: true });
-    }
-);
+/* the bestiary notes every kind of foe met outside the simulator (v3.3: v3.172.1) */
+function bestiarySeen(kind) {
+  if (!S.sim) {
+    const ks = Array.isArray(kind) ? kind : [kind];
+    const seen = S.flags.seen || (S.flags.seen = {});
+    for (const k of ks) if (MON[k]) seen[k] = 1;
+  }
+}
+BATTLE_START_BEFORE.unshift(bestiarySeen);
+/* the result card after a simulator fight (v3.3): no rewards, and the party is put back as it was */
+function showSimOver(win) {
+  $('overT').textContent = win ? 'Simulation complete' : 'Simulation ended';
+  $('overP').textContent = win
+    ? `All foes down in ${fmt(S.clock)}. The simulator grants no EXP, gold or items. The party will be restored to how it stood before the fight.`
+    : `The party fell after ${fmt(S.clock)}. No harm done: the crystal restores everyone to how they stood before the fight.`;
+  $('again').textContent = 'Back to the ship';
+  S.onContinue = () => toCastle();
+  $('over').hidden = false;
+  $('again').focus({ preventScroll: true });
+}
 hook(
   'toCastle',
   'v3.3: v3.172.1: the simulator list sorts like the…',

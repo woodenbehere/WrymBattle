@@ -18,39 +18,34 @@ function sickCol(c) {
   SICK_C.set(c, r);
   return r;
 }
-hook(
-  'drawSprite',
-  'v3.111: v3.104: poisoned heroes squat down, turn green…',
-  dsP =>
-    function (c, spr, x, y, o) {
-      if (!o || !o.poison || o.ko || o.lie || o.stone || !spr || !spr.map) return dsP(c, spr, x, y, o);
-      const m = spr.map,
-        hh = m.length,
-        w = 12,
-        drop = new Set([hh - 6, hh - 4]); /* fold two rows out of the legs: a crouch */
-      const wob = Math.round(Math.sin(S.t * 5 + x) * 0.6),
-        ox = Math.round(x - w / 2) + wob,
-        oy = Math.round(y - hh + drop.size);
-      let row = 0;
-      for (let j = 0; j < hh; j++) {
-        if (drop.has(j)) continue;
-        for (let i = 0; i < w; i++) {
-          const ch = m[j][i];
-          if (!ch || ch === '.') continue;
-          const col = o.white ? '#ffffff' : sickCol(spr.pal[ch]);
-          if (!col) continue;
-          c.fillStyle = col;
-          c.fillRect(ox + (o.flip ? w - 1 - i : i), oy + row, 1, 1);
-        }
-        row++;
-      }
-      /* splay the feet a little so the crouch reads at this size */
-      const fy = oy + row - 1;
-      c.fillStyle = sickCol((spr.pal && (spr.pal.k || spr.pal.d)) || '#3a3a3a');
-      c.fillRect(ox + 1, fy, 2, 1);
-      c.fillRect(ox + w - 3, fy, 2, 1);
+/* (v3.104, v3.111) a poisoned hero squats down and turns green */
+function drawSickSprite(c, spr, x, y, o) {
+  const m = spr.map,
+    hh = m.length,
+    w = 12,
+    drop = new Set([hh - 6, hh - 4]); /* fold two rows out of the legs: a crouch */
+  const wob = Math.round(Math.sin(S.t * 5 + x) * 0.6),
+    ox = Math.round(x - w / 2) + wob,
+    oy = Math.round(y - hh + drop.size);
+  let row = 0;
+  for (let j = 0; j < hh; j++) {
+    if (drop.has(j)) continue;
+    for (let i = 0; i < w; i++) {
+      const ch = m[j][i];
+      if (!ch || ch === '.') continue;
+      const col = o.white ? '#ffffff' : sickCol(spr.pal[ch]);
+      if (!col) continue;
+      c.fillStyle = col;
+      c.fillRect(ox + (o.flip ? w - 1 - i : i), oy + row, 1, 1);
     }
-);
+    row++;
+  }
+  /* splay the feet a little so the crouch reads at this size */
+  const fy = oy + row - 1;
+  c.fillStyle = sickCol((spr.pal && (spr.pal.k || spr.pal.d)) || '#3a3a3a');
+  c.fillRect(ox + 1, fy, 2, 1);
+  c.fillRect(ox + w - 3, fy, 2, 1);
+}
 function drawPoisonBubbles(c, x, top, seed) {
   const t = S.t;
   for (let k = 0; k < 5; k++) {

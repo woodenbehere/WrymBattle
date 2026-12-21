@@ -73,9 +73,6 @@ The check `(x.stone && false)` in Benediction is always false: left over from a 
 @@ trialStart
 **`trialStart(who)`**: a trial is a **simulation**. The party's state (each hero's HP, MP, status, items, bag, gold, kills) is copied into `S.sim`, so nothing used or lost in the trial counts. Everyone is fully restored, the trial boss is fought, the backdrop gets a golden tint, and you're told what's at stake.
 
-@@ "'showOver',"
-**The result card** for a trial says "Trial passed!" or "Trial failed", and that everyone is restored. (The simulation code puts the party back as it was.)
-
 @@ "'toCastle',"
 **Back in the throne room**: if the trial was won, `promote` is called; if not, the giver encourages you to come back.
 

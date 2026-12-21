@@ -14,8 +14,8 @@ Props such as fountains, wells and carts are **painted into the background**, so
 @@ "const STO_HW = 3.5;"
 **`stObsAt(sc, x, y)`**: is a person standing at `(x, y)` in a prop? A person is 3.5 pixels either side of their feet (`STO_HW`). **`stFreeFrom(sc, x, y)`**: the nearest place outside the prop: in **front** of it (just below its base), or **beside** it on either side, whichever is closest, never in water (`stWet`, from [[world/3000-the-land-changes-with-the-seasons.js]], which adds the mill stream).
 
-@@ "'v3.248: the hero',"
-**The hero**: after each step, if you've walked into a prop, the step is undone along whichever axis caused it, so you **slide** along the prop's edge rather than stopping dead: keep the new x if the old y is clear, or the new y if the old x is clear, otherwise stay put. If even the old position is inside one, you're moved to the nearest free spot.
+@@ streetObstacles
+**The hero** (`streetObstacles`, called by `castleUpdate` after each step): after each step, if you've walked into a prop, the step is undone along whichever axis caused it, so you **slide** along the prop's edge rather than stopping dead: keep the new x if the old y is clear, or the new y if the old x is clear, otherwise stay put. If even the old position is inside one, you're moved to the nearest free spot.
 
 @@ stFixSpots
 **The spots** where people stop are moved out of props (and out of the stream, onto the bank), once per scene.

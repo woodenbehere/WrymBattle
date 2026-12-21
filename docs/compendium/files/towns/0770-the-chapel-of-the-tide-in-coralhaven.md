@@ -22,9 +22,6 @@ Coralhaven's `build` is wrapped: the building at (23, 10) is replaced by a 5 × 
 - **The double door**, with gold handles.
 - **The steeple**: a white tower rising above the roof, a **rose window** (pixels within a circle, the outer ring grey, the inside coloured by distance), a bell, a slate spire (widening 0.36 pixels per row) and a gold cross on top.
 
-@@ "dov2 =>"
-Like the hat houses, the church is taken out of the normal building drawing (restored in `finally`) and drawn here instead. The steeple, which rises above its tile, is drawn again over anyone walking behind it in [[towns/0810-steeple-drawn-over-walkers-behind-it.js]].
-
 @@ "MAPS.chapel = {"
 ### Inside
 
@@ -38,9 +35,6 @@ Like the hat houses, the church is taken out of the normal building drawing (res
 - **The rose window** above the altar: a circle 11 pixels across in eight segments (by angle: `atan2`, divided into eighths), white at the centre, gold around it, with eight lead spokes.
 - **The red runner** up the aisle, with gold edging, and a red altar cloth with a gold cross; two candles.
 - **Six pews**, with ends and shading.
-
-@@ "dov3 =>"
-Drawn over the normal floor whenever you're inside.
 
 @@ "MON.seraph = {"
 ### The Seraph

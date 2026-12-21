@@ -33,6 +33,8 @@ shots: map_diner_village map_diner_ironhold
 - **What customers say**: the latest reviews.
 - **All your diners**: one line each for the week.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `dinerReport` is split into named parts, each a function of its own just below it: `dinerReportWeek`; `dinerReportBalance`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ dishStat
 **`dishStat(D, rid)`**: a dish's running record.
 
@@ -86,8 +88,8 @@ For each diner town: the town's building at the diner's spot gets a **diner sign
 
 **`roadFight(t)`**: after an ambush, the runner asks you to fight the monsters on the town's road (`DINER_TOWNS[t].road`), with a white flash in and a black one out.
 
-@@ "'showOver',"
-**Winning** clears the road and keeps it safe for a week, with a bit of reputation for the diner; the message is added to the battle's end screen.
+@@ dinerRoadFightOver
+**Winning** (`dinerRoadFightOver`, which `showOver` calls) clears the road and keeps it safe for a week, with a bit of reputation for the diner; the message is added to the battle's end screen.
 
 @@ "const dOv = document.createElement('div');"
 ### The diner sheet

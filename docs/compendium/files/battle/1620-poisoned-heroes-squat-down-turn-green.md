@@ -13,8 +13,8 @@ Version 3.104 made poison visible at a glance. Three effects, each simple, toget
 
 Everything goes greenish but keeps its light and shade, so the sprite is still recognisable. Results are kept in a `Map` (**memoisation**: each colour is only worked out once), since this runs for every pixel of every poisoned sprite every frame. Later the hand-drawn heroes use it too, to make their sick versions.
 
-@@ "'drawSprite',"
-**Crouching.** For a poisoned hero (not knocked out, lying down or stoned), the letter-map sprite is drawn by hand here instead of normally:
+@@ drawSickSprite
+**Crouching.** For a poisoned hero (not knocked out, lying down or stoned), the letter-map sprite is drawn by hand here (`drawSickSprite`, which `drawSprite` uses for it) instead of normally:
 
 - **Two rows are left out** of the legs (6 and 4 rows from the bottom), so the hero is two pixels shorter and appears to squat.
 - The whole sprite **wobbles** sideways by a pixel (a sine of time, offset by the hero's position so they don't wobble together).

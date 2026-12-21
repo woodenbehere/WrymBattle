@@ -11,10 +11,10 @@ shots: map_farm
 @@ pondNear
 **`pondNear()`**: the pond the hero is facing, or failing that any pond right beside them, so its commands show in the action menu.
 
-@@ "fd0 =>"
+@@ pondsDay
 ### How fish breed
 
-Each morning (`farmDay`), for every stocked pond with at least a pair, the population grows by the **logistic equation**:
+Each morning (`pondsDay`, one of the steps of `farmDay`), for every stocked pond with at least a pair, the population grows by the **logistic equation**:
 
 > x′ = x + r · x · (1 − x / K)
 
@@ -38,5 +38,6 @@ When it's the latest day being processed, the news reports what was netted.
 @@ "layer('interact', 'farm@4243'"
 Walking into a pond opens its menu.
 
-@@ "'drawExtraTile',"
-**Drawing a pond tile**: water with ripples and a stone **rim** only on the tile edges that are the pond's edges (checking whether the tile is on the pond's left, right, top or bottom row), a lily pad (with a frog on it if there are frogs) on some tiles, and the **fish**: up to 12 shown, spread across the pond's tiles (each tile draws the fish whose number is its own index plus multiples of the tile count), each a little body, belly and tail pointing one way or the other.
+@@ pondTiles
+**Drawing a pond tile** (`pondTiles`, one of `drawExtraTile`'s extra tiles): water with ripples and a stone **rim** only on the tile edges that are the pond's edges (checking whether the tile is on the pond's left, right, top or bottom row), a lily pad (with a frog on it if there are frogs) on some tiles, and the **fish**: up to 12 shown, spread across the pond's tiles (each tile draws the fish whose number is its own index plus multiples of the tile count), each a little body, belly and tail pointing one way or the other.
+

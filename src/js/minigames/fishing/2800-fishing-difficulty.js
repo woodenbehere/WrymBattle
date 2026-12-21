@@ -118,43 +118,38 @@ hook(
 // #endregion
 // #region the switch in Options › Gameplay
 /* the switch in Options › Gameplay */
-hook(
-  'drawOptions',
-  'v3.231: the switch in Options › Gameplay',
-  dO =>
-    function () {
-      dO();
-      if (oTab !== 'play') return;
-      const card = $('optCard'),
-        k = fdK();
-      const row = optRow(
-          'Fishing difficulty',
-          FDIFF[k].txt,
-          optSeg('fdiff', k, [
-            ['easy', 'Easy'],
-            ['medium', 'Medium'],
-            ['hard', 'Hard'],
-          ])
-        ),
-        lab = [...card.querySelectorAll('.lab')].find(e => /backup/i.test(e.textContent));
-      if (lab) {
-        lab.insertAdjacentHTML('beforebegin', row);
-        return;
-      }
-      card.insertAdjacentHTML(
-        'beforeend',
-        optRow(
-          'Fishing difficulty',
-          FDIFF[k].txt,
-          optSeg('fdiff', k, [
-            ['easy', 'Easy'],
-            ['medium', 'Medium'],
-            ['hard', 'Hard'],
-          ])
-        )
-      );
-    }
-);
+/* Options › Gameplay: the fishing difficulty switch (v3.231) */
+function fishingOptions() {
+  if (oTab !== 'play') return;
+  const card = $('optCard'),
+    k = fdK();
+  const row = optRow(
+      'Fishing difficulty',
+      FDIFF[k].txt,
+      optSeg('fdiff', k, [
+        ['easy', 'Easy'],
+        ['medium', 'Medium'],
+        ['hard', 'Hard'],
+      ])
+    ),
+    lab = [...card.querySelectorAll('.lab')].find(e => /backup/i.test(e.textContent));
+  if (lab) {
+    lab.insertAdjacentHTML('beforebegin', row);
+    return;
+  }
+  card.insertAdjacentHTML(
+    'beforeend',
+    optRow(
+      'Fishing difficulty',
+      FDIFF[k].txt,
+      optSeg('fdiff', k, [
+        ['easy', 'Easy'],
+        ['medium', 'Medium'],
+        ['hard', 'Hard'],
+      ])
+    )
+  );
+}
 optOv.addEventListener(
   'click',
   e => {

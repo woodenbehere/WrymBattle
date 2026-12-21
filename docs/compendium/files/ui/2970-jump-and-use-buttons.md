@@ -13,12 +13,6 @@ summary: Version 3.244 stopped bumping into things from using them: walking into
 @@ heroJump
 **`heroJump()`**: indoors or in a town, when nothing else is going on: stands you up if you're sitting; not on horseback; otherwise starts the jump with a step sound.
 
-@@ "'castleUpdate',"
-Each frame the jump's time moves on, ending with a landing tick.
-
-@@ "'isoPerson',"
-**Drawing it**: in the isometric view, the hero (only the one with a pose, not sitting) is drawn **raised** by the jump height, while the shadow, drawn separately, **stays on the ground**. The gap between the hero and their shadow is what makes the jump read as a jump.
-
 @@ heroUse
 ### Using what you face
 

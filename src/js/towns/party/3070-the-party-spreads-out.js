@@ -265,17 +265,6 @@ function ptyFor(id) {
     }
   }
 }
-hook(
-  'farmNpcs',
-  'v3.251: hook every interior a hero might be in',
-  fn =>
-    function () {
-      const L = fn.apply(this, arguments);
-      MAPS.farm._baseNpcs = L;
-      const P = ptyFor('farm');
-      return P.length ? L.concat(P) : L;
-    }
-);
 // #endregion
 // #region on the streets they stand among the townsfolk
 /* on the streets they stand among the townsfolk */
@@ -462,65 +451,56 @@ function ptyBolt(c, hx, hy, tx, ty, seed, s) {
   }
   c.restore();
 }
-hook(
-  'isoPerson',
-  'v3.251: Morrow’s missiles: charge at the hand, a violet…',
-  ip =>
-    function (c, v, spr, X, Y, Z, o) {
-      if (spr && spr._sit && !(o && o.lie)) {
-        const keep = S.sitting;
-        S.sitting = Object.assign({ flip: !!(o && o.flip) }, spr._sit);
-        try {
-          return ip.call(this, c, v, spr, X, Y, Z + (spr._sit.dz || 0), {
-            pose: { v: spr._sit.v, st: 0 },
-            flip: !!(o && o.flip),
-          });
-        } finally {
-          S.sitting = keep;
-        }
+/* (v3.251) a hero sitting about on the farm: drawn seated, facing the way they face */
+function isoPartySeated(c, v, spr, X, Y, Z, o) {
+  const keep = S.sitting;
+  S.sitting = Object.assign({ flip: !!(o && o.flip) }, spr._sit);
+  try {
+    return isoPersonLifted(c, v, spr, X, Y, Z + (spr._sit.dz || 0), {
+      pose: { v: spr._sit.v, st: 0 },
+      flip: !!(o && o.flip),
+    });
+  } finally {
+    S.sitting = keep;
+  }
+}
+/* (v3.251) Morrow's missile charging at his hand, or flying to its mark (r is where the figure stands on screen) */
+function isoMissileCharge(c, v, spr, X, Z, o, r) {
+  try {
+    const M = spr && spr._mm;
+    if (M && !(o && o.lie)) {
+      const s = v.s || 1,
+        face = o && o.flip ? 1 : -1;
+      if (M.sx != null) {
+        const hx = r[0] + face * 3.4 * s,
+          hy = r[1] - 9 * s;
+        ptyBolt(c, hx, hy, r[0] + M.sx, r[1] - 12 * s, (X * 7 + Z * 3 + r[0]) % 2, s);
+      } else {
+        const [tx, ty] = isoP(v, X + M.dx + 0.5, 1.15, Z + M.dz + 0.5),
+          hx = r[0] + face * 3.6 * s,
+          hy = r[1] - 9.5 * s;
+        ptyBolt(c, hx, hy, tx, ty, (X + Z) % 2, s);
       }
-      const r = ip.apply(this, arguments);
-      try {
-        const M = spr && spr._mm;
-        if (M && !(o && o.lie)) {
-          const s = v.s || 1,
-            face = o && o.flip ? 1 : -1;
-          if (M.sx != null) {
-            const hx = r[0] + face * 3.4 * s,
-              hy = r[1] - 9 * s;
-            ptyBolt(c, hx, hy, r[0] + M.sx, r[1] - 12 * s, (X * 7 + Z * 3 + r[0]) % 2, s);
-          } else {
-            const [tx, ty] = isoP(v, X + M.dx + 0.5, 1.15, Z + M.dz + 0.5),
-              hx = r[0] + face * 3.6 * s,
-              hy = r[1] - 9.5 * s;
-            ptyBolt(c, hx, hy, tx, ty, (X + Z) % 2, s);
-          }
-        }
-      } catch (e) {
-        errNote(e, 'pty4');
-      }
-      return r;
     }
-);
-hook(
-  'drawSprite',
-  'v3.251: Morrow’s missiles: charge at the hand, a violet…',
-  ds =>
-    function (c, spr, x, y, o) {
-      if (!spr || !spr._pty || c !== ctx || !(S && IM && IM.id === 'farm')) return ds.apply(this, arguments);
-      const n = (NPCS || []).find(q => q.pty === spr._pty);
-      const fl = !!(n && n.face > 0);
-      let r;
-      if (!(HR.on && typeof hrDrawPose === 'function' && hrDrawPose(c, spr, x, y, 'f', 0, fl)))
-        r = ds.call(this, c, spr, x, y, Object.assign({}, o || {}, fl ? { flip: true } : {}));
-      try {
-        if (spr._mm && spr._mm.px) ptyBolt(c, x + (fl ? 4 : -4), y - 10, x + spr._mm.px, y - 10, 0, 1);
-      } catch (e) {
-        errNote(e, 'pty5');
-      }
-      return r;
-    }
-);
+  } catch (e) {
+    errNote(e, 'pty4');
+  }
+}
+/* (v3.251) a hero standing about on the farm: the 3× standing pose facing the way they face, and Morrow's missile
+   charging at his hand */
+function drawPartyOnFarm(c, spr, x, y, o) {
+  const n = (NPCS || []).find(q => q.pty === spr._pty);
+  const fl = !!(n && n.face > 0);
+  let r;
+  if (!(HR.on && typeof hrDrawPose === 'function' && hrDrawPose(c, spr, x, y, 'f', 0, fl)))
+    r = drawSpriteDirect(c, spr, x, y, Object.assign({}, o || {}, fl ? { flip: true } : {}));
+  try {
+    if (spr._mm && spr._mm.px) ptyBolt(c, x + (fl ? 4 : -4), y - 10, x + spr._mm.px, y - 10, 0, 1);
+  } catch (e) {
+    errNote(e, 'pty5');
+  }
+  return r;
+}
 // #endregion
 // #region the practice ward: in magic shops and the rune hall (iso), and out in the…
 /* the practice ward: in magic shops and the rune hall (iso), and out in the homestead yard */
@@ -563,26 +543,22 @@ HOME_TILE[MM_TILE] = (a, K, X, Z) => {
     a.R(x - 0.4, y - 0.4, 0.8, 0.8, '#c8a8ff');
   }
 };
-hook(
-  'drawExtraTile',
-  'v3.251: the practice ward: in magic shops and the rune…',
-  de =>
-    function (t, tx, ty, f, ch) {
-      if (t !== MM_TILE || !(IM && IM.id === 'farm')) return de(t, tx, ty, f, ch);
-      f('#48a838', 0, 0, 16, 16);
-      f('#2a2236', 5, 13, 6, 2);
-      f('#4a3e58', 7, 6, 2, 8);
-      f('#2a1e3a', 2, 0, 12, 9);
-      f('#e8e0f0', 3, 1, 10, 7);
-      f('#6a3ab8', 4, 2, 8, 5);
-      f('#e8e0f0', 5, 3, 6, 3);
-      f('#b86af0', 6, 3, 4, 3);
-      f('#ffffff', 7, 4, 2, 1);
-      f('#c8a8ff', 2, 4, 1, 1);
-      f('#c8a8ff', 13, 4, 1, 1);
-      f('#c8a8ff', 8, 0, 1, 1);
-    }
-);
+/* (v3.251) the practice ward in magic shops — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function practiceWardTiles(t, tx, ty, f, ch) {
+  if (t !== MM_TILE || !(IM && IM.id === 'farm')) return PASS;
+  f('#48a838', 0, 0, 16, 16);
+  f('#2a2236', 5, 13, 6, 2);
+  f('#4a3e58', 7, 6, 2, 8);
+  f('#2a1e3a', 2, 0, 12, 9);
+  f('#e8e0f0', 3, 1, 10, 7);
+  f('#6a3ab8', 4, 2, 8, 5);
+  f('#e8e0f0', 5, 3, 6, 3);
+  f('#b86af0', 6, 3, 4, 3);
+  f('#ffffff', 7, 4, 2, 1);
+  f('#c8a8ff', 2, 4, 1, 1);
+  f('#c8a8ff', 13, 4, 1, 1);
+  f('#c8a8ff', 8, 0, 1, 1);
+}
 layer('interact', 'mm-ward', function (next, tx, ty) {
   if (IM && IM.id !== 'farm' && CASTLE[ty] && CASTLE[ty][tx] === MM_TILE && !npcAt(tx, ty)) return mmOffer('shop');
   return next(tx, ty);

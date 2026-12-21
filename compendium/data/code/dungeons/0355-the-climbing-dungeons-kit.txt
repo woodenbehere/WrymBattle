@@ -77,47 +77,43 @@ function climbBoss(npcs, x, y, o) {
     },
   });
 }
-/* when a battle with `kind` in it is won for the first time: set the flag, add a line to the result card, save */
+/* when a battle with `kind` in it is won for the first time: set the flag, add a line to the result card, save.
+   Each climbing dungeon adds its boss here; showOver checks them all after every battle. */
+const CLIMB_BOSSES = [];
 function climbBossFalls(label, kind, flag, line) {
-  hook(
-    'showOver',
-    label,
-    so =>
-      function (win) {
-        so(win);
-        if (win && S.foes && S.foes.some(f => f.kind === kind) && !S.flags[flag]) {
-          S.flags[flag] = true;
-          const p = $('overP');
-          if (p) p.textContent += ' ' + line;
-          saveGame();
-        }
-      }
-  );
+  CLIMB_BOSSES.push({ label, kind, flag, line });
+}
+function climbBossesOver(win) {
+  for (const B of CLIMB_BOSSES)
+    if (win && S.foes && S.foes.some(f => f.kind === B.kind) && !S.flags[B.flag]) {
+      S.flags[B.flag] = true;
+      const p = $('overP');
+      if (p) p.textContent += ' ' + B.line;
+      saveGame();
+    }
 }
 // #endregion
 // #region the way in from the world map
 /* standing on the entrance tile on the world map (on foot, not camping or sailing) takes you to the first floor;
-   `lock` (a field on S.world) stops it happening again until you step off */
+   `lock` (a field on S.world) stops it happening again until you step off. mapUpdate checks every entrance. */
+const CLIMB_ENTRANCES = [];
 function climbEntrance(label, tile, lock, first) {
-  hook(
-    'mapUpdate',
-    label,
-    mu =>
-      function (dt) {
-        mu(dt);
-        const w = S.world;
-        if (!w || S.scene !== 'map' || S.cut || S.paused || w.camping) return;
-        const f = S.flags || {};
-        if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-        if (WORLD.at(Math.floor(w.x / TS), Math.floor(w.y / TS)) === tile) {
-          if (!w[lock]) {
-            w[lock] = true;
-            w.moving = false;
-            enterInterior(first);
-          }
-        } else w[lock] = false;
+  CLIMB_ENTRANCES.push({ label, tile, lock, first });
+}
+function climbEntrancesCheck() {
+  for (const E of CLIMB_ENTRANCES) {
+    const w = S.world;
+    if (!w || S.scene !== 'map' || S.cut || S.paused || w.camping) return;
+    const f = S.flags || {};
+    if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
+    if (WORLD.at(Math.floor(w.x / TS), Math.floor(w.y / TS)) === E.tile) {
+      if (!w[E.lock]) {
+        w[E.lock] = true;
+        w.moving = false;
+        enterInterior(E.first);
       }
-  );
+    } else w[E.lock] = false;
+  }
 }
 // #endregion
 // #region the monsters: one copy of each kind per tier, stronger, recoloured and paying more

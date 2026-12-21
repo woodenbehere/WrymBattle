@@ -18,7 +18,14 @@ A `Set` makes "is this tile blocked?" a fast lookup.
 @@ genWorld
 ### Generating the world
 
-**`genWorld(seed, opt)`** returns everything about the world.
+**`genWorld(seed, opt)`**: the land (`genLand`, below), then every step in **`WORLD_GEN_STEPS`**, in the order they were added. Later features add their landmarks this way, each from its own file as it loads (v3.262; before, each one changed `genWorld` itself with a hook): the homestead, the southwest and northeast isles, the Storm Isles chasm, Coralhaven on the east shore, the Sky Tree, the Rabbit Hole, Willow Pond, the Wolf Den and the fen. Each step is handed the new world and the seed, and most do nothing for any seed but the real one (`WSEED`).
+
+Because each file adds its step when it loads, a world generated before a file has loaded doesn't have that landmark yet. The very first world is generated part-way through loading (in [[core/0870-version-forced-update.js]]), which is why the Sky Tree's and the fen's files build the world again once they've added theirs.
+
+@@ genLand
+### Generating the world
+
+**`genLand(seed, opt)`** makes the land and returns everything about the world.
 
 **`hash(i, j, s)`**: a random-looking number from 0 to 1 for any grid point and seed, always the same for the same inputs. It multiplies each input by a large odd number, adds them, and scrambles the bits with XOR-shifts and another multiply (`Math.imul` multiplies as 32-bit integers, wrapping round like C does). This is how procedural generators get "randomness" that's repeatable and needs no storage.
 
@@ -30,6 +37,8 @@ A `Set` makes "is this tile blocked?" a fast lookup.
 The result is a gently rolling landscape of values.
 
 **`fbm(x, y, s)`: fractal noise** (fractional Brownian motion). One layer of noise is too smooth, all big blobs. Adding **octaves** (the same noise at about twice and four times the frequency, at smaller strengths: 55%, 28%, 17%) gives large continents with medium hills and small wiggly coastlines, which is how real terrain looks at every scale.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `genLand` is split into named parts, each a function of its own just below it: `genLandNoise`; `genLandReach`; `genLandVillages`; `genLandDelveValley`; `genLandIsle`; `genLandPort`; `genLandCounts`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "const tiles = new Uint8Array(WT * HT),"
 **Height and moisture.** For every tile, two noise values:
@@ -106,11 +115,16 @@ This **height + moisture** method is a classic, and gives believable geography: 
 **`ENC`**: which groups of monsters can be met on each kind of land: thornhares and goblins on grass, wolves, mandrakes and bats in forests, rays and scorpions in the desert, imps and the ogre in the hills, salamanders on the ash. **`RATE`**: how quickly the danger counter runs down on each (forests 1.4 ×: more fights in the woods).
 
 @@ buildWorld
-**`buildWorld()`** generates the world (with the isle and port if the story has reached them) and paints it into `tex`: one big canvas the size of the whole map plus padding (96 + 20 tiles across × 16 = 1,856 pixels).
+**`buildWorld()`**: the world map itself (`drawWorld`, below), then every step in **`WORLD_DRAW_STEPS`**: what later features paint onto the finished map texture and minimap (the homestead, the isles' harbours, the chasm, Coralhaven's boardwalk, the Sky Tree, the Wolf Den, and moving a boat left where the fen now is). As with `WORLD_GEN_STEPS`, each file adds its step as it loads (v3.262).
+
+@@ drawWorld
+**`drawWorld()`** generates the world (with the isle and port if the story has reached them) and paints it into `tex`: one big canvas the size of the whole map plus padding (96 + 20 tiles across × 16 = 1,856 pixels).
 
 **`hsh`**: another hash, used to scatter details on each tile so every tile looks a little different but the same every time.
 
 **`TREE`**: a tiny 8 × 7 letter-map tree.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `drawWorld` is split into named parts, each a function of its own just below it: `drawWorldSetup`; `drawWorldShal`; `drawWorldForest`; `drawWorldHills`; `drawWorldPond`; `drawWorldPondDock`; `drawWorldCave`; `drawWorldRabbitHole`; `drawWorldSwamp`; `drawWorldDesert`; `drawWorldDelve`; `drawWorldPort`; `drawWorldWall`; `drawWorldHouse`; `drawWorldPeak`; `drawWorldLandmarkHelpers`; `drawWorldVillages`; `drawWorldTexture`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "function drawTile(c, tx, ty, fr) {"
 **`drawTile(c, tx, ty, fr)`** paints one tile, using `f(col, x, y, w, h)` to fill rectangles within it. `fr` is the **animation frame** (0 or 1).
@@ -157,11 +171,20 @@ This **height + moisture** method is a classic, and gives believable geography: 
 `nearLand()` finds a landmark within 22 pixels (40 for the volcano). `placeName()` is its name, or the tile's.
 
 @@ mapUpdate
-**`mapUpdate(dt)`**: each frame on the map.
+**`mapUpdate(dt)`**: each frame on the world map, in order (v3.262, gathered here from the files that added them):
+
+1. A horse you've called gallops towards you (`horseGallopUp`, [[homestead/animals/2400-calling-the-horse-it-gallops-up-from-wh.js]]).
+2. The party moves (`mapMove`, below). Where it stood before the step is kept, so the horse can turn the way the rider is heading (`horseTrack`).
+3. The places you step onto: the climbing dungeons' entrances (`climbEntrancesCheck`, [[dungeons/0355-the-climbing-dungeons-kit.js]]), the Willow Pond dock (`pondDockCheck`), a horse left waiting on the map (`horseWaitsOnMap`), and the hidden coffee grove (`groveEntranceCheck`).
+
+@@ mapMove
+**`mapMove(dt)`**: the party moving on the map, each frame.
 
 1. Nothing moves while camping, paused or in a cutscene. A **knock-back** (being pushed by something) moves the party on its own.
 2. **Direction** from keys, or from steering (beyond 5 pixels). It's **normalised** (divided by its length) so moving diagonally isn't faster than straight.
 3. **Speed**: 72 pixels a second walking, 110 sailing, 150 flying, 1.7 × walking on horseback.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `mapMove` is split into named parts, each a function of its own just below it: `mapMoveStep`; `mapMoveInput`; `mapMoveShip`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "if (sail) {"
 4. **Sailing.** The boat moves only onto water, one axis at a time. Sailing into the **pier** ties it up there and puts the party on the pier. If the boat is stopped by land, the nearest pier tile within reach is used. Otherwise the party can wade ashore onto the isles; on the main island you're told to use the port.
@@ -196,7 +219,15 @@ This **height + moisture** method is a classic, and gives believable geography: 
 **`camp()`**: using a tent. `restWhen` asks whether to rest until morning or nightfall (cancelling gives the tent back). A camp scene plays, then everyone is **fully restored** (even the fallen) and time jumps forward. The danger counter is topped up to at least 10, so you don't walk straight into a fight.
 
 @@ startBattle
-**`startBattle(kind)`** sets up a fight (see [[battle-system|How a battle works]]):
+**`startBattle(kind)`**: every step in **`BATTLE_START_BEFORE`**, then the setup (`beginBattle`, below), then every step in **`BATTLE_START_AFTER`**. Later features add their steps from their own files as they load (v3.262; they used to change `startBattle` with hooks). The steps before are added at the front of their list, so the newest runs first, just as the hooks did:
+
+- **Before**: a drink in effect counts the battle (`drinkBattleBefore`); a night encounter's toughness (`nightBattleBefore`); island and open-sea pay (`islandBattlePay`); the battle's theme (`rollBattleSong`); the encounter sound; no summon left on top; summon entrances shown in full again; no foe held; every hero's magic Wall down; the full map view stepping aside; the journal's battle count; the bestiary noting the foes.
+- **After**: the night sea's backdrop; the mine's and the dungeons' own ground (`mineBattleField`, `dungeonBattleField`); night foes' HP (`nightBattleAfter`); the drink topping the party up (`drinkBattleAfter`).
+
+The opening battle starts while the game is still loading, so it gets only the steps added by then.
+
+@@ beginBattle
+**`beginBattle(kind)`** sets up a fight (see [[battle-system|How a battle works]]):
 
 1. **Battle state**: the clock, the queues, the log and the effects are reset.
 2. **Enemies** are made; when there are several of the same kind they're **lettered** ("Goblin A", "Goblin B"); they're laid out and the first is targeted. The opening line names the dragon or lists the enemies.
@@ -207,3 +238,4 @@ This **height + moisture** method is a classic, and gives believable geography: 
 
 @@ toMap
 **`toMap(msg)`**: back to the map after a battle: battle states cleared, the scene switched, the danger counter topped up to at least 8, the place name updated, and the game **saved**.
+

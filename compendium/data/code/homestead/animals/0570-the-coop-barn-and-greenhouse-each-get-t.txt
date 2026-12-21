@@ -1,22 +1,6 @@
 /* v3.125: the coop, barn and greenhouse each get their own look, spaced apart on the homestead */
 function drawFarmBuilding(c, b) {
-  const X = b.x * CT,
-    Y = b.y * CT,
-    w = b.w * CT,
-    h = b.h * CT,
-    f = (col, x, y, ww = 1, hh = 1) => {
-      c.fillStyle = col;
-      c.fillRect(X + x, Y + y, ww, hh);
-    },
-    dx = (b.door - b.x) * CT;
-  f('#48a838', 0, 0, w, h);
-  for (let k = 0; k < (w * h) / 90; k++) {
-    const x = (k * 37) % (w - 3),
-      y = (k * 53) % (h - 2);
-    f('#2f7c24', x, y);
-    f('#2f7c24', x + 2, y);
-    f('#2f7c24', x + 1, y + 1);
-  }
+  const { w, h, f, dx } = drawFarmBuildingWalls(c, b);
   if (b.farmb === 'coop') {
     const ry = 20;
     for (let y = 0; y <= ry; y++) {
@@ -95,6 +79,31 @@ function drawFarmBuilding(c, b) {
     }
     return;
   }
+  return drawFarmBuildingRoof(c, b, w, h, f, dx);
+}
+/* part of drawFarmBuilding */
+function drawFarmBuildingWalls(c, b) {
+  const X = b.x * CT,
+    Y = b.y * CT,
+    w = b.w * CT,
+    h = b.h * CT,
+    f = (col, x, y, ww = 1, hh = 1) => {
+      c.fillStyle = col;
+      c.fillRect(X + x, Y + y, ww, hh);
+    },
+    dx = (b.door - b.x) * CT;
+  f('#48a838', 0, 0, w, h);
+  for (let k = 0; k < (w * h) / 90; k++) {
+    const x = (k * 37) % (w - 3),
+      y = (k * 53) % (h - 2);
+    f('#2f7c24', x, y);
+    f('#2f7c24', x + 2, y);
+    f('#2f7c24', x + 1, y + 1);
+  }
+  return { w, h, f, dx };
+}
+/* part of drawFarmBuilding */
+function drawFarmBuildingRoof(c, b, w, h, f, dx) {
   if (b.farmb === 'rabbitry') {
     const ry = 18;
     for (let y = 0; y <= ry; y++) {
@@ -201,19 +210,3 @@ function drawFarmBuilding(c, b) {
     return;
   }
 }
-hook(
-  'drawOverlays',
-  'v3.8: v3.125: the coop, barn and greenhouse each get…',
-  dov3 =>
-    function (c) {
-      if (!IM || !(IM.buildings || []).some(b => b.farmb)) return dov3(c);
-      const all = IM.buildings;
-      IM.buildings = all.filter(b => !b.farmb);
-      try {
-        dov3(c);
-      } finally {
-        IM.buildings = all;
-      }
-      for (const b of all) if (b.farmb) drawFarmBuilding(c, b);
-    }
-);

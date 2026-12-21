@@ -30,32 +30,27 @@ function horseCall() {
   }
   renderMenu();
 }
-hook(
-  'mapUpdate',
-  'v3.205: v3.206.1: calling the horse — it gallops up…',
-  mu =>
-    function (dt) {
-      const H = horse();
-      if (H && H.run && H.map && S.scene === 'map' && !S.paused) {
-        const w = S.world,
-          dx = w.x - H.map.x,
-          dy = w.y - H.map.y,
-          d = Math.hypot(dx, dy),
-          sp = Math.min(d, 150 * (dt || 0));
-        if (d > 1) {
-          H.map.x += (dx / d) * sp;
-          H.map.y += (dy / d) * sp;
-          H.map.vx = dx;
-          H.map.vy = dy;
-          if (Math.abs(dx) > Math.abs(dy) * 0.9) H.map.flip = dx > 0;
-        }
-        if (d < 10) {
-          H.run = false;
-        }
-      }
-      return mu.apply(this, arguments);
+/* a called horse gallops toward you on the world map (v3.206.1) */
+function horseGallopUp(dt) {
+  const H = horse();
+  if (H && H.run && H.map && S.scene === 'map' && !S.paused) {
+    const w = S.world,
+      dx = w.x - H.map.x,
+      dy = w.y - H.map.y,
+      d = Math.hypot(dx, dy),
+      sp = Math.min(d, 150 * (dt || 0));
+    if (d > 1) {
+      H.map.x += (dx / d) * sp;
+      H.map.y += (dy / d) * sp;
+      H.map.vx = dx;
+      H.map.vy = dy;
+      if (Math.abs(dx) > Math.abs(dy) * 0.9) H.map.flip = dx > 0;
     }
-);
+    if (d < 10) {
+      H.run = false;
+    }
+  }
+}
 // #region a running horse gallops in the direction it is heading
 /* a running horse gallops in the direction it is heading */
 hook(
@@ -82,4 +77,3 @@ hook(
     }
 );
 // #endregion
-

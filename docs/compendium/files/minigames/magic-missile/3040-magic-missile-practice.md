@@ -62,6 +62,8 @@ The prizes go into `S.items`, where potions and tonics are kept and which the it
 @@ mmHall
 **`mmHall(c, G)`: the magic shop's hall.** A back wall of dressed violet-grey stone with three arches; a tall arched window in the middle showing the night sky, stars and a moon; bookcases in the side alcoves; banners with a star; candles in sconces with glows; and a floor of flagstones running back, with a carved circle under the ward.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `mmHall` is split into named parts, each a function of its own just below it: `mmHallBackWallDressed`; `mmHallCandlesSconcesGlow` (candles in sconces, with glow). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ mmYard
 **`mmYard(c, G)`: the homestead yard**, following the clock (`dark`): sky, a split-rail fence behind, and a worn patch with a carved stone ring under the ward.
 

@@ -21,6 +21,8 @@ The game is worked out on an imaginary vertical bar, 96 units tall (`MGH`), and 
 
 **Once the fish is beaten** (`M.done`, v3.229.3), it's reeled straight in to the boat or dock, faster and faster, with a splash and the catch sound when it reaches the surface, then lifted out of the water over half a second, wriggling and dripping. Then the catch is finished (`M.fin`).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `mgUpdate` is split into named parts, each a function of its own just below it: `mgUpdateBar` (the green bar: hold to rise, let go to fall; it bounces off the bottom); `mgUpdateTreasure`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ mgUpdate / the green bar: hold to rise
 **The ring's depth** moves like a weight on a spring you can push: holding (reeling) accelerates it upward at 330 a second², letting go lets it fall at 250. Its speed is capped, and it **bounces** off the bottom (keeping 35% of a hard landing) and stops at the top. That bit of momentum is what makes it feel like Stardew's bar.
 

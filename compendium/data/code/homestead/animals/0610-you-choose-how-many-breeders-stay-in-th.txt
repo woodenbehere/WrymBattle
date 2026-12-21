@@ -26,35 +26,29 @@ function rabbits() {
   if (!F.rabbits) F.rabbits = { n: 0, auto: true, got: 0 };
   return F.rabbits;
 }
-hook(
-  'farmDay',
-  'v3.8: v3.141: you choose how many breeders stay in the…',
-  fd1 =>
-    function (d, last) {
-      const r = fd1(d, last);
-      try {
-        const F = farm(),
-          R = rabbits();
-        if (F.built.rabbitry && R.n >= 2) {
-          R.n = Math.min(RAB_CAP, R.n + Math.max(1, Math.floor(R.n * 0.5)));
-          if (R.auto && R.n > rabKeep()) {
-            const q = R.n - rabKeep();
-            R.n = rabKeep();
-            const L = larder();
-            L.m_hare = (L.m_hare || 0) + q;
-            R.got = (R.got || 0) + q;
-            if (last) {
-              F.news = F.news || [];
-              F.news.push(`The rabbitry sent ${q} Hare Haunch to the larder.`);
-            }
-          }
+/* each morning (v3.141): the rabbitry breeds, and the extra go to the larder */
+function rabbitryDay(d, last) {
+  try {
+    const F = farm(),
+      R = rabbits();
+    if (F.built.rabbitry && R.n >= 2) {
+      R.n = Math.min(RAB_CAP, R.n + Math.max(1, Math.floor(R.n * 0.5)));
+      if (R.auto && R.n > rabKeep()) {
+        const q = R.n - rabKeep();
+        R.n = rabKeep();
+        const L = larder();
+        L.m_hare = (L.m_hare || 0) + q;
+        R.got = (R.got || 0) + q;
+        if (last) {
+          F.news = F.news || [];
+          F.news.push(`The rabbitry sent ${q} Hare Haunch to the larder.`);
         }
-      } catch (e) {
-        errNote(e, 7);
       }
-      return r;
     }
-);
+  } catch (e) {
+    errNote(e, 7);
+  }
+}
 function rabbitRow(row, btn) {
   const B = farm().built,
     R = rabbits();
@@ -171,46 +165,42 @@ MAPS.rabbitry = {
 };
 OUTDOOR.delete('rabbitry');
 C_BLOCK.add('ħ');
-hook(
-  'drawExtraTile',
-  'v3.8: v3.141: you choose how many breeders stay in the…',
-  de6 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'rabbitry')) return de6(t, tx, ty, f, ch);
-      if (t === 'ħ') {
-        f('#6a4220', 0, 0, 16, 16);
-        f('#8a5a2a', 1, 2, 14, 13);
-        f('#d8d8e0', 2, 4, 12, 9);
-        for (let k = 0; k < 12; k += 3) f('#9a9aa8', 2 + k, 4, 1, 9);
-        for (let k = 0; k < 9; k += 3) f('#9a9aa8', 2, 4 + k, 12, 1);
-        f('#e8c870', 2, 11, 12, 2);
-        if (tx % 3 === 0) {
-          f('#f0ece8', 6, 8, 4, 3);
-          f('#f0ece8', 7, 6, 1, 2);
-          f('#f0ece8', 9, 6, 1, 2);
-        }
-        f('#a8703a', 1, 2, 14, 1);
-        return;
-      }
-      if (t === 'ŵ') {
-        f('#c8a04a', 0, 0, 16, 16);
-        f('#8a5a2a', 2, 6, 12, 7);
-        f('#5a3a1e', 2, 6, 12, 1);
-        for (const x of [4, 8, 11]) {
-          f('#f08a2a', x, 8, 2, 4);
-          f('#4aa83a', x, 7, 2, 1);
-        }
-        return;
-      }
-      const hx = IM.id;
-      IM.id = 'coop';
-      try {
-        return de6(t, tx, ty, f, ch);
-      } finally {
-        IM.id = hx;
-      }
+/* (v3.8: v3.141) the rabbitry's hutches — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function rabbitryTiles(t, tx, ty, f, ch, below) {
+  if (!(IM && IM.id === 'rabbitry')) return PASS;
+  if (t === 'ħ') {
+    f('#6a4220', 0, 0, 16, 16);
+    f('#8a5a2a', 1, 2, 14, 13);
+    f('#d8d8e0', 2, 4, 12, 9);
+    for (let k = 0; k < 12; k += 3) f('#9a9aa8', 2 + k, 4, 1, 9);
+    for (let k = 0; k < 9; k += 3) f('#9a9aa8', 2, 4 + k, 12, 1);
+    f('#e8c870', 2, 11, 12, 2);
+    if (tx % 3 === 0) {
+      f('#f0ece8', 6, 8, 4, 3);
+      f('#f0ece8', 7, 6, 1, 2);
+      f('#f0ece8', 9, 6, 1, 2);
     }
-);
+    f('#a8703a', 1, 2, 14, 1);
+    return;
+  }
+  if (t === 'ŵ') {
+    f('#c8a04a', 0, 0, 16, 16);
+    f('#8a5a2a', 2, 6, 12, 7);
+    f('#5a3a1e', 2, 6, 12, 1);
+    for (const x of [4, 8, 11]) {
+      f('#f08a2a', x, 8, 2, 4);
+      f('#4aa83a', x, 7, 2, 1);
+    }
+    return;
+  }
+  const hx = IM.id;
+  IM.id = 'coop';
+  try {
+    below(t);
+  } finally {
+    IM.id = hx;
+  }
+}
 {
   layer('interact', 'rabbitry@4422', function (ia5, tx, ty) {
     if (IM && IM.id === 'rabbitry' && !npcAt(tx, ty)) {

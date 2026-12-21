@@ -19,14 +19,14 @@ Version 3.9 opened the seas. Two **far isles** are added to the generated world 
 
 Only water tiles are changed, so an island never overwrites existing land. A 3 × 3 clearing of grass goes in the middle with the town, and the town is added to the landmarks. The island's tiles are returned as a `Set` of tile numbers (`y × WT + x`), for "is this on an isle?" checks.
 
-@@ "'genWorld',"
-**Hooking the generator.** After the normal world is made, both isles are stamped (with their own seeds, so they're always the same). Then the **whirlpool** is placed: the deep-water tile in the south-east corner with a 7 × 7 square of deep sea around it, preferring one beyond tile (86, 55). Any error is logged and the world still loads.
+@@ islesOnWorld
+**Adding to the generator** (`islesOnWorld`, a step in `WORLD_GEN_STEPS`). After the land is made, both isles are stamped (with their own seeds, so they're always the same). Then the **whirlpool** is placed: the deep-water tile in the south-east corner with a 7 × 7 square of deep sea around it, preferring one beyond tile (86, 55). Any error is logged and the world still loads.
 
 @@ "const newIsleAt = k =>"
 `newIsleAt(k)` and `isleOf(px, py)`: is a tile, or a position, on either isle?
 
-@@ "'buildWorld',"
-**Painting the towns.** After the world is painted, each town is drawn onto both textures (`tex` and `tex2`, so it doesn't flicker between frames): a grey wall around it and three little houses (dark outline, cream walls, a roof in the isle's colour, a door and a window).
+@@ drawIslesOnWorld
+**Painting the towns** (`drawIslesOnWorld`, a step in `WORLD_DRAW_STEPS`). After the world is painted, each town is drawn onto both textures (`tex` and `tex2`, so it doesn't flicker between frames): a grey wall around it and three little houses (dark outline, cream walls, a roof in the isle's colour, a door and a window).
 
 @@ "Object.assign(MON, {"
 **The far isles' monsters**, "very dangerous", for a party well into the game:

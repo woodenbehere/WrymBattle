@@ -931,13 +931,11 @@ hook(
 // #endregion
 // #region towns, the homestead and other interiors draw at 3× too, unless the player…
 /* towns, the homestead and other interiors draw at 3× too, unless the player has zoomed out */
-const czBase = czZoomable,
-  userZoomedOut = () => !!(TUI && TUI.on && czBase() && Math.min(TUI.z, czMax()) > 1.01);
-const hrTown = () =>
-  !!(S && S.scene === 'castle' && IM && !IM.ship && IM.id !== 'ship_top' && !hrBig() && !userZoomedOut());
-{
-  const hs2 = hrScene;
-  hrScene = () => hs2() || hrTown();
+function userZoomedOut() {
+  return !!(TUI && TUI.on && czPlace() && Math.min(TUI.z, czMax()) > 1.01);
+}
+function hrTown() {
+  return !!(S && S.scene === 'castle' && IM && !IM.ship && IM.id !== 'ship_top' && !hrBig() && !userZoomedOut());
 }
 // #endregion
 // #region v3.185.1: towns stay zoomable (so the magnifier shows); at 1× the 3× drawing…

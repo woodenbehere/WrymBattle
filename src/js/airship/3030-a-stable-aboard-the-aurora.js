@@ -169,15 +169,6 @@ async function shipHorseMenu() {
 // #endregion
 // #region only one horse at a time: while aboard, the homestead's stall and paddock…
 /* only one horse at a time: while aboard, the homestead's stall and paddock are empty */
-hook(
-  'farmNpcs',
-  'v3.250: only one horse at a time: while aboard, the…',
-  fn =>
-    function () {
-      const L = fn.apply(this, arguments);
-      return shipHorse() ? L.filter(n => n !== HORSE_NPC) : L;
-    }
-);
 {
   const d = Object.getOwnPropertyDescriptor(MAPS.stable, 'npcs');
   Object.defineProperty(MAPS.stable, 'npcs', {

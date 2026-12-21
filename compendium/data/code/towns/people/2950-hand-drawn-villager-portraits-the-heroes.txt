@@ -32,15 +32,8 @@ function vilPort(L, mood, frame) {
   const key = JSON.stringify([L, mood || 'n', frame || 0]);
   let cv = VP_CACHE.get(key);
   if (cv) return cv;
-  cv = document.createElement('canvas');
-  cv.width = 32;
-  cv.height = 32;
-  const x = cv.getContext('2d');
-  const R = (X, Y, W, H, col) => {
-      x.fillStyle = col;
-      x.fillRect(X, Y, W, H);
-    },
-    D = (X, Y, col) => R(X, Y, 1, 1, col);
+  let x, R, D;
+  ({ x, R, D, cv } = vilPortCanvas(cv));
   const skin = L.s,
     sk2 = pShade(skin, -0.18),
     sk3 = pShade(skin, -0.32),
@@ -52,6 +45,27 @@ function vilPort(L, mood, frame) {
     sh = L.sh,
     shD = pShade(sh, -0.3),
     shL = pShade(sh, 0.25);
+  const brow = vilPortFrame(L, frame, R, D, skin, sk2, sk3, skL, hair, hd, hl, sh, shD, shL);
+  const st = vilPortFace(L, mood, R, D, skin, sk2, sk3, ink, hair, hd, hl, brow);
+  vilPortHair(R, D, skin, skL, hair, hd, hl, st); /* ponytail with a scrunchie */
+  /* hats */
+  return vilPortHats(L, frame, key, cv, x, R, D, sh);
+}
+/* part of vilPort */
+function vilPortCanvas(cv) {
+  cv = document.createElement('canvas');
+  cv.width = 32;
+  cv.height = 32;
+  const x = cv.getContext('2d');
+  const R = (X, Y, W, H, col) => {
+      x.fillStyle = col;
+      x.fillRect(X, Y, W, H);
+    },
+    D = (X, Y, col) => R(X, Y, 1, 1, col);
+  return { x, R, D, cv };
+}
+/* part of vilPort */
+function vilPortFrame(L, frame, R, D, skin, sk2, sk3, skL, hair, hd, hl, sh, shD, shL) {
   if (frame) {
     R(0, 0, 32, 32, '#3a2c1e');
     R(1, 1, 30, 30, '#4a3826');
@@ -133,6 +147,10 @@ function vilPort(L, mood, frame) {
   }
   /* eyes by mood */
   const brow = L.age ? pShade(hair, -0.15) : pShade(hair, -0.35);
+  return brow;
+}
+/* part of vilPort */
+function vilPortFace(L, mood, R, D, skin, sk2, sk3, ink, hair, hd, hl, brow) {
   if (mood === 'happy') {
     R(11, 14, 3, 1, ink);
     R(18, 14, 3, 1, ink);
@@ -227,6 +245,10 @@ function vilPort(L, mood, frame) {
   }
   /* hair styles */
   const st = L.st;
+  return st;
+}
+/* part of vilPort */
+function vilPortHair(R, D, skin, skL, hair, hd, hl, st) {
   if (st === 0) {
     R(9, 3, 14, 5, hair);
     R(8, 5, 2, 5, hair);
@@ -318,8 +340,10 @@ function vilPort(L, mood, frame) {
     R(26, 12, 2, 4, hd);
     D(24, 4, '#e86a8a');
     D(24, 5, '#c84a6a');
-  } /* ponytail with a scrunchie */
-  /* hats */
+  }
+}
+/* part of vilPort */
+function vilPortHats(L, frame, key, cv, x, R, D, sh) {
   if (L.hat === 1) {
     const s = '#e0c070',
       sd = '#b89848';
@@ -626,4 +650,3 @@ hook(
     }
 );
 // #endregion
-

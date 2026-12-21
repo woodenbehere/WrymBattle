@@ -12,5 +12,5 @@ shots: map_farm
 - **The aviary**: a grey roof and iron-barred windows.
 - **The greenhouse**: green plants seen inside first, then the **glass**: a pale roof with white edges, glazing bars running up to the ridge (each bar's top worked out from how close it is to an edge, so the bars follow the roof's slope), and the plants seen through translucent panes (`globalAlpha` 0.4).
 
-@@ "'drawOverlays',"
-These buildings are taken out of the normal building drawing (restored in `finally`) and drawn here instead, as the church and the hat houses are.
+@@ drawFarmBuilding
+**`drawFarmBuilding`**, in parts (v3.262). So that no function runs past 150 lines, `drawFarmBuilding` is split into named parts, each a function of its own just below it: `drawFarmBuildingWalls`; `drawFarmBuildingRoof`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

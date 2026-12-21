@@ -271,47 +271,32 @@ HR_BACK.bobby = function (a, P) {
 }
 // #region while Bobby walks: front, back or side view by direction, and a stepping…
 /* while Bobby walks: front, back or side view by direction, and a stepping walk cycle */
-{
-  const view = n => {
-    if (!(n.ox || n.oy)) return null;
-    const dx = -Math.sign(n.ox || 0),
-      dy = -Math.sign(n.oy || 0);
-    return Math.abs(n.oy || 0) > Math.abs(n.ox || 0)
-      ? { v: dy < 0 ? 'b' : 'f', flip: false }
-      : { v: 'f', flip: dx > 0 };
-  };
-  /* Bobby's place in the people list, found again only when the list changes */
-  let bobL = null,
-    bobLen = -1,
-    bobN = null;
-  hook(
-    'drawSprite',
-    'v3.230: while Bobby walks: front, back or side view',
-    ds =>
-      function (c, spr, x, y, o) {
-        if (
-          spr === NPCSPR.bobby &&
-          !(o && (o.lie || o.ko)) &&
-          typeof hrDrawPose === 'function' &&
-          HR.on &&
-          hrScene() &&
-          c === ctx
-        ) {
-          const L = NPCS || [];
-          if (L !== bobL || L.length !== bobLen || !bobN || bobN.spr !== 'bobby') {
-            bobL = L;
-            bobLen = L.length;
-            bobN = L.find(q => q.spr === 'bobby') || null;
-          }
-          const n = bobN;
-          const V = n && view(n);
-          if (V) {
-            const st = [1, 0, 2, 0][Math.floor(S.t * 7) % 4];
-            if (hrDrawPose(c, spr, x, y, V.v, st, V.flip)) return;
-          }
-        }
-        return ds.apply(this, arguments);
-      }
-  );
+const bobView = n => {
+  if (!(n.ox || n.oy)) return null;
+  const dx = -Math.sign(n.ox || 0),
+    dy = -Math.sign(n.oy || 0);
+  return Math.abs(n.oy || 0) > Math.abs(n.ox || 0) ? { v: dy < 0 ? 'b' : 'f', flip: false } : { v: 'f', flip: dx > 0 };
+};
+/* Bobby's place in the people list, found again only when the list changes */
+let bobL = null,
+  bobLen = -1,
+  bobN = null;
+/* (v3.230) Bobby walking: front, back or side view, stepping. True if he was drawn. */
+function drawBobbyWalking(c, spr, x, y, o) {
+  if (!(o && (o.lie || o.ko)) && typeof hrDrawPose === 'function' && HR.on && hrScene() && c === ctx) {
+    const L = NPCS || [];
+    if (L !== bobL || L.length !== bobLen || !bobN || bobN.spr !== 'bobby') {
+      bobL = L;
+      bobLen = L.length;
+      bobN = L.find(q => q.spr === 'bobby') || null;
+    }
+    const n = bobN;
+    const V = n && bobView(n);
+    if (V) {
+      const st = [1, 0, 2, 0][Math.floor(S.t * 7) % 4];
+      if (hrDrawPose(c, spr, x, y, V.v, st, V.flip)) return true;
+    }
+  }
+  return false;
 }
 // #endregion

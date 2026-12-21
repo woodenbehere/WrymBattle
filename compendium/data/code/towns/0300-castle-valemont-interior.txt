@@ -378,55 +378,20 @@ function drawCastleTex() {
           floor();
           break;
         case 'r': {
-          f('#a82a2a', 0, 0, 16, 16);
-          f('#8a1e1e', 4, 4, 1, 1);
-          f('#8a1e1e', 11, 11, 1, 1);
-          f('#8a1e1e', 11, 4, 1, 1);
-          f('#8a1e1e', 4, 11, 1, 1);
-          const rc = q => 'rDTE'.includes(q);
-          if (!rc(ch(tx - 1, ty))) f('#d8a840', 0, 0, 2, 16);
-          if (!rc(ch(tx + 1, ty))) f('#d8a840', 14, 0, 2, 16);
+          drawCastleTexR(ch, ty, tx, f);
           break;
         }
         case 'D':
-          floor();
-          if (C_BLOCK.has(ch(tx, ty - 1)) && C_BLOCK.has(ch(tx, ty + 1))) {
-            f('#3a2a1e', 0, 0, 16, 2);
-            f('#3a2a1e', 0, 14, 16, 2);
-          } else {
-            f('#3a2a1e', 0, 0, 2, 16);
-            f('#3a2a1e', 14, 0, 2, 16);
-          }
+          drawCastleTexD(ch, ty, tx, f, floor);
           break;
         case 'L':
-          floor();
-          f('#5a3418', 1, 0, 14, 16);
-          f('#7a4a24', 2, 1, 12, 15);
-          for (const x of [5, 9]) f('#5a3418', x, 1, 1, 15);
-          f('#3a3a48', 2, 4, 12, 2);
-          f('#3a3a48', 2, 11, 12, 2);
-          f('#ffd34a', 10, 7, 3, 3);
-          f('#3a2a1e', 11, 8, 1, 1);
+          drawCastleTexL(f, floor);
           break;
         case 'E':
-          if (IM && IM.dungeon) drawMtTile('m', tx, ty, f, ch);
-          else floor();
-          f('#a82a2a', 2, 2, 12, 12);
-          f('#d8a840', 2, 2, 12, 1);
-          f('#d8a840', 2, 13, 12, 1);
-          f('#ffd34a', 7, 5, 2, 6);
-          f('#ffd34a', 5, 9, 6, 1);
-          f('#ffd34a', 6, 10, 4, 1);
+          drawCastleTexE(ch, ty, tx, f, floor);
           break;
         case 'T':
-          f('#a82a2a', 0, 0, 16, 16);
-          f('#7a5a18', 3, 0, 10, 14);
-          f('#d8a840', 4, 0, 8, 13);
-          f('#f2d070', 5, 0, 2, 12);
-          f('#a82a2a', 5, 8, 6, 5);
-          f('#c84a3a', 5, 8, 6, 1);
-          f('#7a5a18', 3, 13, 2, 3);
-          f('#7a5a18', 11, 13, 2, 3);
+          drawCastleTexT(f);
           break;
         case 'P':
           floor();
@@ -452,25 +417,11 @@ function drawCastleTex() {
           f('#5a3418', 12, 13, 2, 2);
           break;
         case 'K':
-          wall();
-          f('#7a4a24', 1, 3, 14, 2);
-          f('#7a4a24', 1, 11, 14, 2);
-          for (const x of [3, 7, 11]) {
-            f('#c8c8d8', x, 1, 2, 12);
-            f('#e8e8f0', x, 1, 1, 10);
-            f('#d8a840', x - 1, 10, 4, 1);
-          }
+          drawCastleTexK(f, wall);
           break;
         case 'B':
         case 'Q': {
-          const roy = t === 'Q';
-          floor();
-          f('#5a3418', 1, 1, 14, 15);
-          f(roy ? '#d8a840' : '#7a4a24', 1, 1, 14, 2);
-          f('#f0f0f0', 3, 3, 10, 5);
-          f('#d8d8e0', 3, 7, 10, 1);
-          f(roy ? '#7a48b0' : '#3858c0', 2, 9, 12, 7);
-          f(roy ? '#b48cff' : '#6888e8', 2, 9, 12, 1);
+          drawCastleTexQ(t, f, floor);
           break;
         }
         case 'b':
@@ -485,22 +436,7 @@ function drawCastleTex() {
         }
         case 'c':
         case 'C': {
-          if (IM && IM.dungeon) drawMtTile('m', tx, ty, f, ch);
-          else floor();
-          const k = chestKey(tx, ty),
-            op = opened(k),
-            gr = t === 'C';
-          f('#3a2418', 1, 4, 14, 11);
-          f(gr ? '#c89a3a' : '#8a5a2a', 2, 5, 12, 9);
-          f(gr ? '#f2d070' : '#5a3418', 2, 8, 12, 1);
-          f(gr ? '#f2d070' : '#5a3418', 7, 5, 2, 9);
-          if (op) {
-            f('#1a1008', 2, 2, 12, 4);
-            f(gr ? '#c89a3a' : '#8a5a2a', 2, 1, 12, 2);
-          } else {
-            f(gr ? '#d8a840' : '#a8703a', 2, 4, 12, 2);
-            f('#ffd34a', 7, 8, 2, 2);
-          }
+          drawCastleTexC(opened, ch, ty, tx, t, f, floor);
           break;
         }
         default:
@@ -508,6 +444,102 @@ function drawCastleTex() {
       }
     }
   drawOverlays(c);
+}
+/* part of drawCastleTex */
+function drawCastleTexR(ch, ty, tx, f) {
+  f('#a82a2a', 0, 0, 16, 16);
+  f('#8a1e1e', 4, 4, 1, 1);
+  f('#8a1e1e', 11, 11, 1, 1);
+  f('#8a1e1e', 11, 4, 1, 1);
+  f('#8a1e1e', 4, 11, 1, 1);
+  const rc = q => 'rDTE'.includes(q);
+  if (!rc(ch(tx - 1, ty))) f('#d8a840', 0, 0, 2, 16);
+  if (!rc(ch(tx + 1, ty))) f('#d8a840', 14, 0, 2, 16);
+}
+/* part of drawCastleTex */
+function drawCastleTexD(ch, ty, tx, f, floor) {
+  floor();
+  if (C_BLOCK.has(ch(tx, ty - 1)) && C_BLOCK.has(ch(tx, ty + 1))) {
+    f('#3a2a1e', 0, 0, 16, 2);
+    f('#3a2a1e', 0, 14, 16, 2);
+  } else {
+    f('#3a2a1e', 0, 0, 2, 16);
+    f('#3a2a1e', 14, 0, 2, 16);
+  }
+}
+/* part of drawCastleTex */
+function drawCastleTexL(f, floor) {
+  floor();
+  f('#5a3418', 1, 0, 14, 16);
+  f('#7a4a24', 2, 1, 12, 15);
+  for (const x of [5, 9]) f('#5a3418', x, 1, 1, 15);
+  f('#3a3a48', 2, 4, 12, 2);
+  f('#3a3a48', 2, 11, 12, 2);
+  f('#ffd34a', 10, 7, 3, 3);
+  f('#3a2a1e', 11, 8, 1, 1);
+}
+/* part of drawCastleTex */
+function drawCastleTexE(ch, ty, tx, f, floor) {
+  if (IM && IM.dungeon) drawMtTile('m', tx, ty, f, ch);
+  else floor();
+  f('#a82a2a', 2, 2, 12, 12);
+  f('#d8a840', 2, 2, 12, 1);
+  f('#d8a840', 2, 13, 12, 1);
+  f('#ffd34a', 7, 5, 2, 6);
+  f('#ffd34a', 5, 9, 6, 1);
+  f('#ffd34a', 6, 10, 4, 1);
+}
+/* part of drawCastleTex */
+function drawCastleTexT(f) {
+  f('#a82a2a', 0, 0, 16, 16);
+  f('#7a5a18', 3, 0, 10, 14);
+  f('#d8a840', 4, 0, 8, 13);
+  f('#f2d070', 5, 0, 2, 12);
+  f('#a82a2a', 5, 8, 6, 5);
+  f('#c84a3a', 5, 8, 6, 1);
+  f('#7a5a18', 3, 13, 2, 3);
+  f('#7a5a18', 11, 13, 2, 3);
+}
+/* part of drawCastleTex */
+function drawCastleTexK(f, wall) {
+  wall();
+  f('#7a4a24', 1, 3, 14, 2);
+  f('#7a4a24', 1, 11, 14, 2);
+  for (const x of [3, 7, 11]) {
+    f('#c8c8d8', x, 1, 2, 12);
+    f('#e8e8f0', x, 1, 1, 10);
+    f('#d8a840', x - 1, 10, 4, 1);
+  }
+}
+/* part of drawCastleTex */
+function drawCastleTexQ(t, f, floor) {
+  const roy = t === 'Q';
+  floor();
+  f('#5a3418', 1, 1, 14, 15);
+  f(roy ? '#d8a840' : '#7a4a24', 1, 1, 14, 2);
+  f('#f0f0f0', 3, 3, 10, 5);
+  f('#d8d8e0', 3, 7, 10, 1);
+  f(roy ? '#7a48b0' : '#3858c0', 2, 9, 12, 7);
+  f(roy ? '#b48cff' : '#6888e8', 2, 9, 12, 1);
+}
+/* part of drawCastleTex */
+function drawCastleTexC(opened, ch, ty, tx, t, f, floor) {
+  if (IM && IM.dungeon) drawMtTile('m', tx, ty, f, ch);
+  else floor();
+  const k = chestKey(tx, ty),
+    op = opened(k),
+    gr = t === 'C';
+  f('#3a2418', 1, 4, 14, 11);
+  f(gr ? '#c89a3a' : '#8a5a2a', 2, 5, 12, 9);
+  f(gr ? '#f2d070' : '#5a3418', 2, 8, 12, 1);
+  f(gr ? '#f2d070' : '#5a3418', 7, 5, 2, 9);
+  if (op) {
+    f('#1a1008', 2, 2, 12, 4);
+    f(gr ? '#c89a3a' : '#8a5a2a', 2, 1, 12, 2);
+  } else {
+    f(gr ? '#d8a840' : '#a8703a', 2, 4, 12, 2);
+    f('#ffd34a', 7, 8, 2, 2);
+  }
 }
 const ctileAt = (x, y) => {
   const tx = Math.floor(x / CT),
@@ -648,6 +680,116 @@ function castleRender() {
 let bumpKey = '',
   bumpT = 0;
 function castleUpdate(dt) {
+  const ox = ST.x,
+    oy = ST.y,
+    street = stActive(),
+    stream = street && ST_WATER[ST.scene];
+  unstickCheck(dt); /* v3.247 */
+  /* v3.247.4: a step always gets a seated hero up (not during a chess game) */
+  if (S.sitting && !S.dlg && !S.cut && !S.lock && !S.chOn && moveKeysHeld()) sitStand();
+  if (!stillSeated(dt)) castleMove(dt); /* v3.240 */
+  /* v3.244: the jump runs its course */
+  if (JUMP.t >= 0) {
+    JUMP.t += dt || 0;
+    if (JUMP.t >= JUMP.D) {
+      JUMP.t = -1;
+      try {
+        SND.fx('tick');
+      } catch (e) {
+        errNote(e, 'jump');
+      }
+    }
+  }
+  /* street scenes: the stream (v3.247.7) and the obstacles (v3.248) */
+  if (stream && stActive() && ST_WATER[ST.scene] && stWet(ST.scene, ST.x, ST.y)) streetStreamBank(ox, oy);
+  if (street && stActive()) streetObstacles(ox, oy);
+}
+/* true while a move key is down or the stick is pushed */
+function moveKeysHeld() {
+  return !!(
+    keys.arrowleft ||
+    keys.a ||
+    keys.arrowright ||
+    keys.d ||
+    keys.arrowup ||
+    keys.w ||
+    keys.arrowdown ||
+    keys.s ||
+    (steer && Math.hypot(steer.x, steer.y) > 5)
+  );
+}
+/* a step in a street scene (v3.217, v3.218 for Vesh's night work) or in a room */
+function castleMove(dt) {
+  if (stActive()) {
+    if (S.flags.solo) streetSoloWalk(dt);
+    else streetWalk(dt);
+  } else roomMove(dt);
+  streetFolkStep(dt); /* v3.219 */
+  streetFixtures(dt); /* v3.220 */
+}
+/* a step in a room: bumping into things only counts here (v3.199), and afterwards the way the hero faces (v3.199)
+   and the way the horse heads (v3.205) are noted */
+function roomMove(dt) {
+  const p = S.cpos,
+    x0 = p && p.x,
+    y0 = p && p.y;
+  INT.bump = true;
+  try {
+    roomStep(dt);
+  } finally {
+    INT.bump = false;
+  }
+  if (p && S.cpos === p) {
+    const dx = p.x - x0,
+      dy = p.y - y0;
+    if (Math.abs(dx) + Math.abs(dy) > 0.05) INT.dir = [dx, dy];
+  }
+  if (p && horseRiding()) horseTrack(x0, y0);
+}
+/* dungeons (v3.198), the big farm buildings (v3.197) and the airship's decks (v3.190) walk the isometric way while
+   the step runs; climbing the ship's ladder (v3.191) or through its hatch (v3.190) takes the place of a step */
+function roomStep(dt) {
+  let iso = null;
+  if (IM && !IM.iso) {
+    if (IM.dungeon) iso = 'dun';
+    else if (IM.isoBig) iso = 'big';
+  }
+  if (iso) IM.iso = iso;
+  try {
+    if (shipLadderClimb() || shipDeckStep(dt)) return;
+    isoSteer(dt);
+  } finally {
+    if (iso) IM.iso = undefined;
+  }
+}
+/* on the airship's decks: the hatch, then the isometric walk */
+function shipDeckStep(dt) {
+  if (!(IM && IM.isoShip && !IM.iso && !IM.isoHome)) return shipHatchClimb();
+  IM.iso = 'ship';
+  try {
+    if (!shipHatchClimb()) isoSteer(dt);
+  } finally {
+    IM.iso = undefined;
+  }
+  return true;
+}
+/* the walk itself; afterwards the way Vesh last moved (for throwing a stone, v3.57) and the stone's cooldown */
+function castleWalk(dt) {
+  const p = S.cpos,
+    ox = p.x,
+    oy = p.y;
+  castleStep(dt);
+  if (S.scene === 'castle' && S.cpos) {
+    const dx = S.cpos.x - ox,
+      dy = S.cpos.y - oy,
+      L = Math.hypot(dx, dy);
+    if (L > 0.2) S.lastDir = { x: dx / L, y: dy / L };
+  }
+  if (stoneCd > 0) stoneCd -= dt;
+}
+/* one step of walking in a room: the people move, the keys or stick move the hero, and walking into something
+   uses it */
+function castleStep(dt) {
   const w = S.world,
     p = S.cpos;
   if (!S.paused && !S.lock) wanderNPCs(dt);

@@ -235,50 +235,46 @@ for (const c of 'ʗʘ') {
   C_BLOCK.add(c);
   BUMP_EXTRA.add(c);
 }
-hook(
-  'drawExtraTile',
-  'v3.177: the dagger board and dagger case in every…',
-  de16 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id && IM.id.startsWith('tg_')) || !'ʗʘ'.includes(t)) return de16(t, tx, ty, f, ch);
-      f('#9a6a3a', 0, 0, 16, 16);
-      for (let y = 3; y < 16; y += 5) f('#7a4a24', 0, y, 16, 1);
-      f('#aa7a48', 1, 0, 14, 1);
-      if (t === 'ʗ') {
-        f('#3a2414', 7, 0, 2, 3);
-        f('#3a2414', 2, 12, 2, 4);
-        f('#3a2414', 12, 12, 2, 4);
-        for (const [r, col] of [
-          [7, '#5a3a1e'],
-          [6, '#c8a060'],
-          [5, '#f4f0e6'],
-          [4, '#2a2a30'],
-          [3, '#3a6ac8'],
-          [2, '#c8302a'],
-          [1, '#ffd34a'],
-        ]) {
-          for (let y = -r; y <= r; y++) {
-            const w = Math.round(Math.sqrt(r * r - y * y));
-            f(col, 8 - w, 8 + y, w * 2, 1);
-          }
-        }
-        f('#3a2a4a', 4, 5, 1, 3);
-        f('#d0d0d8', 5, 6, 1, 1);
-        f('#3a2a4a', 11, 9, 1, 3);
-        f('#d0d0d8', 10, 10, 1, 1);
-        return;
-      }
-      f('#4a3018', 2, 6, 12, 9);
-      f('#6a4426', 2, 6, 12, 2);
-      f('#2a1a10', 2, 14, 12, 1);
-      f('#c8a050', 7, 9, 2, 2);
-      for (let x = 3; x < 13; x += 2) {
-        f('#d0d0d8', x, 1, 1, 5);
-        f('#ffffff', x, 1, 1, 1);
-        f(['#ff7a2a', '#86e0ff', '#ffe14a', '#5ab8f2', '#a8f05a', '#ee7ad6'][x % 6], x, 5, 1, 1);
+/* (v3.177) the dagger board and dagger case — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function daggerBoardTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id && IM.id.startsWith('tg_')) || !'ʗʘ'.includes(t)) return PASS;
+  f('#9a6a3a', 0, 0, 16, 16);
+  for (let y = 3; y < 16; y += 5) f('#7a4a24', 0, y, 16, 1);
+  f('#aa7a48', 1, 0, 14, 1);
+  if (t === 'ʗ') {
+    f('#3a2414', 7, 0, 2, 3);
+    f('#3a2414', 2, 12, 2, 4);
+    f('#3a2414', 12, 12, 2, 4);
+    for (const [r, col] of [
+      [7, '#5a3a1e'],
+      [6, '#c8a060'],
+      [5, '#f4f0e6'],
+      [4, '#2a2a30'],
+      [3, '#3a6ac8'],
+      [2, '#c8302a'],
+      [1, '#ffd34a'],
+    ]) {
+      for (let y = -r; y <= r; y++) {
+        const w = Math.round(Math.sqrt(r * r - y * y));
+        f(col, 8 - w, 8 + y, w * 2, 1);
       }
     }
-);
+    f('#3a2a4a', 4, 5, 1, 3);
+    f('#d0d0d8', 5, 6, 1, 1);
+    f('#3a2a4a', 11, 9, 1, 3);
+    f('#d0d0d8', 10, 10, 1, 1);
+    return;
+  }
+  f('#4a3018', 2, 6, 12, 9);
+  f('#6a4426', 2, 6, 12, 2);
+  f('#2a1a10', 2, 14, 12, 1);
+  f('#c8a050', 7, 9, 2, 2);
+  for (let x = 3; x < 13; x += 2) {
+    f('#d0d0d8', x, 1, 1, 5);
+    f('#ffffff', x, 1, 1, 1);
+    f(['#ff7a2a', '#86e0ff', '#ffe14a', '#5ab8f2', '#a8f05a', '#ee7ad6'][x % 6], x, 5, 1, 1);
+  }
+}
 {
   layer('interact', 'id@10558', function (ia15, tx, ty) {
     if (IM && IM.id && IM.id.startsWith('tg_') && !npcAt(tx, ty) && CASTLE[ty] && 'ʗʘ'.includes(CASTLE[ty][tx])) {
@@ -688,6 +684,12 @@ function dgDagger(c, x, y, ang, s, grip, blade) {
   c.restore();
 }
 function dgDraw() {
+  const { G, c, D } = dgDrawRoom();
+  /* dagger in flight, spinning end over end */
+  dgDrawDagger(G, c, D);
+}
+/* part of dgDraw */
+function dgDrawRoom() {
   const G = DG,
     c = G.c,
     D = DG_DIST[G.round];
@@ -791,7 +793,10 @@ function dgDraw() {
     c.fillRect(Math.round(x), Math.round(y) + 5, 2, 1);
   }
   for (const d of G.drops) dgDagger(c, d.x, d.y, d.a, 0.3, '#3a2a4a');
-  /* dagger in flight, spinning end over end */
+  return { G, c, D };
+}
+/* part of dgDraw */
+function dgDrawDagger(G, c, D) {
   if (G.state === 'fly' || G.state === 'mfly') {
     const F = G.fly,
       p = F.t,

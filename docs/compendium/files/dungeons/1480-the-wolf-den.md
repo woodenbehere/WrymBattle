@@ -54,5 +54,6 @@ Moonfang's defeat is recorded (`climbBossFalls`).
 @@ drawDenMouth
 **`drawDenMouth(c, X, Y)`** paints the cave mouth onto the tile: an arch (rounded top from the circle equation, as with the Sky Tree's door), darkness inside, two rocks, and **bones** at the entrance, a warning.
 
-@@ "'buildWorld',"
-It's painted into both world textures and marked on the minimap. Stepping onto it enters level 1.
+@@ drawWolfDenOnWorld
+It's painted (`drawWolfDenOnWorld`, a step in `WORLD_DRAW_STEPS`) into both world textures and marked on the minimap. Stepping onto it enters level 1.
+

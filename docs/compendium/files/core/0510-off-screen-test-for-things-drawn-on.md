@@ -17,5 +17,3 @@ The world map can zoom out to show more of the world. Code that draws things on 
 @@ setBig
 **`setBig(on)`** turns the full view on or off: a class on the page (which hides the menus), the ✕ and View buttons, the zoom, and a message explaining it the first time. Esc or ✕ closes it.
 
-@@ "'mapCmd',"
-The world map's commands gain `'big'`, which opens the full view.

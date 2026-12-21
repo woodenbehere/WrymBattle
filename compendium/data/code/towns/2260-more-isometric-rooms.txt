@@ -77,15 +77,6 @@ function isoStone(a, K, R, v) {
 // #endregion
 // #region single-room maps: when the player stands on the threshold the room is still…
 /* single-room maps: when the player stands on the threshold the room is still the one to show */
-hook(
-  'homeRender',
-  'v3.194: single-room maps: when the player stands on the…',
-  hrR =>
-    function () {
-      if (IM && IM.isoRooms && IM.isoRooms.length === 1 && !HOME_CUR) HOME_CUR = IM.isoRooms[0];
-      return hrR.apply(this, arguments);
-    }
-);
 // #endregion
 // #region the new fixtures
 /* the new fixtures */

@@ -244,34 +244,29 @@ const bobBusy = () =>
 // #endregion
 // #region coming back to the farm: Bobby is already at the current job
 /* coming back to the farm: Bobby is already at the current job */
-hook(
-  'farmNpcs',
-  'v3.224: coming back to the farm: Bobby is already at…',
-  fn =>
-    function () {
-      const L = fn();
-      if (bobbyIn() || BOB_WALK) return L;
-      const J = bobJob();
-      for (const n of L)
-        if (n.spr === 'bobby') {
-          n.x = J.at[0];
-          n.y = J.at[1];
-          n.ox = n.oy = 0;
-          n.sit = !!J.sit;
-          n._job = J;
-          if (!n._jt) {
-            n._jt = 1;
-            const t0 = n.talk;
-            n.talk = () => {
-              const j = n._job;
-              if (j && !j.sit && !BOB_WALK && Math.random() < 0.6) return [pick(j.lines)];
-              return t0();
-            };
-          }
-        }
-      return L;
+/* (v3.224) coming back to the farm, Bobby is already at whatever job the hour has him at */
+function bobbyAtWork(L) {
+  if (bobbyIn() || BOB_WALK) return L;
+  const J = bobJob();
+  for (const n of L)
+    if (n.spr === 'bobby') {
+      n.x = J.at[0];
+      n.y = J.at[1];
+      n.ox = n.oy = 0;
+      n.sit = !!J.sit;
+      n._job = J;
+      if (!n._jt) {
+        n._jt = 1;
+        const t0 = n.talk;
+        n.talk = () => {
+          const j = n._job;
+          if (j && !j.sit && !BOB_WALK && Math.random() < 0.6) return [pick(j.lines)];
+          return t0();
+        };
+      }
     }
-);
+  return L;
+}
 // #endregion
 // #region the day moves on: walk to the next job
 /* the day moves on: walk to the next job */
@@ -304,19 +299,14 @@ every(
 // #endregion
 // #region Bobby walks briskly between jobs
 /* Bobby walks briskly between jobs */
-hook(
-  'wanderNPCs',
-  'v3.224: Bobby walks briskly between jobs',
-  wn =>
-    function (dt) {
-      wn(dt);
-      const W = BOB_WALK;
-      if (!W || !IM || IM.id !== 'farm') return;
-      const n = W.n;
-      if (n.ox) n.ox -= Math.sign(n.ox) * Math.min(Math.abs(n.ox), 22 * dt);
-      if (n.oy) n.oy -= Math.sign(n.oy) * Math.min(Math.abs(n.oy), 22 * dt);
-    }
-);
+/* Bobby walks briskly between the jobs of his working day (v3.224) */
+function bobbyWorkWalkStep(dt) {
+  const W = BOB_WALK;
+  if (!W || !IM || IM.id !== 'farm') return;
+  const n = W.n;
+  if (n.ox) n.ox -= Math.sign(n.ox) * Math.min(Math.abs(n.ox), 22 * dt);
+  if (n.oy) n.oy -= Math.sign(n.oy) * Math.min(Math.abs(n.oy), 22 * dt);
+}
 // #endregion
 // #region the props in his hands, and a little life at each job
 /* the props in his hands, and a little life at each job */

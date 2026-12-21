@@ -8,10 +8,11 @@ summary: Every battle in Croakmire Fen is a formation of six frogs; the fen itse
 @@ "'encounter',"
 **Every encounter on a swamp tile** (not aboard a vessel) is replaced by a formation.
 
-@@ "'genWorld',"
-**Carving the fen.** When the real world is generated, starting from the water tile at (53, 52) in the southern bay, a **flood fill** turns every connected water tile within a rectangle (x 44–62, y 48–56) into swamp. Only water is changed, so the coastline stays as it was and the fen fills the bay exactly. The rectangle is remembered as `G.swamp`.
+@@ fenOnWorld
+**Carving the fen** (`fenOnWorld`, a step in `WORLD_GEN_STEPS`). When the real world is generated, starting from the water tile at (53, 52) in the southern bay, a **flood fill** turns every connected water tile within a rectangle (x 44–62, y 48–56) into swamp. Only water is changed, so the coastline stays as it was and the fen fills the bay exactly. The rectangle is remembered as `G.swamp`.
 
-@@ "'buildWorld',"
-**Rescuing the boat.** A save from before the fen existed might have the boat parked where the swamp now is. If so, rings of tiles round it are searched outwards for the nearest **deep** water, and the boat (and the party, if aboard) is moved there.
+@@ fenBoatToOpenWater
+**Rescuing the boat** (`fenBoatToOpenWater`, a step in `WORLD_DRAW_STEPS`). A save from before the fen existed might have the boat parked where the swamp now is. If so, rings of tiles round it are searched outwards for the nearest **deep** water, and the boat (and the party, if aboard) is moved there.
 
 Since this file loads after the first world was built, it builds the world again so the fen appears.
+

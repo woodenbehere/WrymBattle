@@ -12,15 +12,15 @@ When evening comes (`homeTime`), townsfolk used to simply disappear. Now those *
 
 If there's no way out of view (in a small room the whole map fits on screen), the function calls itself again looking instead for a tile **next to a door** or exit, so the person heads for a door. (The fifth argument, read through `arguments[4]`, marks that first, internal attempt.) The search gives up after 4,000 tiles.
 
-@@ "wn2 =>"
-**Each frame** (`wanderNPCs`):
+@@ villagersGoHome
+**Each frame** (`villagersGoHome`, one of the steps of `wanderNPCs`):
 
 - **Dusk falls** (home time has just begun): each townsperson on screen is marked `_leaving`, stops wandering, and gets a path out of view, starting after a random delay of up to 0.6 seconds, so they don't all set off at once. Each also has a fallback direction: towards the nearest screen edge. Those off screen are marked `_gone`.
 - **Dawn**: everyone who left is put back on their starting tile (`_sx`, `_sy`) with their wandering restored.
 - **Walking off**: a step every 0.05 seconds (with the sprite sliding between tiles). If the next tile is blocked, wait 0.25 seconds; after six waits, find a new path. Without a path, walk towards the screen edge, side-stepping obstacles, giving up after 12 tries. Anyone who reaches the edge of the view or the map is gone.
 
-@@ "ei7 =>"
-Entering a map resets everyone to their starting tile, gone if it's already evening.
+@@ villagersReset
+**`villagersReset`**: entering a map (`enterInterior` calls it) resets everyone to their starting tile, gone if it's already evening.
 
 @@ "layer('tickClock', 'castle@3810'"
 The moment dusk falls in a town (not during Vesh's night), a line says so.

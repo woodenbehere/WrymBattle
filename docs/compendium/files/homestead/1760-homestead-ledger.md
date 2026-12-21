@@ -14,10 +14,10 @@ shots: map_farm
 @@ flowSync
 **Catching everything** (`flowSync`): the larder changes in many places, and not all of them are tracked. So the ledger keeps a **snapshot** of the larder (`lsnap`). Whenever it looks, any difference between the snapshot and the larder now that wasn't explained is recorded: increases as `in`, decreases as `used`. Then the snapshot is updated (`flowMark`). This **reconciliation** means no flow is ever lost, even from code written later that knows nothing about the ledger.
 
-@@ "fd =>"
+@@ farmFlowDay
 **The tracked paths**:
 
-- **Each morning** (`farmDay`): first reconcile, then compare the larder before and after the update, so everything the farm produced is `in` (and anything it consumed `used`).
+- **Each morning** (`farmDay`, with `farmFlowDay` doing the comparing): first reconcile, then compare the larder before and after the update, so everything the farm produced is `in` (and anything it consumed `used`).
 - **Taking food** (`takeHome`): outside the morning update, a take is `run` if a runner is taking it for a diner (the `__runner` flag from [[homestead/1740-homestead-books.js]]), otherwise `used`.
 
 @@ "const wrapS = fn =>"

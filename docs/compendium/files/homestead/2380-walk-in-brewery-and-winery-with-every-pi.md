@@ -35,17 +35,17 @@ Each building becomes a map: its greeting depends on how many vats are working (
 @@ "layer('interact', 'farm@13122'"
 **Using things**: the farm doors now lead inside. A **vat** in use tells you what's in it and when it'll be ready; an empty one, the **kettle** or the **press** opens the brewing menu ([[homestead/1710-orchard-vineyard-bees-brewing-crops-brew.js]]). Everything else describes itself.
 
-@@ "const hr = homeRender;"
-**Living details** (`homeRender` wrapped):
+@@ vatsArtCheck
+**Living details** (`vatsArtCheck` and `vatsFx`, which `homeRender` calls before and after drawing the room):
 
 - **Repainting**: when a batch starts or finishes, the vats must change, so a signature of the vats is kept and the cached painting thrown away when it changes.
 - **Bubbles** rise from each working vat (white in the brewery, pink in the winery, drifting a little).
 - **In the brewery**: the firebox **glows** under the kettle with an irregular flicker (two sines multiplied), and steam rises from the kettle.
 
-@@ "'wanderNPCs',"
+@@ barnAnimalsRest
 ### Animals resting
 
-In the barn, each cow or sheep that's standing still has a small chance every frame of lying down (`dt / 45`, which works out to about once every 45 seconds on average whatever the frame rate), for 18 to 45 seconds; then it gets up and wanders its pen again, and won't eat for a while. Not while it's feeding.
+In the barn (`barnAnimalsRest`, one of the steps of `wanderNPCs`), each cow or sheep that's standing still has a small chance every frame of lying down (`dt / 45`, which works out to about once every 45 seconds on average whatever the frame rate), for 18 to 45 seconds; then it gets up and wanders its pen again, and won't eat for a while. Not while it's feeding.
 
 @@ "'barnNpcs',"
 When the barn's animals are listed afresh, lying ones stay put.

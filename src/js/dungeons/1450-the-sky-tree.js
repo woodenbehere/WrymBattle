@@ -335,15 +335,6 @@ function skyVinesArt(c) {
       }
     }
 }
-hook(
-  'drawOverlays',
-  'v3.115: vines: the way up is a vine ladder, the way…',
-  dov8 =>
-    function (c) {
-      dov8(c);
-      if (IM && /^sk\d+$/.test(IM.id)) skyVinesArt(c);
-    }
-);
 // #endregion
 // #region the Harpy Queen falls
 /* the Harpy Queen falls */
@@ -361,21 +352,16 @@ const T_TREE = 22,
 BLOCKED.add(T_TREEB);
 ENTRANCES.add(T_TREE);
 Object.assign(TILE_NAME, { [T_TREE]: 'The Sky Tree', [T_TREEB]: 'The Sky Tree' });
-hook(
-  'genWorld',
-  'v3.115: the tree on the world map',
-  gw1 =>
-    function (seed, opt) {
-      const G = gw1(seed, opt);
-      if (seed !== WSEED) return G;
-      const T = G.tiles,
-        { x, y } = SKY_AT;
-      for (let dy = -3; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) T[(y + dy) * WT + x + dx] = T_TREEB;
-      T[y * WT + x] = T_TREE;
-      G.lands.push({ id: 'skytree', name: 'The Sky Tree', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
-      return G;
-    }
-);
+/* the Sky Tree (v3.115) */
+function skyTreeOnWorld(G, seed, opt) {
+  if (seed !== WSEED) return;
+  const T = G.tiles,
+    { x, y } = SKY_AT;
+  for (let dy = -3; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) T[(y + dy) * WT + x + dx] = T_TREEB;
+  T[y * WT + x] = T_TREE;
+  G.lands.push({ id: 'skytree', name: 'The Sky Tree', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
+}
+WORLD_GEN_STEPS.push(skyTreeOnWorld);
 let skyTreeSpr = null;
 const SKY_SW = 160,
   SKY_SH = 256;
@@ -537,32 +523,28 @@ hook(
       return r;
     }
 );
-hook(
-  'buildWorld',
-  'v3.115: Android can wipe canvases while the app is in…',
-  bw10 =>
-    function () {
-      bw10();
-      if (!tex || !WORLD) return;
-      skyTreeSpr = makeSkyTreeSprite();
-      const q = skyTreeXY();
-      for (const T of [tex, tex2])
-        if (T) {
-          const c = T.getContext('2d');
-          c.imageSmoothingEnabled = false;
-          c.drawImage(skyTreeSpr, q.x + PAD, q.y + PAD);
-        }
-      if (worldMini) {
-        const m = worldMini.getContext('2d');
-        m.fillStyle = '#2e7a24';
-        m.fillRect(SKY_AT.x - 1, SKY_AT.y - 5, 3, 5);
-        m.fillStyle = '#ffffff';
-        m.fillRect(SKY_AT.x - 2, SKY_AT.y - 7, 5, 2);
-        m.fillStyle = '#ffd34a';
-        m.fillRect(SKY_AT.x, SKY_AT.y, 1, 1);
-      }
+/* the Sky Tree on the map texture and the mini-map (v3.115) */
+function drawSkyTreeOnWorld() {
+  if (!tex || !WORLD) return;
+  skyTreeSpr = makeSkyTreeSprite();
+  const q = skyTreeXY();
+  for (const T of [tex, tex2])
+    if (T) {
+      const c = T.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      c.drawImage(skyTreeSpr, q.x + PAD, q.y + PAD);
     }
-);
+  if (worldMini) {
+    const m = worldMini.getContext('2d');
+    m.fillStyle = '#2e7a24';
+    m.fillRect(SKY_AT.x - 1, SKY_AT.y - 5, 3, 5);
+    m.fillStyle = '#ffffff';
+    m.fillRect(SKY_AT.x - 2, SKY_AT.y - 7, 5, 2);
+    m.fillStyle = '#ffd34a';
+    m.fillRect(SKY_AT.x, SKY_AT.y, 1, 1);
+  }
+}
+WORLD_DRAW_STEPS.push(drawSkyTreeOnWorld);
 // #endregion
 // #region walking behind the tree puts the hero behind it
 /* walking behind the tree puts the hero behind it */

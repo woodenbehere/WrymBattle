@@ -25,6 +25,8 @@ The town's tile map still exists underneath (doors, people and their positions a
 
 **`stPaint(id)`** paints a whole scene once, at 3× resolution, into a canvas that's cached. It uses a **seeded random generator** (`dbgRng('st' + id)`), so every cobble and crack lands in the same place every time, and small helpers: `rect`, `ell`, `poly`, `line`. It also collects a list of **lights** (windows and lanterns, with positions and radii) for night-time.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `stPaint` is split into named parts, each a function of its own just below it: `stPaintCanvas`; `stPaintHelpers`; `stPaintWindows`; `stPaintRoofs`; `stPaintTimberHouses`; `stPaintQuay` (the open harbour behind, a pier and the lighthouse); `stPaintChapel` (the Hero's Diner and the Chapel of the Tide, with Joseph and Mary among the flowers); `stPaintOther` (north and south streets: four lots, shops and homes mixed); `stPaintPalmsSceneEdges` (palms at the scene edges). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* sky */"
 **The sky**: a vertical gradient, with soft clouds.
 
@@ -66,9 +68,6 @@ The town's tile map still exists underneath (doors, people and their positions a
 
 **`stPlace(pos)`**: on entering the town, which scene to show and where to stand: coming out of a building, in front of its door (found with `stDoorPos`); otherwise the town's entry scene, at the bottom.
 
-@@ "'enterInterior',"
-Entering a street-level town (not from its default entrance) places you by the door you came out of.
-
 @@ stGo
 **`stGo(to, side)`**: walking off a scene's edge: `leave` exits the town; `link:` goes through a map link (such as Gloamhollow's landing); otherwise the next scene, entering from the opposite edge, with its name shown.
 
@@ -78,8 +77,8 @@ Entering a street-level town (not from its default entrance) places you by the d
 @@ "const stScale = y =>"
 **`stScale(y)`**: perspective scale. People at the horizon are drawn 1.35 times normal size, growing to 2.25 at the bottom of the screen: nearer means bigger.
 
-@@ "'castleUpdate',"
-**Each frame** (`castleUpdate`, replacing the tile movement):
+@@ streetWalk
+**Each frame** (`streetWalk`, which `castleUpdate` uses in place of the tile movement):
 
 - **Walking**: arrow keys or the touch joystick, at a speed that scales with perspective (you cross the street faster up close), with vertical movement × 0.75 (depth is foreshortened). The walking pose faces back, front or sideways depending on the direction.
 - **Edges**: off the left, right or bottom into the next scene (or a stop).
@@ -103,5 +102,3 @@ A [[hooks-and-layers|layer]] on `castleRender` that replaces the tile view when 
 
 The camera offset is zero: the scene always fills the screen.
 
-@@ "const hs = hrScene;"
-Streets count as 3× scenes (people get their detailed sprites), and can't be zoomed out.

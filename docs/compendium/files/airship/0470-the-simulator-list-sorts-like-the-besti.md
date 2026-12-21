@@ -25,11 +25,11 @@ One listener handles every button by its `data-` attribute (count tabs, sort but
 @@ simRestore
 **`simRestore()`** puts everything back. For the items, bag and kills, every key is deleted and the saved ones copied in (`put`), rather than replacing the objects, because other code holds references to these same objects.
 
-@@ "'startBattle',"
-**Recording what you've seen.** Every real (not simulated) battle marks its monsters as seen, which is what fills the simulator.
+@@ bestiarySeen
+**Recording what you've seen** (`bestiarySeen`, one of the steps before every battle starts). Every real (not simulated) battle marks its monsters as seen, which is what fills the simulator.
 
-@@ "'showOver',"
-**The result card** in a simulation says how long it took, that nothing was gained, and offers "Back to the ship".
+@@ showSimOver
+**The result card** in a simulation (`showSimOver`, which `showOver` uses instead of the usual card) says how long it took, that nothing was gained, and offers "Back to the ship".
 
 @@ "'toCastle',"
 **Returning** restores the party, with a line depending on how it ended, and whether it was a promotion trial ([[trialStart]] uses the same snapshot).

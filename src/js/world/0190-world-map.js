@@ -26,7 +26,52 @@ const T_DEEP = 0,
   T_SWAMP = 21;
 const BLOCKED = new Set([T_DEEP, T_SHAL, T_MTN, T_PEAK, T_WALL, T_HOUSE]);
 const ENTRANCES = new Set([T_TOWN, T_CASTLE, T_CAVE, T_DELVE, T_TOWER, T_ARC]);
+/* Later features add their own landmarks to a generated world. Each feature's file adds its step here when it loads,
+   so a world generated before that file has loaded doesn't have it yet. The steps, in order: the homestead (v3.8),
+   the southwest and northeast isles (v3.9), the Storm Isles chasm (v3.21), Coralhaven on the east shore (v3.23), the
+   Sky Tree (v3.115), the Rabbit Hole (v3.116), Willow Pond (v3.121), the Wolf Den (v3.120) and the fen (v3.120). */
+const WORLD_GEN_STEPS = [];
 function genWorld(seed, opt) {
+  /* the base world, then each landmark step that feature files have added so far (they add themselves as they load) */
+  const r = genLand(seed, opt);
+  for (const step of WORLD_GEN_STEPS) step(r, seed, opt);
+  return r;
+}
+/* the land itself, from the seed: continents, mountains, rivers, forests and the towns' places */
+function genLand(seed, opt) {
+  let hash, tiles, at, set, pk;
+  ({ hash, tiles, at, set, pk, opt } = genLandNoise(seed, opt));
+  const { start, seen, reach, town, castle } = genLandReach(seed, hash, tiles, pk);
+  let { village, village2, lands, cave } = genLandVillages(tiles, set, pk, seen, town, castle);
+  let delve, valley;
+  ({ delve, valley, cave } = genLandDelveValley(seed, hash, tiles, pk, start, seen, lands, cave));
+  let isle;
+  ({ isle, valley } = genLandIsle(tiles, set, start, lands, cave, valley));
+  let port;
+  ({ port, isle } = genLandPort(seed, opt, hash, tiles, lands, isle));
+  let counts;
+  ({ counts, port } = genLandCounts(opt, tiles, start, seen, castle, lands, isle, port));
+  return {
+    tiles,
+    at,
+    start: { x: (start.x + 0.5) * TS, y: (start.y + 0.5) * TS },
+    lands,
+    reach,
+    counts,
+    town,
+    castle,
+    village,
+    village2,
+    cave,
+    delve,
+    valley,
+    isle,
+    port,
+    portUp: !!(port && opt.port),
+  };
+}
+/* part of genLand */
+function genLandNoise(seed, opt) {
   opt = opt || {};
   const hash = (i, j, s) => {
     let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 1442695041);
@@ -101,6 +146,10 @@ function genWorld(seed, opt) {
     const t = at(pk.x, pk.y + y);
     if (BLOCKED.has(t)) set(pk.x, pk.y + y, y < 4 ? T_ASH : T_GRASS);
   }
+  return { hash, tiles, at, set, pk, opt };
+}
+/* part of genLand */
+function genLandReach(seed, hash, tiles, pk) {
   const start = { x: pk.x, y: pk.y + 3 };
   // flood fill from start
   const seen = new Uint8Array(WT * HT),
@@ -152,6 +201,10 @@ function genWorld(seed, opt) {
   };
   const town = placeAt(14, 24, null),
     castle = placeAt(28, 60, town);
+  return { start, seen, reach, town, castle };
+}
+/* part of genLand */
+function genLandVillages(tiles, set, pk, seen, town, castle) {
   let village = null,
     village2 = null;
   if (castle) {
@@ -262,6 +315,10 @@ function genWorld(seed, opt) {
       msg: 'Valemont Village, in the shadow of the castle.',
     });
   let cave = null;
+  return { village, village2, lands, cave };
+}
+/* part of genLand */
+function genLandDelveValley(seed, hash, tiles, pk, start, seen, lands, cave) {
   {
     let best = -1;
     for (let y = 4; y < HT - 4; y++)
@@ -323,6 +380,10 @@ function genWorld(seed, opt) {
   }
   // a hidden valley in the mountains, walled in by peaks so only an airship can reach it
   let valley = null;
+  return { delve, valley, cave };
+}
+/* part of genLand */
+function genLandIsle(tiles, set, start, lands, cave, valley) {
   {
     const bw = 11,
       bh = 9,
@@ -423,6 +484,10 @@ function genWorld(seed, opt) {
   }
   // the Isle of Aether, sunk in the northwestern sea until the magi raise it
   let isle = null;
+  return { isle, valley };
+}
+/* part of genLand */
+function genLandPort(seed, opt, hash, tiles, lands, isle) {
   {
     let best = null,
       bd = 1e9;
@@ -481,6 +546,10 @@ function genWorld(seed, opt) {
   }
   // a port on the mainland coast nearest the isle, built later by Valemont's shipwrights
   let port = null;
+  return { port, isle };
+}
+/* part of genLand */
+function genLandCounts(opt, tiles, start, seen, castle, lands, isle, port) {
   if (isle) {
     const isW = t => t === T_DEEP || t === T_SHAL,
       wr = new Uint8Array(WT * HT),
@@ -560,24 +629,7 @@ function genWorld(seed, opt) {
   }
   const counts = {};
   for (const t of tiles) counts[t] = (counts[t] || 0) + 1;
-  return {
-    tiles,
-    at,
-    start: { x: (start.x + 0.5) * TS, y: (start.y + 0.5) * TS },
-    lands,
-    reach,
-    counts,
-    town,
-    castle,
-    village,
-    village2,
-    cave,
-    delve,
-    valley,
-    isle,
-    port,
-    portUp: !!(port && opt.port),
-  };
+  return { counts, port };
 }
 
 const WSEED = 16,
@@ -716,21 +768,19 @@ const ENC = {
   [T_ASH]: [['salamander'], ['salamander', 'imp'], ['imp', 'imp', 'imp'], ['salamander', 'salamander']],
 };
 const RATE = { [T_SWAMP]: 1.3, [T_FOREST]: 1.4, [T_DESERT]: 1.2, [T_HILLS]: 1.2, [T_ASH]: 1.1 };
+/* Later features draw their landmarks onto the world map texture after it's built. Each feature's file adds its step
+   here when it loads. The steps, in order: the homestead (v3.8), the isles' harbours (v3.9), the Storm Isles chasm
+   (v3.21), the boardwalk to Coralhaven's pier (v3.23), the Sky Tree (v3.115), the Wolf Den (v3.120) and moving a boat
+   left in the fen out to open water (v3.120). */
+const WORLD_DRAW_STEPS = [];
 function buildWorld() {
-  WORLD = genWorld(WSEED, { isle: !!(S && S.flags && S.flags.islandUp), port: !!(S && S.flags && S.flags.port) });
-  const P = PAD / TS,
-    TW = WT + P * 2,
-    TH = HT + P * 2;
-  tex = document.createElement('canvas');
-  tex.width = TW * TS;
-  tex.height = TH * TS;
-  const isWater = t => t === T_DEEP || t === T_SHAL;
-  const hsh = (x, y, k) => {
-    let n = Math.imul(x + 999, 73856093) ^ Math.imul(y + 999, 19349663) ^ Math.imul(k, 83492791);
-    n = Math.imul(n ^ (n >>> 13), 1274126177);
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  };
-  const TREE = ['..xxxx..', '.xhhxxx.', 'xhhxxxxx', 'xhxxxxxx', 'xxxxxxxd', '.xxxxxd.', '..dddd..'];
+  /* the world map, then each drawing step that feature files have added so far (they add themselves as they load) */
+  drawWorld();
+  for (const step of WORLD_DRAW_STEPS) step();
+}
+/* generate the world for the current story flags, then paint the whole map texture, the mini-map and the town markers */
+function drawWorld() {
+  const { P, isWater, hsh, TREE } = drawWorldSetup();
   function drawTile(c, tx, ty, fr) {
     const t = WORLD.at(tx, ty),
       X = (tx + P) * TS,
@@ -754,41 +804,7 @@ function buildWorld() {
     switch (t) {
       case T_DEEP:
       case T_SHAL: {
-        const deep = t === T_DEEP;
-        f(deep ? '#2048b8' : '#3068d8', 0, 0, 16, 16);
-        for (let k = 0; k < 3; k++) {
-          const x = ((r(k) * 11) | 0) + (fr ? 2 : 0),
-            y = 2 + ((r(k + 5) * 12) | 0);
-          f(deep ? '#4878e0' : '#68a0f0', x, y, 4, 1);
-          f(deep ? '#4878e0' : '#68a0f0', x + 1, y - 1, 2, 1);
-        }
-        if (r(9) < 0.3) f('#c8e0ff', ((r(10) * 14) | 0) + (fr ? 1 : 0), (r(11) * 15) | 0);
-        const N = isWater(WORLD.at(tx, ty - 1)),
-          Sx = isWater(WORLD.at(tx, ty + 1)),
-          Wx = isWater(WORLD.at(tx - 1, ty)),
-          E = isWater(WORLD.at(tx + 1, ty));
-        const foam = (x, y, w, h, horiz) => {
-          for (let i = 0; i < (horiz ? w : h); i++) {
-            if (((i + (fr ? 1 : 0)) >> 1) % 2) continue;
-            horiz ? f('#e8f6ff', x + i, y) : f('#e8f6ff', x, y + i);
-          }
-        };
-        if (!N) {
-          f('#90c8f8', 0, 0, 16, 2);
-          foam(0, 0, 16, 1, true);
-        }
-        if (!Sx) {
-          f('#90c8f8', 0, 14, 16, 2);
-          foam(0, 15, 16, 1, true);
-        }
-        if (!Wx) {
-          f('#90c8f8', 0, 0, 2, 16);
-          foam(0, 0, 1, 16, false);
-        }
-        if (!E) {
-          f('#90c8f8', 14, 0, 2, 16);
-          foam(15, 0, 1, 16, false);
-        }
+        drawWorldShal(isWater, tx, ty, fr, t, r, f);
         break;
       }
       case T_SAND:
@@ -801,103 +817,26 @@ function buildWorld() {
         grass();
         break;
       case T_FOREST:
-        f('#14421a', 0, 0, 16, 16);
-        for (const [ox, oy] of [
-          [0, 0],
-          [8, 0],
-          [-4, 8],
-          [4, 8],
-          [12, 8],
-        ])
-          for (let j = 0; j < 7; j++)
-            for (let i = 0; i < 8; i++) {
-              const ch = TREE[j][i],
-                x = ox + i,
-                y = oy + j + 1;
-              if (ch === '.' || x < 0 || x > 15 || y > 15) continue;
-              f(ch === 'h' ? '#4aa040' : ch === 'd' ? '#174d1e' : '#2a7a2e', x, y);
-            }
+        drawWorldForest(TREE, f);
         break;
       case T_HILLS:
-        grass();
-        for (const [ox, oy, s] of [
-          [1, 5, 1],
-          [8, 8, 0.85],
-        ]) {
-          const rows = [2, 4, 5, 6, 6, 6];
-          for (let yy = 0; yy < 6; yy++) {
-            const half = Math.round(rows[yy] * s);
-            f(yy === 5 ? '#226a26' : '#3c9a34', ox + 6 - half, oy + yy, half * 2, 1);
-            if (yy < 3) f('#68c050', ox + 6 - half, oy + yy, Math.max(1, half - 1), 1);
-          }
-        }
+        drawWorldHills(f, grass);
         break;
       case 26: {
-        f('#3e7e86', 0, 0, 16, 16);
-        f('#4a8e92', 0, 0, 16, 1);
-        for (let k = 0; k < 3; k++) {
-          const x = (r(k + 80) * 12) | 0,
-            y = 2 + ((r(k + 83) * 11) | 0);
-          f(fr ? '#6aaeaa' : '#5a9e9e', x + (fr ? 1 : 0), y, 3, 1);
-        }
-        if (r(86) < 0.45) {
-          const x = 2 + ((r(87) * 10) | 0),
-            y = 3 + ((r(88) * 9) | 0);
-          f('#4a9a3a', x, y, 3, 2);
-          f('#3e7e86', x + 1, y, 1, 1);
-          if (r(89) < 0.4) f('#f0a0c0', x, y);
-        }
+        drawWorldPond(fr, r, f);
         break;
       }
       case 27: {
-        f('#48a838', 0, 0, 16, 16);
-        f('#3e7e86', 0, 9, 16, 7);
-        f('#4a8e92', 0, 9, 16, 1);
-        f('#5a3a1e', 3, 4, 10, 12);
-        f('#8a5a2a', 4, 4, 8, 12);
-        for (let y = 5; y < 16; y += 3) f('#6a4424', 4, y, 8, 1);
-        f('#3a2410', 4, 14, 1, 2);
-        f('#3a2410', 11, 14, 1, 2);
+        drawWorldPondDock(f);
         break;
       }
       case 25:
       case T_MTN:
       case T_CAVE:
-        f('#9a7448', 0, 0, 16, 16);
-        for (const [ax, ay, hh] of [
-          [5, 1, 14],
-          [11, 5, 10],
-        ])
-          for (let yy = 0; yy < hh; yy++) {
-            const half = Math.round(yy * 0.55 + 0.5),
-              y = ay + yy;
-            if (y > 15) break;
-            f('#c8a070', ax - half, y, half, 1);
-            f('#7a5432', ax, y, half + 1, 1);
-            f('#3e2814', ax - half, y);
-            f('#3e2814', ax + half, y);
-            if (yy === 0) f('#3e2814', ax, y);
-          }
-        f('#5a3c20', 4, 9, 1, 3);
-        f('#5a3c20', 11, 11, 1, 2);
+        drawWorldCave(f);
         break;
       case 24: {
-        f('#48a838', 0, 0, 16, 16);
-        for (let k = 0; k < 4; k++) f('#5ab848', (r(k + 70) * 14) | 0, (r(k + 74) * 14) | 0, 2, 1);
-        f('#6a4a2a', 2, 6, 12, 8);
-        f('#8a6a42', 1, 7, 14, 6);
-        f('#9a7a4e', 3, 6, 10, 2);
-        f('#3a2410', 4, 8, 8, 5);
-        f('#1a0e06', 5, 9, 6, 4);
-        f('#000000', 6, 10, 4, 3);
-        f('#7a5a36', 2, 13, 12, 1);
-        f('#5a3a1a', 13, 1, 1, 7);
-        f('#c8a868', 11, 1, 5, 3);
-        f('#8a6a42', 12, 2, 3, 1);
-        f('#ff9a2a', 1, 11, 1, 3);
-        f('#ff9a2a', 2, 12, 1, 1);
-        f('#4aa040', 1, 9, 1, 2);
-        f('#5ab848', 0, 10, 1, 1);
+        drawWorldRabbitHole(r, f);
         break;
       }
       case 22:
@@ -905,98 +844,21 @@ function buildWorld() {
         grass();
         break;
       case T_SWAMP: {
-        f('#4a5a2c', 0, 0, 16, 16);
-        for (let k = 0; k < 3; k++)
-          f('#3e4a22', (r(k + 40) * 13) | 0, (r(k + 43) * 14) | 0, 3 + ((r(k + 46) * 3) | 0), 2);
-        for (let k = 0; k < 3; k++) f('#5e7234', (r(k + 50) * 14) | 0, (r(k + 53) * 15) | 0, 2, 1);
-        if (r(20) < 0.75) {
-          const px = 1 + ((r(21) * 7) | 0),
-            py = 2 + ((r(22) * 8) | 0),
-            pw = 5 + ((r(23) * 3) | 0);
-          f('#2e4a3a', px, py, pw, 3);
-          f('#2e4a3a', px + 1, py - 1, pw - 2, 1);
-          f('#2e4a3a', px + 1, py + 3, pw - 2, 1);
-          f('#4e7a5a', px + 1 + (fr ? 1 : 0), py, 2, 1);
-          if (r(24) < 0.55) {
-            f('#5aa040', px + pw - 3, py + 1, 3, 2);
-            f('#2e4a3a', px + pw - 2, py + 1, 1, 1);
-            if (r(26) < 0.3) f('#f0a0c0', px + pw - 3, py + 1);
-          }
-          if (fr && r(25) < 0.7) f('#9ac8aa', px + 2, py + 1);
-          else if (!fr && r(25) > 0.4) f('#9ac8aa', px + 3, py + 2);
-        }
-        for (let k = 0; k < 2; k++)
-          if (r(30 + k) < 0.8) {
-            const x = 1 + ((r(32 + k) * 13) | 0),
-              y = 6 + ((r(34 + k) * 6) | 0);
-            f('#7a9a3a', x, y, 1, 5);
-            f('#5a7a2a', x + 1, y + 1, 1, 4);
-            f('#6a4224', x, y - 2, 1, 2);
-            if (r(36 + k) < 0.5) {
-              f('#7a9a3a', x + 2, y + 2, 1, 3);
-              f('#6a4224', x + 2, y, 1, 2);
-            }
-          }
+        drawWorldSwamp(fr, r, f);
         break;
       }
       case T_DESERT:
-        f('#e0bc68', 0, 0, 16, 16);
-        for (let k = 0; k < 2; k++) {
-          const y = 3 + k * 7 + ((r(k) * 3) | 0);
-          for (let x = 0; x < 16; x++) {
-            const yy = y + Math.round(Math.sin((x + r(k + 3) * 8) * 0.5));
-            f('#c49a48', x, yy);
-            if (x % 3 === 0) f('#f0d890', x, yy - 1);
-          }
-        }
+        drawWorldDesert(r, f);
         break;
       case T_DELVE:
-        f('#e8d090', 0, 0, 16, 16);
-        f('#d0b070', 2, 13, 3, 1);
-        f('#2a1e16', 3, 5, 10, 11);
-        f('#120c08', 4, 6, 8, 10);
-        f('#7a5a34', 2, 4, 12, 2);
-        f('#7a5a34', 2, 4, 2, 12);
-        f('#7a5a34', 12, 4, 2, 12);
-        f('#a07a48', 2, 4, 12, 1);
-        f('#5a3a1e', 6, 9, 4, 1);
-        f('#5a3a1e', 6, 12, 4, 1);
-        f(fr ? '#fff3c4' : '#ffd34a', 7, 1, 2, 2);
-        f('#5a3a24', 7, 3, 2, 1);
+        drawWorldDelve(fr, f);
         break;
       case T_ARC:
       case T_TOWER:
         grass();
         break;
       case T_PORT: {
-        f('#3068d8', 0, 0, 16, 16);
-        f('#68a0f0', (r(1) * 10) | 0, (r(2) * 14) | 0, 4, 1);
-        const DK = dockAt(tx, ty),
-          hz = !DK || DK.dir[1] === 0;
-        if (hz) {
-          f('#3a2418', 0, 3, 16, 10);
-          for (let x = 0; x < 16; x += 4) {
-            f('#a07a48', x, 4, 3, 8);
-            f('#c8985a', x, 4, 3, 1);
-          }
-          f('#5a3a1e', 1, 13, 2, 3);
-          f('#5a3a1e', 13, 13, 2, 3);
-          f('#90c8f8', 0, 15, 16, 1);
-        } else {
-          f('#3a2418', 3, 0, 10, 16);
-          for (let y = 0; y < 16; y += 4) {
-            f('#a07a48', 4, y, 8, 3);
-            f('#c8985a', 4, y, 8, 1);
-          }
-          f('#5a3a1e', 1, 1, 2, 3);
-          f('#5a3a1e', 13, 1, 2, 3);
-          f('#5a3a1e', 1, 12, 2, 3);
-          f('#5a3a1e', 13, 12, 2, 3);
-        }
-        if (DK && DK.pier[1][0] === tx && DK.pier[1][1] === ty) {
-          f('#5a3a1e', hz ? 13 : 12, hz ? 0 : 13, 2, hz ? 4 : 3);
-          f(fr ? '#fff3c4' : '#ffd34a', hz ? 12 : 11, hz ? 0 : 12, 4, 2);
-        }
+        drawWorldPort(tx, ty, fr, r, f);
         break;
       }
       case T_LAWN:
@@ -1008,231 +870,505 @@ function buildWorld() {
           f(k % 2 ? '#a88a58' : '#dcc08a', (r(k) * 15) | 0, (r(k + 6) * 15) | 0, k % 3 ? 1 : 2, 1);
         break;
       case T_WALL: {
-        f('#7a7a8a', 0, 0, 16, 16);
-        for (let row = 0; row < 4; row++) {
-          const y = row * 4 + 3;
-          f('#55556a', 0, y, 16, 1);
-          const off = row % 2 ? 4 : 0;
-          f('#55556a', off + 3, y - 3, 1, 3);
-          f('#55556a', off + 11, y - 3, 1, 3);
-        }
-        f('#a8a8b8', 0, 0, 16, 1);
-        const W2 = q => q === T_WALL;
-        if (!W2(WORLD.at(tx, ty - 1))) {
-          f('#5a5a6a', 0, 0, 16, 3);
-          for (let x = 0; x < 16; x += 4) f('#b8b8c8', x, 0, 2, 2);
-        }
-        if (!W2(WORLD.at(tx, ty + 1))) f('#44444f', 0, 14, 16, 2);
+        drawWorldWall(tx, ty, f);
         break;
       }
       case T_HOUSE: {
-        grass();
-        const roof = ['#c83c28', '#3858c0', '#7a48b0', '#3e8a46'][(r(1) * 4) | 0];
-        f('#3a2418', 2, 5, 13, 10);
-        f('#f0e0b8', 3, 7, 11, 7);
-        f(roof, 1, 2, 15, 4);
-        f('#00000033', 1, 5, 15, 1);
-        f('#5a3a24', 7, 10, 2, 4);
-        f('#7ab0e0', 4, 8, 2, 2);
-        f('#7ab0e0', 11, 8, 2, 2);
+        drawWorldHouse(r, f, grass);
         break;
       }
       case T_ASH:
       case T_PEAK:
-        f('#5a4640', 0, 0, 16, 16);
-        f('#6e5850', (r(1) * 14) | 0, (r(2) * 14) | 0, 2, 1);
-        if (r(3) < 0.45) {
-          const x = (r(4) * 12) | 0,
-            y = (r(5) * 13) | 0;
-          f('#d8541c', x, y, 3, 1);
-          f('#d8541c', x + 2, y + 1, 2, 1);
-          f(fr ? '#ffb03a' : '#ff7a2a', x + 1, y);
-        }
+        drawWorldPeak(fr, r, f);
         break;
     }
   }
   function drawLandmarks(c, fr) {
-    const at = (x, y, draw) => {
-      const f = (col, a, b, w = 1, h = 1) => {
-        c.fillStyle = col;
-        c.fillRect(x + a, y + b, w, h);
-      };
-      draw(f);
-    };
-    const pk = WORLD.lands[0],
-      px = Math.round(pk.x / TS - 0.5),
-      py = Math.round(pk.y / TS - 0.5);
-    at((px - 1 + P) * TS, (py - 1 + P) * TS, f => {
-      for (let yy = 0; yy < 32; yy++) {
-        const half = Math.min(24, Math.round(7 + yy * 0.56));
-        f('#7a5a48', 24 - half, yy, half, 1);
-        f('#4a3028', 24, yy, half, 1);
-        f('#24140c', 24 - half, yy);
-        f('#24140c', 23 + half, yy);
-      }
-      f('#24140c', 16, 0, 16, 3);
-      f('#ff7a2a', 18, 0, 12, 2);
-      f(fr ? '#fff3c4' : '#ffd34a', 21, 0, 6, 1);
-      for (const [x, y, h] of [
-        [20, 3, 9],
-        [26, 4, 7],
-        [23, 6, 11],
-      ]) {
-        f('#d8541c', x, y, 1, h);
-        f(fr ? '#ffb03a' : '#ff7a2a', x, y + (fr ? 2 : 5), 1, 2);
-      }
-    });
-    if (WORLD.town)
-      at((WORLD.town.x + P) * TS, (WORLD.town.y + P) * TS, f => {
-        const house = (x, y) => {
-          f('#3a2418', x - 1, y + 2, 9, 6);
-          f('#f0e0b8', x, y + 3, 7, 5);
-          f('#c83c28', x - 1, y, 9, 3);
-          f('#8a2418', x - 1, y + 2, 9, 1);
-          f('#5a3a24', x + 3, y + 5, 1, 3);
-          f('#7ab0e0', x + 1, y + 4, 1, 1);
-        };
-        house(1, 1);
-        house(8, 6);
-        f('#2a7a2e', 10, 0, 4, 3);
-        f('#4aa040', 10, 0, 2, 1);
-        f('#5a3a24', 11, 3, 1, 2);
-        f('#c8b07a', 0, 13, 16, 2);
-      });
-    if (WORLD.cave)
-      at((WORLD.cave.x + P) * TS, (WORLD.cave.y + P) * TS, f => {
-        /* v3.247.6: Frostfang's way in is a trail: switchbacks with stone steps climbing to a notch in the rock, a signpost and a cairn */
-        const T = '#f0dcae',
-          E = '#5b3b1f',
-          St = '#c4a46e',
-          R = '#6e6e7a',
-          RL = '#9a9aa6',
-          RD = '#4a4a54';
-        /* grey crags either side, the notch between them at the top */ for (const [x, y, w, h] of [
-          [0, 0, 5, 6],
-          [0, 6, 3, 4],
-          [11, 0, 5, 5],
-          [13, 5, 3, 4],
-        ])
-          f(R, x, y, w, h);
-        for (const [x, y, w] of [
-          [1, 0, 3],
-          [0, 6, 2],
-          [12, 0, 3],
-          [13, 5, 2],
-        ])
-          f(RL, x, y, w, 1);
-        f(RD, 4, 1, 1, 5);
-        f(RD, 11, 1, 1, 4);
-        f(RD, 2, 9, 1, 1);
-        const P = [
-          [7, 13, 3, 3],
-          [4, 11, 5, 2],
-          [3, 10, 3, 2],
-          [4, 8, 8, 2],
-          [10, 7, 3, 2],
-          [6, 5, 6, 2],
-          [6, 3, 3, 2],
-          [7, 0, 2, 3],
-        ];
-        for (const [x, y, w, h] of P) f(E, x - 1, y - (y ? 1 : 0), w + 2, h + (y ? 2 : 1));
-        for (const [x, y, w, h] of P) f(T, x, y, w, h);
-        for (const [x, y, w] of [
-          [7, 14, 3],
-          [4, 11, 3],
-          [6, 8, 3],
-          [10, 7, 2],
-          [7, 5, 3],
-          [6, 3, 2],
-        ])
-          f(St, x, y, w, 1);
-        f('#3b2b1b', 7, 0, 2, 1);
-        /* signpost */ f('#5a3a1e', 13, 11, 1, 5);
-        f('#8a5a2e', 11, 10, 5, 2);
-        f('#c08a50', 11, 10, 5, 1);
-        f('#3a2410', 12, 11, 3, 1);
-        /* cairn */ f('#7a7a84', 0, 14, 4, 2);
-        f('#9a9aa4', 1, 13, 2, 1);
-        f('#c8c8d0', 1, 12, 1, 1);
-        f('#5a5a64', 0, 15, 4, 1);
-      });
-    for (const V of [WORLD.village, WORLD.village2].filter(Boolean))
-      at((V.x + P) * TS, (V.y + P) * TS, f => {
-        const house = (x, y, roof, dark) => {
-          f('#3a2418', x - 1, y + 2, 9, 6);
-          f('#f0e0b8', x, y + 3, 7, 5);
-          f(roof, x - 1, y, 9, 3);
-          f(dark, x - 1, y + 2, 9, 1);
-          f('#5a3a24', x + 3, y + 5, 1, 3);
-        };
-        house(1, 0, '#3858c0', '#24348a');
-        house(8, 1, '#7a48b0', '#46286e');
-        house(4, 7, '#a8402a', '#6e2418');
-        f('#c8b07a', 0, 14, 16, 2);
-      });
-    if (WORLD.castle)
-      at((WORLD.castle.x + P) * TS - 8, (WORLD.castle.y + P) * TS - 16, f => {
-        f('#3a3a48', 3, 9, 26, 23);
-        f('#a8a8b8', 4, 10, 24, 21);
-        f('#8a8a9a', 4, 10, 24, 2);
-        for (let x = 4; x < 28; x += 4) f('#a8a8b8', x, 8, 2, 2);
-        for (const x of [0, 24]) {
-          f('#3a3a48', x, 5, 8, 27);
-          f('#b8b8c8', x + 1, 6, 6, 25);
-          f('#787888', x + 5, 6, 2, 25);
-          f('#3858c0', x - 1, 1, 10, 5);
-          f('#6888e8', x, 1, 4, 2);
-          f('#24348a', x - 1, 5, 10, 1);
-        }
-        f('#3a3a48', 11, 0, 10, 14);
-        f('#b8b8c8', 12, 1, 8, 12);
-        f('#3858c0', 10, -1, 12, 3);
-        f('#e84040', 16, -6, 1, 5);
-        f('#e84040', 17, -6, 3, 2);
-        f('#2a2a34', 13, 22, 6, 10);
-        f('#5a4a3a', 14, 23, 4, 9);
-        f('#ffd34a', 15, 5, 2, 3);
-      });
-    if (WORLD.valley) {
-      const V = WORLD.valley;
-      at((V.x + P) * TS - 4, (V.y - 1 + P) * TS - 14, f => {
-        f('#2a1a4a', 2, 10, 20, 20);
-        f('#8a7ab8', 3, 11, 18, 18);
-        f('#6a5a98', 3, 11, 18, 2);
-        for (let x = 3; x < 21; x += 4) f('#8a7ab8', x, 8, 2, 3);
-        for (const x of [0, 16]) {
-          f('#2a1a4a', x, 4, 8, 26);
-          f('#a89ad8', x + 1, 5, 6, 24);
-          f('#6a5a98', x + 5, 5, 2, 24);
-          f('#6a48b0', x - 1, 0, 10, 5);
-          f('#b48cff', x, 0, 4, 2);
-        }
-        f('#2a1a4a', 9, -4, 6, 20);
-        f('#c8b8f0', 10, -3, 4, 18);
-        f('#6a48b0', 8, -8, 8, 5);
-        f('#b48cff', 9, -8, 3, 2);
-        f(fr ? '#fff3c4' : '#ffd34a', 11, -12, 2, 4);
-        f('#1e1a2a', 10, 22, 4, 8);
-        f('#86e0ff', 11, 2, 2, 3);
-      });
-      at((V.x - 2 + P) * TS, (V.y + 1 + P) * TS, f => {
-        const house = (x, y, roof, dark) => {
-          f('#3a2418', x - 1, y + 2, 9, 6);
-          f('#f0e0b8', x, y + 3, 7, 5);
-          f(roof, x - 1, y, 9, 3);
-          f(dark, x - 1, y + 2, 9, 1);
-          f('#5a3a24', x + 3, y + 5, 1, 3);
-        };
-        house(1, 1, '#6a48b0', '#46286e');
-        house(8, 6, '#3a5ab0', '#24348a');
-        f(fr ? '#fff3c4' : '#ffd34a', 12, 1, 2, 2);
-      });
+    const at = drawWorldLandmarkHelpers(P, c, fr);
+    drawWorldVillages(P, fr, at);
+  }
+  drawWorldTexture(P, isWater, drawTile, drawLandmarks);
+}
+/* part of drawWorld */
+function drawWorldSetup() {
+  WORLD = genWorld(WSEED, { isle: !!(S && S.flags && S.flags.islandUp), port: !!(S && S.flags && S.flags.port) });
+  const P = PAD / TS,
+    TW = WT + P * 2,
+    TH = HT + P * 2;
+  tex = document.createElement('canvas');
+  tex.width = TW * TS;
+  tex.height = TH * TS;
+  const isWater = t => t === T_DEEP || t === T_SHAL;
+  const hsh = (x, y, k) => {
+    let n = Math.imul(x + 999, 73856093) ^ Math.imul(y + 999, 19349663) ^ Math.imul(k, 83492791);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const TREE = ['..xxxx..', '.xhhxxx.', 'xhhxxxxx', 'xhxxxxxx', 'xxxxxxxd', '.xxxxxd.', '..dddd..'];
+  return { P, isWater, hsh, TREE };
+}
+/* part of drawWorld */
+function drawWorldShal(isWater, tx, ty, fr, t, r, f) {
+  const deep = t === T_DEEP;
+  f(deep ? '#2048b8' : '#3068d8', 0, 0, 16, 16);
+  for (let k = 0; k < 3; k++) {
+    const x = ((r(k) * 11) | 0) + (fr ? 2 : 0),
+      y = 2 + ((r(k + 5) * 12) | 0);
+    f(deep ? '#4878e0' : '#68a0f0', x, y, 4, 1);
+    f(deep ? '#4878e0' : '#68a0f0', x + 1, y - 1, 2, 1);
+  }
+  if (r(9) < 0.3) f('#c8e0ff', ((r(10) * 14) | 0) + (fr ? 1 : 0), (r(11) * 15) | 0);
+  const N = isWater(WORLD.at(tx, ty - 1)),
+    Sx = isWater(WORLD.at(tx, ty + 1)),
+    Wx = isWater(WORLD.at(tx - 1, ty)),
+    E = isWater(WORLD.at(tx + 1, ty));
+  const foam = (x, y, w, h, horiz) => {
+    for (let i = 0; i < (horiz ? w : h); i++) {
+      if (((i + (fr ? 1 : 0)) >> 1) % 2) continue;
+      horiz ? f('#e8f6ff', x + i, y) : f('#e8f6ff', x, y + i);
     }
-    if (WORLD.isle && WORLD.isle.up) {
-      const I = WORLD.isle;
-      at((I.cx + P) * TS, (I.cy + P) * TS - 44, f => towerArt(f, fr));
+  };
+  if (!N) {
+    f('#90c8f8', 0, 0, 16, 2);
+    foam(0, 0, 16, 1, true);
+  }
+  if (!Sx) {
+    f('#90c8f8', 0, 14, 16, 2);
+    foam(0, 15, 16, 1, true);
+  }
+  if (!Wx) {
+    f('#90c8f8', 0, 0, 2, 16);
+    foam(0, 0, 1, 16, false);
+  }
+  if (!E) {
+    f('#90c8f8', 14, 0, 2, 16);
+    foam(15, 0, 1, 16, false);
+  }
+}
+/* part of drawWorld */
+function drawWorldForest(TREE, f) {
+  f('#14421a', 0, 0, 16, 16);
+  for (const [ox, oy] of [
+    [0, 0],
+    [8, 0],
+    [-4, 8],
+    [4, 8],
+    [12, 8],
+  ])
+    for (let j = 0; j < 7; j++)
+      for (let i = 0; i < 8; i++) {
+        const ch = TREE[j][i],
+          x = ox + i,
+          y = oy + j + 1;
+        if (ch === '.' || x < 0 || x > 15 || y > 15) continue;
+        f(ch === 'h' ? '#4aa040' : ch === 'd' ? '#174d1e' : '#2a7a2e', x, y);
+      }
+}
+/* part of drawWorld */
+function drawWorldHills(f, grass) {
+  grass();
+  for (const [ox, oy, s] of [
+    [1, 5, 1],
+    [8, 8, 0.85],
+  ]) {
+    const rows = [2, 4, 5, 6, 6, 6];
+    for (let yy = 0; yy < 6; yy++) {
+      const half = Math.round(rows[yy] * s);
+      f(yy === 5 ? '#226a26' : '#3c9a34', ox + 6 - half, oy + yy, half * 2, 1);
+      if (yy < 3) f('#68c050', ox + 6 - half, oy + yy, Math.max(1, half - 1), 1);
     }
   }
+}
+/* part of drawWorld */
+function drawWorldPond(fr, r, f) {
+  f('#3e7e86', 0, 0, 16, 16);
+  f('#4a8e92', 0, 0, 16, 1);
+  for (let k = 0; k < 3; k++) {
+    const x = (r(k + 80) * 12) | 0,
+      y = 2 + ((r(k + 83) * 11) | 0);
+    f(fr ? '#6aaeaa' : '#5a9e9e', x + (fr ? 1 : 0), y, 3, 1);
+  }
+  if (r(86) < 0.45) {
+    const x = 2 + ((r(87) * 10) | 0),
+      y = 3 + ((r(88) * 9) | 0);
+    f('#4a9a3a', x, y, 3, 2);
+    f('#3e7e86', x + 1, y, 1, 1);
+    if (r(89) < 0.4) f('#f0a0c0', x, y);
+  }
+}
+/* part of drawWorld */
+function drawWorldPondDock(f) {
+  f('#48a838', 0, 0, 16, 16);
+  f('#3e7e86', 0, 9, 16, 7);
+  f('#4a8e92', 0, 9, 16, 1);
+  f('#5a3a1e', 3, 4, 10, 12);
+  f('#8a5a2a', 4, 4, 8, 12);
+  for (let y = 5; y < 16; y += 3) f('#6a4424', 4, y, 8, 1);
+  f('#3a2410', 4, 14, 1, 2);
+  f('#3a2410', 11, 14, 1, 2);
+}
+/* part of drawWorld */
+function drawWorldCave(f) {
+  f('#9a7448', 0, 0, 16, 16);
+  for (const [ax, ay, hh] of [
+    [5, 1, 14],
+    [11, 5, 10],
+  ])
+    for (let yy = 0; yy < hh; yy++) {
+      const half = Math.round(yy * 0.55 + 0.5),
+        y = ay + yy;
+      if (y > 15) break;
+      f('#c8a070', ax - half, y, half, 1);
+      f('#7a5432', ax, y, half + 1, 1);
+      f('#3e2814', ax - half, y);
+      f('#3e2814', ax + half, y);
+      if (yy === 0) f('#3e2814', ax, y);
+    }
+  f('#5a3c20', 4, 9, 1, 3);
+  f('#5a3c20', 11, 11, 1, 2);
+}
+/* part of drawWorld */
+function drawWorldRabbitHole(r, f) {
+  f('#48a838', 0, 0, 16, 16);
+  for (let k = 0; k < 4; k++) f('#5ab848', (r(k + 70) * 14) | 0, (r(k + 74) * 14) | 0, 2, 1);
+  f('#6a4a2a', 2, 6, 12, 8);
+  f('#8a6a42', 1, 7, 14, 6);
+  f('#9a7a4e', 3, 6, 10, 2);
+  f('#3a2410', 4, 8, 8, 5);
+  f('#1a0e06', 5, 9, 6, 4);
+  f('#000000', 6, 10, 4, 3);
+  f('#7a5a36', 2, 13, 12, 1);
+  f('#5a3a1a', 13, 1, 1, 7);
+  f('#c8a868', 11, 1, 5, 3);
+  f('#8a6a42', 12, 2, 3, 1);
+  f('#ff9a2a', 1, 11, 1, 3);
+  f('#ff9a2a', 2, 12, 1, 1);
+  f('#4aa040', 1, 9, 1, 2);
+  f('#5ab848', 0, 10, 1, 1);
+}
+/* part of drawWorld */
+function drawWorldSwamp(fr, r, f) {
+  f('#4a5a2c', 0, 0, 16, 16);
+  for (let k = 0; k < 3; k++) f('#3e4a22', (r(k + 40) * 13) | 0, (r(k + 43) * 14) | 0, 3 + ((r(k + 46) * 3) | 0), 2);
+  for (let k = 0; k < 3; k++) f('#5e7234', (r(k + 50) * 14) | 0, (r(k + 53) * 15) | 0, 2, 1);
+  if (r(20) < 0.75) {
+    const px = 1 + ((r(21) * 7) | 0),
+      py = 2 + ((r(22) * 8) | 0),
+      pw = 5 + ((r(23) * 3) | 0);
+    f('#2e4a3a', px, py, pw, 3);
+    f('#2e4a3a', px + 1, py - 1, pw - 2, 1);
+    f('#2e4a3a', px + 1, py + 3, pw - 2, 1);
+    f('#4e7a5a', px + 1 + (fr ? 1 : 0), py, 2, 1);
+    if (r(24) < 0.55) {
+      f('#5aa040', px + pw - 3, py + 1, 3, 2);
+      f('#2e4a3a', px + pw - 2, py + 1, 1, 1);
+      if (r(26) < 0.3) f('#f0a0c0', px + pw - 3, py + 1);
+    }
+    if (fr && r(25) < 0.7) f('#9ac8aa', px + 2, py + 1);
+    else if (!fr && r(25) > 0.4) f('#9ac8aa', px + 3, py + 2);
+  }
+  for (let k = 0; k < 2; k++)
+    if (r(30 + k) < 0.8) {
+      const x = 1 + ((r(32 + k) * 13) | 0),
+        y = 6 + ((r(34 + k) * 6) | 0);
+      f('#7a9a3a', x, y, 1, 5);
+      f('#5a7a2a', x + 1, y + 1, 1, 4);
+      f('#6a4224', x, y - 2, 1, 2);
+      if (r(36 + k) < 0.5) {
+        f('#7a9a3a', x + 2, y + 2, 1, 3);
+        f('#6a4224', x + 2, y, 1, 2);
+      }
+    }
+}
+/* part of drawWorld */
+function drawWorldDesert(r, f) {
+  f('#e0bc68', 0, 0, 16, 16);
+  for (let k = 0; k < 2; k++) {
+    const y = 3 + k * 7 + ((r(k) * 3) | 0);
+    for (let x = 0; x < 16; x++) {
+      const yy = y + Math.round(Math.sin((x + r(k + 3) * 8) * 0.5));
+      f('#c49a48', x, yy);
+      if (x % 3 === 0) f('#f0d890', x, yy - 1);
+    }
+  }
+}
+/* part of drawWorld */
+function drawWorldDelve(fr, f) {
+  f('#e8d090', 0, 0, 16, 16);
+  f('#d0b070', 2, 13, 3, 1);
+  f('#2a1e16', 3, 5, 10, 11);
+  f('#120c08', 4, 6, 8, 10);
+  f('#7a5a34', 2, 4, 12, 2);
+  f('#7a5a34', 2, 4, 2, 12);
+  f('#7a5a34', 12, 4, 2, 12);
+  f('#a07a48', 2, 4, 12, 1);
+  f('#5a3a1e', 6, 9, 4, 1);
+  f('#5a3a1e', 6, 12, 4, 1);
+  f(fr ? '#fff3c4' : '#ffd34a', 7, 1, 2, 2);
+  f('#5a3a24', 7, 3, 2, 1);
+}
+/* part of drawWorld */
+function drawWorldPort(tx, ty, fr, r, f) {
+  f('#3068d8', 0, 0, 16, 16);
+  f('#68a0f0', (r(1) * 10) | 0, (r(2) * 14) | 0, 4, 1);
+  const DK = dockAt(tx, ty),
+    hz = !DK || DK.dir[1] === 0;
+  if (hz) {
+    f('#3a2418', 0, 3, 16, 10);
+    for (let x = 0; x < 16; x += 4) {
+      f('#a07a48', x, 4, 3, 8);
+      f('#c8985a', x, 4, 3, 1);
+    }
+    f('#5a3a1e', 1, 13, 2, 3);
+    f('#5a3a1e', 13, 13, 2, 3);
+    f('#90c8f8', 0, 15, 16, 1);
+  } else {
+    f('#3a2418', 3, 0, 10, 16);
+    for (let y = 0; y < 16; y += 4) {
+      f('#a07a48', 4, y, 8, 3);
+      f('#c8985a', 4, y, 8, 1);
+    }
+    f('#5a3a1e', 1, 1, 2, 3);
+    f('#5a3a1e', 13, 1, 2, 3);
+    f('#5a3a1e', 1, 12, 2, 3);
+    f('#5a3a1e', 13, 12, 2, 3);
+  }
+  if (DK && DK.pier[1][0] === tx && DK.pier[1][1] === ty) {
+    f('#5a3a1e', hz ? 13 : 12, hz ? 0 : 13, 2, hz ? 4 : 3);
+    f(fr ? '#fff3c4' : '#ffd34a', hz ? 12 : 11, hz ? 0 : 12, 4, 2);
+  }
+}
+/* part of drawWorld */
+function drawWorldWall(tx, ty, f) {
+  f('#7a7a8a', 0, 0, 16, 16);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 4 + 3;
+    f('#55556a', 0, y, 16, 1);
+    const off = row % 2 ? 4 : 0;
+    f('#55556a', off + 3, y - 3, 1, 3);
+    f('#55556a', off + 11, y - 3, 1, 3);
+  }
+  f('#a8a8b8', 0, 0, 16, 1);
+  const W2 = q => q === T_WALL;
+  if (!W2(WORLD.at(tx, ty - 1))) {
+    f('#5a5a6a', 0, 0, 16, 3);
+    for (let x = 0; x < 16; x += 4) f('#b8b8c8', x, 0, 2, 2);
+  }
+  if (!W2(WORLD.at(tx, ty + 1))) f('#44444f', 0, 14, 16, 2);
+}
+/* part of drawWorld */
+function drawWorldHouse(r, f, grass) {
+  grass();
+  const roof = ['#c83c28', '#3858c0', '#7a48b0', '#3e8a46'][(r(1) * 4) | 0];
+  f('#3a2418', 2, 5, 13, 10);
+  f('#f0e0b8', 3, 7, 11, 7);
+  f(roof, 1, 2, 15, 4);
+  f('#00000033', 1, 5, 15, 1);
+  f('#5a3a24', 7, 10, 2, 4);
+  f('#7ab0e0', 4, 8, 2, 2);
+  f('#7ab0e0', 11, 8, 2, 2);
+}
+/* part of drawWorld */
+function drawWorldPeak(fr, r, f) {
+  f('#5a4640', 0, 0, 16, 16);
+  f('#6e5850', (r(1) * 14) | 0, (r(2) * 14) | 0, 2, 1);
+  if (r(3) < 0.45) {
+    const x = (r(4) * 12) | 0,
+      y = (r(5) * 13) | 0;
+    f('#d8541c', x, y, 3, 1);
+    f('#d8541c', x + 2, y + 1, 2, 1);
+    f(fr ? '#ffb03a' : '#ff7a2a', x + 1, y);
+  }
+}
+/* part of drawWorld */
+function drawWorldLandmarkHelpers(P, c, fr) {
+  const at = (x, y, draw) => {
+    const f = (col, a, b, w = 1, h = 1) => {
+      c.fillStyle = col;
+      c.fillRect(x + a, y + b, w, h);
+    };
+    draw(f);
+  };
+  const pk = WORLD.lands[0],
+    px = Math.round(pk.x / TS - 0.5),
+    py = Math.round(pk.y / TS - 0.5);
+  at((px - 1 + P) * TS, (py - 1 + P) * TS, f => {
+    for (let yy = 0; yy < 32; yy++) {
+      const half = Math.min(24, Math.round(7 + yy * 0.56));
+      f('#7a5a48', 24 - half, yy, half, 1);
+      f('#4a3028', 24, yy, half, 1);
+      f('#24140c', 24 - half, yy);
+      f('#24140c', 23 + half, yy);
+    }
+    f('#24140c', 16, 0, 16, 3);
+    f('#ff7a2a', 18, 0, 12, 2);
+    f(fr ? '#fff3c4' : '#ffd34a', 21, 0, 6, 1);
+    for (const [x, y, h] of [
+      [20, 3, 9],
+      [26, 4, 7],
+      [23, 6, 11],
+    ]) {
+      f('#d8541c', x, y, 1, h);
+      f(fr ? '#ffb03a' : '#ff7a2a', x, y + (fr ? 2 : 5), 1, 2);
+    }
+  });
+  if (WORLD.town)
+    at((WORLD.town.x + P) * TS, (WORLD.town.y + P) * TS, f => {
+      const house = (x, y) => {
+        f('#3a2418', x - 1, y + 2, 9, 6);
+        f('#f0e0b8', x, y + 3, 7, 5);
+        f('#c83c28', x - 1, y, 9, 3);
+        f('#8a2418', x - 1, y + 2, 9, 1);
+        f('#5a3a24', x + 3, y + 5, 1, 3);
+        f('#7ab0e0', x + 1, y + 4, 1, 1);
+      };
+      house(1, 1);
+      house(8, 6);
+      f('#2a7a2e', 10, 0, 4, 3);
+      f('#4aa040', 10, 0, 2, 1);
+      f('#5a3a24', 11, 3, 1, 2);
+      f('#c8b07a', 0, 13, 16, 2);
+    });
+  if (WORLD.cave)
+    at((WORLD.cave.x + P) * TS, (WORLD.cave.y + P) * TS, f => {
+      /* v3.247.6: Frostfang's way in is a trail: switchbacks with stone steps climbing to a notch in the rock, a signpost and a cairn */
+      const T = '#f0dcae',
+        E = '#5b3b1f',
+        St = '#c4a46e',
+        R = '#6e6e7a',
+        RL = '#9a9aa6',
+        RD = '#4a4a54';
+      /* grey crags either side, the notch between them at the top */ for (const [x, y, w, h] of [
+        [0, 0, 5, 6],
+        [0, 6, 3, 4],
+        [11, 0, 5, 5],
+        [13, 5, 3, 4],
+      ])
+        f(R, x, y, w, h);
+      for (const [x, y, w] of [
+        [1, 0, 3],
+        [0, 6, 2],
+        [12, 0, 3],
+        [13, 5, 2],
+      ])
+        f(RL, x, y, w, 1);
+      f(RD, 4, 1, 1, 5);
+      f(RD, 11, 1, 1, 4);
+      f(RD, 2, 9, 1, 1);
+      const P = [
+        [7, 13, 3, 3],
+        [4, 11, 5, 2],
+        [3, 10, 3, 2],
+        [4, 8, 8, 2],
+        [10, 7, 3, 2],
+        [6, 5, 6, 2],
+        [6, 3, 3, 2],
+        [7, 0, 2, 3],
+      ];
+      for (const [x, y, w, h] of P) f(E, x - 1, y - (y ? 1 : 0), w + 2, h + (y ? 2 : 1));
+      for (const [x, y, w, h] of P) f(T, x, y, w, h);
+      for (const [x, y, w] of [
+        [7, 14, 3],
+        [4, 11, 3],
+        [6, 8, 3],
+        [10, 7, 2],
+        [7, 5, 3],
+        [6, 3, 2],
+      ])
+        f(St, x, y, w, 1);
+      f('#3b2b1b', 7, 0, 2, 1);
+      /* signpost */ f('#5a3a1e', 13, 11, 1, 5);
+      f('#8a5a2e', 11, 10, 5, 2);
+      f('#c08a50', 11, 10, 5, 1);
+      f('#3a2410', 12, 11, 3, 1);
+      /* cairn */ f('#7a7a84', 0, 14, 4, 2);
+      f('#9a9aa4', 1, 13, 2, 1);
+      f('#c8c8d0', 1, 12, 1, 1);
+      f('#5a5a64', 0, 15, 4, 1);
+    });
+  return at;
+}
+/* part of drawWorld */
+function drawWorldVillages(P, fr, at) {
+  for (const V of [WORLD.village, WORLD.village2].filter(Boolean))
+    at((V.x + P) * TS, (V.y + P) * TS, f => {
+      const house = (x, y, roof, dark) => {
+        f('#3a2418', x - 1, y + 2, 9, 6);
+        f('#f0e0b8', x, y + 3, 7, 5);
+        f(roof, x - 1, y, 9, 3);
+        f(dark, x - 1, y + 2, 9, 1);
+        f('#5a3a24', x + 3, y + 5, 1, 3);
+      };
+      house(1, 0, '#3858c0', '#24348a');
+      house(8, 1, '#7a48b0', '#46286e');
+      house(4, 7, '#a8402a', '#6e2418');
+      f('#c8b07a', 0, 14, 16, 2);
+    });
+  if (WORLD.castle)
+    at((WORLD.castle.x + P) * TS - 8, (WORLD.castle.y + P) * TS - 16, f => {
+      f('#3a3a48', 3, 9, 26, 23);
+      f('#a8a8b8', 4, 10, 24, 21);
+      f('#8a8a9a', 4, 10, 24, 2);
+      for (let x = 4; x < 28; x += 4) f('#a8a8b8', x, 8, 2, 2);
+      for (const x of [0, 24]) {
+        f('#3a3a48', x, 5, 8, 27);
+        f('#b8b8c8', x + 1, 6, 6, 25);
+        f('#787888', x + 5, 6, 2, 25);
+        f('#3858c0', x - 1, 1, 10, 5);
+        f('#6888e8', x, 1, 4, 2);
+        f('#24348a', x - 1, 5, 10, 1);
+      }
+      f('#3a3a48', 11, 0, 10, 14);
+      f('#b8b8c8', 12, 1, 8, 12);
+      f('#3858c0', 10, -1, 12, 3);
+      f('#e84040', 16, -6, 1, 5);
+      f('#e84040', 17, -6, 3, 2);
+      f('#2a2a34', 13, 22, 6, 10);
+      f('#5a4a3a', 14, 23, 4, 9);
+      f('#ffd34a', 15, 5, 2, 3);
+    });
+  if (WORLD.valley) {
+    const V = WORLD.valley;
+    at((V.x + P) * TS - 4, (V.y - 1 + P) * TS - 14, f => {
+      f('#2a1a4a', 2, 10, 20, 20);
+      f('#8a7ab8', 3, 11, 18, 18);
+      f('#6a5a98', 3, 11, 18, 2);
+      for (let x = 3; x < 21; x += 4) f('#8a7ab8', x, 8, 2, 3);
+      for (const x of [0, 16]) {
+        f('#2a1a4a', x, 4, 8, 26);
+        f('#a89ad8', x + 1, 5, 6, 24);
+        f('#6a5a98', x + 5, 5, 2, 24);
+        f('#6a48b0', x - 1, 0, 10, 5);
+        f('#b48cff', x, 0, 4, 2);
+      }
+      f('#2a1a4a', 9, -4, 6, 20);
+      f('#c8b8f0', 10, -3, 4, 18);
+      f('#6a48b0', 8, -8, 8, 5);
+      f('#b48cff', 9, -8, 3, 2);
+      f(fr ? '#fff3c4' : '#ffd34a', 11, -12, 2, 4);
+      f('#1e1a2a', 10, 22, 4, 8);
+      f('#86e0ff', 11, 2, 2, 3);
+    });
+    at((V.x - 2 + P) * TS, (V.y + 1 + P) * TS, f => {
+      const house = (x, y, roof, dark) => {
+        f('#3a2418', x - 1, y + 2, 9, 6);
+        f('#f0e0b8', x, y + 3, 7, 5);
+        f(roof, x - 1, y, 9, 3);
+        f(dark, x - 1, y + 2, 9, 1);
+        f('#5a3a24', x + 3, y + 5, 1, 3);
+      };
+      house(1, 1, '#6a48b0', '#46286e');
+      house(8, 6, '#3a5ab0', '#24348a');
+      f(fr ? '#fff3c4' : '#ffd34a', 12, 1, 2, 2);
+    });
+  }
+  if (WORLD.isle && WORLD.isle.up) {
+    const I = WORLD.isle;
+    at((I.cx + P) * TS, (I.cy + P) * TS - 44, f => towerArt(f, fr));
+  }
+}
+/* part of drawWorld */
+function drawWorldTexture(P, isWater, drawTile, drawLandmarks) {
   const c = tex.getContext('2d');
   c.fillStyle = '#2048b8';
   c.fillRect(0, 0, tex.width, tex.height);
@@ -1512,6 +1648,19 @@ function placeName() {
   return l ? l.name : TILE_NAME[tileAt(S.world.x, S.world.y)] || 'Wilds';
 }
 function mapUpdate(dt) {
+  horseGallopUp(dt); /* v3.206.1: a called horse runs to you */
+  const w = S.world,
+    x0 = w.x,
+    y0 = w.y;
+  mapMove(dt);
+  climbEntrancesCheck(); /* the Sky Tree, the Rabbit Hole and the Wolf Den */
+  pondDockCheck(); /* v3.116: Willow Pond */
+  if (horseRiding()) horseTrack(x0, y0); /* v3.205: which way the rider is heading */
+  horseWaitsOnMap(); /* v3.205.2 */
+  groveEntranceCheck(); /* v3.235: the hidden coffee grove */
+}
+/* one frame on the world map: walking, sailing or flying, the camera, encounters and the places you step onto */
+function mapMove(dt) {
   const w = S.world;
   if (w.camping || S.paused || S.cut) {
     w.moving = false;
@@ -1525,21 +1674,7 @@ function mapUpdate(dt) {
     w.walkT += dt;
     return;
   }
-  let vx = 0,
-    vy = 0;
-  if (keys.arrowleft || keys.a) vx -= 1;
-  if (keys.arrowright || keys.d) vx += 1;
-  if (keys.arrowup || keys.w) vy -= 1;
-  if (keys.arrowdown || keys.s) vy += 1;
-  if (steer) {
-    const L = Math.hypot(steer.x, steer.y);
-    if (L > 5) {
-      vx = steer.x / L;
-      vy = steer.y / L;
-    }
-  }
-  const L = Math.hypot(vx, vy);
-  w.moving = L > 0;
+  let { vx, vy, L } = mapMoveInput(w);
   if (!L) return;
   vx /= L;
   vy /= L;
@@ -1654,6 +1789,10 @@ function mapUpdate(dt) {
       return;
     }
   }
+  return mapMoveStep(dt, w, vx, vy, sh, fly, sail, sp, ox, oy);
+}
+/* part of mapMove */
+function mapMoveStep(dt, w, vx, vy, sh, fly, sail, sp, ox, oy) {
   if (sail) {
   } else if (fly) {
     w.x = Math.max(TS, Math.min(WT * TS - TS, w.x + vx * sp));
@@ -1690,6 +1829,29 @@ function mapUpdate(dt) {
     }
     return;
   }
+  return mapMoveShip(dt, w, sh);
+}
+/* part of mapMove */
+function mapMoveInput(w) {
+  let vx = 0,
+    vy = 0;
+  if (keys.arrowleft || keys.a) vx -= 1;
+  if (keys.arrowright || keys.d) vx += 1;
+  if (keys.arrowup || keys.w) vy -= 1;
+  if (keys.arrowdown || keys.s) vy += 1;
+  if (steer) {
+    const L = Math.hypot(steer.x, steer.y);
+    if (L > 5) {
+      vx = steer.x / L;
+      vy = steer.y / L;
+    }
+  }
+  const L = Math.hypot(vx, vy);
+  w.moving = L > 0;
+  return { vx, vy, L };
+}
+/* part of mapMove */
+function mapMoveShip(dt, w, sh) {
   if (sh && sh.x != null) {
     const dd = Math.hypot(w.x - sh.x, w.y - sh.y);
     if (sh.lock) {
@@ -1853,7 +2015,20 @@ async function camp() {
   );
   renderMenu();
 }
+/* Later features add steps to the start of every battle. Each feature's file adds its step when it loads: steps
+   before the setup run newest first, steps after it in the order they were added. A battle started while the game is
+   still loading (the opening fight) only gets the steps added so far. */
+const BATTLE_START_BEFORE = [],
+  BATTLE_START_AFTER = [];
 function startBattle(kind) {
+  /* steps that feature files add (newest first) run before the battle is set up, and the rest after */
+  for (const step of BATTLE_START_BEFORE) step(kind);
+  const r = beginBattle(kind);
+  for (const step of BATTLE_START_AFTER) step(r, kind);
+  return r;
+}
+/* set up the battle: the foes (a kind, or a list of kinds), the field, the heroes' places and gauges, and switch to the battle scene */
+function beginBattle(kind) {
   S.heroes.forEach((h, j) => {
     h.y = 55 + j * 19;
   });

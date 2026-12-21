@@ -10,14 +10,8 @@ Inside buildings and towns, walking into a person or thing normally talks to it 
 @@ setInt
 **`setInt(on, quiet)`** saves the setting, updates the button and its description for screen readers, and (unless quiet) explains it.
 
-@@ "'castleUpdate',"
-**Telling bumps apart.** The room's update is wrapped to set `INT.bump` while it runs (`finally` makes sure it's cleared even if it fails).
-
 @@ "layer('interact'"
 **Ignoring bumps.** If interactions are off and this interaction came from a bump, it's dropped, **except doors and gates** (`d`, `D`, `L`) with no one standing in them, which always open so you can still walk through.
-
-@@ "'v3.199: use what you face: remember which way the hero…',"
-**Which way the hero faces.** Each update, if the hero moved, the direction of movement is remembered in `INT.dir`.
 
 @@ intFacing
 **`intFacing()`** finds what the hero is facing: straight ahead first (along the bigger part of the direction), then the other direction, then diagonally. A tile counts if someone stands there, or it's a usable thing (counters, chests, beds, signs…, the letters in the list, plus `BUMP_EXTRA`).

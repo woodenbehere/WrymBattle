@@ -54,81 +54,72 @@ function stampIsle(Wd, I, seed) {
   });
   return { set, cx: tx, cy: ty };
 }
-hook(
-  'genWorld',
-  'v3.9: the southwest and northeast isles and ma',
-  gw1 =>
-    function (seed, opt) {
-      const Wd = gw1(seed, opt);
-      try {
-        Wd.isles2 = { sw: stampIsle(Wd, ISLES.sw, 311), ne: stampIsle(Wd, ISLES.ne, 733) };
-        const T = Wd.tiles;
-        let best = null;
-        for (let y = 50; y < HT - 3; y++)
-          for (let x = 80; x < WT - 3; x++) {
-            let ok = true;
-            for (let yy = -3; yy <= 3 && ok; yy++)
-              for (let xx = -3; xx <= 3; xx++)
-                if (T[(y + yy) * WT + x + xx] !== T_DEEP) {
-                  ok = false;
-                  break;
-                }
-            if (ok) {
-              best = { x, y };
-              if (x >= 86 && y >= 55) break;
+/* the southwest and northeast isles, and a harbour spot on each (v3.9) */
+function islesOnWorld(Wd, seed, opt) {
+  try {
+    Wd.isles2 = { sw: stampIsle(Wd, ISLES.sw, 311), ne: stampIsle(Wd, ISLES.ne, 733) };
+    const T = Wd.tiles;
+    let best = null;
+    for (let y = 50; y < HT - 3; y++)
+      for (let x = 80; x < WT - 3; x++) {
+        let ok = true;
+        for (let yy = -3; yy <= 3 && ok; yy++)
+          for (let xx = -3; xx <= 3; xx++)
+            if (T[(y + yy) * WT + x + xx] !== T_DEEP) {
+              ok = false;
+              break;
             }
-          }
-        Wd.whirl = best;
-      } catch (e) {
-        console.warn(e);
+        if (ok) {
+          best = { x, y };
+          if (x >= 86 && y >= 55) break;
+        }
       }
-      return Wd;
-    }
-);
+    Wd.whirl = best;
+  } catch (e) {
+    console.warn(e);
+  }
+}
+WORLD_GEN_STEPS.push(islesOnWorld);
 const newIsleAt = k => !!(WORLD.isles2 && (WORLD.isles2.sw.set.has(k) || WORLD.isles2.ne.set.has(k)));
 function isleOf(px, py) {
   if (!WORLD.isles2) return null;
   const k = Math.floor(py / TS) * WT + Math.floor(px / TS);
   return WORLD.isles2.sw.set.has(k) ? 'sw' : WORLD.isles2.ne.set.has(k) ? 'ne' : null;
 }
-hook(
-  'buildWorld',
-  'v3.9: the southwest and northeast isles and ma',
-  bw1 =>
-    function () {
-      bw1();
-      if (!WORLD.isles2) return;
-      const P = PAD / TS;
-      for (const key of ['sw', 'ne']) {
-        const I = WORLD.isles2[key],
-          roof = key === 'sw' ? '#e8706a' : '#5a6a9a';
-        for (const cv of [tex, tex2]) {
-          const c = cv.getContext('2d'),
-            X = (I.cx + P) * TS,
-            Y = (I.cy + P) * TS,
-            f = (col, x, y, w = 1, h = 1) => {
-              c.fillStyle = col;
-              c.fillRect(X + x, Y + y, w, h);
-            };
-          const house = (x, y) => {
-            f('#3a2418', x - 1, y + 2, 9, 6);
-            f('#f0e0b8', x, y + 3, 7, 5);
-            f(roof, x - 1, y, 9, 3);
-            f('#5a3a24', x + 3, y + 5, 1, 3);
-            f('#7ab0e0', x + 1, y + 4, 1, 1);
-          };
-          f('#8a8a9a', -3, -2, 22, 2);
-          f('#8a8a9a', -3, 14, 22, 2);
-          f('#8a8a9a', -3, -2, 2, 18);
-          f('#8a8a9a', 17, -2, 2, 18);
-          house(0, 1);
-          house(8, 6);
-          house(9, -1);
-          f('#c8b07a', 6, 14, 4, 2);
-        }
-      }
+/* the isles' harbours and docks (v3.9) */
+function drawIslesOnWorld() {
+  if (!WORLD.isles2) return;
+  const P = PAD / TS;
+  for (const key of ['sw', 'ne']) {
+    const I = WORLD.isles2[key],
+      roof = key === 'sw' ? '#e8706a' : '#5a6a9a';
+    for (const cv of [tex, tex2]) {
+      const c = cv.getContext('2d'),
+        X = (I.cx + P) * TS,
+        Y = (I.cy + P) * TS,
+        f = (col, x, y, w = 1, h = 1) => {
+          c.fillStyle = col;
+          c.fillRect(X + x, Y + y, w, h);
+        };
+      const house = (x, y) => {
+        f('#3a2418', x - 1, y + 2, 9, 6);
+        f('#f0e0b8', x, y + 3, 7, 5);
+        f(roof, x - 1, y, 9, 3);
+        f('#5a3a24', x + 3, y + 5, 1, 3);
+        f('#7ab0e0', x + 1, y + 4, 1, 1);
+      };
+      f('#8a8a9a', -3, -2, 22, 2);
+      f('#8a8a9a', -3, 14, 22, 2);
+      f('#8a8a9a', -3, -2, 2, 18);
+      f('#8a8a9a', 17, -2, 2, 18);
+      house(0, 1);
+      house(8, 6);
+      house(9, -1);
+      f('#c8b07a', 6, 14, 4, 2);
     }
-);
+  }
+}
+WORLD_DRAW_STEPS.push(drawIslesOnWorld);
 
 // #region the far isles' monsters: very dangerous
 /* the far isles' monsters: very dangerous */
@@ -647,15 +638,6 @@ function towerSealed() {
   const f = S.flags;
   return !f.tideWyrm && !f.twEntered && !Object.keys(f).some(k => /^tg(25|50|75)$|^skyWyrm$/.test(k));
 }
-hook(
-  'enterInterior',
-  'v3.9: Maelstrom, the Water Dragon, in the whirlpool of…',
-  ei2 =>
-    function (id, pos) {
-      if (/^tw\d+$/.test(id)) S.flags.twEntered = true;
-      return ei2(id, pos);
-    }
-);
 function drawWhirl(dt) {
   const Wh = WORLD.whirl;
   if (!Wh || S.flags.tideWyrm || S.scene !== 'map') return;

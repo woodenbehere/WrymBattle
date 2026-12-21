@@ -198,6 +198,10 @@ function chapelPiece(a, K, X, Z, tx, ty) {
     }
     return X + Z + 1.6;
   }
+  return chapelPiecePews(a, K, X, Z, tx, ty, B);
+}
+/* part of chapelPiece */
+function chapelPiecePews(a, K, X, Z, tx, ty, B) {
   if ((ty === 6 || ty === 8 || ty === 10) && ((tx >= 2 && tx <= 4) || (tx >= 8 && tx <= 10))) {
     /* one seat-width of pew; the people sitting in it stay behind its back */
     const l = tx === 2 || tx === 8,
@@ -300,65 +304,60 @@ MAPS.chapel.isoRooms = [
 ];
 // #region the Seraph's light, and coloured light from the windows by day
 /* the Seraph's light, and coloured light from the windows by day */
-hook(
-  'homeRender',
-  'v3.196: the Seraph’s light, and coloured light from the…',
-  hrC =>
-    function () {
-      hrC.apply(this, arguments);
-      if (!IM || IM.id !== 'chapel' || !HOME_CUR) return;
-      const A = HOMEART[HOME_CUR.n];
-      if (!A) return;
-      const v = A.v,
-        c = ctx,
-        P = (X, Y, Z) => isoP(v, X, Y, Z),
-        t = S.t;
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      if (!isNight())
-        for (const z of [3, 6, 9])
-          CHAPEL_GLASS.slice(0, 3).forEach((col, i) => {
-            const z0 = z - 0.3 + i * 0.2,
-              pts = [
-                [0.4, 0, z0 + 0.9],
-                [1.7, 0, z0 + 1.8],
-                [1.7, 0, z0 + 2.0],
-                [0.4, 0, z0 + 1.1],
-              ];
-            c.fillStyle = col;
-            c.globalAlpha = 0.08;
-            c.beginPath();
-            pts.forEach(p => c.lineTo(...P(...p)));
-            c.closePath();
-            c.fill();
-          });
-      c.globalAlpha = 1;
-      if (S.flags.vision) {
-        const q = NPCS.find(n => n.mon === 'seraph');
-        if (q) {
-          const [sx, sy] = P(q.x - HOME_CUR.x + 0.5, 1.4, q.y - HOME_CUR.z + 0.5),
-            pul = 0.8 + 0.2 * Math.sin(t * 2.4),
-            g = c.createRadialGradient(sx, sy, 2, sx, sy, 40 * v.s);
-          g.addColorStop(0, `rgba(255,244,200,${0.55 * pul})`);
-          g.addColorStop(1, 'rgba(255,230,160,0)');
-          c.fillStyle = g;
-          c.fillRect(sx - 40, sy - 40, 80, 80);
-          for (let k = 0; k < 3; k++) {
-            const an = t * 0.7 + k * 2.1,
-              r = 14 + Math.sin(t * 1.3 + k) * 3;
-            c.fillStyle = 'rgba(255,255,255,.85)';
-            c.fillRect(Math.round(sx + Math.cos(an) * r), Math.round(sy + Math.sin(an) * r * 0.6), 1, 1);
-          }
-        }
-      }
-      const [lx, ly] = P(6.4, 1.8, 0.3),
-        fl = 0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1),
-        g = c.createRadialGradient(lx, ly, 1, lx, ly, 14);
-      g.addColorStop(0, `rgba(255,80,60,${0.45 * fl})`);
-      g.addColorStop(1, 'rgba(255,40,40,0)');
+/* (v3.196) the chapel: the Seraph's light, and coloured light from the windows by day */
+function chapelLight() {
+  if (!IM || IM.id !== 'chapel' || !HOME_CUR) return;
+  const A = HOMEART[HOME_CUR.n];
+  if (!A) return;
+  const v = A.v,
+    c = ctx,
+    P = (X, Y, Z) => isoP(v, X, Y, Z),
+    t = S.t;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  if (!isNight())
+    for (const z of [3, 6, 9])
+      CHAPEL_GLASS.slice(0, 3).forEach((col, i) => {
+        const z0 = z - 0.3 + i * 0.2,
+          pts = [
+            [0.4, 0, z0 + 0.9],
+            [1.7, 0, z0 + 1.8],
+            [1.7, 0, z0 + 2.0],
+            [0.4, 0, z0 + 1.1],
+          ];
+        c.fillStyle = col;
+        c.globalAlpha = 0.08;
+        c.beginPath();
+        pts.forEach(p => c.lineTo(...P(...p)));
+        c.closePath();
+        c.fill();
+      });
+  c.globalAlpha = 1;
+  if (S.flags.vision) {
+    const q = NPCS.find(n => n.mon === 'seraph');
+    if (q) {
+      const [sx, sy] = P(q.x - HOME_CUR.x + 0.5, 1.4, q.y - HOME_CUR.z + 0.5),
+        pul = 0.8 + 0.2 * Math.sin(t * 2.4),
+        g = c.createRadialGradient(sx, sy, 2, sx, sy, 40 * v.s);
+      g.addColorStop(0, `rgba(255,244,200,${0.55 * pul})`);
+      g.addColorStop(1, 'rgba(255,230,160,0)');
       c.fillStyle = g;
-      c.fillRect(lx - 14, ly - 14, 28, 28);
-      c.restore();
+      c.fillRect(sx - 40, sy - 40, 80, 80);
+      for (let k = 0; k < 3; k++) {
+        const an = t * 0.7 + k * 2.1,
+          r = 14 + Math.sin(t * 1.3 + k) * 3;
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        c.fillRect(Math.round(sx + Math.cos(an) * r), Math.round(sy + Math.sin(an) * r * 0.6), 1, 1);
+      }
     }
-);
+  }
+  const [lx, ly] = P(6.4, 1.8, 0.3),
+    fl = 0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 5.3 + 1),
+    g = c.createRadialGradient(lx, ly, 1, lx, ly, 14);
+  g.addColorStop(0, `rgba(255,80,60,${0.45 * fl})`);
+  g.addColorStop(1, 'rgba(255,40,40,0)');
+  c.fillStyle = g;
+  c.fillRect(lx - 14, ly - 14, 28, 28);
+  c.restore();
+}
 // #endregion

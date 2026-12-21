@@ -30,8 +30,8 @@ Each copy is a new object made with **spread syntax** (`{ ...B, hp: … }` copie
 @@ seaPool
 **`seaPool()`**: the day or night groups, with the right tier's suffix added to each name.
 
-@@ "'startBattle',"
-A sea battle at night repaints the backdrop as the night sea.
+@@ seaBattleAtNight
+**`seaBattleAtNight`** (a step after every battle starts): a sea battle at night repaints the backdrop as the night sea.
 
 @@ "layer('tickClock'"
 **When you're attacked at sea.** Each tick, while sailing (and encounters are on):

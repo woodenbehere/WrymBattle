@@ -46,8 +46,8 @@ The `battleRender` hook draws the dagger in flight, and three coloured dots circ
 @@ "for (const t of DG_ORDER) {"
 Each guild cellar's map gets the **dagger board** and the **dagger case** on its back wall; both are solid and usable.
 
-@@ "'drawExtraTile',"
-The board and case tiles: a round log target and a wooden case with daggers standing in it, their pommels in the special colours.
+@@ daggerBoardTiles
+**`daggerBoardTiles`** (one of `drawExtraTile`'s extra tiles): the board and case tiles, a round log target and a wooden case with daggers standing in it, their pommels in the special colours.
 
 @@ "layer('interact', 'id@10558'"
 Using the board or the case in a guild cellar (`tg_` maps) opens the dagger menu, or the case directly.
@@ -106,6 +106,8 @@ The master's throw adds to their score with their comment, then the round goes o
 
 @@ dgDraw
 **`dgDraw()`: the cellar.** A dark stone wall of staggered blocks, lit by two candles.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `dgDraw` is split into named parts, each a function of its own just below it: `dgDrawRoom`; `dgDrawDagger` (dagger in flight, spinning end over end). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "/* the board, a slab of log on two ropes"
 **The board**: a slab of log hanging on two ropes, with its rings painted on, swinging at range in a duel. Then **daggers already thrown**: yours and the master's (different grips), sticking out of the board at angles, or out of the wall; and falling daggers tumbling down.

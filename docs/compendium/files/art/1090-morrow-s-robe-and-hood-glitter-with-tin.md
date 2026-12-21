@@ -2,10 +2,10 @@
 title: Morrow's glittering robe
 summary: Tiny light-blue sparks twinkle on Morrow's robe and hood, and green ones on his promoted hat, chosen by a repeatable pseudo-random hash.
 ---
-Morrow's robe twinkles. This file wraps `drawSprite` (in the older hook style) to add three tiny sparks on top of any sprite marked `sparkle`, and three green ones on the hat of a sprite marked `hatSpark`. The 3× battle sprites do the same trick in [[art/heroes/2070-high-detail-battle-sprites.js]].
+Morrow's robe twinkles. `drawSpriteSparkle` (called by `drawSprite`) adds three tiny sparks on top of any sprite marked `sparkle`, and three green ones on the hat of a sprite marked `hatSpark`. The 3× battle sprites do the same trick in [[art/heroes/2070-high-detail-battle-sprites.js]].
 
 @@ ^
-`ds` keeps the previous `drawSprite`, which draws the sprite first. Nothing is added for sprites without `sparkle`, or when the hero is down, lying, stoned or flashing white.
+**`drawSpriteSparkle`** runs after `drawSprite` has drawn a sprite pixel by pixel (v3.262; it used to wrap `drawSprite`). Nothing is added for sprites without `sparkle`, or when the hero is down, lying, stoned or flashing white.
 
 `SPK` caches, per sprite map, the list of pixels where a spark may appear: every hair, hood or robe pixel (`h`, `H`, `b`, `B`).
 

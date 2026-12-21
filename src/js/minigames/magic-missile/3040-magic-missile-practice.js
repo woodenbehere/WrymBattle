@@ -285,6 +285,11 @@ function mmMix(a, b, k) {
   );
 }
 function mmHall(c, G) {
+  const t = mmHallBackWallDressed(c, G);
+  /* candles in sconces, with glow */ mmHallCandlesSconcesGlow(c, G, t);
+}
+/* part of mmHall */
+function mmHallBackWallDressed(c, G) {
   const t = G.t / 60;
   /* the back wall: dressed stone in violet-grey, three arches */ c.fillStyle = '#2e2840';
   c.fillRect(0, 0, 256, 100);
@@ -384,7 +389,11 @@ function mmHall(c, G) {
     }
     c.fill();
   }
-  /* candles in sconces, with glow */ for (const cx of [64, 180]) {
+  return t;
+}
+/* part of mmHall */
+function mmHallCandlesSconcesGlow(c, G, t) {
+  for (const cx of [64, 180]) {
     const fl = Math.sin(G.t * 0.3 + cx) * 1 + Math.sin(G.t * 0.7) * 0.6,
       g = c.createRadialGradient(cx, 52, 1, cx, 52, 40);
     g.addColorStop(0, 'rgba(255,190,100,.32)');

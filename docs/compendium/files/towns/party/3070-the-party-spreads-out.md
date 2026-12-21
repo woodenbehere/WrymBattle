@@ -48,9 +48,6 @@ The heroes' personalities are MBTI types too (the paladin an ENTP, the white mag
 
 Every room a hero might be in gets its **`npcs`** property **redefined as a getter** (`Object.defineProperty`): reading the map's people now returns its own people plus whichever party members are there at that moment. If the map already had a getter, the new one calls it; if it had a plain list, the getter adds to that list, and a **setter** that turns the property back into a plain value if any code assigns a new list. This way no other code has to know the party is there.
 
-@@ "'farmNpcs',"
-The farm builds its people with `farmNpcs`, so the party is added there (and the farm's own people remembered, so party members don't stand on them).
-
 @@ "const PTY_ST = {"
 ### On the streets
 
@@ -77,19 +74,19 @@ They're drawn as themselves, facing front; Morrow, if practising on the street, 
 2. **Fly** (the next 24%): a bright bolt travelling from hand to target in a slight arc (`− sin(k × π) × 3`), trailing six fading copies of itself just behind (`k − i × 0.05`).
 3. **Hit** (the next 24%): a ring expanding and fading on the target, with six sparks thrown out.
 
-@@ "'isoPerson',"
-**In isometric rooms**: a sitting hero is drawn in the sitting pose (`S.sitting` tells the figure code how), shifted back into the chair; Morrow practising gets his bolt from his hand to the ward's centre (found by projecting the ward's 3D position).
+@@ isoPartySeated
+**In isometric rooms** (`isoPartySeated` and `isoMissileCharge`, which `isoPerson` uses): a sitting hero is drawn in the sitting pose (`S.sitting` tells the figure code how), shifted back into the chair; Morrow practising gets his bolt from his hand to the ward's centre (found by projecting the ward's 3D position).
 
-@@ "'drawSprite',"
-**On the farm** (drawn flat), party members face the right way and use their detailed pose, and Morrow's bolt flies across to the ward.
+@@ drawPartyOnFarm
+**On the farm** (drawn flat, by `drawPartyOnFarm`, which `drawSprite` uses for them), party members face the right way and use their detailed pose, and Morrow's bolt flies across to the ward.
 
 @@ "const MM_TILE = '⊚';"
 ### The practice ward
 
 **`MM_TILE`**: a new solid tile for the ward, placed in every magic shop and rune hall. **In isometric rooms** (`HOME_TILE`): a stone base, a post, a gold crossbar, and the target as six upright discs (each a 20-sided polygon) with eight violet studs around the rim.
 
-@@ "'drawExtraTile',"
-**On the farm** (flat): the same target as a 16-pixel tile.
+@@ practiceWardTiles
+**On the farm** (flat, `practiceWardTiles`, one of `drawExtraTile`'s extra tiles): the same target as a 16-pixel tile.
 
 @@ "layer('interact', 'mm-ward'"
 Walking into the ward in a shop offers Magic Missile practice ([[minigames/magic-missile]]).

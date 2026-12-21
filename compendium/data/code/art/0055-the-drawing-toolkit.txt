@@ -144,6 +144,11 @@ function hrPaint(W, H, oy) {
 /* hdPaint(w, h, o): smooth shapes on a canvas three times the size, then every pixel snapped to the colours the
    drawing used, with an optional outline. hdRand(seed): a repeatable random sequence. */
 function hdPaint(wl, hl, o) {
+  const { cv, g, pal } = hdPaintCanvas(wl, hl, o);
+  return hdPaintQuantize(o, cv, g, pal);
+}
+/* part of hdPaint */
+function hdPaintCanvas(wl, hl, o) {
   const K = 3,
     cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.ceil(wl * K));
@@ -216,6 +221,10 @@ function hdPaint(wl, hl, o) {
     },
   };
   o.draw(a);
+  return { cv, g, pal };
+}
+/* part of hdPaint */
+function hdPaintQuantize(o, cv, g, pal) {
   if (o.quant !== false && pal.size) {
     const cols = [...pal].map(h => {
       const n = parseInt(h.slice(1), 16);

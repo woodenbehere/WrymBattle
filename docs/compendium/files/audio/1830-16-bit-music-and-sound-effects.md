@@ -137,7 +137,10 @@ For example `confirm` is a 990 Hz pulse blip and then, 45 ms later, a 1480 Hz on
 - `songs`: the list of song names.
 
 @@ sndPick
-**`sndPick()`: which song fits.** In order: the title screen; nothing during the first 1.6 s of a scene transition (so the encounter sound has the stage); the sneaking theme when Vesh is alone; in battle, the boss theme against a dragon, boss or big monster, otherwise this battle's rolled theme (`S.btSong`) or the standard battle theme; the airship theme when aboard the ship; night or overworld music on the map and while fishing; inside, the homestead theme on the farm and its buildings, dungeon music in dungeons, otherwise the town theme. If none applies, whatever is playing carries on.
+**`sndPick()`**: on the homestead, the gramophone's record in the farmhouse, or your chosen home song in place of the usual homestead, night, town or overworld tune (v3.226); otherwise the scene's song (`sndPickScene`, below). Everything that used to be a hook on `sndPick` is now written into these two (v3.262).
+
+@@ sndPickScene
+**`sndPickScene()`: which song fits.** In order: while the songwriter's piano is open, only what it plays; a song you requested at an inn (yours or the pianist's) while you stay and it's still evening; the sneaking theme in an inn; the homestead theme at the archery range; the campfire tune at poker night or evening chess; the town tune at volleyball; the title screen; nothing during the first 1.6 s of a scene transition (so the encounter sound has the stage); the sneaking theme when Vesh is alone; in battle, the boss theme against a dragon, boss or big monster, otherwise this battle's rolled theme (`S.btSong`) or the standard battle theme; the airship theme when aboard the ship; night or overworld music on the map and while fishing; inside, the homestead theme on the farm and its buildings, dungeon music in dungeons, otherwise the town theme. If none applies, whatever is playing carries on.
 
 Every 400 ms (`every`) the game asks for the song `sndPick` chooses (except after a battle has ended, while the fanfare plays).
 

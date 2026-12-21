@@ -36,7 +36,9 @@ Also the queen, guards, maids and the court mage. Returning `null` from `talk` m
 - **`floor()`**: stone flags with a darker edge on top and left and a highlight inside, and an occasional chip.
 - **`wall()`**: grey stone in courses, every other row offset (like brickwork), with a lit **ledge** at the bottom if the tile below is open (the wall's top edge seen from above).
 
-Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which dozens of files hook to draw their own tiles. Then `drawOverlays` lets files paint on top of the finished texture (vines, holes, the steeple).
+Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which asks the tile drawers that later features add (`EXTRA_TILES`, [[towns/0320-towns-shared-interior-engine.js]]) before drawing the town's own tiles. Then `drawOverlays` lets files paint on top of the finished texture (vines, holes, the steeple).
+
+**In parts (v3.262).** So that no function runs past 150 lines, `drawCastleTex` is split into named parts, each a function of its own just below it: `drawCastleTexR`; `drawCastleTexD`; `drawCastleTexL`; `drawCastleTexE`; `drawCastleTexT`; `drawCastleTexK`; `drawCastleTexQ`; `drawCastleTexC`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ ctileAt
 **Helpers.**
@@ -67,7 +69,17 @@ Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which
 6. **Rooftops.** For each building, the top rows of its roof are drawn again over people, narrowing as they go up (`ins`), so walking behind a house hides you behind its roof.
 
 @@ castleUpdate
-**`castleUpdate(dt)`**, each frame:
+**`castleUpdate(dt)`**: one frame in a room or a street scene, gathered here from nineteen hooks (v3.262):
+
+1. Every quarter second, a check that the hero isn't stuck inside something (`unstickCheck`); a step gets a seated hero up (not in a chess game); and while seated, the hero stays put and only the people move (`stillSeated`).
+2. Otherwise a step (**`castleMove`**): in a **street scene**, walking along it (`streetWalk`, or `streetSoloWalk` on Vesh's night work, which moves the guards and halves her speed while sneaking); in a **room**, `roomMove`. After either, the street folk walk and can be bumped into (`streetFolkStep`) and the Sky Road rubble and the airship can be walked up to (`streetFixtures`).
+3. **`roomMove`** marks that bumping into things counts (`INT.bump`, cleared in `finally`), runs the step, then remembers which way the hero faced (`INT.dir`) and which way a rider's horse is heading.
+4. **`roomStep`**: dungeons and the big farm buildings walk the isometric way for the step (`IM.iso` set and cleared again); on the airship, climbing the ladder (`shipLadderClimb`) or sinking through the hatch (`shipHatchClimb`) takes the place of a step, and the decks also walk the isometric way (`shipDeckStep`).
+5. **`isoSteer`** ([[towns/2180-isometric-inns.js]]) turns up-on-screen into the room's diagonal in isometric rooms; then **`castleWalk`** does the step itself (`castleStep`, below) and remembers which way Vesh last moved, for throwing a stone.
+6. Back in `castleUpdate`: the jump runs its course, and in a street scene the hero is kept out of the stream and the props (`streetStreamBank`, `streetObstacles`).
+
+@@ castleStep
+**`castleStep(dt)`**, each frame:
 
 - **People wander.** Nothing else moves during a dialogue, a cutscene or a lock.
 - **Direction** comes from the keys or touch steering, normalised.

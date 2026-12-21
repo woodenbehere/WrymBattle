@@ -90,3 +90,5 @@ Names and sprites for staff, and **`TRAITS`**: cooks can be steady, **generous**
 - **Turned away**: what was short is noted (so the runners bring it), and reputation drops a little.
 
 **4. The books**: wages paid from the till (which can go below zero), lifetime totals, and a log entry for the day (kept for 14 days) with what was served, missed, earned, used, short and delivered, and the news. The bookkeeping functions are in [[diners/1230-bookkeeping-for-each-diner.js]].
+
+**In parts (v3.262).** So that no function runs past 150 lines, `dinerDay` is split into named parts, each a function of its own just below it: `dinerDaySupplies`; `dinerDayService`; `dinerDayTally`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

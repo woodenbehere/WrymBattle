@@ -63,6 +63,15 @@ function fishArt(a, sp, L, fr) {
     a.E(-0.08 * L, -h * 0.1, 0.35, 0.35, '#86e0ff');
     return;
   }
+  const body = fishArtBody(a, sp, L, st, col, fin, h, w);
+  a.clip(body, () => {
+    fishArtStripes(a, sp, L, st, col, bel, dk, lt, h, r);
+    fishArtFins(a, L, dk2, h);
+  });
+  fishArtFace(a, sp, L, st, col, dk2, fin, h);
+}
+/* part of fishArt */
+function fishArtBody(a, sp, L, st, col, fin, h, w) {
   const prof = u =>
     u < 0.72
       ? (st.snout && u > 0.6 ? 0.9 : 1) * (0.26 + 0.74 * Math.sin(((Math.PI / 2) * u) / 0.72))
@@ -165,120 +174,127 @@ function fishArt(a, sp, L, fr) {
     }
   /* body, shaded, with its markings */
   a.P(body, col);
-  a.clip(body, () => {
-    a.R(-L, -h, 2 * L, h * 0.7, dk);
-    a.R(-L, -h * 0.3, 2 * L, h * 0.1, col);
-    a.R(-L, -h * 0.22, 2 * L, Math.max(0.34, h * 0.05), lt);
-    a.R(-L, h * 0.1, 2 * L, h, bel);
-    a.R(-L, h * 0.1, 2 * L, Math.max(0.3, h * 0.04), pShade(bel, -0.12));
-    if (st.sheen) a.R(-L, -h * 0.02, 2 * L, Math.max(0.34, h * 0.06), st.sheen);
-    if (sp.stripe && !st.vbars && !st.blotch && !st.band)
-      a.R(-0.33 * L, -h * 0.04, 0.72 * L, Math.max(0.4, h * 0.08), st.lat || sp.stripe);
-    if (st.band) a.R(-0.34 * L, -h * 0.08, 0.72 * L, Math.max(0.6, h * 0.16), st.band);
-    if (st.row)
-      for (let k = 0; k < 6; k++)
-        a.E(0.16 * L - k * 0.07 * L, -h * 0.1, Math.max(0.3, L * 0.018), Math.max(0.3, L * 0.018), st.row);
-    if (st.wavy)
-      for (let k = 0; k < 6; k++) {
-        const x = -0.28 * L + k * 0.11 * L;
+  return body;
+}
+/* part of fishArt */
+function fishArtStripes(a, sp, L, st, col, bel, dk, lt, h, r) {
+  a.R(-L, -h, 2 * L, h * 0.7, dk);
+  a.R(-L, -h * 0.3, 2 * L, h * 0.1, col);
+  a.R(-L, -h * 0.22, 2 * L, Math.max(0.34, h * 0.05), lt);
+  a.R(-L, h * 0.1, 2 * L, h, bel);
+  a.R(-L, h * 0.1, 2 * L, Math.max(0.3, h * 0.04), pShade(bel, -0.12));
+  if (st.sheen) a.R(-L, -h * 0.02, 2 * L, Math.max(0.34, h * 0.06), st.sheen);
+  if (sp.stripe && !st.vbars && !st.blotch && !st.band)
+    a.R(-0.33 * L, -h * 0.04, 0.72 * L, Math.max(0.4, h * 0.08), st.lat || sp.stripe);
+  if (st.band) a.R(-0.34 * L, -h * 0.08, 0.72 * L, Math.max(0.6, h * 0.16), st.band);
+  if (st.row)
+    for (let k = 0; k < 6; k++)
+      a.E(0.16 * L - k * 0.07 * L, -h * 0.1, Math.max(0.3, L * 0.018), Math.max(0.3, L * 0.018), st.row);
+  if (st.wavy)
+    for (let k = 0; k < 6; k++) {
+      const x = -0.28 * L + k * 0.11 * L;
+      a.B(
+        [
+          [x, -h * 0.5],
+          [x + 0.03 * L, -h * 0.36],
+          [x - 0.01 * L, -h * 0.24],
+          [x + 0.02 * L, -h * 0.14],
+        ],
+        Math.max(0.3, L * 0.02),
+        st.wavy
+      );
+    }
+  if (st.vbars)
+    for (let k = 0; k < 6; k++) {
+      const x = -0.26 * L + k * 0.1 * L;
+      a.P(
+        [
+          [x, -h * 0.5],
+          [x + 0.05 * L, -h * 0.5],
+          [x + 0.03 * L, h * 0.12],
+          [x - 0.01 * L, h * 0.12],
+        ],
+        st.vbars
+      );
+    }
+  if (st.bars)
+    for (let k = 0; k < 5; k++) {
+      const x = -0.24 * L + k * 0.11 * L;
+      a.R(x, -h * 0.5, Math.max(0.4, 0.035 * L), h * 0.6, st.bars);
+    }
+  if (st.blotch)
+    for (let k = 0; k < 7; k++)
+      a.E(-0.28 * L + k * 0.1 * L, -h * 0.02 + (k % 2 ? 1 : -1) * h * 0.04, 0.06 * L, h * 0.09, st.blotch);
+  if (st.dots)
+    for (let k = 0; k < 12; k++) a.E(-0.25 * L + r() * 0.6 * L, -h * 0.36 + r() * h * 0.4, 0.3, 0.3, st.dots);
+  if (sp.spots && !st.patches && !st.beans && !st.speck)
+    for (let k = 0; k < 10; k++)
+      a.E(
+        -0.25 * L + r() * 0.6 * L,
+        -h * 0.36 + r() * h * 0.42,
+        Math.max(0.3, L * 0.02),
+        Math.max(0.3, L * 0.02),
+        sp.spots
+      );
+  if (st.speck)
+    for (let k = 0; k < 18; k++) a.E(-0.3 * L + r() * 0.66 * L, -h * 0.42 + r() * h * 0.5, 0.28, 0.28, st.speck);
+  if (st.beans)
+    for (let k = 0; k < 12; k++)
+      a.E(
+        -0.28 * L + r() * 0.62 * L,
+        -h * 0.36 + r() * h * 0.46,
+        Math.max(0.4, L * 0.025),
+        Math.max(0.25, L * 0.012),
+        st.beans
+      );
+  if (st.patches)
+    for (let k = 0; k < 5; k++)
+      a.E(
+        -0.24 * L + r() * 0.56 * L,
+        -h * 0.3 + r() * h * 0.4,
+        L * (0.06 + r() * 0.05),
+        h * (0.14 + r() * 0.1),
+        st.patches,
+        r()
+      );
+  if (st.mottle)
+    for (let k = 0; k < 14; k++)
+      a.E(
+        -0.3 * L + r() * 0.66 * L,
+        -h * 0.4 + r() * h * 0.6,
+        L * (0.025 + r() * 0.03),
+        h * (0.06 + r() * 0.06),
+        st.mottle
+      );
+  if (st.blot)
+    for (let k = 0; k < 6; k++) a.E(-0.2 * L + r() * 0.5 * L, -h * 0.34 + r() * h * 0.36, L * 0.04, L * 0.035, st.blot);
+  if (st.scales || L >= 20)
+    for (let y = -h * 0.32; y < h * 0.16; y += Math.max(1, h * 0.12))
+      for (let x = -0.28 * L + (((y * 10) | 0) % 2 ? 0.03 * L : 0); x < 0.2 * L; x += Math.max(1.2, 0.07 * L))
         a.B(
           [
-            [x, -h * 0.5],
-            [x + 0.03 * L, -h * 0.36],
-            [x - 0.01 * L, -h * 0.24],
-            [x + 0.02 * L, -h * 0.14],
+            [x, y],
+            [x + 0.02 * L, y + h * 0.05],
+            [x, y + h * 0.1],
           ],
-          Math.max(0.3, L * 0.02),
-          st.wavy
+          0.22,
+          pShade(col, -0.16)
         );
-      }
-    if (st.vbars)
-      for (let k = 0; k < 6; k++) {
-        const x = -0.26 * L + k * 0.1 * L;
-        a.P(
-          [
-            [x, -h * 0.5],
-            [x + 0.05 * L, -h * 0.5],
-            [x + 0.03 * L, h * 0.12],
-            [x - 0.01 * L, h * 0.12],
-          ],
-          st.vbars
-        );
-      }
-    if (st.bars)
-      for (let k = 0; k < 5; k++) {
-        const x = -0.24 * L + k * 0.11 * L;
-        a.R(x, -h * 0.5, Math.max(0.4, 0.035 * L), h * 0.6, st.bars);
-      }
-    if (st.blotch)
-      for (let k = 0; k < 7; k++)
-        a.E(-0.28 * L + k * 0.1 * L, -h * 0.02 + (k % 2 ? 1 : -1) * h * 0.04, 0.06 * L, h * 0.09, st.blotch);
-    if (st.dots)
-      for (let k = 0; k < 12; k++) a.E(-0.25 * L + r() * 0.6 * L, -h * 0.36 + r() * h * 0.4, 0.3, 0.3, st.dots);
-    if (sp.spots && !st.patches && !st.beans && !st.speck)
-      for (let k = 0; k < 10; k++)
-        a.E(
-          -0.25 * L + r() * 0.6 * L,
-          -h * 0.36 + r() * h * 0.42,
-          Math.max(0.3, L * 0.02),
-          Math.max(0.3, L * 0.02),
-          sp.spots
-        );
-    if (st.speck)
-      for (let k = 0; k < 18; k++) a.E(-0.3 * L + r() * 0.66 * L, -h * 0.42 + r() * h * 0.5, 0.28, 0.28, st.speck);
-    if (st.beans)
-      for (let k = 0; k < 12; k++)
-        a.E(
-          -0.28 * L + r() * 0.62 * L,
-          -h * 0.36 + r() * h * 0.46,
-          Math.max(0.4, L * 0.025),
-          Math.max(0.25, L * 0.012),
-          st.beans
-        );
-    if (st.patches)
-      for (let k = 0; k < 5; k++)
-        a.E(
-          -0.24 * L + r() * 0.56 * L,
-          -h * 0.3 + r() * h * 0.4,
-          L * (0.06 + r() * 0.05),
-          h * (0.14 + r() * 0.1),
-          st.patches,
-          r()
-        );
-    if (st.mottle)
-      for (let k = 0; k < 14; k++)
-        a.E(
-          -0.3 * L + r() * 0.66 * L,
-          -h * 0.4 + r() * h * 0.6,
-          L * (0.025 + r() * 0.03),
-          h * (0.06 + r() * 0.06),
-          st.mottle
-        );
-    if (st.blot)
-      for (let k = 0; k < 6; k++)
-        a.E(-0.2 * L + r() * 0.5 * L, -h * 0.34 + r() * h * 0.36, L * 0.04, L * 0.035, st.blot);
-    if (st.scales || L >= 20)
-      for (let y = -h * 0.32; y < h * 0.16; y += Math.max(1, h * 0.12))
-        for (let x = -0.28 * L + (((y * 10) | 0) % 2 ? 0.03 * L : 0); x < 0.2 * L; x += Math.max(1.2, 0.07 * L))
-          a.B(
-            [
-              [x, y],
-              [x + 0.02 * L, y + h * 0.05],
-              [x, y + h * 0.1],
-            ],
-            0.22,
-            pShade(col, -0.16)
-          );
-    a.B(
-      [
-        [0.18 * L, -h * 0.28],
-        [0.15 * L, -h * 0.06],
-        [0.17 * L, h * 0.14],
-      ],
-      Math.max(0.25, L * 0.012),
-      dk2
-    );
-  });
+}
+/* part of fishArt */
+function fishArtFins(a, L, dk2, h) {
+  a.B(
+    [
+      [0.18 * L, -h * 0.28],
+      [0.15 * L, -h * 0.06],
+      [0.17 * L, h * 0.14],
+    ],
+    Math.max(0.25, L * 0.012),
+    dk2
+  );
+}
+/* part of fishArt */
+function fishArtFace(a, sp, L, st, col, dk2, fin, h) {
   if (st.ear) a.E(0.16 * L, -h * 0.08, Math.max(0.6, L * 0.04), Math.max(0.6, L * 0.05), st.ear);
   if (st.spines)
     for (let k = 0; k < 12; k++) {
@@ -464,246 +480,259 @@ function fishBG(PD, sky) {
   if (cv) return cv;
   cv = hdPaint(W, H, {
     draw: a => {
-      const g = a.g,
-        K = 3;
-      /* sky in soft bands with dithered seams */ const NB = 8;
-      for (let i = 0; i < NB; i++) {
-        const c = hdMix(sky[0], sky[1], i / (NB - 1)),
-          y0 = (i * FSURF) / NB;
-        a.R(0, y0, W, FSURF / NB + 0.4, c);
-        if (i)
-          for (let x = 0; x < W * K; x += 2)
-            a.R(x / K, y0 - 1 / K + ((x / 2) % 2) / K, 1 / K, 1 / K, hdMix(sky[0], sky[1], (i - 1) / (NB - 1)));
-      }
-      const far = hdMix(sky[1], PD ? '#2e5a3a' : '#2a4a6e', 0.55),
-        far2 = hdMix(sky[1], PD ? '#24482e' : '#203a58', 0.72);
-      if (PD) {
-        /* rolling hills and a tree line beyond the pond */ a.E(40, FSURF + 4, 70, 12, far);
-        a.E(150, FSURF + 6, 90, 14, far);
-        a.E(240, FSURF + 5, 60, 11, far);
-        for (let x = -2; x < W; x += 7) {
-          const hh = 6 + ((x * 37) % 7);
-          if ((x * 13) % 5 < 2) a.E(x + 3, FSURF - hh * 0.55, 4, hh * 0.6, far2);
-          else
-            a.P(
-              [
-                [x, FSURF - 1],
-                [x + 3.5, FSURF - hh - 3],
-                [x + 7, FSURF - 1],
-              ],
-              far2
-            );
-        }
-        a.R(0, FSURF - 2, W, 2, far2);
-      } else {
-        /* far islands, a sea stack and a lighthouse on the horizon */ a.P(
-          [
-            [0, FSURF],
-            [12, FSURF - 5],
-            [30, FSURF - 8],
-            [46, FSURF - 4],
-            [60, FSURF],
-          ],
-          far
-        );
-        a.P(
-          [
-            [130, FSURF],
-            [150, FSURF - 6],
-            [170, FSURF - 7],
-            [186, FSURF],
-          ],
-          far
-        );
-        a.P(
-          [
-            [86, FSURF],
-            [88, FSURF - 9],
-            [92, FSURF - 10],
-            [94, FSURF],
-          ],
-          far2
-        );
-        a.R(26, FSURF - 15, 2.4, 8, hdMix(sky[1], '#e8e0d0', 0.4));
-        a.R(25.6, FSURF - 16.4, 3.2, 1.6, far2);
-        a.R(26, FSURF - 12, 2.4, 1.2, hdMix(sky[1], '#c84a3a', 0.5));
-        a.R(0, FSURF - 0.6, W, 0.6, hdMix(sky[1], '#ffffff', 0.35));
-      }
-      /* water: bands from bright at the top to dark at the floor */ const wt = PD
-        ? ['#57988a', '#3e7a66', '#2e5e4c', '#22463a', '#1a3428']
-        : ['#3a8ee0', '#2a74c4', '#1e5aa2', '#164480', '#0e2e5e'];
-      const NW = 12;
-      for (let i = 0; i < NW; i++) {
-        const u = i / (NW - 1),
-          k = Math.min(wt.length - 2, Math.floor(u * (wt.length - 1))),
-          c = hdMix(wt[k], wt[k + 1], u * (wt.length - 1) - k),
-          y0 = FSURF + (i * (FBOT - FSURF)) / NW;
-        a.R(0, y0, W, (FBOT - FSURF) / NW + 0.4, c);
-        if (i)
-          for (let x = 0; x < W * K; x += 2)
-            a.R(
-              x / K,
-              y0 - 1 / K + ((x / 2) % 2) / K,
-              1 / K,
-              1 / K,
-              hdMix(wt[Math.max(0, k)], wt[k + 1], Math.max(0, ((i - 1) / (NW - 1)) * (wt.length - 1) - k))
-            );
-      }
-      /* the floor */ const s1 = PD ? '#5e4a30' : '#d8c08a',
-        s2 = PD ? '#4a3a24' : '#b89c66',
-        s3 = PD ? '#3a2c1a' : '#9a7e4e',
-        s4 = PD ? '#6e5a3a' : '#ecd8a6';
-      const fl = [[0, H]];
-      for (let x = 0; x <= W; x += 4) fl.push([x, FBOT - 1 + Math.sin(x * 0.07) * 1.4 + Math.sin(x * 0.21) * 0.6]);
-      fl.push([W, H]);
-      a.P(fl, s1);
-      a.P(
-        fl.map(([x, y]) => [x, y === H ? H : y + 3]),
-        s2
-      );
-      a.P(
-        fl.map(([x, y]) => [x, y === H ? H : y + 7]),
-        s3
-      );
-      for (let x = 4; x < W; x += 11) {
-        const y = FBOT + 2 + ((x * 7) % 6);
-        a.B(
-          [
-            [x, y],
-            [x + 3, y - 0.6],
-            [x + 6, y],
-          ],
-          0.35,
-          s4
-        );
-      }
-      const r = hdRand(PD ? 11 : 5);
-      for (let k = 0; k < 40; k++) {
-        const x = r() * W,
-          y = FBOT + 1 + r() * 12;
-        a.E(x, y, 0.5 + r() * 0.8, 0.35 + r() * 0.5, r() < 0.5 ? s3 : s4);
-      }
-      /* rocks */ for (const [x, w2, h2] of [
-        [64, 9, 6],
-        [127, 6, 4.5],
-        [209, 11, 7],
-        [34, 5, 3.5],
-      ]) {
-        a.E(x, FBOT, w2, h2, PD ? '#4e4e58' : '#6a6a7a');
-        a.E(x - w2 * 0.2, FBOT - h2 * 0.35, w2 * 0.62, h2 * 0.45, PD ? '#62626e' : '#8a8a9a');
-        a.E(x - w2 * 0.35, FBOT - h2 * 0.55, w2 * 0.25, h2 * 0.18, PD ? '#7a7a86' : '#a8a8b8');
-        a.E(x + w2 * 0.2, FBOT - h2 * 0.85, w2 * 0.4, 1, PD ? '#3e6a2e' : '#3a8a4a');
-      }
-      if (PD) {
-        /* a sunken log, and someone's lost boot */ a.P(
-          [
-            [150, FBOT - 3],
-            [188, FBOT - 6],
-            [189, FBOT],
-            [151, FBOT + 2],
-          ],
-          '#4a3420'
-        );
-        a.E(188.5, FBOT - 3, 2.4, 3.2, '#6a4a2a');
-        a.E(188.5, FBOT - 3, 1.2, 1.8, '#8a6a3a');
-        a.L(
-          [
-            [154, FBOT - 1.6],
-            [184, FBOT - 4],
-          ],
-          0.35,
-          '#5e4428'
-        );
-        a.E(165, FBOT - 5.5, 3, 1, '#3e6a2e');
-        a.P(
-          [
-            [96, FBOT - 4],
-            [100, FBOT - 4],
-            [100, FBOT],
-            [106, FBOT],
-            [106, FBOT + 2],
-            [96, FBOT + 2],
-          ],
-          '#3a2a24'
-        );
-        a.R(96, FBOT - 4, 4, 1, '#5a4a3a');
-      } else {
-        /* starfish, shells and coral */ const star = (cx, cy, R, c) => {
-          const p = [];
-          for (let k = 0; k < 10; k++) {
-            const t = -Math.PI / 2 + (k * Math.PI) / 5,
-              rr = k % 2 ? R * 0.42 : R;
-            p.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]);
-          }
-          a.P(p, c);
-          a.E(cx, cy, R * 0.3, R * 0.3, pShade(c, 0.25));
-        };
-        star(108, FBOT + 3, 3, '#e8703a');
-        star(232, FBOT + 6, 2.4, '#d84a6a');
-        for (const [x, y] of [
-          [46, FBOT + 5],
-          [176, FBOT + 4],
-          [248, FBOT + 8],
-        ]) {
-          a.P(
-            [
-              [x - 2.4, y],
-              [x, y - 2.6],
-              [x + 2.4, y],
-            ],
-            '#f4e0d0'
-          );
-          for (let k = -2; k <= 2; k++)
-            a.L(
-              [
-                [x, y],
-                [x + k * 1.1, y - 2],
-              ],
-              0.22,
-              '#c8a890'
-            );
-        }
-        for (const [x, c1, c2] of [
-          [84, '#e86a8a', '#f8a8c0'],
-          [164, '#f08a3a', '#ffc87a'],
-          [196, '#c86ad8', '#e8a8f0'],
-        ]) {
-          const br = [
-            [0, 0, -3, -8],
-            [0, 0, 2, -10],
-            [0, -4, 5, -7],
-            [-1, -3, -5, -12],
-            [2, -6, 1, -13],
-          ];
-          for (const [x0, y0, x1, y1] of br)
-            a.B(
-              [
-                [x + x0, FBOT + y0],
-                [x + (x0 + x1) / 2 + 0.6, FBOT + (y0 + y1) / 2],
-                [x + x1, FBOT + y1],
-              ],
-              1.3,
-              c1
-            );
-          for (const [, , x1, y1] of br) a.E(x + x1, FBOT + y1, 0.9, 0.9, c2);
-        }
-        a.E(140, FBOT - 1.5, 4, 3, '#c88a4a');
-        for (let k = -3; k <= 3; k++)
-          a.B(
-            [
-              [140 + k, FBOT - 4],
-              [140 + k + 0.5, FBOT - 2],
-              [140 + k, FBOT],
-            ],
-            0.25,
-            '#9a6a32'
-          );
-      }
+      const { s3, s4 } = fishBGSky(PD, sky, a);
+      fishBGRocks(PD, a, s3, s4);
+      fishBGPondBed(PD, a);
     },
   });
   FHD.bg.set(key, cv);
   while (FHD.bg.size > 3) FHD.bg.delete(FHD.bg.keys().next().value);
   return cv;
+}
+/* part of fishBG */
+function fishBGSky(PD, sky, a) {
+  const g = a.g,
+    K = 3;
+  /* sky in soft bands with dithered seams */ const NB = 8;
+  for (let i = 0; i < NB; i++) {
+    const c = hdMix(sky[0], sky[1], i / (NB - 1)),
+      y0 = (i * FSURF) / NB;
+    a.R(0, y0, W, FSURF / NB + 0.4, c);
+    if (i)
+      for (let x = 0; x < W * K; x += 2)
+        a.R(x / K, y0 - 1 / K + ((x / 2) % 2) / K, 1 / K, 1 / K, hdMix(sky[0], sky[1], (i - 1) / (NB - 1)));
+  }
+  const far = hdMix(sky[1], PD ? '#2e5a3a' : '#2a4a6e', 0.55),
+    far2 = hdMix(sky[1], PD ? '#24482e' : '#203a58', 0.72);
+  if (PD) {
+    /* rolling hills and a tree line beyond the pond */ a.E(40, FSURF + 4, 70, 12, far);
+    a.E(150, FSURF + 6, 90, 14, far);
+    a.E(240, FSURF + 5, 60, 11, far);
+    for (let x = -2; x < W; x += 7) {
+      const hh = 6 + ((x * 37) % 7);
+      if ((x * 13) % 5 < 2) a.E(x + 3, FSURF - hh * 0.55, 4, hh * 0.6, far2);
+      else
+        a.P(
+          [
+            [x, FSURF - 1],
+            [x + 3.5, FSURF - hh - 3],
+            [x + 7, FSURF - 1],
+          ],
+          far2
+        );
+    }
+    a.R(0, FSURF - 2, W, 2, far2);
+  } else {
+    /* far islands, a sea stack and a lighthouse on the horizon */ a.P(
+      [
+        [0, FSURF],
+        [12, FSURF - 5],
+        [30, FSURF - 8],
+        [46, FSURF - 4],
+        [60, FSURF],
+      ],
+      far
+    );
+    a.P(
+      [
+        [130, FSURF],
+        [150, FSURF - 6],
+        [170, FSURF - 7],
+        [186, FSURF],
+      ],
+      far
+    );
+    a.P(
+      [
+        [86, FSURF],
+        [88, FSURF - 9],
+        [92, FSURF - 10],
+        [94, FSURF],
+      ],
+      far2
+    );
+    a.R(26, FSURF - 15, 2.4, 8, hdMix(sky[1], '#e8e0d0', 0.4));
+    a.R(25.6, FSURF - 16.4, 3.2, 1.6, far2);
+    a.R(26, FSURF - 12, 2.4, 1.2, hdMix(sky[1], '#c84a3a', 0.5));
+    a.R(0, FSURF - 0.6, W, 0.6, hdMix(sky[1], '#ffffff', 0.35));
+  }
+  /* water: bands from bright at the top to dark at the floor */ const wt = PD
+    ? ['#57988a', '#3e7a66', '#2e5e4c', '#22463a', '#1a3428']
+    : ['#3a8ee0', '#2a74c4', '#1e5aa2', '#164480', '#0e2e5e'];
+  const NW = 12;
+  for (let i = 0; i < NW; i++) {
+    const u = i / (NW - 1),
+      k = Math.min(wt.length - 2, Math.floor(u * (wt.length - 1))),
+      c = hdMix(wt[k], wt[k + 1], u * (wt.length - 1) - k),
+      y0 = FSURF + (i * (FBOT - FSURF)) / NW;
+    a.R(0, y0, W, (FBOT - FSURF) / NW + 0.4, c);
+    if (i)
+      for (let x = 0; x < W * K; x += 2)
+        a.R(
+          x / K,
+          y0 - 1 / K + ((x / 2) % 2) / K,
+          1 / K,
+          1 / K,
+          hdMix(wt[Math.max(0, k)], wt[k + 1], Math.max(0, ((i - 1) / (NW - 1)) * (wt.length - 1) - k))
+        );
+  }
+  /* the floor */ const s1 = PD ? '#5e4a30' : '#d8c08a',
+    s2 = PD ? '#4a3a24' : '#b89c66',
+    s3 = PD ? '#3a2c1a' : '#9a7e4e',
+    s4 = PD ? '#6e5a3a' : '#ecd8a6';
+  const fl = [[0, H]];
+  for (let x = 0; x <= W; x += 4) fl.push([x, FBOT - 1 + Math.sin(x * 0.07) * 1.4 + Math.sin(x * 0.21) * 0.6]);
+  fl.push([W, H]);
+  a.P(fl, s1);
+  a.P(
+    fl.map(([x, y]) => [x, y === H ? H : y + 3]),
+    s2
+  );
+  a.P(
+    fl.map(([x, y]) => [x, y === H ? H : y + 7]),
+    s3
+  );
+  return { s3, s4 };
+}
+/* part of fishBG */
+function fishBGRocks(PD, a, s3, s4) {
+  for (let x = 4; x < W; x += 11) {
+    const y = FBOT + 2 + ((x * 7) % 6);
+    a.B(
+      [
+        [x, y],
+        [x + 3, y - 0.6],
+        [x + 6, y],
+      ],
+      0.35,
+      s4
+    );
+  }
+  const r = hdRand(PD ? 11 : 5);
+  for (let k = 0; k < 40; k++) {
+    const x = r() * W,
+      y = FBOT + 1 + r() * 12;
+    a.E(x, y, 0.5 + r() * 0.8, 0.35 + r() * 0.5, r() < 0.5 ? s3 : s4);
+  }
+  /* rocks */ for (const [x, w2, h2] of [
+    [64, 9, 6],
+    [127, 6, 4.5],
+    [209, 11, 7],
+    [34, 5, 3.5],
+  ]) {
+    a.E(x, FBOT, w2, h2, PD ? '#4e4e58' : '#6a6a7a');
+    a.E(x - w2 * 0.2, FBOT - h2 * 0.35, w2 * 0.62, h2 * 0.45, PD ? '#62626e' : '#8a8a9a');
+    a.E(x - w2 * 0.35, FBOT - h2 * 0.55, w2 * 0.25, h2 * 0.18, PD ? '#7a7a86' : '#a8a8b8');
+    a.E(x + w2 * 0.2, FBOT - h2 * 0.85, w2 * 0.4, 1, PD ? '#3e6a2e' : '#3a8a4a');
+  }
+}
+/* part of fishBG */
+function fishBGPondBed(PD, a) {
+  if (PD) {
+    /* a sunken log, and someone's lost boot */ a.P(
+      [
+        [150, FBOT - 3],
+        [188, FBOT - 6],
+        [189, FBOT],
+        [151, FBOT + 2],
+      ],
+      '#4a3420'
+    );
+    a.E(188.5, FBOT - 3, 2.4, 3.2, '#6a4a2a');
+    a.E(188.5, FBOT - 3, 1.2, 1.8, '#8a6a3a');
+    a.L(
+      [
+        [154, FBOT - 1.6],
+        [184, FBOT - 4],
+      ],
+      0.35,
+      '#5e4428'
+    );
+    a.E(165, FBOT - 5.5, 3, 1, '#3e6a2e');
+    a.P(
+      [
+        [96, FBOT - 4],
+        [100, FBOT - 4],
+        [100, FBOT],
+        [106, FBOT],
+        [106, FBOT + 2],
+        [96, FBOT + 2],
+      ],
+      '#3a2a24'
+    );
+    a.R(96, FBOT - 4, 4, 1, '#5a4a3a');
+  } else {
+    /* starfish, shells and coral */ const star = (cx, cy, R, c) => {
+      const p = [];
+      for (let k = 0; k < 10; k++) {
+        const t = -Math.PI / 2 + (k * Math.PI) / 5,
+          rr = k % 2 ? R * 0.42 : R;
+        p.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]);
+      }
+      a.P(p, c);
+      a.E(cx, cy, R * 0.3, R * 0.3, pShade(c, 0.25));
+    };
+    star(108, FBOT + 3, 3, '#e8703a');
+    star(232, FBOT + 6, 2.4, '#d84a6a');
+    for (const [x, y] of [
+      [46, FBOT + 5],
+      [176, FBOT + 4],
+      [248, FBOT + 8],
+    ]) {
+      a.P(
+        [
+          [x - 2.4, y],
+          [x, y - 2.6],
+          [x + 2.4, y],
+        ],
+        '#f4e0d0'
+      );
+      for (let k = -2; k <= 2; k++)
+        a.L(
+          [
+            [x, y],
+            [x + k * 1.1, y - 2],
+          ],
+          0.22,
+          '#c8a890'
+        );
+    }
+    for (const [x, c1, c2] of [
+      [84, '#e86a8a', '#f8a8c0'],
+      [164, '#f08a3a', '#ffc87a'],
+      [196, '#c86ad8', '#e8a8f0'],
+    ]) {
+      const br = [
+        [0, 0, -3, -8],
+        [0, 0, 2, -10],
+        [0, -4, 5, -7],
+        [-1, -3, -5, -12],
+        [2, -6, 1, -13],
+      ];
+      for (const [x0, y0, x1, y1] of br)
+        a.B(
+          [
+            [x + x0, FBOT + y0],
+            [x + (x0 + x1) / 2 + 0.6, FBOT + (y0 + y1) / 2],
+            [x + x1, FBOT + y1],
+          ],
+          1.3,
+          c1
+        );
+      for (const [, , x1, y1] of br) a.E(x + x1, FBOT + y1, 0.9, 0.9, c2);
+    }
+    a.E(140, FBOT - 1.5, 4, 3, '#c88a4a');
+    for (let k = -3; k <= 3; k++)
+      a.B(
+        [
+          [140 + k, FBOT - 4],
+          [140 + k + 0.5, FBOT - 2],
+          [140 + k, FBOT],
+        ],
+        0.25,
+        '#9a6a32'
+      );
+  }
 }
 // #endregion
 // #region the boat (sea) and the dock (pond): hand-drawn, cached
@@ -1044,6 +1073,14 @@ function fishText(c, txt, x, y, px, col, align) {
 function fishRender(dt) {
   const F = S.fishing;
   if (!F) return;
+  const { c, PD, n, t, T } = fishRenderSky(F);
+  /* sunken chest */ fishRenderChest(F, c, PD, T);
+  fishRenderLine(F, c, t, T);
+  /* night: a blue hush, stars, and the moon in its phase */
+  fishRenderNightBlueHush(F, c, n, t, T);
+}
+/* part of fishRender */
+function fishRenderSky(F) {
   const c = ctx,
     PD = !!(F.school && F.school.pond),
     n = isNight(),
@@ -1154,7 +1191,11 @@ function fishRender(dt) {
     c.fillStyle = 'rgba(255,255,255,.85)';
     c.fillRect(bx - 0.45, b.y - 0.45, 0.34, 0.34);
   }
-  /* sunken chest */ if (F.chest && !F.chest.got) {
+  return { c, PD, n, t, T };
+}
+/* part of fishRender */
+function fishRenderChest(F, c, PD, T) {
+  if (F.chest && !F.chest.got) {
     c.drawImage(hrEnsure(fishChestSpr()), F.chest.x - 6.5, FBOT - 9 + 1, 13, 10);
     if (Math.floor(T * 3) % 3 === 0) {
       c.fillStyle = '#fff3c4';
@@ -1238,6 +1279,9 @@ function fishRender(dt) {
     c.fillStyle = '#d8b878';
     c.fillRect(hx + 0.4, hy + 0.6, 1.2, 0.6);
   }
+}
+/* part of fishRender */
+function fishRenderLine(F, c, t, T) {
   if (F.state !== 'aim' || F.landing) {
     const lx = F.state === 'aim' ? FTIP.x : F.lx,
       ly = F.state === 'aim' ? FTIP.y + 6 : F.ly;
@@ -1325,7 +1369,9 @@ function fishRender(dt) {
     c.fillStyle = 'rgba(255,255,240,.45)';
     c.fillRect(0, 0, W, H);
   }
-  /* night: a blue hush, stars, and the moon in its phase */
+}
+/* part of fishRender */
+function fishRenderNightBlueHush(F, c, n, t, T) {
   if (n) {
     c.fillStyle = 'rgba(8,12,40,.38)';
     c.fillRect(0, 0, W, H);

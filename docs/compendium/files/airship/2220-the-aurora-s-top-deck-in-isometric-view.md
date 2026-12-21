@@ -15,6 +15,8 @@ This file draws the top deck (laid out in [[airship/1990-the-aurora-s-top-deck-r
 - `q` draws a projected polygon;
 - helpers place round things (portholes, hubs) on faces of constant Z or X.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `shipPaint` is split into named parts, each a function of its own just below it: `shipPaintSetup`; `shipPaintDecks`; `shipPaintEdges`; `shipPaintKeel` (keel); `shipPaintHatch` (the hatch: a raised coaming round a dark hole (the ladder is drawn live, so it can vanish into the dark)); `shipPaintBowScrollwork`; `shipPaintSkull`; `shipPaintStern`; `shipPaintPropellers` (four lift propellers on outriggers: an arm runs straight out from each side of the hull, then straight down to the rotor hub); `shipPaintEngineHouse`; `shipPaintRails`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* the deck's outline: each row's ends joined by diagonals, so the bow and stern taper smoothly instead of stepping */"
 **The hull from the outline.** The deck's shape comes from the map: for each row, where the deck starts and ends. Joining each row's ends to the next with **diagonals** makes the bow and stern taper smoothly instead of in steps. From that outline:
 
@@ -65,11 +67,13 @@ This file draws the top deck (laid out in [[airship/1990-the-aurora-s-top-deck-r
 - **The crew and the hero** are sorted by depth with the engine house, crates and helm. While **climbing through the hatch**, the hero sinks into the hole (clipped at the rim) or rises out of it and steps off.
 - **The front layers:** the near railings, the near-side rigging, then the balloon over the rope ends.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `shipRender` is split into named parts, each a function of its own just below it: `shipRenderSetup`; `shipRenderCameraClouds`; `shipRenderPropellers`; `shipRenderPeople`; `shipRenderBalloonRopes`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "MAPS.ship_top.isoShip = true;"
 **Taking over.** The deck always uses high-resolution drawing and doesn't zoom. Its drawing layer runs **first** and doesn't pass the call on, which is why the older flat deck code no longer runs.
 
-@@ "'castleUpdate',"
-**The hatch.** While climbing, movement pauses for 0.9 seconds, then (going down) the lower deck is entered.
+@@ shipHatchClimb
+**The hatch** (`shipHatchClimb`, which `castleUpdate` checks before a step on the deck). While climbing, movement pauses for 0.9 seconds, then (going down) the lower deck is entered.
 
 @@ "// #region climbing down: sink into the hatch first, then go below; coming up: rise out…"
 **Climbing.** Taking the ladder down first starts the sinking animation, and only then changes map. Coming up starts the rising animation. Leaving the ship frees the painted pictures (`SHIPART`, `SHIPGROUND`), which are large. While moving, `IM.iso = 'ship'` makes the movement code use isometric directions.

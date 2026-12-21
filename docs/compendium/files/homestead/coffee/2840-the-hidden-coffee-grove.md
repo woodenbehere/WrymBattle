@@ -20,8 +20,8 @@ shots: overworld map_diner_village
 
 **`gvSpot()`**: searched once and kept on the world (`WORLD.grove`): every **forest** tile with a **swamp** tile beside it, and of those the one **nearest the castle**. Because it's worked out from the generated world, it's always somewhere sensible, wherever the swamp ends up.
 
-@@ "'mapUpdate',"
-**Finding it**: stepping onto that tile on foot (not sailing, not in a cutscene) takes you into the grove; the first time, with the discovery: a wall of ferns, then a clearing of wild, tangled coffee.
+@@ groveEntranceCheck
+**Finding it** (`groveEntranceCheck`, called by `mapUpdate`): stepping onto that tile on foot (not sailing, not in a cutscene) takes you into the grove; the first time, with the discovery: a wall of ferns, then a clearing of wild, tangled coffee.
 
 @@ "'mapRender',"
 **The hint**: once Tobin has told you (or you've found it), a few **red pixels** (berries) show through the trees on that tile on the world map, at normal zoom.

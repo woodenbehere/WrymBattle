@@ -54,6 +54,8 @@ The Earth Dragon's wing is old and **tattered**: holes and a ragged edge. The Wa
 
 1. **The far wing**, its shoulder bobbing with the body and its elbow rising and falling with the wingbeat.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drgBody` is split into named parts, each a function of its own just below it: `drgBodyFarWing`; `drgBodyTorso`; `drgBodyBouldersMossCrystals`; `drgBodyCloudWispsCurl`; `drgBodyNearWing`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ drgBody / tail: a thick tapering curl
 2. **The tail**: a thick tapering curl drawn as a tube along a spline, with its own tip: a spade for the fire dragons, ice for Frostfang, stone for Gravemaw, feathers for the Sky Dragon, a fin for the Water Dragon. A ridge of spines runs along it.
 
@@ -76,6 +78,8 @@ The Earth Dragon's wing is old and **tattered**: holes and a ragged edge. The Wa
 **`drgHead(L, jl)`: the head**, with the jaw open by `jl` thirds. The jaw rotates around the hinge `hg`, up to 0.36 radians (about 20°); `jw(p)` rotates any point of the jaw by that much, so every part of the lower jaw opens together. Painted on an 80 × 80 canvas, offset (`tx`, `ty`) so its coordinates match the body sheet.
 
 **Behind the skull**: horns and frills. The fire dragons have swept-back horns (glowing at the base when molten); Frostfang branching antlers of ice and a frill of icicles; Gravemaw curled ram horns of old stone; the Sky Dragon golden horns sweeping back with a crest of feathers; the Water Dragon a webbed fin-frill fanned behind the jaw.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `drgHead` is split into named parts, each a function of its own just below it: `drgHeadHornsFrillsManes` (horns, frills and manes behind the skull); `drgHeadGoldenHornsSweeping`; `drgHeadBrowEye`; `drgHeadMarkings`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ drgHead / lower jaw first
 **The lower jaw** is drawn first, so the open mouth shows under the snout: the jaw, the dark inside of the mouth, a tongue and lower teeth, all rotated by `jw`. The Sky and Water Dragons have barbels hanging from the chin.

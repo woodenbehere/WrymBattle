@@ -203,28 +203,23 @@ function decorateMine(id) {
   }
   S.mineGlow = glow;
 }
-hook(
-  'startBattle',
-  'v3.60: deepdelve battles look like the mine lev',
-  sbM =>
-    function (kind) {
-      const r = sbM(kind);
-      const id = S.battleReturn !== 'map' && IM ? IM.id : null;
-      try {
-        S.mineGlow = null;
-        if (id && MINE_BASE[id] && !S.sim) {
-          const k0 = Array.isArray(kind) ? kind[0] : kind;
-          if (k0 !== 'earthwyrm') {
-            makeFieldBg(MINE_BASE[id]);
-            decorateMine(id);
-          }
-        }
-      } catch (e) {
-        errNote(e, 45);
+/* a battle in the Deepdelve mine is fought on the mine level's own ground (v3.60) */
+function mineBattleField(r, kind) {
+  const id = S.battleReturn !== 'map' && IM ? IM.id : null;
+  try {
+    S.mineGlow = null;
+    if (id && MINE_BASE[id] && !S.sim) {
+      const k0 = Array.isArray(kind) ? kind[0] : kind;
+      if (k0 !== 'earthwyrm') {
+        makeFieldBg(MINE_BASE[id]);
+        decorateMine(id);
       }
-      return r;
     }
-);
+  } catch (e) {
+    errNote(e, 45);
+  }
+}
+BATTLE_START_AFTER.push(mineBattleField);
 hook(
   'battleRender',
   'v3.60: deepdelve battles look like the mine lev',

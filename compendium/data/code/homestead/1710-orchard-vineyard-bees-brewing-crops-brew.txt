@@ -144,43 +144,37 @@ function hsTake(id, n) {
   if (g < n) g += takeCarried(id, n - g);
   return g;
 }
-hook(
-  'farmDay',
-  'v3.134: move fields from the old layouts onto the new…',
-  fd3 =>
-    function (d, last) {
-      const r = fd3(d, last);
-      try {
-        const F = farm(),
-          C = F.crates,
-          se = seasonAt(d),
-          news = [];
-        for (const k in F.orch || {}) {
-          const t = F.orch[k];
-          if (d - t.d >= TREE_GROW && FRUITS[t.k].s === se) C[t.k] = (C[t.k] || 0) + 1;
-        }
-        for (const k in F.vines || {}) {
-          const v = F.vines[k];
-          if (d - v.d >= VINE_GROW && (se === 'Summer' || se === 'Fall'))
-            C.grape = (C.grape || 0) + (se === 'Fall' ? 2 : 1);
-        }
-        if (se !== 'Winter') for (const k in F.hives || {}) if (d > F.hives[k].d) C.honey = (C.honey || 0) + 1;
-        for (const at of ['brewery', 'winery']) {
-          const V = (F.vats || {})[at] || [];
-          for (let i = V.length - 1; i >= 0; i--)
-            if (V[i].done <= d) {
-              C[V[i].b] = (C[V[i].b] || 0) + V[i].out;
-              news.push(`The ${at} finished ${V[i].out} ${BREWS[V[i].b].n}.`);
-              V.splice(i, 1);
-            }
-        }
-        if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
-      } catch (e) {
-        console.warn(e);
-      }
-      return r;
+/* each morning (v3.134): fruit, grapes and honey for the crates; finished brews out of the vats */
+function orchardDay(d, last) {
+  try {
+    const F = farm(),
+      C = F.crates,
+      se = seasonAt(d),
+      news = [];
+    for (const k in F.orch || {}) {
+      const t = F.orch[k];
+      if (d - t.d >= TREE_GROW && FRUITS[t.k].s === se) C[t.k] = (C[t.k] || 0) + 1;
     }
-);
+    for (const k in F.vines || {}) {
+      const v = F.vines[k];
+      if (d - v.d >= VINE_GROW && (se === 'Summer' || se === 'Fall'))
+        C.grape = (C.grape || 0) + (se === 'Fall' ? 2 : 1);
+    }
+    if (se !== 'Winter') for (const k in F.hives || {}) if (d > F.hives[k].d) C.honey = (C.honey || 0) + 1;
+    for (const at of ['brewery', 'winery']) {
+      const V = (F.vats || {})[at] || [];
+      for (let i = V.length - 1; i >= 0; i--)
+        if (V[i].done <= d) {
+          C[V[i].b] = (C[V[i].b] || 0) + V[i].out;
+          news.push(`The ${at} finished ${V[i].out} ${BREWS[V[i].b].n}.`);
+          V.splice(i, 1);
+        }
+    }
+    if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
+  } catch (e) {
+    console.warn(e);
+  }
+}
 function farmRegrid() {
   if (IM && IM.id === 'farm' && S.scene === 'castle') {
     IM.grid = IM.build();
@@ -351,118 +345,114 @@ function brewMenu(at) {
   });
 }
 for (const c of ['Ő', 'Ű', 'Ĭ']) C_BLOCK.add(c);
-hook(
-  'drawExtraTile',
-  'v3.134: brewing: four vats in each building',
-  de8 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm' && 'ŏŐŭŰĭĬǁ'.includes(t))) return de8(t, tx, ty, f, ch);
-      const F = S.flags.farm ? farm() : {},
-        k = tx + ',' + ty,
-        d = S.flags.day || 1,
-        se = season(),
-        r = n => (((tx * 73856093) ^ (ty * 19349663) ^ (n * 83492791)) >>> 0) % 100;
-      f('#48a838', 0, 0, 16, 16);
-      f('#2f7c24', r(1) % 13, r(2) % 14);
-      f('#2f7c24', (r(3) % 13) + 1, r(4) % 14);
-      const flowers = () => {
-        const cols = ['#f0e040', '#f08ac0', '#ffffff', '#b08af0', '#f0a040'];
-        for (let n = 0; n < 5; n++) {
-          const x = (r(n + 5) % 14) + 1,
-            y = (r(n + 11) % 13) + 2;
-          f('#2f7c24', x, y + 1, 1, 2);
-          f(cols[(n + tx) % 5], x - 1, y, 3, 1);
-          f(cols[(n + tx) % 5], x, y - 1, 1, 3);
-        }
-      };
-      if (t === 'ǁ' || t === 'ĭ') {
-        flowers();
-        return;
-      }
-      if (t === 'ŏ') {
-        f('#7a5a34', 4, 9, 8, 4);
-        f('#8a6a44', 5, 9, 6, 1);
-        return;
-      }
-      if (t === 'ŭ' || t === 'Ű') {
-        f('#7a5a34', 7, 1, 2, 15);
-        f('#a08060', 7, 1, 2, 1);
-        f('#c8c8d0', 0, 4, 16, 1);
-        f('#c8c8d0', 0, 9, 16, 1);
-        if (t === 'ŭ') return;
-        const v = (F.vines || {})[k],
-          grown = v && d - v.d >= VINE_GROW;
-        f('#3a8a2a', 2, 2, 12, 9);
-        f('#2a6a1e', 3, 5, 10, 2);
-        f('#5aa83a', 4, 3, 3, 2);
-        f('#5aa83a', 10, 7, 3, 2);
-        if (grown && (se === 'Summer' || se === 'Fall')) {
-          for (const [x, y] of [
-            [3, 10],
-            [10, 10],
-          ]) {
-            f('#6a2a8a', x, y, 3, 2);
-            f('#8a3aa8', x, y + 2, 2, 2);
-            f('#4a1a6a', x + 1, y + 4, 1, 1);
-          }
-        }
-        return;
-      }
-      if (t === 'Ő') {
-        const T = (F.orch || {})[k];
-        if (!T) return;
-        const Fr = FRUITS[T.k],
-          young = d - T.d < TREE_GROW;
-        if (young) {
-          f('#6a4220', 7, 9, 2, 6);
-          f('#3a8a2a', 5, 5, 6, 5);
-          f('#5aa83a', 6, 6, 2, 2);
-          return;
-        }
-        f('#5a3a1e', 7, 10, 3, 6);
-        f('#7a5030', 7, 10, 1, 6);
-        f('#2a6a1e', 1, 1, 14, 10);
-        f('#3a8a2a', 2, 0, 12, 10);
-        f('#4a9a3a', 3, 1, 6, 4);
-        f('#2a6a1e', 4, 8, 8, 3);
-        if (Fr.s === se) {
-          for (const [x, y] of [
-            [3, 3],
-            [9, 2],
-            [12, 6],
-            [5, 7],
-            [8, 5],
-          ]) {
-            f(Fr.col, x, y, 2, 2);
-            f('#ffffff', x, y, 1, 1);
-          }
-        } else if (se === 'Spring') {
-          for (const [x, y] of [
-            [4, 2],
-            [10, 3],
-            [7, 6],
-            [12, 7],
-          ])
-            f('#f8c8d8', x, y, 2, 2);
-        }
-        return;
-      }
-      if (t === 'Ĭ') {
-        flowers();
-        f('#5a3a1e', 3, 13, 10, 2);
-        f('#f0e8d0', 3, 6, 10, 7);
-        f('#d8cca8', 3, 9, 10, 1);
-        f('#c8a04a', 2, 4, 12, 2);
-        f('#3a2418', 6, 11, 4, 1);
-        if (se !== 'Winter')
-          for (let n = 0; n < 3; n++) {
-            const a = S.t * 3 + n * 2 + tx;
-            f('#f0c020', Math.round(8 + Math.cos(a) * 6), Math.round(4 + Math.sin(a * 1.3) * 3), 1, 1);
-          }
-        return;
+/* (v3.134) the orchard, the vineyard, the hives and the brewing buildings on the farm — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function orchardTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm' && 'ŏŐŭŰĭĬǁ'.includes(t))) return PASS;
+  const F = S.flags.farm ? farm() : {},
+    k = tx + ',' + ty,
+    d = S.flags.day || 1,
+    se = season(),
+    r = n => (((tx * 73856093) ^ (ty * 19349663) ^ (n * 83492791)) >>> 0) % 100;
+  f('#48a838', 0, 0, 16, 16);
+  f('#2f7c24', r(1) % 13, r(2) % 14);
+  f('#2f7c24', (r(3) % 13) + 1, r(4) % 14);
+  const flowers = () => {
+    const cols = ['#f0e040', '#f08ac0', '#ffffff', '#b08af0', '#f0a040'];
+    for (let n = 0; n < 5; n++) {
+      const x = (r(n + 5) % 14) + 1,
+        y = (r(n + 11) % 13) + 2;
+      f('#2f7c24', x, y + 1, 1, 2);
+      f(cols[(n + tx) % 5], x - 1, y, 3, 1);
+      f(cols[(n + tx) % 5], x, y - 1, 1, 3);
+    }
+  };
+  if (t === 'ǁ' || t === 'ĭ') {
+    flowers();
+    return;
+  }
+  if (t === 'ŏ') {
+    f('#7a5a34', 4, 9, 8, 4);
+    f('#8a6a44', 5, 9, 6, 1);
+    return;
+  }
+  if (t === 'ŭ' || t === 'Ű') {
+    f('#7a5a34', 7, 1, 2, 15);
+    f('#a08060', 7, 1, 2, 1);
+    f('#c8c8d0', 0, 4, 16, 1);
+    f('#c8c8d0', 0, 9, 16, 1);
+    if (t === 'ŭ') return;
+    const v = (F.vines || {})[k],
+      grown = v && d - v.d >= VINE_GROW;
+    f('#3a8a2a', 2, 2, 12, 9);
+    f('#2a6a1e', 3, 5, 10, 2);
+    f('#5aa83a', 4, 3, 3, 2);
+    f('#5aa83a', 10, 7, 3, 2);
+    if (grown && (se === 'Summer' || se === 'Fall')) {
+      for (const [x, y] of [
+        [3, 10],
+        [10, 10],
+      ]) {
+        f('#6a2a8a', x, y, 3, 2);
+        f('#8a3aa8', x, y + 2, 2, 2);
+        f('#4a1a6a', x + 1, y + 4, 1, 1);
       }
     }
-);
+    return;
+  }
+  if (t === 'Ő') {
+    const T = (F.orch || {})[k];
+    if (!T) return;
+    const Fr = FRUITS[T.k],
+      young = d - T.d < TREE_GROW;
+    if (young) {
+      f('#6a4220', 7, 9, 2, 6);
+      f('#3a8a2a', 5, 5, 6, 5);
+      f('#5aa83a', 6, 6, 2, 2);
+      return;
+    }
+    f('#5a3a1e', 7, 10, 3, 6);
+    f('#7a5030', 7, 10, 1, 6);
+    f('#2a6a1e', 1, 1, 14, 10);
+    f('#3a8a2a', 2, 0, 12, 10);
+    f('#4a9a3a', 3, 1, 6, 4);
+    f('#2a6a1e', 4, 8, 8, 3);
+    if (Fr.s === se) {
+      for (const [x, y] of [
+        [3, 3],
+        [9, 2],
+        [12, 6],
+        [5, 7],
+        [8, 5],
+      ]) {
+        f(Fr.col, x, y, 2, 2);
+        f('#ffffff', x, y, 1, 1);
+      }
+    } else if (se === 'Spring') {
+      for (const [x, y] of [
+        [4, 2],
+        [10, 3],
+        [7, 6],
+        [12, 7],
+      ])
+        f('#f8c8d8', x, y, 2, 2);
+    }
+    return;
+  }
+  if (t === 'Ĭ') {
+    flowers();
+    f('#5a3a1e', 3, 13, 10, 2);
+    f('#f0e8d0', 3, 6, 10, 7);
+    f('#d8cca8', 3, 9, 10, 1);
+    f('#c8a04a', 2, 4, 12, 2);
+    f('#3a2418', 6, 11, 4, 1);
+    if (se !== 'Winter')
+      for (let n = 0; n < 3; n++) {
+        const a = S.t * 3 + n * 2 + tx;
+        f('#f0c020', Math.round(8 + Math.cos(a) * 6), Math.round(4 + Math.sin(a * 1.3) * 3), 1, 1);
+      }
+    return;
+  }
+}
 hook(
   'drawFarmBuilding',
   'v3.134: brewing: four vats in each building',

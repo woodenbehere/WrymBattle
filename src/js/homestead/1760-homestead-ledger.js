@@ -46,34 +46,20 @@ function flowMark() {
   farm().lsnap = homeStock();
 }
 let flowInFarm = false;
-hook(
-  'farmDay',
-  'v3.138: anything that changed the larder outside the…',
-  fd =>
-    function (d, last) {
-      flowSync();
-      flowInFarm = true;
-      const a = homeStock();
-      let r;
-      try {
-        r = fd(d, last);
-      } finally {
-        flowInFarm = false;
-      }
-      try {
-        const b = homeStock();
-        for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-          const dv = (b[k] || 0) - (a[k] || 0);
-          if (dv > 0) flowAdd(d, 'in', k, dv);
-          else if (dv < 0) flowAdd(d, 'used', k, -dv);
-        }
-        flowMark();
-      } catch (e) {
-        console.warn(e);
-      }
-      return r;
+/* (v3.138) the ledger's record of the morning: every change between the stock before (`a`) and now */
+function farmFlowDay(d, a) {
+  try {
+    const b = homeStock();
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const dv = (b[k] || 0) - (a[k] || 0);
+      if (dv > 0) flowAdd(d, 'in', k, dv);
+      else if (dv < 0) flowAdd(d, 'used', k, -dv);
     }
-);
+    flowMark();
+  } catch (e) {
+    console.warn(e);
+  }
+}
 hook(
   'takeHome',
   'v3.138: anything that changed the larder outside the…',
@@ -485,4 +471,3 @@ hook(
     }
 );
 // #endregion
-

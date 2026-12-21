@@ -20,8 +20,8 @@ It returns `false` for the original wood, so the ordinary floor is drawn.
 @@ dinerFloorTile
 **`dinerFloorTile`**: the current diner's floor, if it has one bought.
 
-@@ "'drawExtraTile',"
-Every plain floor tile in a diner is painted with it.
+@@ dinerFloorTiles
+**`dinerFloorTiles`** (one of `drawExtraTile`'s extra tiles): every plain floor tile in a diner is painted with it.
 
 @@ dFloorPrev
 **`dFloorImg(k)`**: a **preview** of each floor, 3 × 2 tiles painted onto a small canvas and turned into an image address (`toDataURL`), made once and kept, for the list.

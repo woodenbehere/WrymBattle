@@ -15,8 +15,8 @@ shots: map_farmhouse
 @@ "layer('tickClock', 'farm@4755'"
 **The mail cart**: each clock tick, any order whose day has come arrives as a **box** by the farmhouse, with a message. The same layer also tracks which way the hero is **facing** on walk-in maps (`S.hdir`, the main direction of the last movement), which decorating needs to know which tile you're facing.
 
-@@ "fn0 =>"
-**On the farm** (`farmNpcs`): the **mailbox** by the farmhouse door (it has things to say), and up to three **boxes** stacked beside the house if anything has arrived. Talking to a box offers to carry everything inside, into storage. The farm's cached people are rebuilt whenever the number of boxes changes.
+@@ farmMailboxKey
+**On the farm** (`farmMailbox`, with `farmMailboxKey` watching the box count; both are steps of `farmNpcs`): the **mailbox** by the farmhouse door (it has things to say), and up to three **boxes** stacked beside the house if anything has arrived. Talking to a box offers to carry everything inside, into storage. The farm's cached people are rebuilt whenever the number of boxes changes.
 
 @@ "MAPS.farmhouse = {"
 ### The farmhouse
@@ -29,8 +29,8 @@ shots: map_farmhouse
 @@ homeNpcs
 **`homeNpcs()`**: the farmhouse's "people" are its furniture: the fixed pieces and every placed one (except rugs), each a sprite on its tile that says its line when you walk into it. Rebuilt only when the placed furniture changes.
 
-@@ "de2 =>"
-**Drawing** (`drawExtraTile`): in wooden rooms, walls are timber with beams every 4 tiles along the top; **rugs** are drawn on the floor, with a border and a centre motif.
+@@ woodRoomTiles
+**Drawing** (`woodRoomTiles`, one of `drawExtraTile`'s extra tiles): in wooden rooms, walls are timber with beams every 4 tiles along the top; **rugs** are drawn on the floor, with a border and a centre motif. On the farmhouse floor the rug is drawn over the plain floor, which `below(t)` asks the older tile drawers for.
 
 @@ "layer('interact', 'farm@4789'"
 The farmhouse door leads inside.

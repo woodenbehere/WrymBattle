@@ -144,10 +144,8 @@ The original chess table in Bobby’s room. This is the game’s usual way of ad
 
 Line 406: the table is solid (you can’t walk through it). Line 407: walking into it, or pressing Use next to it, interacts with it. (Later, in v3.223, the board moved to the living room: see that section.)
 
-@@ drawExtraTile
-How the table looks on the 2D map, drawn 16×16 pixels with `f(colour, x, y, w, h)` rectangles: a wooden top with grain lines, two legs, a small checkered board of 6×3 squares, and two tiny pieces.
-
-This is a **hook**: `hook('drawExtraTile', label, de11 => function …)` replaces `drawExtraTile` with a new function that handles the table and passes every other tile to the previous version, `de11`. Line 413 is the “not mine, pass it on” check.
+@@ chessTableTiles
+**`chessTableTiles`**: how the table looks on the 2D map, drawn 16×16 pixels with `f(colour, x, y, w, h)` rectangles: a wooden top with grain lines, two legs, a small checkered board of 6×3 squares, and two tiny pieces. It is one of the extra tiles that `drawExtraTile` asks in turn ([[towns/0320-towns-shared-interior-engine.js]]); any other tile gets `PASS`, so the next one is asked.
 
 @@ "layer('interact', 'farmhouse@9632', function (ia11, tx, ty) {"
 What happens when you use the table. `layer('interact', …)` adds a step to the game’s interact chain (same idea as a hook). If you are in the farmhouse, nobody is standing there, and the tile is the table:
@@ -227,5 +225,3 @@ While Bobby thinks, a little speech bubble with 0–3 dots cycles above his port
 @@ "window.addEventListener("
 Keyboard. While a game is open, these listeners run first (the `true` at the end means “capture phase”) and stop the key from reaching the rest of the game, so the arrow keys don’t walk your hero around behind the board. Escape quits; Space or Enter closes a finished game.
 
-@@ sndPick
-Music: while a game is open (`S.chOn`), the sound system plays the calm campfire tune instead of whatever was playing.

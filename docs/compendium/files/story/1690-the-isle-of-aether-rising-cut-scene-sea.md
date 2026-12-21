@@ -27,3 +27,5 @@ Because every phase's value is just a number from 0 to 1 that can be read at any
 - **The storm**: clouds gathering over the peak and **spinning** around it, **lightning** striking now and then, and rain.
 - **The wall of water, front half**: see-through, with spray along its crest, in front of the island. Drawing the ring in two halves, one before and one after the island, is how a flat drawing gets something to stand **inside** a ring.
 - **Letterbox bars** at the top and bottom, for a film-like frame.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `isleCine` is split into named parts, each a function of its own just below it: `isleCineSkySea`; `isleCineWave` (the wall of water: back half behind the island); `isleCineIsland` (island: rock cliffs and a grass cap); `isleCineStorm` (storm clouds gather over the peak and spin). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

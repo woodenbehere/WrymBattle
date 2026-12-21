@@ -25,8 +25,8 @@ Each is painted with the hand-drawing kit (`hdPaint`, [[minigames/fishing/2130-h
 @@ aniLie
 **`aniLie(k)`**: lying down is made from the **standing** painting rather than painted again: it's drawn **sunk** a few pixels into the straw (4.3 for cows, 3.7 for sheep) and clipped at the bottom so the legs disappear, then two folded legs are drawn as ellipses at the bottom edge with a line of straw along it. `quant: false` skips the kit's colour step, since the image is already finished.
 
-@@ "'isoPerson',"
-**Drawing them** in an isometric room: a per-animal offset `h` from position, so they don't move in unison. Rabbits **hop** for half a unit and **nibble** for most of another in every 5-unit cycle. Cows and sheep lie down when resting (`o.rest`), **eat** at a hay rack with their heads down for 4.2 of every 7 seconds, walk with alternating legs when moving, and otherwise stand. A shadow sized to the animal (4, 7 or 9 pixels), then the painting, mirrored to face the way it's going.
+@@ drawIsoAnimal
+**Drawing them** in an isometric room (`drawIsoAnimal`, which `isoPerson` uses for them): a per-animal offset `h` from position, so they don't move in unison. Rabbits **hop** for half a unit and **nibble** for most of another in every 5-unit cycle. Cows and sheep lie down when resting (`o.rest`), **eat** at a hay rack with their heads down for 4.2 of every 7 seconds, walk with alternating legs when moving, and otherwise stand. A shadow sized to the animal (4, 7 or 9 pixels), then the painting, mirrored to face the way it's going.
 
 @@ drawRiderWild
 ### The rider on rough ground
@@ -51,11 +51,12 @@ Walking into one gives a line.
 @@ barnSpots
 **`barnSpots(cow)`**: the free tiles beside the racks for cows or for sheep. The test `cow !== x < 17` relies on **precedence**: `<` is evaluated before `!==`, so it reads `cow !== (x < 17)`, skipping left-hand racks for sheep and right-hand ones for cows.
 
-@@ "'wanderNPCs',"
-**Feeding** (`wanderNPCs`, in the barn), for each cow and sheep that isn't lying down:
+@@ barnAnimalsWander
+**Feeding** (`barnAnimalsWander`, one of the steps of `wanderNPCs`, in the barn), for each cow and sheep that isn't lying down:
 
 - **A timer** `ft` (starting at a random point up to 20 seconds so they don't all go at once) switches between **roaming** its pen for 18 to 40 seconds and **feeding** for 22 to 40.
 - **Going to feed**: it picks a free spot by a rack and stops wandering. Every half second to a second it takes a step towards it, trying the horizontal direction first, then the vertical, never onto a solid tile, your tile, or another animal. If it can't move, there's a 15% chance each try that it gives up and roams again, so animals don't stay jammed.
 - **At the rack**: it faces the rack and eats (the grazing pose above).
 
 Then the normal wandering runs for everyone else.
+

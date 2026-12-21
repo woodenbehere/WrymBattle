@@ -94,6 +94,12 @@ function drawDragon(t) {
       SP: '#bfe0f8',
     });
   // far wing
+  drawDragonFarWing(t, c, bob, fl, L2, B, D, BEL, BEL2, MEM, RIB, SP);
+  // head
+  drawDragonHead(t, c, d, bob, fl, j, B, D, MEM2, RIB2, HORN, EYE, TOOTH);
+}
+/* part of drawDragon */
+function drawDragonFarWing(t, c, bob, fl, L2, B, D, BEL, BEL2, MEM, RIB, SP) {
   const sh = [84, 74 + bob];
   c.fillStyle = MEM;
   poly(c, [sh, [66, 30 + fl], [36, 14 + fl * 1.3], [40, 36 + fl], [16, 44 + fl * 0.7], [40, 58], [26, 74], [64, 86]]);
@@ -202,7 +208,9 @@ function drawDragon(t) {
       c.stroke();
     }
   }
-  // head
+}
+/* part of drawDragon */
+function drawDragonHead(t, c, d, bob, fl, j, B, D, MEM2, RIB2, HORN, EYE, TOOTH) {
   const hy = bob,
     sh2 = (x, y) => [x, y + hy + (x - 114) * j * 0.42];
   if (j > 0.05) {

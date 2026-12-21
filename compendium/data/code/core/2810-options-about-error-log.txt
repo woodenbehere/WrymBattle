@@ -42,39 +42,33 @@ function errSeen() {
 .errl .erow code{font:inherit;font-size:.8em;opacity:.75;word-break:break-word}.errl .erow small{opacity:.7}.errl .ebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.errl .ebar span{flex:1;min-width:8em}`;
   document.head.appendChild(st);
 }
-hook(
-  'drawOptions',
-  'v3.232: options about error log',
-  dO =>
-    function () {
-      if (oTab !== 'about') errView = false;
-      dO();
-      if (oTab !== 'about' || aboutLog) return;
-      const card = $('optCard'),
-        L = errList(),
-        nw = L.filter(r => r.new).length;
-      if (errView) {
-        card.innerHTML = `<div class="errl"><div class="ebar"><button type="button" class="btn sm" data-o="errback">&#8249; About</button><span>${L.length ? `${L.length} problem${L.length > 1 ? 's' : ''} logged on this device` : 'No problems logged. All clear.'}</span>
-    ${L.length ? '<button type="button" class="btn sm" data-o="errcopy">Copy</button><button type="button" class="btn sm" data-o="errmail">Email</button><button type="button" class="btn sm" data-o="errclear">Clear</button>' : ''}</div>
-    ${L.map(r => `<div class="erow${r.new ? ' nw' : ''}"><b>${esc(r.m)}</b>${r.s ? `<code>${esc(r.s)}</code>` : ''}<small>${r.w === 'uncaught' ? 'Uncaught' : r.w === 'promise' ? 'Unhandled promise' : 'Caught at ' + esc(r.w)} · ${r.n > 1 ? r.n + ' times · ' : ''}last ${errAgo(r.t)} · ${esc(r.v || '')}</small></div>`).join('')}</div>`;
-        errSeen();
-        return;
-      }
-      const ab = card.querySelector('.about');
-      if (!ab) return;
-      const row = optRow(
-        'Error log',
-        L.length
-          ? `${L.length} problem${L.length > 1 ? 's' : ''} logged${nw ? `, ${nw} new` : ''}. Send it along if something looks wrong.`
-          : 'No problems logged. All clear.',
-        '<button type="button" class="btn sm" data-o="errview">View</button>'
-      );
-      const help = ab.querySelector('[data-o="help"]'),
-        hr = help && help.parentElement && help.parentElement.closest('.about>*');
-      if (hr) hr.insertAdjacentHTML('afterend', row);
-      else ab.insertAdjacentHTML('beforeend', row);
-    }
-);
+/* Options › About (v3.232): the error log row, or the log itself while it's open */
+function errLogOptions() {
+  if (oTab !== 'about' || aboutLog) return;
+  const card = $('optCard'),
+    L = errList(),
+    nw = L.filter(r => r.new).length;
+  if (errView) {
+    card.innerHTML = `<div class="errl"><div class="ebar"><button type="button" class="btn sm" data-o="errback">&#8249; About</button><span>${L.length ? `${L.length} problem${L.length > 1 ? 's' : ''} logged on this device` : 'No problems logged. All clear.'}</span>
+${L.length ? '<button type="button" class="btn sm" data-o="errcopy">Copy</button><button type="button" class="btn sm" data-o="errmail">Email</button><button type="button" class="btn sm" data-o="errclear">Clear</button>' : ''}</div>
+${L.map(r => `<div class="erow${r.new ? ' nw' : ''}"><b>${esc(r.m)}</b>${r.s ? `<code>${esc(r.s)}</code>` : ''}<small>${r.w === 'uncaught' ? 'Uncaught' : r.w === 'promise' ? 'Unhandled promise' : 'Caught at ' + esc(r.w)} · ${r.n > 1 ? r.n + ' times · ' : ''}last ${errAgo(r.t)} · ${esc(r.v || '')}</small></div>`).join('')}</div>`;
+    errSeen();
+    return;
+  }
+  const ab = card.querySelector('.about');
+  if (!ab) return;
+  const row = optRow(
+    'Error log',
+    L.length
+      ? `${L.length} problem${L.length > 1 ? 's' : ''} logged${nw ? `, ${nw} new` : ''}. Send it along if something looks wrong.`
+      : 'No problems logged. All clear.',
+    '<button type="button" class="btn sm" data-o="errview">View</button>'
+  );
+  const help = ab.querySelector('[data-o="help"]'),
+    hr = help && help.parentElement && help.parentElement.closest('.about>*');
+  if (hr) hr.insertAdjacentHTML('afterend', row);
+  else ab.insertAdjacentHTML('beforeend', row);
+}
 optOv.addEventListener(
   'click',
   e => {

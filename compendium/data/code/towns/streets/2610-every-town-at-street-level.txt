@@ -49,6 +49,173 @@ const stSceneOf = (t, n) => {
 // #region STH: see ../../data/2590-sth.js
 /* STH: see ../../data/2590-sth.js */
 let stPaintT = function (id) {
+  const { sc, t, T, cv, g, sh } = stPaintTSetup(id);
+  const R = dbgRng('stT' + id),
+    r = (a, b) => a + R() * (b - a),
+    pk = a => a[Math.floor(R() * a.length)],
+    lights = [],
+    th = STOWNS[t].theme;
+  const { rect, ell, poly, line, glowAt, wallTex } = stPaintTScenery(id, sc, T, g, sh, R, r, pk, lights, th);
+  stPaintTRoof(sc, T, g, sh, r, pk, th, rect, ell, poly, line, glowAt, wallTex);
+  return stPaintTGloamProps(t, cv, g, r, lights, th, ell, line, glowAt);
+};
+/* part of stPaintT */
+function stPaintTScenery(id, sc, T, g, sh, R, r, pk, lights, th) {
+  const { rect, ell, poly, line, glowAt } = stPaintTHelpers(T, g, lights);
+  if (th === 'village' || th === 'farm') {
+    stPaintTVillageFarm(id, g, r, pk, th, rect, ell, poly, line);
+  } else if (th === 'dwarf') {
+    /* the cavern vault: rock, stalactites, a far glow of forges, hanging chains */
+    stPaintTDwarf(g, r, pk, ell, poly, line, glowAt);
+  } else if (th === 'arcane') {
+    stPaintTArcane(r, rect, ell, poly, glowAt);
+  } else if (th === 'storm') {
+    stPaintTStorm(sc, R, r, pk, rect, ell, line);
+  } else if (th === 'gloam') {
+    for (let i = 0; i < 140; i++) ell(r(0, W), r(0, ST_FLOOR), r(2, 9), r(1, 4), pk(['#120c1c', '#1a1228', '#0e0a16']));
+    for (let i = 0; i < 18; i++) {
+      const x = r(0, W),
+        h = r(8, 26);
+      poly(
+        [
+          [x - 3, 0],
+          [x + 3, 0],
+          [x, h],
+        ],
+        '#140e1e'
+      );
+    }
+    for (let i = 0; i < 30; i++) {
+      g.fillStyle = `rgba(190,150,255,${r(0.3, 0.9)})`;
+      g.fillRect(r(0, W), r(0, 70), 0.7, 0.7);
+    }
+    if (sc.ship) {
+      /* v3.226.4: the Aurora as she looks from her own deck — beige envelope, dark hull with brass portholes, gold rails, the iron cabin, a golden dragon at the bow, and her propellers */
+      const { x, hy, h0, h1 } = stPaintTAurora(g, r, rect, ell, poly, line);
+      const { fx, fy, nk } = stPaintTShipRail(g, rect, ell, line, glowAt, x, hy, h0, h1);
+      const { hx, hy2 } = stPaintTShipRigging(ell, poly, line, fx, fy, nk);
+      stPaintTShipLights(g, ell, glowAt, hy, h1, hx, hy2);
+    }
+  }
+  /* ---- the ground ---- */
+  const wallTex = stPaintTGround(sc, T, g, sh, r, pk, th, rect, ell, line, glowAt);
+  return { rect, ell, poly, line, glowAt, wallTex };
+}
+/* part of stPaintT */
+function stPaintTRoof(sc, T, g, sh, r, pk, th, rect, ell, poly, line, glowAt, wallTex) {
+  const roof = (x0, x1, yb, h, c) => {
+    const tp = T.roof;
+    if (tp === 'slab') {
+      rect(x0 - 3, yb - 5, x1 - x0 + 6, 5, c);
+      for (let x = x0 - 3; x < x1 + 3; x += 6) rect(x, yb - 8, 4, 3, c);
+      rect(x0 - 3, yb - 1, x1 - x0 + 6, 1, sh(c, -0.3));
+    } else if (tp === 'spire') {
+      stPaintTSpire(sh, ell, poly, line, x0, x1, yb, h, c);
+    } else if (tp === 'gothic') {
+      stPaintTGothic(poly, line, x0, x1, yb, h, c);
+    } else {
+      stPaintTOther(sh, r, th, ell, poly, line, x0, x1, yb, h, c, tp);
+    }
+  };
+  const { win, door } = stPaintTWindows(T, sh, pk, th, rect, ell, line, glowAt);
+  const ICON = stPaintTShopIcons(rect, ell, poly, line);
+  const { sign, n, lotW } = stPaintTSigns(sc, th, rect, line, ICON);
+  sc.doors.forEach((d, i) => {
+    const big = d.big,
+      w = big ? 150 : d.kind === 'barn' ? 70 : lotW - 4,
+      x0 = d.x - w / 2,
+      top = big ? 18 : d.kind === 'house' || d.kind === 'barn' ? 34 + ((d.v || 0) % 2) * 6 : 26,
+      wall = T.walls[(i + (d.v || 0)) % T.walls.length],
+      rc = T.roofs[(i * 2 + (d.v || 0)) % T.roofs.length];
+    if (d.kind === 'barn') {
+      rect(x0, top, w, ST_FLOOR - top, '#a83a2a');
+      for (let x = x0 + 3; x < x0 + w; x += 5)
+        line(
+          [
+            [x, top],
+            [x, ST_FLOOR],
+          ],
+          0.4,
+          '#7a2a1a'
+        );
+      poly(
+        [
+          [x0 - 4, top],
+          [x0 + w + 4, top],
+          [x0 + w / 2, top - 18],
+        ],
+        '#5a3a22'
+      );
+      rect(d.x - 12, ST_FLOOR - 26, 24, 26, '#7a2a1a');
+      line(
+        [
+          [d.x - 12, ST_FLOOR - 26],
+          [d.x + 12, ST_FLOOR],
+        ],
+        1,
+        '#f4f0e6'
+      );
+      line(
+        [
+          [d.x + 12, ST_FLOOR - 26],
+          [d.x - 12, ST_FLOOR],
+        ],
+        1,
+        '#f4f0e6'
+      );
+      g.strokeStyle = '#f4f0e6';
+      g.lineWidth = 1;
+      g.strokeRect(d.x - 12, ST_FLOOR - 26, 24, 26);
+      ell(d.x, top - 6, 4, 4, '#3a2a1a');
+      return;
+    }
+    wallTex(x0, top, w, ST_FLOOR - top, wall);
+    rect(x0, ST_FLOOR - 3, w, 3, sh(wall, -0.25));
+    roof(x0, x0 + w, top, big ? 18 : 14, rc);
+    if (T.roof === 'tile' || T.roof === 'thatch' || T.roof === 'slate') {
+      rect(x0 + w - 12, top - 14, 5, 11, sh(wall, -0.3));
+      rect(x0 + w - 12.6, top - 15, 6.2, 2, '#4a3a30');
+    }
+    if (big) {
+      for (let k = 0; k < 4; k++) win(x0 + 12 + k * 34, top + 10, 10, 12);
+      for (const k of [0, 3]) win(x0 + 12 + k * 34, ST_FLOOR - 26, 10, 14);
+      if (th === 'dwarf') {
+        for (const bx of [x0 + 30, x0 + w - 36]) {
+          rect(bx, top + 6, 8, 34, '#a82a2a');
+          poly(
+            [
+              [bx, top + 40],
+              [bx + 8, top + 40],
+              [bx + 4, top + 44],
+            ],
+            '#a82a2a'
+          );
+          ell(bx + 4, top + 20, 2.4, 2.4, '#ffd34a');
+        }
+      }
+    } else {
+      if (w > 50) {
+        win(x0 + 8, top + 7, 9, 9);
+        win(x0 + w - 17, top + 7, 9, 9);
+      } else win(x0 + w / 2 - 4.5, top + 7, 9, 9);
+      if (w > 40 && d.kind !== 'house') {
+        win(x0 + 5, ST_FLOOR - 20, 6, 8);
+        win(x0 + w - 11, ST_FLOOR - 20, 6, 8);
+      }
+    }
+    if (th === 'dwarf' && !big) {
+      ell(x0 + 6, top + 18, 3, 2, '#ff8a2a');
+      glowAt(x0 + 6, top + 18, 16);
+    }
+    door(d.x, th === 'gloam' ? '#3a2a4a' : th === 'arcane' ? '#6a4ab0' : th === 'dwarf' ? '#5a4a3a' : '#7a4a24', big);
+    sign(d.x + (big ? 24 : 16), top + (big ? 20 : 16), d.kind);
+  });
+  /* ---- fixtures ---- */
+  const barrel = stPaintTFixtures(sc, g, r, pk, th, rect, ell, poly, line, glowAt, n);
+  stPaintTVillageProps(g, r, pk, th, rect, ell, poly, line, glowAt, barrel);
+}
+/* part of stPaintT */
+function stPaintTSetup(id) {
   const sc = ST_SCENES[id],
     t = sc.town,
     T = STH[STOWNS[t].theme],
@@ -59,11 +226,10 @@ let stPaintT = function (id) {
   const g = cv.getContext('2d');
   g.setTransform(K, 0, 0, K, 0, 0);
   const sh = pShade;
-  const R = dbgRng('stT' + id),
-    r = (a, b) => a + R() * (b - a),
-    pk = a => a[Math.floor(R() * a.length)],
-    lights = [],
-    th = STOWNS[t].theme;
+  return { sc, t, T, cv, g, sh };
+}
+/* part of stPaintT */
+function stPaintTHelpers(T, g, lights) {
   const rect = (x, y, w, h, c) => {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
@@ -96,536 +262,535 @@ let stPaintT = function (id) {
   sk.addColorStop(1, T.sky[1]);
   g.fillStyle = sk;
   g.fillRect(0, 0, W, ST_FLOOR);
-  if (th === 'village' || th === 'farm') {
-    for (let i = 0; i < 4; i++) {
-      const x = r(0, W),
-        y = r(6, 24);
-      ell(x, y, r(10, 18), r(3, 5), '#ffffff');
-      ell(x + 7, y - 2, r(6, 10), r(3, 4), '#f4faff');
-    }
-    for (const [yb, c, a] of [
-      [70, '#8ab870', 26],
-      [80, '#6aa050', 18],
-      [92, '#5a9040', 10],
-    ]) {
-      g.fillStyle = c;
+  return { rect, ell, poly, line, glowAt };
+}
+/* part of stPaintT */
+function stPaintTVillageFarm(id, g, r, pk, th, rect, ell, poly, line) {
+  for (let i = 0; i < 4; i++) {
+    const x = r(0, W),
+      y = r(6, 24);
+    ell(x, y, r(10, 18), r(3, 5), '#ffffff');
+    ell(x + 7, y - 2, r(6, 10), r(3, 4), '#f4faff');
+  }
+  for (const [yb, c, a] of [
+    [70, '#8ab870', 26],
+    [80, '#6aa050', 18],
+    [92, '#5a9040', 10],
+  ]) {
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(0, ST_FLOOR);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, yb - Math.sin(x * 0.025 + a) * a * 0.6);
+    g.lineTo(W, ST_FLOOR);
+    g.fill();
+  }
+  if (th === 'farm')
+    for (let k = 0; k < 6; k++) {
+      g.strokeStyle = k % 2 ? '#c8a850' : '#8ab060';
+      g.lineWidth = 2;
       g.beginPath();
-      g.moveTo(0, ST_FLOOR);
-      for (let x = 0; x <= W; x += 8) g.lineTo(x, yb - Math.sin(x * 0.025 + a) * a * 0.6);
-      g.lineTo(W, ST_FLOOR);
-      g.fill();
+      g.moveTo(0, 78 + k * 3);
+      g.lineTo(W, 74 + k * 3.4);
+      g.stroke();
     }
-    if (th === 'farm')
-      for (let k = 0; k < 6; k++) {
-        g.strokeStyle = k % 2 ? '#c8a850' : '#8ab060';
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(0, 78 + k * 3);
-        g.lineTo(W, 74 + k * 3.4);
-        g.stroke();
-      }
-    /* a windmill on the hill */ const mx = th === 'farm' ? 40 : 214;
-    rect(mx - 4, 54, 8, 22, '#e8dcc0');
-    poly(
-      [
-        [mx - 5, 54],
-        [mx + 5, 54],
-        [mx, 46],
-      ],
-      '#8a4a2a'
-    );
-    const a0 = id.length * 0.7;
-    for (let k = 0; k < 4; k++) {
-      const a = a0 + (k * Math.PI) / 2;
-      line(
-        [
-          [mx, 52],
-          [mx + Math.cos(a) * 14, 52 + Math.sin(a) * 14],
-        ],
-        1,
-        '#6a4a2a'
-      );
-      poly(
-        [
-          [mx + Math.cos(a) * 3, 52 + Math.sin(a) * 3],
-          [mx + Math.cos(a) * 14, 52 + Math.sin(a) * 14],
-          [mx + Math.cos(a + 0.25) * 13, 52 + Math.sin(a + 0.25) * 13],
-          [mx + Math.cos(a + 0.3) * 3, 52 + Math.sin(a + 0.3) * 3],
-        ],
-        '#f4f0e6'
-      );
-    }
-    for (let i = 0; i < 7; i++) {
-      const x = r(0, W),
-        y = r(72, 90);
-      ell(x, y, r(5, 9), r(4, 7), pk(['#3a7a3a', '#4a8a3a', '#2e6a2e']));
-      rect(x - 0.6, y + 4, 1.2, 4, '#5a3a1e');
-    }
-  } else if (th === 'dwarf') {
-    /* the cavern vault: rock, stalactites, a far glow of forges, hanging chains */
-    for (let i = 0; i < 120; i++) ell(r(0, W), r(0, ST_FLOOR), r(2, 8), r(1, 4), pk(['#2a2024', '#3a2e2a', '#241c20']));
-    for (let i = 0; i < 22; i++) {
-      const x = r(0, W),
-        h = r(6, 22),
-        w2 = r(2, 5);
-      poly(
-        [
-          [x - w2, 0],
-          [x + w2, 0],
-          [x, h],
-        ],
-        '#2a2024'
-      );
-      line(
-        [
-          [x - w2 * 0.4, 1],
-          [x, h * 0.8],
-        ],
-        0.4,
-        '#4a3a34'
-      );
-    }
-    const fg = g.createRadialGradient(128, ST_FLOOR, 4, 128, ST_FLOOR, 140);
-    fg.addColorStop(0, 'rgba(255,120,40,.35)');
-    fg.addColorStop(1, 'rgba(255,120,40,0)');
-    g.fillStyle = fg;
-    g.fillRect(0, 0, W, ST_FLOOR);
-    for (const x of [40, 128, 216]) {
-      line(
-        [
-          [x, 0],
-          [x, 26],
-        ],
-        0.5,
-        '#5a5a64'
-      );
-      ell(x, 28, 3, 2.2, '#3a3a40');
-      ell(x, 28.6, 2, 1.4, '#ffb03a');
-      glowAt(x, 28, 26);
-    }
-  } else if (th === 'arcane') {
-    for (let i = 0; i < 4; i++) {
-      const x = r(0, W),
-        y = r(8, 30);
-      ell(x, y, r(12, 20), r(3, 5), '#fff6ff');
-    }
-    for (const [x, h, c] of [
-      [30, 60, '#c8b8e8'],
-      [80, 74, '#b8a8e0'],
-      [190, 66, '#c8b8e8'],
-      [236, 80, '#a898d8'],
-    ]) {
-      rect(x - 4, ST_FLOOR - h, 8, h, c);
-      poly(
-        [
-          [x - 6, ST_FLOOR - h],
-          [x + 6, ST_FLOOR - h],
-          [x, ST_FLOOR - h - 16],
-        ],
-        '#6a4ab0'
-      );
-      ell(x, ST_FLOOR - h - 18, 2, 2, '#e8d8ff');
-    }
-    for (let i = 0; i < 5; i++) {
-      const x = r(20, 236),
-        y = r(10, 40);
-      poly(
-        [
-          [x, y - 5],
-          [x + 3, y],
-          [x, y + 5],
-          [x - 3, y],
-        ],
-        'rgba(200,180,255,.8)'
-      );
-      glowAt(x, y, 10);
-    }
-  } else if (th === 'storm') {
-    for (let i = 0; i < 9; i++) {
-      const x = r(-20, W),
-        y = r(4, 36);
-      ell(x, y, r(20, 36), r(6, 10), pk(['#3a4252', '#4a5262', '#2e3442']));
-    }
-    if (sc.sea || R() < 2) {
-      rect(0, 62, W, ST_FLOOR - 62, '#2a4a6a');
-      for (let i = 0; i < 40; i++) {
-        const x = r(0, W),
-          y = r(64, ST_FLOOR - 2);
-        line(
-          [
-            [x, y],
-            [x + 3, y - 1.4],
-            [x + 6, y],
-          ],
-          0.5,
-          'rgba(220,235,255,.6)'
-        );
-      }
-    }
+  /* a windmill on the hill */ const mx = th === 'farm' ? 40 : 214;
+  rect(mx - 4, 54, 8, 22, '#e8dcc0');
+  poly(
+    [
+      [mx - 5, 54],
+      [mx + 5, 54],
+      [mx, 46],
+    ],
+    '#8a4a2a'
+  );
+  const a0 = id.length * 0.7;
+  for (let k = 0; k < 4; k++) {
+    const a = a0 + (k * Math.PI) / 2;
     line(
       [
-        [180, 0],
-        [176, 14],
-        [182, 16],
-        [174, 34],
+        [mx, 52],
+        [mx + Math.cos(a) * 14, 52 + Math.sin(a) * 14],
       ],
-      1.2,
-      'rgba(230,240,255,.85)'
+      1,
+      '#6a4a2a'
     );
-  } else if (th === 'gloam') {
-    for (let i = 0; i < 140; i++) ell(r(0, W), r(0, ST_FLOOR), r(2, 9), r(1, 4), pk(['#120c1c', '#1a1228', '#0e0a16']));
-    for (let i = 0; i < 18; i++) {
+    poly(
+      [
+        [mx + Math.cos(a) * 3, 52 + Math.sin(a) * 3],
+        [mx + Math.cos(a) * 14, 52 + Math.sin(a) * 14],
+        [mx + Math.cos(a + 0.25) * 13, 52 + Math.sin(a + 0.25) * 13],
+        [mx + Math.cos(a + 0.3) * 3, 52 + Math.sin(a + 0.3) * 3],
+      ],
+      '#f4f0e6'
+    );
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = r(0, W),
+      y = r(72, 90);
+    ell(x, y, r(5, 9), r(4, 7), pk(['#3a7a3a', '#4a8a3a', '#2e6a2e']));
+    rect(x - 0.6, y + 4, 1.2, 4, '#5a3a1e');
+  }
+}
+/* part of stPaintT */
+function stPaintTDwarf(g, r, pk, ell, poly, line, glowAt) {
+  for (let i = 0; i < 120; i++) ell(r(0, W), r(0, ST_FLOOR), r(2, 8), r(1, 4), pk(['#2a2024', '#3a2e2a', '#241c20']));
+  for (let i = 0; i < 22; i++) {
+    const x = r(0, W),
+      h = r(6, 22),
+      w2 = r(2, 5);
+    poly(
+      [
+        [x - w2, 0],
+        [x + w2, 0],
+        [x, h],
+      ],
+      '#2a2024'
+    );
+    line(
+      [
+        [x - w2 * 0.4, 1],
+        [x, h * 0.8],
+      ],
+      0.4,
+      '#4a3a34'
+    );
+  }
+  const fg = g.createRadialGradient(128, ST_FLOOR, 4, 128, ST_FLOOR, 140);
+  fg.addColorStop(0, 'rgba(255,120,40,.35)');
+  fg.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = fg;
+  g.fillRect(0, 0, W, ST_FLOOR);
+  for (const x of [40, 128, 216]) {
+    line(
+      [
+        [x, 0],
+        [x, 26],
+      ],
+      0.5,
+      '#5a5a64'
+    );
+    ell(x, 28, 3, 2.2, '#3a3a40');
+    ell(x, 28.6, 2, 1.4, '#ffb03a');
+    glowAt(x, 28, 26);
+  }
+}
+/* part of stPaintT */
+function stPaintTArcane(r, rect, ell, poly, glowAt) {
+  for (let i = 0; i < 4; i++) {
+    const x = r(0, W),
+      y = r(8, 30);
+    ell(x, y, r(12, 20), r(3, 5), '#fff6ff');
+  }
+  for (const [x, h, c] of [
+    [30, 60, '#c8b8e8'],
+    [80, 74, '#b8a8e0'],
+    [190, 66, '#c8b8e8'],
+    [236, 80, '#a898d8'],
+  ]) {
+    rect(x - 4, ST_FLOOR - h, 8, h, c);
+    poly(
+      [
+        [x - 6, ST_FLOOR - h],
+        [x + 6, ST_FLOOR - h],
+        [x, ST_FLOOR - h - 16],
+      ],
+      '#6a4ab0'
+    );
+    ell(x, ST_FLOOR - h - 18, 2, 2, '#e8d8ff');
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = r(20, 236),
+      y = r(10, 40);
+    poly(
+      [
+        [x, y - 5],
+        [x + 3, y],
+        [x, y + 5],
+        [x - 3, y],
+      ],
+      'rgba(200,180,255,.8)'
+    );
+    glowAt(x, y, 10);
+  }
+}
+/* part of stPaintT */
+function stPaintTStorm(sc, R, r, pk, rect, ell, line) {
+  for (let i = 0; i < 9; i++) {
+    const x = r(-20, W),
+      y = r(4, 36);
+    ell(x, y, r(20, 36), r(6, 10), pk(['#3a4252', '#4a5262', '#2e3442']));
+  }
+  if (sc.sea || R() < 2) {
+    rect(0, 62, W, ST_FLOOR - 62, '#2a4a6a');
+    for (let i = 0; i < 40; i++) {
       const x = r(0, W),
-        h = r(8, 26);
-      poly(
-        [
-          [x - 3, 0],
-          [x + 3, 0],
-          [x, h],
-        ],
-        '#140e1e'
-      );
-    }
-    for (let i = 0; i < 30; i++) {
-      g.fillStyle = `rgba(190,150,255,${r(0.3, 0.9)})`;
-      g.fillRect(r(0, W), r(0, 70), 0.7, 0.7);
-    }
-    if (sc.ship) {
-      /* v3.226.4: the Aurora as she looks from her own deck — beige envelope, dark hull with brass portholes, gold rails, the iron cabin, a golden dragon at the bow, and her propellers */
-      const x = 128,
-        by = 24,
-        rx = 88,
-        ry = 19,
-        hy = 58,
-        h0 = x - 84,
-        h1 = x + 76;
-      for (let i = 0; i < 10; i++) ell(r(0, W), r(80, ST_FLOOR), r(16, 30), r(3, 6), 'rgba(120,90,170,.18)');
-      /* the envelope */ ell(x, by + 1, rx + 1.2, ry + 1.2, '#4a4234');
-      ell(x, by, rx, ry, '#9a8e76');
-      ell(x - 1, by - 2, rx - 3, ry - 3, '#ada28a');
-      ell(x - 4, by - 6, rx - 14, ry - 9, '#bfb59e');
-      ell(x - 10, by - 11, rx - 40, 2.2, '#d6cdb8');
-      g.save();
-      g.beginPath();
-      g.ellipse(x, by, rx, ry, 0, 0, 7);
-      g.clip();
-      ell(x, by + ry + 2, rx - 4, 8, '#8a7f68');
-      g.restore();
-      for (let xx = x - rx + 14; xx <= x + rx - 10; xx += 16) {
-        const h = ry * Math.sqrt(Math.max(0, 1 - ((xx - x) / rx) ** 2));
-        line(
-          [
-            [xx + 1.5, by - h + 1],
-            [xx - 1.5, by],
-            [xx + 1.5, by + h - 1],
-          ],
-          0.45,
-          '#6e6352'
-        );
-      }
+        y = r(64, ST_FLOOR - 2);
       line(
         [
-          [x - rx + 6, by + 5],
-          [x + rx - 6, by + 5],
+          [x, y],
+          [x + 3, y - 1.4],
+          [x + 6, y],
         ],
-        0.4,
-        '#7a6e5a'
+        0.5,
+        'rgba(220,235,255,.6)'
       );
-      line(
-        [
-          [x - rx + 8, by - 8],
-          [x + rx - 8, by - 8],
-        ],
-        0.35,
-        '#8a7e68'
-      );
-      /* rigging from the envelope to the rail */ for (const [a, b] of [
-        [x - 60, h0 + 18],
-        [x - 30, x - 40],
-        [x + 4, x - 6],
-        [x + 36, x + 30],
-        [x + 62, h1 - 18],
-      ]) {
-        line(
-          [
-            [a, by + ry - 1],
-            [b, hy - 5],
-          ],
-          0.35,
-          '#2a2420'
-        );
-        ell(a, by + ry - 1, 0.9, 0.9, '#3a3028');
-      }
-      /* the rear propeller on its shaft */ rect(h0 - 12, hy + 3, 14, 2.2, '#4a4e58');
-      rect(h0 - 12, hy + 3, 14, 0.6, '#8a8e98');
-      ell(h0 - 13, hy + 4, 2.4, 2.4, '#c8a040');
-      /* the hull: a raised stern, the long waist, the bow sweeping up to the figurehead */
-      poly(
-        [
-          [h0, hy],
-          [h1, hy],
-          [h1 + 8, hy + 6],
-          [h1 - 2, hy + 19],
-          [h0 + 30, hy + 18],
-          [h0 + 4, hy + 14],
-        ],
-        '#3a2416'
-      );
-      poly(
-        [
-          [h0 + 0.8, hy + 0.8],
-          [h1, hy + 0.8],
-          [h1 + 6.6, hy + 6],
-          [h1 - 2.4, hy + 18],
-          [h0 + 30, hy + 17.2],
-          [h0 + 4.6, hy + 13.2],
-        ],
-        '#5a3a24'
-      );
-      for (const t of [0.3, 0.55, 0.8])
-        line(
-          [
-            [h0 + 2 + t * 3, hy + 1 + t * 13],
-            [h0 + 30, hy + 1 + t * 16.4],
-            [h1 - 2 + t * 3, hy + 1 + t * 17],
-          ],
-          0.45,
-          '#43291a'
-        );
-      line(
-        [
-          [h0 + 1, hy + 1],
-          [h1 + 3, hy + 1],
-        ],
-        0.8,
-        '#c8a040'
-      );
-      for (const px of [h0 + 12, h0 + 32, x - 20, x + 4, x + 28, x + 52]) {
-        const py = hy + 7.5;
-        ell(px, py, 2.6, 2.2, '#c8a040');
-        ell(px, py, 1.8, 1.5, '#7ab8e0');
-        ell(px - 0.5, py - 0.4, 0.6, 0.5, '#e8fbff');
-        glowAt(px, py, 10);
-      }
-      /* the deck edge */ rect(h0, hy - 1, h1 - h0, 1, '#5a5e68');
-      /* the iron engine house aft, riveted, with its door — standing on the deck behind the rail */ rect(
-        h0 + 16,
-        hy - 13,
-        30,
-        12,
-        '#5a5e68'
-      );
-      rect(h0 + 16, hy - 13, 30, 2, '#7a7e88');
-      rect(h0 + 16, hy - 13, 1, 12, '#6a6e78');
-      for (let k = 0; k < 6; k++) {
-        ell(h0 + 19 + k * 5, hy - 10, 0.45, 0.45, '#a8acb4');
-        ell(h0 + 19 + k * 5, hy - 3, 0.45, 0.45, '#a8acb4');
-      }
-      rect(h0 + 30, hy - 9, 6, 8, '#2a2c32');
-      rect(h0 + 31, hy - 8, 4, 1.4, '#c8c0b0');
-      /* the gold rail runs the whole length, in front of the engine house, with a gate where the gangway meets the deck */ const gate =
-        [x - 6, x + 6];
-      const rail = (a, b, y) => {
-        rect(a, y - 5, b - a, 0.9, '#c8a868');
-        rect(a, y - 5, b - a, 0.35, '#f0d898');
-        for (let px = a; px <= b; px += 5) rect(px, y - 5, 0.8, 5, '#a88850');
-      };
-      /* crates and the wheel */ for (const [cx, cw] of [
-        [x - 4, 7],
-        [x + 4, 6],
-        [x + 40, 7],
-      ]) {
-        rect(cx, hy - cw, cw, cw, '#9a6a3a');
-        rect(cx, hy - cw, cw, 1, '#b88a50');
-        line(
-          [
-            [cx, hy - cw],
-            [cx + cw, hy],
-          ],
-          0.3,
-          '#6a4a28'
-        );
-      }
-      {
-        const wx = h1 - 12,
-          wy = hy - 6;
-        g.strokeStyle = '#a8783a';
-        g.lineWidth = 0.8;
-        g.beginPath();
-        g.arc(wx, wy, 3.2, 0, 7);
-        g.stroke();
-        for (let k = 0; k < 8; k++) {
-          const an = (k * Math.PI) / 4;
-          line(
-            [
-              [wx, wy],
-              [wx + Math.cos(an) * 4.2, wy + Math.sin(an) * 4.2],
-            ],
-            0.4,
-            '#a8783a'
-          );
-        }
-        rect(wx - 0.6, wy, 1.2, 6, '#6a4628');
-      }
-      rail(h0 + 1, gate[0], hy);
-      rail(gate[1], h1 + 2, hy);
-      rect(gate[0] - 0.6, hy - 6, 1.4, 6, '#c8a040');
-      rect(gate[1] - 0.8, hy - 6, 1.4, 6, '#c8a040');
-      /* outrigger arms reaching out from the hull toward us, each with a propeller */ for (const ax of [
-        x - 36,
-        x + 16,
-      ]) {
-        rect(ax - 2, hy + 4, 4, 3, '#3a3e46');
-        ell(ax, hy + 9, 3.2, 3.2, '#3a3e46');
-        ell(ax, hy + 9, 2.2, 2.2, '#5a5e68');
-        rect(ax - 1.6, hy + 3.4, 3.2, 0.8, '#c8a040');
-      }
-      /* mooring lines down to the dock posts */ for (const [a, b] of [
-        [x - 48, 90],
-        [x + 40, 166],
-      ]) {
-        g.strokeStyle = '#c8b890';
-        g.lineWidth = 0.45;
-        g.beginPath();
-        g.moveTo(a, hy + 15);
-        g.quadraticCurveTo((a + b) / 2, ST_FLOOR - 2, b, ST_FLOOR - 9);
-        g.stroke();
-      }
-      /* the golden dragon at the bow: a neck rising from the prow, horned head, open jaw, red gem eye */ const fx =
-          h1 + 4,
-        fy = hy + 2;
-      const nk = [
-        [fx - 6, fy + 14],
-        [fx, fy + 8],
-        [fx + 4, fy],
-        [fx + 5, fy - 8],
-      ];
-      for (let k = 0; k <= 12; k++) {
-        const u = k / 12,
-          q = nk[Math.min(3, Math.floor(u * 3))],
-          q2 = nk[Math.min(3, Math.floor(u * 3) + 1)],
-          f = u * 3 - Math.floor(u * 3),
-          px = q[0] + (q2[0] - q[0]) * f,
-          py = q[1] + (q2[1] - q[1]) * f,
-          rr = 4.2 - u * 1.4;
-        ell(px, py, rr + 0.6, rr + 0.6, '#6a4a18');
-        ell(px, py, rr, rr, '#c8963a');
-        ell(px - 1, py, rr * 0.45, rr * 0.6, '#e8c060');
-      }
-      for (let k = 0; k < 5; k++) {
-        const py = fy + 12 - k * 4,
-          px = fx - 4 + k * 2;
-        poly(
-          [
-            [px - 2, py],
-            [px - 6, py - 2.4],
-            [px - 2.4, py - 2],
-          ],
-          '#e8c060'
-        );
-      }
-      const hx = fx + 5,
-        hy2 = fy - 10;
-      poly(
-        [
-          [hx - 5, hy2 - 3],
-          [hx + 4, hy2 - 6],
-          [hx + 16, hy2 - 3],
-          [hx + 22, hy2],
-          [hx + 14, hy2 + 1.4],
-          [hx + 4, hy2 + 3],
-          [hx - 4, hy2 + 3],
-        ],
-        '#6a4a18'
-      );
-      poly(
-        [
-          [hx - 4, hy2 - 2.4],
-          [hx + 4, hy2 - 5.2],
-          [hx + 15.6, hy2 - 2.6],
-          [hx + 21, hy2 - 0.2],
-          [hx + 14, hy2 + 0.8],
-          [hx + 4, hy2 + 2.4],
-          [hx - 3.4, hy2 + 2.4],
-        ],
-        '#c8963a'
-      );
-      poly(
-        [
-          [hx + 2, hy2 - 4],
-          [hx + 14, hy2 - 2.6],
-          [hx + 6, hy2 - 1],
-        ],
-        '#f0d080'
-      );
-      poly(
-        [
-          [hx - 2, hy2 + 2],
-          [hx + 14, hy2 + 2.6],
-          [hx + 18, hy2 + 5.4],
-          [hx + 4, hy2 + 6],
-        ],
-        '#6a4a18'
-      );
-      poly(
-        [
-          [hx - 1.4, hy2 + 2.4],
-          [hx + 13.6, hy2 + 3],
-          [hx + 17, hy2 + 5],
-          [hx + 4, hy2 + 5.4],
-        ],
-        '#b8862e'
-      );
-      for (let k = 0; k < 4; k++) {
-        line(
-          [
-            [hx + 6 + k * 3, hy2 + 1.2],
-            [hx + 6.4 + k * 3, hy2 + 2.4],
-          ],
-          0.45,
-          '#fff3c4'
-        );
-        line(
-          [
-            [hx + 6 + k * 3, hy2 + 4.8],
-            [hx + 6.4 + k * 3, hy2 + 3.6],
-          ],
-          0.45,
-          '#fff3c4'
-        );
-      }
-      for (const [a, b, c2] of [
-        [
-          [hx - 2, hy2 - 3],
-          [hx - 12, hy2 - 9],
-          [hx - 14, hy2 - 7],
-        ],
-        [
-          [hx + 1, hy2 - 4.6],
-          [hx - 8, hy2 - 13],
-          [hx - 10, hy2 - 11],
-        ],
-      ]) {
-        poly([a, b, c2, [a[0] + 2, a[1] + 1]], '#e8c060');
-        line([a, b], 0.4, '#8a6420');
-      }
-      ell(hx + 7, hy2 - 2.2, 1.4, 1, '#e83a4a');
-      ell(hx + 6.7, hy2 - 2.5, 0.45, 0.3, '#ffd0d8');
-      glowAt(hx + 7, hy2 - 2.2, 6);
-      ell(hx + 19, hy2 - 1.2, 0.6, 0.5, '#3a2410');
-      for (const [a, b] of [
-        [h1 - 6, hy + 8],
-        [h1 - 1, hy + 12],
-      ]) {
-        g.strokeStyle = '#e0b050';
-        g.lineWidth = 0.5;
-        g.beginPath();
-        g.arc(a, b, 1.8, 0, 5.2);
-        g.stroke();
-      }
     }
   }
-  /* ---- the ground ---- */
+  line(
+    [
+      [180, 0],
+      [176, 14],
+      [182, 16],
+      [174, 34],
+    ],
+    1.2,
+    'rgba(230,240,255,.85)'
+  );
+}
+/* part of stPaintT */
+function stPaintTAurora(g, r, rect, ell, poly, line) {
+  const x = 128,
+    by = 24,
+    rx = 88,
+    ry = 19,
+    hy = 58,
+    h0 = x - 84,
+    h1 = x + 76;
+  for (let i = 0; i < 10; i++) ell(r(0, W), r(80, ST_FLOOR), r(16, 30), r(3, 6), 'rgba(120,90,170,.18)');
+  /* the envelope */ ell(x, by + 1, rx + 1.2, ry + 1.2, '#4a4234');
+  ell(x, by, rx, ry, '#9a8e76');
+  ell(x - 1, by - 2, rx - 3, ry - 3, '#ada28a');
+  ell(x - 4, by - 6, rx - 14, ry - 9, '#bfb59e');
+  ell(x - 10, by - 11, rx - 40, 2.2, '#d6cdb8');
+  g.save();
+  g.beginPath();
+  g.ellipse(x, by, rx, ry, 0, 0, 7);
+  g.clip();
+  ell(x, by + ry + 2, rx - 4, 8, '#8a7f68');
+  g.restore();
+  for (let xx = x - rx + 14; xx <= x + rx - 10; xx += 16) {
+    const h = ry * Math.sqrt(Math.max(0, 1 - ((xx - x) / rx) ** 2));
+    line(
+      [
+        [xx + 1.5, by - h + 1],
+        [xx - 1.5, by],
+        [xx + 1.5, by + h - 1],
+      ],
+      0.45,
+      '#6e6352'
+    );
+  }
+  line(
+    [
+      [x - rx + 6, by + 5],
+      [x + rx - 6, by + 5],
+    ],
+    0.4,
+    '#7a6e5a'
+  );
+  line(
+    [
+      [x - rx + 8, by - 8],
+      [x + rx - 8, by - 8],
+    ],
+    0.35,
+    '#8a7e68'
+  );
+  /* rigging from the envelope to the rail */ for (const [a, b] of [
+    [x - 60, h0 + 18],
+    [x - 30, x - 40],
+    [x + 4, x - 6],
+    [x + 36, x + 30],
+    [x + 62, h1 - 18],
+  ]) {
+    line(
+      [
+        [a, by + ry - 1],
+        [b, hy - 5],
+      ],
+      0.35,
+      '#2a2420'
+    );
+    ell(a, by + ry - 1, 0.9, 0.9, '#3a3028');
+  }
+  /* the rear propeller on its shaft */ rect(h0 - 12, hy + 3, 14, 2.2, '#4a4e58');
+  rect(h0 - 12, hy + 3, 14, 0.6, '#8a8e98');
+  ell(h0 - 13, hy + 4, 2.4, 2.4, '#c8a040');
+  /* the hull: a raised stern, the long waist, the bow sweeping up to the figurehead */
+  poly(
+    [
+      [h0, hy],
+      [h1, hy],
+      [h1 + 8, hy + 6],
+      [h1 - 2, hy + 19],
+      [h0 + 30, hy + 18],
+      [h0 + 4, hy + 14],
+    ],
+    '#3a2416'
+  );
+  poly(
+    [
+      [h0 + 0.8, hy + 0.8],
+      [h1, hy + 0.8],
+      [h1 + 6.6, hy + 6],
+      [h1 - 2.4, hy + 18],
+      [h0 + 30, hy + 17.2],
+      [h0 + 4.6, hy + 13.2],
+    ],
+    '#5a3a24'
+  );
+  for (const t of [0.3, 0.55, 0.8])
+    line(
+      [
+        [h0 + 2 + t * 3, hy + 1 + t * 13],
+        [h0 + 30, hy + 1 + t * 16.4],
+        [h1 - 2 + t * 3, hy + 1 + t * 17],
+      ],
+      0.45,
+      '#43291a'
+    );
+  line(
+    [
+      [h0 + 1, hy + 1],
+      [h1 + 3, hy + 1],
+    ],
+    0.8,
+    '#c8a040'
+  );
+  return { x, hy, h0, h1 };
+}
+/* part of stPaintT */
+function stPaintTShipRail(g, rect, ell, line, glowAt, x, hy, h0, h1) {
+  for (const px of [h0 + 12, h0 + 32, x - 20, x + 4, x + 28, x + 52]) {
+    const py = hy + 7.5;
+    ell(px, py, 2.6, 2.2, '#c8a040');
+    ell(px, py, 1.8, 1.5, '#7ab8e0');
+    ell(px - 0.5, py - 0.4, 0.6, 0.5, '#e8fbff');
+    glowAt(px, py, 10);
+  }
+  /* the deck edge */ rect(h0, hy - 1, h1 - h0, 1, '#5a5e68');
+  /* the iron engine house aft, riveted, with its door — standing on the deck behind the rail */ rect(
+    h0 + 16,
+    hy - 13,
+    30,
+    12,
+    '#5a5e68'
+  );
+  rect(h0 + 16, hy - 13, 30, 2, '#7a7e88');
+  rect(h0 + 16, hy - 13, 1, 12, '#6a6e78');
+  for (let k = 0; k < 6; k++) {
+    ell(h0 + 19 + k * 5, hy - 10, 0.45, 0.45, '#a8acb4');
+    ell(h0 + 19 + k * 5, hy - 3, 0.45, 0.45, '#a8acb4');
+  }
+  rect(h0 + 30, hy - 9, 6, 8, '#2a2c32');
+  rect(h0 + 31, hy - 8, 4, 1.4, '#c8c0b0');
+  /* the gold rail runs the whole length, in front of the engine house, with a gate where the gangway meets the deck */ const gate =
+    [x - 6, x + 6];
+  const rail = (a, b, y) => {
+    rect(a, y - 5, b - a, 0.9, '#c8a868');
+    rect(a, y - 5, b - a, 0.35, '#f0d898');
+    for (let px = a; px <= b; px += 5) rect(px, y - 5, 0.8, 5, '#a88850');
+  };
+  /* crates and the wheel */ for (const [cx, cw] of [
+    [x - 4, 7],
+    [x + 4, 6],
+    [x + 40, 7],
+  ]) {
+    rect(cx, hy - cw, cw, cw, '#9a6a3a');
+    rect(cx, hy - cw, cw, 1, '#b88a50');
+    line(
+      [
+        [cx, hy - cw],
+        [cx + cw, hy],
+      ],
+      0.3,
+      '#6a4a28'
+    );
+  }
+  {
+    const wx = h1 - 12,
+      wy = hy - 6;
+    g.strokeStyle = '#a8783a';
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.arc(wx, wy, 3.2, 0, 7);
+    g.stroke();
+    for (let k = 0; k < 8; k++) {
+      const an = (k * Math.PI) / 4;
+      line(
+        [
+          [wx, wy],
+          [wx + Math.cos(an) * 4.2, wy + Math.sin(an) * 4.2],
+        ],
+        0.4,
+        '#a8783a'
+      );
+    }
+    rect(wx - 0.6, wy, 1.2, 6, '#6a4628');
+  }
+  rail(h0 + 1, gate[0], hy);
+  rail(gate[1], h1 + 2, hy);
+  rect(gate[0] - 0.6, hy - 6, 1.4, 6, '#c8a040');
+  rect(gate[1] - 0.8, hy - 6, 1.4, 6, '#c8a040');
+  /* outrigger arms reaching out from the hull toward us, each with a propeller */ for (const ax of [x - 36, x + 16]) {
+    rect(ax - 2, hy + 4, 4, 3, '#3a3e46');
+    ell(ax, hy + 9, 3.2, 3.2, '#3a3e46');
+    ell(ax, hy + 9, 2.2, 2.2, '#5a5e68');
+    rect(ax - 1.6, hy + 3.4, 3.2, 0.8, '#c8a040');
+  }
+  /* mooring lines down to the dock posts */ for (const [a, b] of [
+    [x - 48, 90],
+    [x + 40, 166],
+  ]) {
+    g.strokeStyle = '#c8b890';
+    g.lineWidth = 0.45;
+    g.beginPath();
+    g.moveTo(a, hy + 15);
+    g.quadraticCurveTo((a + b) / 2, ST_FLOOR - 2, b, ST_FLOOR - 9);
+    g.stroke();
+  }
+  /* the golden dragon at the bow: a neck rising from the prow, horned head, open jaw, red gem eye */ const fx = h1 + 4,
+    fy = hy + 2;
+  const nk = [
+    [fx - 6, fy + 14],
+    [fx, fy + 8],
+    [fx + 4, fy],
+    [fx + 5, fy - 8],
+  ];
+  return { fx, fy, nk };
+}
+/* part of stPaintT */
+function stPaintTShipRigging(ell, poly, line, fx, fy, nk) {
+  for (let k = 0; k <= 12; k++) {
+    const u = k / 12,
+      q = nk[Math.min(3, Math.floor(u * 3))],
+      q2 = nk[Math.min(3, Math.floor(u * 3) + 1)],
+      f = u * 3 - Math.floor(u * 3),
+      px = q[0] + (q2[0] - q[0]) * f,
+      py = q[1] + (q2[1] - q[1]) * f,
+      rr = 4.2 - u * 1.4;
+    ell(px, py, rr + 0.6, rr + 0.6, '#6a4a18');
+    ell(px, py, rr, rr, '#c8963a');
+    ell(px - 1, py, rr * 0.45, rr * 0.6, '#e8c060');
+  }
+  for (let k = 0; k < 5; k++) {
+    const py = fy + 12 - k * 4,
+      px = fx - 4 + k * 2;
+    poly(
+      [
+        [px - 2, py],
+        [px - 6, py - 2.4],
+        [px - 2.4, py - 2],
+      ],
+      '#e8c060'
+    );
+  }
+  const hx = fx + 5,
+    hy2 = fy - 10;
+  poly(
+    [
+      [hx - 5, hy2 - 3],
+      [hx + 4, hy2 - 6],
+      [hx + 16, hy2 - 3],
+      [hx + 22, hy2],
+      [hx + 14, hy2 + 1.4],
+      [hx + 4, hy2 + 3],
+      [hx - 4, hy2 + 3],
+    ],
+    '#6a4a18'
+  );
+  poly(
+    [
+      [hx - 4, hy2 - 2.4],
+      [hx + 4, hy2 - 5.2],
+      [hx + 15.6, hy2 - 2.6],
+      [hx + 21, hy2 - 0.2],
+      [hx + 14, hy2 + 0.8],
+      [hx + 4, hy2 + 2.4],
+      [hx - 3.4, hy2 + 2.4],
+    ],
+    '#c8963a'
+  );
+  poly(
+    [
+      [hx + 2, hy2 - 4],
+      [hx + 14, hy2 - 2.6],
+      [hx + 6, hy2 - 1],
+    ],
+    '#f0d080'
+  );
+  poly(
+    [
+      [hx - 2, hy2 + 2],
+      [hx + 14, hy2 + 2.6],
+      [hx + 18, hy2 + 5.4],
+      [hx + 4, hy2 + 6],
+    ],
+    '#6a4a18'
+  );
+  poly(
+    [
+      [hx - 1.4, hy2 + 2.4],
+      [hx + 13.6, hy2 + 3],
+      [hx + 17, hy2 + 5],
+      [hx + 4, hy2 + 5.4],
+    ],
+    '#b8862e'
+  );
+  for (let k = 0; k < 4; k++) {
+    line(
+      [
+        [hx + 6 + k * 3, hy2 + 1.2],
+        [hx + 6.4 + k * 3, hy2 + 2.4],
+      ],
+      0.45,
+      '#fff3c4'
+    );
+    line(
+      [
+        [hx + 6 + k * 3, hy2 + 4.8],
+        [hx + 6.4 + k * 3, hy2 + 3.6],
+      ],
+      0.45,
+      '#fff3c4'
+    );
+  }
+  for (const [a, b, c2] of [
+    [
+      [hx - 2, hy2 - 3],
+      [hx - 12, hy2 - 9],
+      [hx - 14, hy2 - 7],
+    ],
+    [
+      [hx + 1, hy2 - 4.6],
+      [hx - 8, hy2 - 13],
+      [hx - 10, hy2 - 11],
+    ],
+  ]) {
+    poly([a, b, c2, [a[0] + 2, a[1] + 1]], '#e8c060');
+    line([a, b], 0.4, '#8a6420');
+  }
+  ell(hx + 7, hy2 - 2.2, 1.4, 1, '#e83a4a');
+  return { hx, hy2 };
+}
+/* part of stPaintT */
+function stPaintTShipLights(g, ell, glowAt, hy, h1, hx, hy2) {
+  ell(hx + 6.7, hy2 - 2.5, 0.45, 0.3, '#ffd0d8');
+  glowAt(hx + 7, hy2 - 2.2, 6);
+  ell(hx + 19, hy2 - 1.2, 0.6, 0.5, '#3a2410');
+  for (const [a, b] of [
+    [h1 - 6, hy + 8],
+    [h1 - 1, hy + 12],
+  ]) {
+    g.strokeStyle = '#e0b050';
+    g.lineWidth = 0.5;
+    g.beginPath();
+    g.arc(a, b, 1.8, 0, 5.2);
+    g.stroke();
+  }
+}
+/* part of stPaintT */
+function stPaintTGround(sc, T, g, sh, r, pk, th, rect, ell, line, glowAt) {
   rect(0, ST_FLOOR, W, H - ST_FLOOR, T.ground[0]);
   for (let row = 0; row < 14; row++) {
     const tt = row / 14,
@@ -718,124 +883,126 @@ let stPaintT = function (id) {
       rect(x, y, w, 2.4, '#d8b850');
     }
   };
-  const roof = (x0, x1, yb, h, c) => {
-    const tp = T.roof;
-    if (tp === 'slab') {
-      rect(x0 - 3, yb - 5, x1 - x0 + 6, 5, c);
-      for (let x = x0 - 3; x < x1 + 3; x += 6) rect(x, yb - 8, 4, 3, c);
-      rect(x0 - 3, yb - 1, x1 - x0 + 6, 1, sh(c, -0.3));
-    } else if (tp === 'spire') {
-      poly(
-        [
-          [x0 - 3, yb],
-          [x1 + 3, yb],
-          [(x0 + x1) / 2, yb - h * 1.8],
-        ],
-        c
-      );
+  return wallTex;
+}
+/* part of stPaintT */
+function stPaintTSpire(sh, ell, poly, line, x0, x1, yb, h, c) {
+  poly(
+    [
+      [x0 - 3, yb],
+      [x1 + 3, yb],
+      [(x0 + x1) / 2, yb - h * 1.8],
+    ],
+    c
+  );
+  line(
+    [
+      [(x0 + x1) / 2, yb - h * 1.8],
+      [(x0 + x1) / 2, yb - h * 1.8 - 6],
+    ],
+    0.8,
+    '#d8b850'
+  );
+  ell((x0 + x1) / 2, yb - h * 1.8 - 6.5, 1.4, 1.4, '#e8d8ff');
+  for (let k = 1; k < 4; k++)
+    line(
+      [
+        [x0 - 3 + (k * (x1 - x0 + 6)) / 8, yb],
+        [(x0 + x1) / 2, yb - h * 1.8],
+      ],
+      0.35,
+      sh(c, 0.2)
+    );
+}
+/* part of stPaintT */
+function stPaintTGothic(poly, line, x0, x1, yb, h, c) {
+  poly(
+    [
+      [x0 - 3, yb],
+      [x1 + 3, yb],
+      [x1 - 6, yb - h * 1.4],
+      [(x0 + x1) / 2, yb - h * 1.9],
+      [x0 + 6, yb - h * 1.4],
+    ],
+    c
+  );
+  line(
+    [
+      [x0 - 3, yb],
+      [x0 + 6, yb - h * 1.4],
+      [(x0 + x1) / 2, yb - h * 1.9],
+      [x1 - 6, yb - h * 1.4],
+      [x1 + 3, yb],
+    ],
+    0.6,
+    '#7a4ab0'
+  );
+}
+/* part of stPaintT */
+function stPaintTOther(sh, r, th, ell, poly, line, x0, x1, yb, h, c, tp) {
+  poly(
+    [
+      [x0 - 4, yb],
+      [x1 + 4, yb],
+      [x1 - 4, yb - h],
+      [x0 + 4, yb - h],
+    ],
+    c
+  );
+  if (tp === 'thatch') {
+    for (let i = 0; i < 60; i++) {
+      const xx = r(x0 - 2, x1 + 2),
+        yy = r(yb - h + 1, yb - 1);
       line(
         [
-          [(x0 + x1) / 2, yb - h * 1.8],
-          [(x0 + x1) / 2, yb - h * 1.8 - 6],
+          [xx, yy],
+          [xx + r(-0.8, 0.8), yy + 2],
         ],
-        0.8,
-        '#d8b850'
+        0.35,
+        sh(c, r(-0.25, 0.1))
       );
-      ell((x0 + x1) / 2, yb - h * 1.8 - 6.5, 1.4, 1.4, '#e8d8ff');
-      for (let k = 1; k < 4; k++)
-        line(
-          [
-            [x0 - 3 + (k * (x1 - x0 + 6)) / 8, yb],
-            [(x0 + x1) / 2, yb - h * 1.8],
-          ],
-          0.35,
-          sh(c, 0.2)
-        );
-    } else if (tp === 'gothic') {
-      poly(
-        [
-          [x0 - 3, yb],
-          [x1 + 3, yb],
-          [x1 - 6, yb - h * 1.4],
-          [(x0 + x1) / 2, yb - h * 1.9],
-          [x0 + 6, yb - h * 1.4],
-        ],
-        c
-      );
-      line(
-        [
-          [x0 - 3, yb],
-          [x0 + 6, yb - h * 1.4],
-          [(x0 + x1) / 2, yb - h * 1.9],
-          [x1 - 6, yb - h * 1.4],
-          [x1 + 3, yb],
-        ],
-        0.6,
-        '#7a4ab0'
-      );
-    } else {
-      poly(
-        [
-          [x0 - 4, yb],
-          [x1 + 4, yb],
-          [x1 - 4, yb - h],
-          [x0 + 4, yb - h],
-        ],
-        c
-      );
-      if (tp === 'thatch') {
-        for (let i = 0; i < 60; i++) {
-          const xx = r(x0 - 2, x1 + 2),
-            yy = r(yb - h + 1, yb - 1);
-          line(
-            [
-              [xx, yy],
-              [xx + r(-0.8, 0.8), yy + 2],
-            ],
-            0.35,
-            sh(c, r(-0.25, 0.1))
-          );
-        }
-        line(
-          [
-            [x0 - 4, yb],
-            [x1 + 4, yb],
-          ],
-          1.4,
-          sh(c, -0.2)
-        );
-      } else {
-        for (let y = yb - 2; y > yb - h; y -= 2.6)
-          line(
-            [
-              [x0 - 2 + (yb - y) * 0.5, y],
-              [x1 + 2 - (yb - y) * 0.5, y],
-            ],
-            0.5,
-            sh(c, -0.18)
-          );
-        line(
-          [
-            [x0 - 4, yb],
-            [x1 + 4, yb],
-          ],
-          1,
-          sh(c, -0.3)
-        );
-      }
-      if (th === 'storm') {
-        line(
-          [
-            [x1 - 6, yb - h],
-            [x1 - 6, yb - h - 12],
-          ],
-          0.7,
-          '#9aa0b0'
-        );
-        ell(x1 - 6, yb - h - 12.5, 1, 1, '#c8d0e0');
-      }
     }
-  };
+    line(
+      [
+        [x0 - 4, yb],
+        [x1 + 4, yb],
+      ],
+      1.4,
+      sh(c, -0.2)
+    );
+  } else {
+    for (let y = yb - 2; y > yb - h; y -= 2.6)
+      line(
+        [
+          [x0 - 2 + (yb - y) * 0.5, y],
+          [x1 + 2 - (yb - y) * 0.5, y],
+        ],
+        0.5,
+        sh(c, -0.18)
+      );
+    line(
+      [
+        [x0 - 4, yb],
+        [x1 + 4, yb],
+      ],
+      1,
+      sh(c, -0.3)
+    );
+  }
+  if (th === 'storm') {
+    line(
+      [
+        [x1 - 6, yb - h],
+        [x1 - 6, yb - h - 12],
+      ],
+      0.7,
+      '#9aa0b0'
+    );
+    ell(x1 - 6, yb - h - 12.5, 1, 1, '#c8d0e0');
+  }
+}
+/* part of stPaintT */
+function stPaintTWindows(T, sh, pk, th, rect, ell, line, glowAt) {
   const win = (x, y, w, h) => {
     const glowC = th === 'gloam' ? '#b48cff' : th === 'dwarf' ? '#ffb050' : '#86c8e8';
     rect(x - 1, y - 1, w + 2, h + 1, T.mat === 'timber' ? '#5a3a22' : '#4a4048');
@@ -902,6 +1069,10 @@ let stPaintT = function (id) {
     ell(x + 2.8, y - 11, 0.9, 0.9, '#ffd34a');
     for (let k = 0; k < 2; k++) rect(x - w / 2 - 2 - k * 2, y + k * 2, w + 4 + k * 4, 2, sh(T.ground[0], -k * 0.1));
   };
+  return { win, door };
+}
+/* part of stPaintT */
+function stPaintTShopIcons(rect, ell, poly, line) {
   const ICON = {
     weapon: (x, y) => {
       line(
@@ -1008,6 +1179,10 @@ let stPaintT = function (id) {
       );
     },
   };
+  return ICON;
+}
+/* part of stPaintT */
+function stPaintTSigns(sc, th, rect, line, ICON) {
   const sign = (x, y, kind) => {
     if (!ICON[kind]) return;
     line(
@@ -1040,97 +1215,10 @@ let stPaintT = function (id) {
   };
   const n = sc.doors.length,
     lotW = sc.sea ? 68 : n >= 4 ? 56 : n === 3 ? 74 : n === 2 ? 100 : 150;
-  sc.doors.forEach((d, i) => {
-    const big = d.big,
-      w = big ? 150 : d.kind === 'barn' ? 70 : lotW - 4,
-      x0 = d.x - w / 2,
-      top = big ? 18 : d.kind === 'house' || d.kind === 'barn' ? 34 + ((d.v || 0) % 2) * 6 : 26,
-      wall = T.walls[(i + (d.v || 0)) % T.walls.length],
-      rc = T.roofs[(i * 2 + (d.v || 0)) % T.roofs.length];
-    if (d.kind === 'barn') {
-      rect(x0, top, w, ST_FLOOR - top, '#a83a2a');
-      for (let x = x0 + 3; x < x0 + w; x += 5)
-        line(
-          [
-            [x, top],
-            [x, ST_FLOOR],
-          ],
-          0.4,
-          '#7a2a1a'
-        );
-      poly(
-        [
-          [x0 - 4, top],
-          [x0 + w + 4, top],
-          [x0 + w / 2, top - 18],
-        ],
-        '#5a3a22'
-      );
-      rect(d.x - 12, ST_FLOOR - 26, 24, 26, '#7a2a1a');
-      line(
-        [
-          [d.x - 12, ST_FLOOR - 26],
-          [d.x + 12, ST_FLOOR],
-        ],
-        1,
-        '#f4f0e6'
-      );
-      line(
-        [
-          [d.x + 12, ST_FLOOR - 26],
-          [d.x - 12, ST_FLOOR],
-        ],
-        1,
-        '#f4f0e6'
-      );
-      g.strokeStyle = '#f4f0e6';
-      g.lineWidth = 1;
-      g.strokeRect(d.x - 12, ST_FLOOR - 26, 24, 26);
-      ell(d.x, top - 6, 4, 4, '#3a2a1a');
-      return;
-    }
-    wallTex(x0, top, w, ST_FLOOR - top, wall);
-    rect(x0, ST_FLOOR - 3, w, 3, sh(wall, -0.25));
-    roof(x0, x0 + w, top, big ? 18 : 14, rc);
-    if (T.roof === 'tile' || T.roof === 'thatch' || T.roof === 'slate') {
-      rect(x0 + w - 12, top - 14, 5, 11, sh(wall, -0.3));
-      rect(x0 + w - 12.6, top - 15, 6.2, 2, '#4a3a30');
-    }
-    if (big) {
-      for (let k = 0; k < 4; k++) win(x0 + 12 + k * 34, top + 10, 10, 12);
-      for (const k of [0, 3]) win(x0 + 12 + k * 34, ST_FLOOR - 26, 10, 14);
-      if (th === 'dwarf') {
-        for (const bx of [x0 + 30, x0 + w - 36]) {
-          rect(bx, top + 6, 8, 34, '#a82a2a');
-          poly(
-            [
-              [bx, top + 40],
-              [bx + 8, top + 40],
-              [bx + 4, top + 44],
-            ],
-            '#a82a2a'
-          );
-          ell(bx + 4, top + 20, 2.4, 2.4, '#ffd34a');
-        }
-      }
-    } else {
-      if (w > 50) {
-        win(x0 + 8, top + 7, 9, 9);
-        win(x0 + w - 17, top + 7, 9, 9);
-      } else win(x0 + w / 2 - 4.5, top + 7, 9, 9);
-      if (w > 40 && d.kind !== 'house') {
-        win(x0 + 5, ST_FLOOR - 20, 6, 8);
-        win(x0 + w - 11, ST_FLOOR - 20, 6, 8);
-      }
-    }
-    if (th === 'dwarf' && !big) {
-      ell(x0 + 6, top + 18, 3, 2, '#ff8a2a');
-      glowAt(x0 + 6, top + 18, 16);
-    }
-    door(d.x, th === 'gloam' ? '#3a2a4a' : th === 'arcane' ? '#6a4ab0' : th === 'dwarf' ? '#5a4a3a' : '#7a4a24', big);
-    sign(d.x + (big ? 24 : 16), top + (big ? 20 : 16), d.kind);
-  });
-  /* ---- fixtures ---- */
+  return { sign, n, lotW };
+}
+/* part of stPaintT */
+function stPaintTFixtures(sc, g, r, pk, th, rect, ell, poly, line, glowAt, n) {
   if (sc.skyroad) {
     const x = 128;
     rect(x - 34, 10, 68, ST_FLOOR - 10, '#4a4248');
@@ -1225,6 +1313,10 @@ let stPaintT = function (id) {
     const lc = th === 'gloam' ? '#c8a0ff' : th === 'arcane' ? '#e8d8ff' : '#ffe08a';
     for (const d of sc.doors.slice(0, -1)) lamp(d.x + 31, lc);
   }
+  return barrel;
+}
+/* part of stPaintT */
+function stPaintTVillageProps(g, r, pk, th, rect, ell, poly, line, glowAt, barrel) {
   if (th === 'village' || th === 'farm') {
     for (const [x, y] of [
       [16, ST_FLOOR + 6],
@@ -1324,6 +1416,9 @@ let stPaintT = function (id) {
         '#6a5a3a'
       );
   }
+}
+/* part of stPaintT */
+function stPaintTGloamProps(t, cv, g, r, lights, th, ell, line, glowAt) {
   if (th === 'gloam') {
     for (const x of [14, 242]) {
       line(
@@ -1354,7 +1449,7 @@ let stPaintT = function (id) {
     g.fillRect(0, 0, W, H);
   }
   return { cv, lights };
-};
+}
 hook(
   'stPaint',
   'v3.220: painting a town scene',
@@ -1432,40 +1527,35 @@ hook(
 // #endregion
 // #region the Sky Road rubble and the airship are things you walk up to
 /* the Sky Road rubble and the airship are things you walk up to */
-hook(
-  'castleUpdate',
-  'v3.220: the Sky Road rubble and the airship are things…',
-  cu =>
-    function (dt) {
-      const r = cu.apply(this, arguments);
-      if (!stActive() || S.dlg || S.paused) return r;
-      const sc = ST_SCENES[ST.scene];
-      if (!sc) return r;
-      if (
-        (sc.skyroad || sc.ship) &&
-        ST.y < ST_FLOOR + 4 &&
-        Math.abs(ST.x - 128) < 14 &&
-        S.world.moving &&
-        !sc.doors.some(d => Math.abs(d.x - ST.x) < 8)
-      ) {
-        const key = 'fx' + ST.scene;
-        bumpT += dt;
-        if (key !== bumpKey || bumpT > 1.4) {
-          bumpKey = key;
-          bumpT = 0;
-          S.world.moving = false;
-          if (sc.skyroad) {
-            if (!S.flags.blasted) return (interact(16, 7), r);
-          } else {
-            const n = (MAPS[IM.id].npcs || []).find(q => q.ship);
-            if (n) {
-              const L = n.talk();
-              if (L) showDialog(L);
-            }
-          }
+/* (v3.220) the Sky Road rubble and the airship are things you can walk up to and use */
+function streetFixtures(dt) {
+  if (!stActive() || S.dlg || S.paused) return;
+  const sc = ST_SCENES[ST.scene];
+  if (!sc) return;
+  if (
+    (sc.skyroad || sc.ship) &&
+    ST.y < ST_FLOOR + 4 &&
+    Math.abs(ST.x - 128) < 14 &&
+    S.world.moving &&
+    !sc.doors.some(d => Math.abs(d.x - ST.x) < 8)
+  ) {
+    const key = 'fx' + ST.scene;
+    bumpT += dt;
+    if (key !== bumpKey || bumpT > 1.4) {
+      bumpKey = key;
+      bumpT = 0;
+      S.world.moving = false;
+      if (sc.skyroad) {
+        if (!S.flags.blasted) return interact(16, 7);
+      } else {
+        const n = (MAPS[IM.id].npcs || []).find(q => q.ship);
+        if (n) {
+          const L = n.talk();
+          if (L) showDialog(L);
         }
       }
-      return r;
     }
-);
+  }
+  return;
+}
 // #endregion

@@ -8,8 +8,8 @@ shots: map_farm
 
 **Nine freshwater fish** are added to the fish list (`FISH`, [[minigames/fishing/0420-fishing-at-sea.js]]), each marked `fresh`. Each has a size range, a **weight** `w` (how common it is: bluegill 30, the golden koi 1.5), strength and stamina (how hard it fights), the depth it swims at, colours and markings (stripes, spots), length and price. They're also added to the fish lookup table (`FISHD`) by id.
 
-@@ "gw4 =>"
-**On the map** (`genWorld`, only for the real world seed): the pond and dock tiles are stamped in, and "Willow Pond" becomes a landmark.
+@@ willowPondOnWorld
+**On the map** (`willowPondOnWorld`, a step in `WORLD_GEN_STEPS`, only for the real world seed): the pond and dock tiles are stamped in, and "Willow Pond" becomes a landmark.
 
 @@ "const onPondDock = () =>"
 **`onPondDock()`**: is the party standing on the dock, on foot (not aboard the airship or the boat)?
@@ -20,6 +20,6 @@ shots: map_farm
 @@ "'nearSchool',"
 On the dock, the nearest "school" for the Fish command is the pond's (or none, if it's fished out).
 
-@@ "'mapUpdate',"
-Stepping onto or off the dock redraws the menu, and on stepping on, says how many fish are rising (or that it's fished out until tomorrow).
+@@ pondDockCheck
+**`pondDockCheck`** (called by `mapUpdate`): stepping onto or off the dock redraws the menu, and on stepping on, says how many fish are rising (or that it's fished out until tomorrow).
 

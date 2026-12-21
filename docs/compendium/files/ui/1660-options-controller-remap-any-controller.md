@@ -26,8 +26,8 @@ summary: Version 3.99's Controller tab in Options: remap any controller button t
 @@ gpQuick
 **`gpQuick(A, ly)`**: the extra actions: full screen, wait/active mode (anywhere), and, when you're free to act (walking, the command panel, the ring, not in battle or a cutscene): the party menu, journal, random encounters, **camp** (on the world map, or at a dungeon's save circle), and **Warp** (with the reason if you can't).
 
-@@ "'drawOptions',"
-**The Controller tab** (added to the Options tabs): whether a controller is connected (and how to pair one), rumble on or off, the **main** actions and the **extra** ones, each with a chip showing its buttons ("Press a button…" while waiting) and a clear button, and **reset to default**.
+@@ controllerOptions
+**The Controller tab** (`controllerOptions`, which `drawOptions` calls) (added to the Options tabs): whether a controller is connected (and how to pair one), rumble on or off, the **main** actions and the **extra** ones, each with a chip showing its buttons ("Press a button…" while waiting) and a clear button, and **reset to default**.
 
 @@ "optOv.addEventListener("
 **Its controls**: turning rumble on gives a sample rumble; tapping an action's chip waits up to **6 seconds** for a button press (tapping again cancels); clear removes its buttons; reset restores all. Afterwards the same row is focused again.

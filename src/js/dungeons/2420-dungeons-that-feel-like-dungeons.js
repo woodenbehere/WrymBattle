@@ -371,6 +371,55 @@ function dunRender() {
     under = D.under,
     hx = Math.floor(HX),
     hz = Math.floor(HZ);
+  const { P, onScr, seen, near } = dunRenderView(D, c, s, t, HX, HZ, under);
+  const [hpx, hpy] = P(HX, 0, HZ),
+    items = [],
+    img = (st, x, y) => {
+      const [px, py] = P(x, 0, y);
+      c.drawImage(hrEnsure(st.cv), px + st.dx, py + st.dy, st.w, st.h);
+    },
+    stampAt = (st, x, y, z) => items.push({ z, f: () => img(st, x, y) }),
+    imgR = (st, x, y) => {
+      const [px, py] = P(x, 0, y),
+        [qx, qy] = P(x + 0.5, 0, y + 0.5),
+        r = DUN_R;
+      c.drawImage(hrEnsure(st.cv), qx + (px + st.dx - qx) * r, qy + (py + st.dy - qy) * r, st.w * r, st.h * r);
+    },
+    stampR = (st, x, y, z) => items.push({ z, f: () => imgR(st, x, y) }),
+    person = (spr, X, Z, o) => {
+      const [px, py] = P(X, 0, Z);
+      return isoPerson(c, { x0: px, y0: py, s: s * DUN_R, W: 1, D: 1, RH: 3.6 }, spr, 0, 0, 0, o);
+    };
+  const { fr, lights } = dunRenderWallsFullHeight(
+    D,
+    c,
+    s,
+    t,
+    HX,
+    HZ,
+    P,
+    onScr,
+    seen,
+    items,
+    img,
+    stampAt,
+    stampR,
+    person
+  );
+  /* 7. a rat now and then, scuttling across the floor and into a crack in the wall */
+  const lead = dunRenderRat(D, c, t, under, hx, hz, P, seen, items, fr);
+  dunRenderHero(s, w, HX, HZ, items, person, lead);
+  /* 7. drips from the ceiling */
+  const { L, g } = dunRenderDrips(D, c, t, HX, HZ, under, hx, hz, P, seen, fr);
+  dunRenderDarkness(D, s, t, under, hx, hz, P, onScr, seen, near, hpx, hpy, lights, g);
+  dunRenderGlow(D, c, s, w, t, under, hpx, hpy, lights, L);
+  /* v3.209: a hero behind a wall shows through it as a faint ghost */
+  dunRenderHeroOutline(D, c, w, HX, HZ, hx, hz, person, lead);
+  /* v3.208.3: stairs are never lost behind a wall: a see-through copy where a wall covers them, and a bobbing gold arrow above */
+  dunRenderStairs(D, c, s, t, P, onScr, seen, img, imgR);
+}
+/* part of dunRender */
+function dunRenderView(D, c, s, t, HX, HZ, under) {
   const wx = (X, Z) => (X - Z) * ISO_A * s,
     wy = (X, Y, Z) => ((X + Z) * ISO_B - Y * ISO_C) * s,
     minX = wx(0, CH),
@@ -458,24 +507,10 @@ function dunRender() {
       }
     }
   c.globalCompositeOperation = 'source-over';
-  const [hpx, hpy] = P(HX, 0, HZ),
-    items = [],
-    img = (st, x, y) => {
-      const [px, py] = P(x, 0, y);
-      c.drawImage(hrEnsure(st.cv), px + st.dx, py + st.dy, st.w, st.h);
-    },
-    stampAt = (st, x, y, z) => items.push({ z, f: () => img(st, x, y) }),
-    imgR = (st, x, y) => {
-      const [px, py] = P(x, 0, y),
-        [qx, qy] = P(x + 0.5, 0, y + 0.5),
-        r = DUN_R;
-      c.drawImage(hrEnsure(st.cv), qx + (px + st.dx - qx) * r, qy + (py + st.dy - qy) * r, st.w * r, st.h * r);
-    },
-    stampR = (st, x, y, z) => items.push({ z, f: () => imgR(st, x, y) }),
-    person = (spr, X, Z, o) => {
-      const [px, py] = P(X, 0, Z);
-      return isoPerson(c, { x0: px, y0: py, s: s * DUN_R, W: 1, D: 1, RH: 3.6 }, spr, 0, 0, 0, o);
-    };
+  return { P, onScr, seen, near };
+}
+/* part of dunRender */
+function dunRenderWallsFullHeight(D, c, s, t, HX, HZ, P, onScr, seen, items, img, stampAt, stampR, person) {
   const fr = (x, y) => y >= 0 && y < CH && x >= 0 && x < CW && !DUN_UP[CASTLE[y][x]];
   /* 2. walls at full height (a hero behind one is shown as a ghost, below) */
   for (let y = 0; y < CH; y++)
@@ -558,7 +593,10 @@ function dunRender() {
       Z = q.y + 0.5 + (q.oy || 0) / CT;
     items.push({ z: X + Z + 0.05, f: () => person(spr, X, Z, { flip: q.face > 0 }) });
   }
-  /* 7. a rat now and then, scuttling across the floor and into a crack in the wall */
+  return { fr, lights };
+}
+/* part of dunRender */
+function dunRenderRat(D, c, t, under, hx, hz, P, seen, items, fr) {
   if (under && !D.rat && t > D.nextRat) {
     const opts = [];
     for (let y = hz - 6; y <= hz + 6; y++)
@@ -622,6 +660,10 @@ function dunRender() {
       });
   }
   const lead = S.flags.solo ? thief() : S.heroes.find(hh => !hh.ko) || S.heroes[0];
+  return lead;
+}
+/* part of dunRender */
+function dunRenderHero(s, w, HX, HZ, items, person, lead) {
   if (!S.resting)
     items.push({
       z: HX + HZ + 0.05,
@@ -635,7 +677,9 @@ function dunRender() {
       },
     });
   items.sort((a, b) => a.z - b.z).forEach(i => i.f());
-  /* 7. drips from the ceiling */
+}
+/* part of dunRender */
+function dunRenderDrips(D, c, t, HX, HZ, under, hx, hz, P, seen, fr) {
   if (under) {
     if (t > D.nextDrip) {
       const ws = [];
@@ -678,6 +722,10 @@ function dunRender() {
   const g = L.getContext('2d');
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, W, H);
+  return { L, g };
+}
+/* part of dunRender */
+function dunRenderDarkness(D, s, t, under, hx, hz, P, onScr, seen, near, hpx, hpy, lights, g) {
   if (under) {
     g.fillStyle = 'rgba(8,9,20,.8)';
     g.fillRect(0, 0, W, H);
@@ -739,6 +787,9 @@ function dunRender() {
         g.fill();
       }
   }
+}
+/* part of dunRender */
+function dunRenderGlow(D, c, s, w, t, under, hpx, hpy, lights, L) {
   c.drawImage(L, 0, 0);
   if (under) {
     c.globalCompositeOperation = 'lighter';
@@ -812,7 +863,9 @@ function dunRender() {
       c.fillRect(Math.round(px), Math.round(py), 1, 1);
     }
   }
-  /* v3.209: a hero behind a wall shows through it as a faint ghost */
+}
+/* part of dunRender */
+function dunRenderHeroOutline(D, c, w, HX, HZ, hx, hz, person, lead) {
   if (
     !S.resting &&
     [
@@ -832,7 +885,9 @@ function dunRender() {
     person(heroSpr(lead), HX, HZ, { flip: w.face > 0, pose: heroPoseOf(w) });
     c.globalAlpha = 1;
   }
-  /* v3.208.3: stairs are never lost behind a wall: a see-through copy where a wall covers them, and a bobbing gold arrow above */
+}
+/* part of dunRender */
+function dunRenderStairs(D, c, s, t, P, onScr, seen, img, imgR) {
   for (const st of D.stairs) {
     if (!seen(st.x, st.y)) continue;
     const [px, py] = P(st.x + 0.5, 0, st.y + 0.5);
@@ -894,4 +949,3 @@ function dunRender() {
   S.camOff = { x: 0, y: 0 };
 }
 // #endregion
-

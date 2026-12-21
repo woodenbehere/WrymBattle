@@ -8,10 +8,10 @@ This file defines `hook()`, the way the rest of the game changes a function that
 The comment at the top explains the pattern in the game author's own words. `HOOKS` records, for each function, the label of every change in the order it was added.
 
 @@ HOOK_REF
-**`HOOK_REF`: how to reach each function by name.** Every file shares one scope, so a function like `castleUpdate` is just a variable. `hook` is given the name as a string (`'castleUpdate'`), and JavaScript has no way to turn that string back into the variable. So this table lists, for each of the 182 functions that are hooked anywhere, two small arrow functions:
+**`HOOK_REF`: how to reach each function by name.** Every file shares one scope, so a function like `battleRender` is just a variable. `hook` is given the name as a string (`'battleRender'`), and JavaScript has no way to turn that string back into the variable. So this table lists, for each of the 182 functions that are hooked anywhere, two small arrow functions:
 
-- `() => castleUpdate` reads the current version;
-- `v => (castleUpdate = v)` replaces it.
+- `() => battleRender` reads the current version;
+- `v => (battleRender = v)` replaces it.
 
 The table is sorted A to Z. Adding a hook to a function that isn't listed here fails at once with a message saying to add it.
 
@@ -21,4 +21,4 @@ The table is sorted A to Z. Adding a hook to a function that isn't listed here f
 `make` is usually written `old => function (...) { … old.apply(this, arguments) … }`: a function that receives the old version and returns the new one. `old.apply(this, arguments)` calls the old version with exactly the arguments the new one got.
 
 @@ hooks
-**`hooks(name)`**, for debugging: with a name, it returns that function's change labels in the order they were added (`hooks('castleUpdate')`); with no name, it returns how many changes each function has. It's put on `window` so it can be typed into the browser's console.
+**`hooks(name)`**, for debugging: with a name, it returns that function's change labels in the order they were added (`hooks('battleRender')`); with no name, it returns how many changes each function has. It's put on `window` so it can be typed into the browser's console.

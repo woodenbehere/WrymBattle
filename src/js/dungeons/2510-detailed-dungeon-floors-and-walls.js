@@ -841,13 +841,3 @@ hook(
       for (let v = 0; v < 3; v++) D.W['R' + v] = wallStamp(v);
     }
 );
-hook(
-  'enterInterior',
-  'v3.258: the painted floor is let go on leaving the dungeons',
-  ei =>
-    function () {
-      const r = ei.apply(this, arguments);
-      if (!(IM && IM.dungeon)) DFL_CACHE = {};
-      return r;
-    }
-);

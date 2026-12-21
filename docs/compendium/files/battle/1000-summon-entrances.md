@@ -12,6 +12,8 @@ Before version 3.38 a summon was only its effect. Now each one **appears**: the 
 - `P(points, c)`, a filled polygon;
 - `L(x1, y1, x2, y2, w, c)`, a thick round-ended line.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `sumSprite` is split into named parts, each a function of its own just below it: `sumSpriteUndine`; `sumSpriteSylph`; `sumSpriteGolem`; `sumSpriteGlacia`; `sumSpriteRaijin`; `sumSpriteIfrit`; `sumSpriteTitan`; `sumSpriteOdin`; `sumSpritePhoenix`; `sumSpriteBahamut`; `sumSpriteBahamutWings`; `sumSpriteAlexander`; `sumSpriteLeviathan`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "undine() {"
 Each summon is a function in `art`, painting from back to front.
 
@@ -91,8 +93,8 @@ Once in place, it **bobs** gently.
 @@ "const dh2 = doHero;"
 **Connecting it.** `doHero` notes which summon is about to be used (`sumNext`): a summon skill, or Leviathan for Senna's limit. `summonIntro`, which every summon calls first, then runs its old flash and the new entrance.
 
-@@ "'startBattle',"
-Each battle forgets which summons have been seen (`S.sumSeen`), so the first one each battle is shown in full; the heroes' step-forward offsets are reset. Switching interfaces resets them too.
+@@ resetSummonsSeen
+**`resetSummonsSeen`** (a step before every battle starts): each battle forgets which summons have been seen (`S.sumSeen`), so the first one each battle is shown in full; the heroes' step-forward offsets are reset. Switching interfaces resets them too.
 
 @@ "addEventListener("
 **Tap to skip**: any tap during an entrance ends it straight away (`sumSkip`), and the tap goes no further.

@@ -157,180 +157,200 @@ function drawFfs() {
     m = FS.mode;
   let html = '';
   if (m === 'item') {
-    const sort = itemSort(),
-      gear = FS.tab === 'gear';
-    let ids = gear
-      ? Object.keys(S.bag).filter(k => S.bag[k] > 0 && GEAR[k])
-      : Object.keys(ITEMS).filter(k => S.items[k] > 0);
-    if (sort === 'name') ids.sort((a, b) => (gear ? GEAR : ITEMS)[a].name.localeCompare((gear ? GEAR : ITEMS)[b].name));
-    else if (sort === 'count') ids.sort((a, b) => (gear ? S.bag : S.items)[b] - (gear ? S.bag : S.items)[a]);
-    const sel = ids.includes(FS.sel) ? FS.sel : null,
-      D = sel && (gear ? GEAR[sel] : ITEMS[sel]);
-    html += fsTop('Item', [
-      ['use', 'Use', !gear],
-      ['arrange', `Arrange · ${{ type: 'Type', name: 'A–Z', count: 'Most' }[sort]}`],
-      ['gear', 'Gear', gear],
-    ]);
-    let desc = FS.note
-      ? esc(FS.note)
-      : D
-        ? esc(gear ? gearLine(D) || 'Equipment' : D.d)
-        : gear
-          ? 'Spare equipment in the bag. Equip it from the Equip screen.'
-          : 'Tap an item to read it. Tap again to use it.';
-    let act = '';
-    if (sel && !gear && !FS.pend) {
-      const why = itemNeed(sel);
-      act = why
-        ? `<span class="own">${why}</span>`
-        : `<button type="button" class="btn sm" data-use="${sel}">Use</button>`;
-    }
-    html += fsBox(
-      'ffs-desc',
-      `<p>${desc}</p><span class="ffs-count">${sel ? (gear ? S.bag[sel] : S.items[sel]) : ''}</span>${act}${fsTargets()}`
-    );
-    html += fsBox(
-      'ffs-list',
-      ids.length
-        ? `<div class="ffs-grid">${ids
-            .map(k => {
-              const dim = !gear && !!itemNeed(k);
-              return `<button type="button" class="ffs-it${dim ? ' dim' : ''}" data-it="${k}" aria-pressed="${k === sel}"><span>${esc((gear ? GEAR : ITEMS)[k].name)}</span><b>:${String(gear ? S.bag[k] : S.items[k]).padStart(2, ' ')}</b></button>`;
-            })
-            .join('')}</div>`
-        : '<p class="tip">Nothing here yet.</p>'
-    );
+    html = drawFfsItem(html);
   } else if (m === 'magic') {
-    const sel = h.skills.includes(FS.sel) ? FS.sel : null,
-      sk = sel && SK[sel];
-    html += fsTop(esc(h.spLabel || 'Skills'), []);
-    let act = '';
-    if (sel && !FS.pend) {
-      const why = skWhy(h, sel);
-      act = why
-        ? `<span class="own">${why}</span>`
-        : `<button type="button" class="btn sm${sel === 'exit' && exitArmed() ? ' armed' : ''}" data-cast="${sel}">${sel === 'exit' && exitArmed() ? 'Tap again' : 'Cast'}</button>`;
-    }
-    html += `<div class="ffs-row2">${fsBox('ffs-desc', `<p>${FS.note ? esc(FS.note) : sk ? esc(sel === 'exit' ? 'Warp out of any dungeon, castle or town to the world map' : sk.d) : 'Tap a skill to read it. Bright ones can be used outside battle.'}</p>${act}${fsTargets()}`)}${fsBox('ffs-mp', `<span class="ffc">MP</span><b>${sk ? mpCost(h, sk) : '—'}</b>`)}</div>`;
-    html += fsBox('ffs-herobox', fsHeroBox(h, true));
-    html += fsBox(
-      'ffs-list',
-      h.skills.length
-        ? `<div class="ffs-grid">${h.skills.map(id => `<button type="button" class="ffs-it${skWhy(h, id) ? ' dim' : ''}" data-sk="${id}" aria-pressed="${id === sel}"><span>${esc(SK[id].name)}</span><b>${mpCost(h, SK[id]) || ''}</b></button>`).join('')}</div>`
-        : '<p class="tip">No skills yet.</p>'
-    );
+    html = drawFfsMagic(h, html);
   } else if (m === 'equip') {
-    const em = FS.eqMode,
-      slot = FS.slot;
-    html += fsTop('Equip', [
-      ['equip', 'Equip', em === 'equip'],
-      ['optimum', 'Optimum'],
-      ['remove', 'Remove', em === 'remove'],
-      ['empty', 'Empty'],
-    ]);
-    {
-      const did = FS.sel && GEAR[FS.sel] ? FS.sel : slot && h.eq[slot],
-        gi = did && GEAR[did];
-      if (gi)
-        html += fsBox(
-          'ffs-gdesc',
-          `<div class="gd-head"><b>${esc(gi.name)}</b><span class="ffc">${did === h.eq[slot] && !FS.sel ? 'Equipped · ' : ''}${SLOT_NAME[gi.slot]}</span></div><p>${esc(gearDesc(did))}</p>`
-        );
-    }
-    html += fsBox(
-      'ffs-slots',
-      `<div class="ffs-slotlist">${SLOTS.map(s => {
-        const it = GEAR[h.eq[s]],
-          can = Object.keys(GEAR).some(id => GEAR[id].slot === baseSlot(s) && gearOk(GEAR[id], h));
-        return `<button type="button" class="ffs-slot" data-slot="${s}" aria-pressed="${s === slot}"${can ? '' : ' disabled'}><span class="ffc">${SLOT_NAME[s]}</span><span>${it ? esc(it.name) : '—'}</span></button>`;
-      }).join('')}</div>${fsHeroBox(h, false)}`
-    );
-    let left = '',
-      prev = null;
-    if (FS.note) left += `<p class="tip">${esc(FS.note)}</p>`;
-    if (slot && em === 'equip') {
-      const opts = Object.keys(S.bag).filter(
-        id => S.bag[id] > 0 && GEAR[id] && GEAR[id].slot === baseSlot(slot) && gearOk(GEAR[id], h)
-      );
-      left += opts.length
-        ? opts
-            .map(
-              id =>
-                `<button type="button" class="ffs-it" data-eq="${id}" aria-pressed="${FS.sel === id}"><span>${esc(GEAR[id].name)}</span><b>:${S.bag[id]}</b></button>`
-            )
-            .join('')
-        : `<p class="tip">No spare ${SLOT_NAME[slot].toLowerCase()} gear for ${esc(h.name)}.</p>`;
-      if (FS.sel && opts.includes(FS.sel)) prev = eqPreview(h, slot, FS.sel);
-    } else if (!FS.note)
-      left += `<p class="tip">${em === 'remove' ? 'Tap a slot to take that piece off.' : 'Tap a slot, then a piece to compare it. Tap the piece again to equip it.'}</p>`;
-    const rows = [
-      ['Attack', 'str'],
-      ['Magic', 'mag'],
-      ['Speed', 'spd'],
-      ['Defense', 'def'],
-      ['Magic def.', 'mdef'],
-      ['Max HP', 'maxhp'],
-      ['Max MP', 'maxmp'],
-    ];
-    const stats = rows
-      .map(([n, k]) => {
-        const v = h[k],
-          p = prev ? prev[k] : null,
-          cls = p == null || p === v ? '' : p > v ? 'up' : 'down';
-        return `<span class="ffc">${n}</span><b>${v}</b><i class="${cls}">${p == null ? '' : '→ ' + p}</i>`;
-      })
-      .join('');
-    html += `<div class="ffs-row2">${fsBox('ffs-list ffs-cands', left)}${fsBox('ffs-stats', `<div class="ffs-statgrid">${stats}</div>`)}</div>`;
+    html = drawFfsEquip(h, html);
   } else if (m === 'status') {
-    const nxt = h.lv >= MAX_LV ? '—' : (expAt(h.lv + 1) - h.exp).toLocaleString(),
-      stt =
-        [
-          h.ko && 'KO',
-          h.stone && 'Stone',
-          h.poison && 'Poison',
-          h.confuse && 'Confused',
-          wellFed() && `Well Fed (${wellFed()} day${wellFed() > 1 ? 's' : ''})`,
-        ]
-          .filter(Boolean)
-          .join(', ') || 'Normal';
-    html += fsTop('Status', []);
-    html += `<div class="ffs-row2 ffs-strow">${fsBox('ffs-herobox', fsHeroBox(h, true) + `<div class="ffs-exp"><span class="ffc">Your EXP</span><b>${h.exp.toLocaleString()}</b><span class="ffc">For level up</span><b>${nxt}</b><span class="ffc">Condition</span><b>${stt}</b></div>`)}${fsBox('ffs-cmdlist', ['Fight', h.spLabel || 'Skills', 'Item', 'Defend'].map(c => `<b>${esc(c)}</b>`).join(''))}</div>`;
-    /* v3.138.3: buffs and debuffs show as base value plus the change */
-    const md = h.mods || {},
-      sv = k => {
-        const d = md[k] || 0;
-        return [h[k] - d, d];
-      },
-      L = [
-        ['Strength', [h.bstr, 0]],
-        ['Attack', sv('str')],
-        ['Magic', sv('mag')],
-        ['Speed', sv('spd')],
-        ['Max HP', sv('maxhp')],
-      ],
-      R = [
-        ['Defense', sv('def')],
-        ['Magic def.', sv('mdef')],
-        ['Max MP', sv('maxmp')],
-        ['Skills known', [h.skills.length, 0]],
-        ['Class', [esc(h.cls), 0]],
-      ];
-    const cell = ([n, [v, d]]) =>
-      `<span class="ffc">${n}</span><b>${v}</b><i class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : ''}</i>`;
-    html +=
-      fsBox(
-        'ffs-stats',
-        `<div class="ffs-two"><div class="ffs-statgrid">${L.map(cell).join('')}</div><div class="ffs-statgrid">${R.map(cell).join('')}</div></div>` +
-          (Object.values(md).some(x => x)
-            ? `<p class="tip ffs-modnote">Green and red numbers are what conditions add or take away from the base value.${wellFed() ? ' Well Fed: +10% Attack, Magic, Defense, Magic def. and Max HP.' : ''}</p>`
-            : '')
-      ) +
-      fsBox(
-        'ffs-list',
-        `<span class="ffc">Equipment</span><div class="ffs-grid">${SLOTS.map(s => `<span class="ffs-eqline"><span class="ffc">${SLOT_NAME[s]}</span> ${h.eq[s] && GEAR[h.eq[s]] ? esc(GEAR[h.eq[s]].name) : '—'}</span>`).join('')}</div>`
-      );
+    html = drawFfsStatus(h, html);
   }
   $('ffsCard').innerHTML = html;
+}
+/* part of drawFfs */
+function drawFfsItem(html) {
+  const sort = itemSort(),
+    gear = FS.tab === 'gear';
+  let ids = gear
+    ? Object.keys(S.bag).filter(k => S.bag[k] > 0 && GEAR[k])
+    : Object.keys(ITEMS).filter(k => S.items[k] > 0);
+  if (sort === 'name') ids.sort((a, b) => (gear ? GEAR : ITEMS)[a].name.localeCompare((gear ? GEAR : ITEMS)[b].name));
+  else if (sort === 'count') ids.sort((a, b) => (gear ? S.bag : S.items)[b] - (gear ? S.bag : S.items)[a]);
+  const sel = ids.includes(FS.sel) ? FS.sel : null,
+    D = sel && (gear ? GEAR[sel] : ITEMS[sel]);
+  html += fsTop('Item', [
+    ['use', 'Use', !gear],
+    ['arrange', `Arrange · ${{ type: 'Type', name: 'A–Z', count: 'Most' }[sort]}`],
+    ['gear', 'Gear', gear],
+  ]);
+  let desc = FS.note
+    ? esc(FS.note)
+    : D
+      ? esc(gear ? gearLine(D) || 'Equipment' : D.d)
+      : gear
+        ? 'Spare equipment in the bag. Equip it from the Equip screen.'
+        : 'Tap an item to read it. Tap again to use it.';
+  let act = '';
+  if (sel && !gear && !FS.pend) {
+    const why = itemNeed(sel);
+    act = why
+      ? `<span class="own">${why}</span>`
+      : `<button type="button" class="btn sm" data-use="${sel}">Use</button>`;
+  }
+  html += fsBox(
+    'ffs-desc',
+    `<p>${desc}</p><span class="ffs-count">${sel ? (gear ? S.bag[sel] : S.items[sel]) : ''}</span>${act}${fsTargets()}`
+  );
+  html += fsBox(
+    'ffs-list',
+    ids.length
+      ? `<div class="ffs-grid">${ids
+          .map(k => {
+            const dim = !gear && !!itemNeed(k);
+            return `<button type="button" class="ffs-it${dim ? ' dim' : ''}" data-it="${k}" aria-pressed="${k === sel}"><span>${esc((gear ? GEAR : ITEMS)[k].name)}</span><b>:${String(gear ? S.bag[k] : S.items[k]).padStart(2, ' ')}</b></button>`;
+          })
+          .join('')}</div>`
+      : '<p class="tip">Nothing here yet.</p>'
+  );
+  return html;
+}
+/* part of drawFfs */
+function drawFfsMagic(h, html) {
+  const sel = h.skills.includes(FS.sel) ? FS.sel : null,
+    sk = sel && SK[sel];
+  html += fsTop(esc(h.spLabel || 'Skills'), []);
+  let act = '';
+  if (sel && !FS.pend) {
+    const why = skWhy(h, sel);
+    act = why
+      ? `<span class="own">${why}</span>`
+      : `<button type="button" class="btn sm${sel === 'exit' && exitArmed() ? ' armed' : ''}" data-cast="${sel}">${sel === 'exit' && exitArmed() ? 'Tap again' : 'Cast'}</button>`;
+  }
+  html += `<div class="ffs-row2">${fsBox('ffs-desc', `<p>${FS.note ? esc(FS.note) : sk ? esc(sel === 'exit' ? 'Warp out of any dungeon, castle or town to the world map' : sk.d) : 'Tap a skill to read it. Bright ones can be used outside battle.'}</p>${act}${fsTargets()}`)}${fsBox('ffs-mp', `<span class="ffc">MP</span><b>${sk ? mpCost(h, sk) : '—'}</b>`)}</div>`;
+  html += fsBox('ffs-herobox', fsHeroBox(h, true));
+  html += fsBox(
+    'ffs-list',
+    h.skills.length
+      ? `<div class="ffs-grid">${h.skills.map(id => `<button type="button" class="ffs-it${skWhy(h, id) ? ' dim' : ''}" data-sk="${id}" aria-pressed="${id === sel}"><span>${esc(SK[id].name)}</span><b>${mpCost(h, SK[id]) || ''}</b></button>`).join('')}</div>`
+      : '<p class="tip">No skills yet.</p>'
+  );
+  return html;
+}
+/* part of drawFfs */
+function drawFfsEquip(h, html) {
+  const em = FS.eqMode,
+    slot = FS.slot;
+  html += fsTop('Equip', [
+    ['equip', 'Equip', em === 'equip'],
+    ['optimum', 'Optimum'],
+    ['remove', 'Remove', em === 'remove'],
+    ['empty', 'Empty'],
+  ]);
+  {
+    const did = FS.sel && GEAR[FS.sel] ? FS.sel : slot && h.eq[slot],
+      gi = did && GEAR[did];
+    if (gi)
+      html += fsBox(
+        'ffs-gdesc',
+        `<div class="gd-head"><b>${esc(gi.name)}</b><span class="ffc">${did === h.eq[slot] && !FS.sel ? 'Equipped · ' : ''}${SLOT_NAME[gi.slot]}</span></div><p>${esc(gearDesc(did))}</p>`
+      );
+  }
+  html += fsBox(
+    'ffs-slots',
+    `<div class="ffs-slotlist">${SLOTS.map(s => {
+      const it = GEAR[h.eq[s]],
+        can = Object.keys(GEAR).some(id => GEAR[id].slot === baseSlot(s) && gearOk(GEAR[id], h));
+      return `<button type="button" class="ffs-slot" data-slot="${s}" aria-pressed="${s === slot}"${can ? '' : ' disabled'}><span class="ffc">${SLOT_NAME[s]}</span><span>${it ? esc(it.name) : '—'}</span></button>`;
+    }).join('')}</div>${fsHeroBox(h, false)}`
+  );
+  let left = '',
+    prev = null;
+  if (FS.note) left += `<p class="tip">${esc(FS.note)}</p>`;
+  if (slot && em === 'equip') {
+    const opts = Object.keys(S.bag).filter(
+      id => S.bag[id] > 0 && GEAR[id] && GEAR[id].slot === baseSlot(slot) && gearOk(GEAR[id], h)
+    );
+    left += opts.length
+      ? opts
+          .map(
+            id =>
+              `<button type="button" class="ffs-it" data-eq="${id}" aria-pressed="${FS.sel === id}"><span>${esc(GEAR[id].name)}</span><b>:${S.bag[id]}</b></button>`
+          )
+          .join('')
+      : `<p class="tip">No spare ${SLOT_NAME[slot].toLowerCase()} gear for ${esc(h.name)}.</p>`;
+    if (FS.sel && opts.includes(FS.sel)) prev = eqPreview(h, slot, FS.sel);
+  } else if (!FS.note)
+    left += `<p class="tip">${em === 'remove' ? 'Tap a slot to take that piece off.' : 'Tap a slot, then a piece to compare it. Tap the piece again to equip it.'}</p>`;
+  const rows = [
+    ['Attack', 'str'],
+    ['Magic', 'mag'],
+    ['Speed', 'spd'],
+    ['Defense', 'def'],
+    ['Magic def.', 'mdef'],
+    ['Max HP', 'maxhp'],
+    ['Max MP', 'maxmp'],
+  ];
+  const stats = rows
+    .map(([n, k]) => {
+      const v = h[k],
+        p = prev ? prev[k] : null,
+        cls = p == null || p === v ? '' : p > v ? 'up' : 'down';
+      return `<span class="ffc">${n}</span><b>${v}</b><i class="${cls}">${p == null ? '' : '→ ' + p}</i>`;
+    })
+    .join('');
+  html += `<div class="ffs-row2">${fsBox('ffs-list ffs-cands', left)}${fsBox('ffs-stats', `<div class="ffs-statgrid">${stats}</div>`)}</div>`;
+  return html;
+}
+/* part of drawFfs */
+function drawFfsStatus(h, html) {
+  const nxt = h.lv >= MAX_LV ? '—' : (expAt(h.lv + 1) - h.exp).toLocaleString(),
+    stt =
+      [
+        h.ko && 'KO',
+        h.stone && 'Stone',
+        h.poison && 'Poison',
+        h.confuse && 'Confused',
+        wellFed() && `Well Fed (${wellFed()} day${wellFed() > 1 ? 's' : ''})`,
+      ]
+        .filter(Boolean)
+        .join(', ') || 'Normal';
+  html += fsTop('Status', []);
+  html += `<div class="ffs-row2 ffs-strow">${fsBox('ffs-herobox', fsHeroBox(h, true) + `<div class="ffs-exp"><span class="ffc">Your EXP</span><b>${h.exp.toLocaleString()}</b><span class="ffc">For level up</span><b>${nxt}</b><span class="ffc">Condition</span><b>${stt}</b></div>`)}${fsBox('ffs-cmdlist', ['Fight', h.spLabel || 'Skills', 'Item', 'Defend'].map(c => `<b>${esc(c)}</b>`).join(''))}</div>`;
+  /* v3.138.3: buffs and debuffs show as base value plus the change */
+  const md = h.mods || {},
+    sv = k => {
+      const d = md[k] || 0;
+      return [h[k] - d, d];
+    },
+    L = [
+      ['Strength', [h.bstr, 0]],
+      ['Attack', sv('str')],
+      ['Magic', sv('mag')],
+      ['Speed', sv('spd')],
+      ['Max HP', sv('maxhp')],
+    ],
+    R = [
+      ['Defense', sv('def')],
+      ['Magic def.', sv('mdef')],
+      ['Max MP', sv('maxmp')],
+      ['Skills known', [h.skills.length, 0]],
+      ['Class', [esc(h.cls), 0]],
+    ];
+  const cell = ([n, [v, d]]) =>
+    `<span class="ffc">${n}</span><b>${v}</b><i class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : ''}</i>`;
+  html +=
+    fsBox(
+      'ffs-stats',
+      `<div class="ffs-two"><div class="ffs-statgrid">${L.map(cell).join('')}</div><div class="ffs-statgrid">${R.map(cell).join('')}</div></div>` +
+        (Object.values(md).some(x => x)
+          ? `<p class="tip ffs-modnote">Green and red numbers are what conditions add or take away from the base value.${wellFed() ? ' Well Fed: +10% Attack, Magic, Defense, Magic def. and Max HP.' : ''}</p>`
+          : '')
+    ) +
+    fsBox(
+      'ffs-list',
+      `<span class="ffc">Equipment</span><div class="ffs-grid">${SLOTS.map(s => `<span class="ffs-eqline"><span class="ffc">${SLOT_NAME[s]}</span> ${h.eq[s] && GEAR[h.eq[s]] ? esc(GEAR[h.eq[s]].name) : '—'}</span>`).join('')}</div>`
+    );
+  return html;
 }
 function ffsOpen(mode) {
   FS.mode = mode;

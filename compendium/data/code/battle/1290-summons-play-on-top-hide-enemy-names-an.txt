@@ -18,12 +18,8 @@ hook(
     }
   };
 }
-hook(
-  'startBattle',
-  'v3.70: v3.73: summons play on top: hide enemy names and…',
-  sb9 =>
-    function (k) {
-      stage.classList.remove('summoning');
-      return sb9(k);
-    }
-);
+/* no summon is still on top (v3.70: v3.73) */
+function endSummoning(k) {
+  stage.classList.remove('summoning');
+}
+BATTLE_START_BEFORE.unshift(endSummoning);

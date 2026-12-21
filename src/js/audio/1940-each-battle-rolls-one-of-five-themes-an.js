@@ -5,15 +5,11 @@ const sndRoll = (L, last) => {
   const o = L.filter(x => x !== last);
   return o[Math.floor(Math.random() * o.length)];
 };
-hook(
-  'startBattle',
-  'v3.164: v3.167: each battle rolls one of five themes…',
-  sb =>
-    function (...a) {
-      S.btSong = sndRoll(BATTLE_SONGS, S.btSong);
-      return sb.apply(this, a);
-    }
-);
+/* each battle rolls one of the five battle themes (v3.164: v3.167) */
+function rollBattleSong(...a) {
+  S.btSong = sndRoll(BATTLE_SONGS, S.btSong);
+}
+BATTLE_START_BEFORE.unshift(rollBattleSong);
 {
   let lastV = '';
   const j0 = SND.jingle;
@@ -25,4 +21,3 @@ hook(
     return j0.call(this, name, ms);
   };
 }
-

@@ -21,5 +21,3 @@ Choosing a song costs 20 gold (the pianist turns you away if you can't pay). The
 @@ "for (const id of Object.keys(MAPS))"
 Some inn maps have their people listed directly in `MAPS` rather than built by `innNpcs`; their pianists get the same talk.
 
-@@ "'sndPick',"
-**Playing the request.** While a request stands, `sndPick` returns it, as long as you're still in that inn, it's still evening, and Vesh isn't out alone. Leave the inn or let the evening end and the request is cleared (but not mid-transition, so walking between rooms of the inn doesn't cancel it).

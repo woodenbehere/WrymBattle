@@ -270,31 +270,27 @@ hook(
 for (const c of 'ȴȵ') C_BLOCK.add(c);
 BUMP_EXTRA.add('ȵ');
 BUMP_EXTRA.add('ȴ');
-hook(
-  'drawExtraTile',
-  'v3.200: the empty lot, the stable once built, and a…',
-  de =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm' && (t === 'ȴ' || t === 'ȵ'))) return de(t, tx, ty, f, ch);
-      f('#48a838', 0, 0, 16, 16);
-      if (t === 'ȵ') {
-        f('#5a3a1e', 7, 6, 2, 10);
-        f('#3a2418', 2, 1, 12, 7);
-        f('#e8d8b0', 3, 2, 10, 5);
-        f('#a8281f', 4, 3, 8, 1);
-        f('#5a3a1e', 4, 5, 3, 1);
-        f('#5a3a1e', 8, 5, 4, 1);
-        f('#8a8a96', 12, 9, 2, 2);
-        return;
-      }
-      f('#5a3a1e', 1, 6, 14, 7);
-      f('#7a4a24', 1, 6, 14, 2);
-      f('#2a5aa8', 2, 8, 12, 3);
-      f('#5a8ad8', 3, 8, 6, 1);
-      f('#3a2418', 2, 13, 2, 2);
-      f('#3a2418', 12, 13, 2, 2);
-    }
-);
+/* (v3.200) the empty lot, and the stable once it's built — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function stableTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm' && (t === 'ȴ' || t === 'ȵ'))) return PASS;
+  f('#48a838', 0, 0, 16, 16);
+  if (t === 'ȵ') {
+    f('#5a3a1e', 7, 6, 2, 10);
+    f('#3a2418', 2, 1, 12, 7);
+    f('#e8d8b0', 3, 2, 10, 5);
+    f('#a8281f', 4, 3, 8, 1);
+    f('#5a3a1e', 4, 5, 3, 1);
+    f('#5a3a1e', 8, 5, 4, 1);
+    f('#8a8a96', 12, 9, 2, 2);
+    return;
+  }
+  f('#5a3a1e', 1, 6, 14, 7);
+  f('#7a4a24', 1, 6, 14, 2);
+  f('#2a5aa8', 2, 8, 12, 3);
+  f('#5a8ad8', 3, 8, 6, 1);
+  f('#3a2418', 2, 13, 2, 2);
+  f('#3a2418', 12, 13, 2, 2);
+}
 // #endregion
 // #region while the horse isn't being ridden it waits by the trough
 /* while the horse isn't being ridden it waits by the trough */
@@ -337,38 +333,33 @@ function horsePath(sx, sy, tx, ty) {
   }
   return null;
 }
-hook(
-  'wanderNPCs',
-  'v3.200: while the horse isn’t being ridden it waits by…',
-  wn =>
-    function (dt) {
-      wn(dt);
-      const W = HORSE_WALK,
-        n = HORSE_NPC;
-      if (!W) return;
-      if (!IM || IM.id !== 'farm' || !NPCS.includes(n)) {
-        HORSE_WALK = null;
-        return;
-      }
-      if (n.ox || n.oy) return;
-      const nx = W.path[0];
-      if (!nx) {
-        HORSE_WALK = null;
-        n.wander = HORSE_PEN;
-        return;
-      }
-      const p = S.cpos;
-      if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1]) return;
-      W.path.shift();
-      const dx = nx[0] - n.x,
-        dy = nx[1] - n.y;
-      n.x = nx[0];
-      n.y = nx[1];
-      n.ox = -dx * CT;
-      n.oy = -dy * CT;
-      if (dx) n.face = dx;
-    }
-);
+/* the horse, while it isn't ridden, walks back to wait by the stable (v3.200) */
+function horseWalkStep(dt) {
+  const W = HORSE_WALK,
+    n = HORSE_NPC;
+  if (!W) return;
+  if (!IM || IM.id !== 'farm' || !NPCS.includes(n)) {
+    HORSE_WALK = null;
+    return;
+  }
+  if (n.ox || n.oy) return;
+  const nx = W.path[0];
+  if (!nx) {
+    HORSE_WALK = null;
+    n.wander = HORSE_PEN;
+    return;
+  }
+  const p = S.cpos;
+  if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1]) return;
+  W.path.shift();
+  const dx = nx[0] - n.x,
+    dy = nx[1] - n.y;
+  n.x = nx[0];
+  n.y = nx[1];
+  n.ox = -dx * CT;
+  n.oy = -dy * CT;
+  if (dx) n.face = dx;
+}
 const HORSE_NPC = {
   x: 22,
   y: 22,
@@ -390,25 +381,20 @@ Object.defineProperty(HORSE_NPC, 'spr', {
     return horseKey(c, view, fr);
   },
 });
-hook(
-  'farmNpcs',
-  'v3.200: while the horse isn’t being ridden it waits by…',
-  fn =>
-    function () {
-      const L = fn.apply(this, arguments),
-        H = horse();
-      if (
-        !HORSE_WALK &&
-        (HORSE_NPC.x < HORSE_PEN[0] ||
-          HORSE_NPC.x > HORSE_PEN[2] ||
-          HORSE_NPC.y < HORSE_PEN[1] ||
-          HORSE_NPC.y > HORSE_PEN[3])
-      ) {
-        Object.assign(HORSE_NPC, { x: 22, y: 22, ox: 0, oy: 0, wander: HORSE_PEN });
-      }
-      return H && !H.riding && !H.map ? L.concat([HORSE_NPC]) : L;
-    }
-);
+/* (v3.200) while the horse isn't ridden it waits by the stable, inside its pen */
+function horseByStable(L) {
+  const H = horse();
+  if (
+    !HORSE_WALK &&
+    (HORSE_NPC.x < HORSE_PEN[0] ||
+      HORSE_NPC.x > HORSE_PEN[2] ||
+      HORSE_NPC.y < HORSE_PEN[1] ||
+      HORSE_NPC.y > HORSE_PEN[3])
+  ) {
+    Object.assign(HORSE_NPC, { x: 22, y: 22, ox: 0, oy: 0, wander: HORSE_PEN });
+  }
+  return H && !H.riding && !H.map ? L.concat([HORSE_NPC]) : L;
+}
 function horseRefresh() {
   if (IM && IM.id === 'farm' && S.scene === 'castle') NPCS = MAPS.farm.npcs;
   renderMenu();

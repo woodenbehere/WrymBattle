@@ -43,6 +43,8 @@ A good menu says **why** something is greyed out. These return the reason, or no
 - **Equip**: the slots with what's in them. **Equip** mode: pick a slot, see every item that fits, pick one to see a **preview** of every stat (current → new, green up, red down), pick it again to put it on. **Remove** mode: tap a slot to take it off. **Empty** takes everything off; **Optimum** equips the best gear (the same scoring as [[ui/0260-party-screen.js]]).
 - **Status**: the hero box with experience and what's needed for the next level, then two columns of stats. Each shows its **base value** with the change from conditions beside it (green `+3`, red `−2`), since the hero's `mods` record what buffs and debuffs added. A note explains it, and mentions **Well Fed** (+10% to five stats after a good meal). Then the equipment.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drawFfs` is split into named parts, each a function of its own just below it: `drawFfsItem`; `drawFfsMagic`; `drawFfsEquip`; `drawFfsStatus`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ ffsOpen
 **`ffsOpen(mode)`**: opens a screen fresh. **`ffsBack()`**: back to the party menu.
 

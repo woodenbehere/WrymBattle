@@ -38,6 +38,8 @@ A new game and loading a save both install the tracking afterwards (and switch i
 - **Items**: items collected and used or sold, and gear collected.
 - **Fish**, **Farm**, **Food** ([[diners/1220-hero-s-diners.js]]), **Diners** ([[diners/1240-journal-diners-with-read-only-reports-f.js]]) and **Notes**, each from its own part of the game.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drawJournal` is split into named parts, each a function of its own just below it: `drawJournalStats`; `drawJournalBeasts`; `drawJournalItems`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "let jDinOpen = false;"
 **`openJournal()`**: opens it (at the diners page only when asked to).
 
@@ -68,5 +70,3 @@ Each slot is its own `localStorage` entry, `ember-wyrm-save-1` to `-3`, and the 
 @@ "$('svClose').onclick ="
 Closing the sheet. **`openSaves()`** opens it fresh.
 
-@@ "'mapCmd',"
-The map's Journal and Save commands open these.

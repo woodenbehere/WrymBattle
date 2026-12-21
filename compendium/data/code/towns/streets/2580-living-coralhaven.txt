@@ -178,41 +178,42 @@ hook(
       return [];
     }
 );
-hook(
-  'castleUpdate',
-  'v3.219: draw and bump the folk instead of the old pixel…',
-  cu =>
-    function (dt) {
-      const r = cu.apply(this, arguments);
-      if (!stActive() || S.flags.solo || S.dlg || S.paused) return r;
-      stFolkTick(dt);
-      for (const f of stFolk()) {
-        if (Math.hypot(f.x - ST.x, (f.y - ST.y) * 1.6) < 9) {
-          const a = Math.atan2(ST.y - f.y, ST.x - f.x);
-          ST.x = f.x + Math.cos(a) * 9;
-          ST.y = f.y + (Math.sin(a) * 9) / 1.6;
-          if (INT.on && S.world.moving) {
-            const key = 'folk' + f.sp.id + f.target;
-            bumpT += dt;
-            if (key !== bumpKey || bumpT > 1.4) {
-              bumpKey = key;
-              bumpT = 0;
-              S.world.moving = false;
-              f.hold = 5;
-              f.face = ST.x > f.x ? 1 : -1;
-              const lines = f.talk();
-              if (lines) showDialog(lines);
-            }
-          }
+/* (v3.219) the street folk walk about, and bumping into one stops them to talk */
+function streetFolkStep(dt) {
+  if (!stActive() || S.flags.solo || S.dlg || S.paused) return;
+  stFolkTick(dt);
+  for (const f of stFolk()) {
+    if (Math.hypot(f.x - ST.x, (f.y - ST.y) * 1.6) < 9) {
+      const a = Math.atan2(ST.y - f.y, ST.x - f.x);
+      ST.x = f.x + Math.cos(a) * 9;
+      ST.y = f.y + (Math.sin(a) * 9) / 1.6;
+      if (INT.on && S.world.moving) {
+        const key = 'folk' + f.sp.id + f.target;
+        bumpT += dt;
+        if (key !== bumpKey || bumpT > 1.4) {
+          bumpKey = key;
+          bumpT = 0;
+          S.world.moving = false;
+          f.hold = 5;
+          f.face = ST.x > f.x ? 1 : -1;
+          const lines = f.talk();
+          if (lines) showDialog(lines);
         }
       }
-      return r;
     }
-);
+  }
+  return;
+}
 // #endregion
 // #region richer street scenery and the two statues
 /* ---- richer street scenery and the two statues ---- */
 function stJoseph(g, x, yb) {
+  const { P, E, L } = stJosephHelpers(g, x, yb);
+  const { y0, man } = stJosephBody(g, x, yb, P, E, L);
+  stJosephArms(g, x, P, E, L, y0, man);
+}
+/* part of stJoseph */
+function stJosephHelpers(g, x, yb) {
   const P = (pts, c) => {
       g.fillStyle = c;
       g.beginPath();
@@ -269,6 +270,10 @@ function stJoseph(g, x, yb) {
     0.4,
     '#a8a090'
   );
+  return { P, E, L };
+}
+/* part of stJoseph */
+function stJosephBody(g, x, yb, P, E, L) {
   const y0 = yb - 9.4,
     st = '#f0ead8',
     sh2 = '#c8c0ac',
@@ -375,6 +380,10 @@ function stJoseph(g, x, yb) {
     0.8,
     '#e8c8a0'
   );
+  return { y0, man };
+}
+/* part of stJoseph */
+function stJosephArms(g, x, P, E, L, y0, man) {
   L(
     [
       [x - 3.2, y0 - 17],
@@ -769,6 +778,26 @@ hook(
 // #region v3.219.1: Our Lady of Grace — painted, arms open, on the globe with the…
 /* v3.219.1: Our Lady of Grace — painted, arms open, on the globe with the serpent beneath her feet */
 let stMary = function (g, x, yb) {
+  const { P, E, L, Q } = stMaryHelpers(g);
+  const teal = '#3a8aa0',
+    tealD = '#25607a',
+    tealL = '#5aa8b8',
+    gold = '#c8962a',
+    goldL = '#e8c060',
+    goldD = '#8a6018',
+    cream = '#f2e8d0',
+    creamS = '#d8c8a4',
+    skin = '#f0d4bc',
+    veil = '#eef0f0';
+  /* the base: a dark wooden plinth, a band of sea waves, and the globe of the world */
+  const y0 = stMaryBase(g, x, yb, P, E, L, Q, teal, gold);
+  stMaryRobe(x, P, E, L, Q, tealD, tealL, gold, goldL, cream, creamS, skin, y0);
+  /* arms open and lowered, palms forward, the mantle sleeves draping from them */
+  stMaryArmsOpenLowered(g, x, P, E, L, Q, teal, gold, goldL, cream, skin, veil, y0);
+  stMaryRedRoseCandles(x, yb, E, L, y0);
+};
+/* part of stMary */
+function stMaryHelpers(g) {
   const P = (pts, c) => {
       g.fillStyle = c;
       g.beginPath();
@@ -800,17 +829,10 @@ let stMary = function (g, x, yb) {
       g.closePath();
       g.fill();
     };
-  const teal = '#3a8aa0',
-    tealD = '#25607a',
-    tealL = '#5aa8b8',
-    gold = '#c8962a',
-    goldL = '#e8c060',
-    goldD = '#8a6018',
-    cream = '#f2e8d0',
-    creamS = '#d8c8a4',
-    skin = '#f0d4bc',
-    veil = '#eef0f0';
-  /* the base: a dark wooden plinth, a band of sea waves, and the globe of the world */
+  return { P, E, L, Q };
+}
+/* part of stMary */
+function stMaryBase(g, x, yb, P, E, L, Q, teal, gold) {
   P(
     [
       [x - 8, yb],
@@ -913,6 +935,10 @@ let stMary = function (g, x, yb) {
     ],
     gold
   );
+  return y0;
+}
+/* part of stMary */
+function stMaryRobe(x, P, E, L, Q, tealD, tealL, gold, goldL, cream, creamS, skin, y0) {
   for (const s of [-1, 1]) {
     L(
       [
@@ -998,7 +1024,9 @@ let stMary = function (g, x, yb) {
     1,
     gold
   );
-  /* arms open and lowered, palms forward, the mantle sleeves draping from them */
+}
+/* part of stMary */
+function stMaryArmsOpenLowered(g, x, P, E, L, Q, teal, gold, goldL, cream, skin, veil, y0) {
   for (const s of [-1, 1]) {
     Q(
       [
@@ -1109,6 +1137,9 @@ let stMary = function (g, x, yb) {
   );
   /* soft highlights on the painted figure */ g.fillStyle = 'rgba(255,255,255,.18)';
   g.fillRect(x - 2.6, y0 - 13, 0.8, 11);
+}
+/* part of stMary */
+function stMaryRedRoseCandles(x, yb, E, L, y0) {
   E(x - 6, y0 - 17, 1, 0.5, 'rgba(255,255,255,.2)');
   /* a red rose and candles left at her feet */ E(x + 6.4, yb - 1.2, 0.9, 0.8, '#d8283a');
   L(
@@ -1119,7 +1150,7 @@ let stMary = function (g, x, yb) {
     0.3,
     '#3a8a3a'
   );
-};
+}
 ST.cache = {};
 
 // #endregion

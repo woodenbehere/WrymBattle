@@ -67,6 +67,8 @@ Pixels are packed as one 32-bit number each (`Uint32Array` over the same bytes a
 
 **Only what changed.** Most of a minigame's screen is still from one frame to the next: the background, the counter, the machine; only a hand, a needle or some steam moves. So the frame's raw pixels are compared with the last frame's, and the **box** `R` around every pixel that changed is found. Only `R` is looked up again (step 2). A pixel's ink depends only on pixels up to two away, so the outline is redone for `R` grown by 2 (reading pixels up to 4 away), and only that patch is written into `fin` (`putImageData` with a dirty rectangle). An unchanged frame does no per-pixel work at all beyond the comparison. When the palette grows (a new colour appears), every lookup may change, so the whole frame is redone; that happens in the first few frames of a scene and then rarely. The result is identical to redoing everything: the code was checked frame by frame against a full pass. The copy back uses the context's own `drawImage`, not the tracking one, so the finished picture isn't scanned for colours.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `hdmgFinish` is split into named parts, each a function of its own just below it: `hdmgFinishRead`; `hdmgFinishLuminance`; `hdmgFinishApply`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ hdmgReset
 **`hdmgReset()`**: starts a new palette (and forgets the `seen` colours and the finished frame), so each run of a minigame collects its own colours.
 
@@ -98,6 +100,8 @@ Each minigame (the step runner, which the sugar mill and the coffee steps use, a
 
 @@ bkMachine
 **`bkMachine(c, o)`**: the espresso machine, large: a shadow; the **cup warmer** on top with two upturned cups; the red enamel body with lit and shaded faces; chrome trim and a front panel with the maker's plate; a **pressure gauge** whose needle rises while brewing (`o.press`), and a boiler gauge; the brew lever and steam knob; the **group head** with the portafilter locked in (handle to the right); the **steam wand**; the drip tray with its grille; feet. It returns where the cup goes, so the steps can place things under the spout.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `bkMachine` is split into named parts, each a function of its own just below it: `bkMachineBody`; `bkMachineGroupHead` (group head). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ bkCup
 **`bkCup`**: a tulip-shaped cup on a saucer, with its contents (coffee, or crema on top), shading down one side and a handle.

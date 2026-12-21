@@ -1735,7 +1735,42 @@ const SND = (() => {
 // #region which song fits where the party is
 /* which song fits where the party is */
 function sndPick() {
+  /* v3.226: your music around the homestead: the gramophone's record in the farmhouse, or your chosen home song in
+     place of the usual homestead, night, town or overworld tune */
+  if (!pcOv.hidden || !S || S.scene !== 'castle' || !IM) return sndPickScene();
+  const L = pcSongs(),
+    has = id => id && L.some(s => s.id === id);
+  if (IM.id === 'farmhouse' && S.flags.gramo && has(S.flags.gramo.id) && gramoHere()) return 'my_' + S.flags.gramo.id;
+  if ((IM.id === 'farmhouse' || IM.id === 'farm') && has(S.flags.homeSong)) {
+    const r = sndPickScene();
+    if (r === 'homestead' || r === 'night' || r === 'town' || r === 'overworld' || r == null)
+      return 'my_' + S.flags.homeSong;
+    return r;
+  }
+  return sndPickScene();
+}
+/* the tune for where the party is and what it's doing */
+function sndPickScene() {
   try {
+    /* v3.225: while the songwriter's piano is open, only what it's playing */
+    if (!pcOv.hidden) return PC.playing && PC.key ? PC.key : null;
+    /* v3.225: your own song requested at an inn plays while you stay there */
+    let R = S && S.pianoReq;
+    if (R && R.mine) {
+      if (S.scene === 'castle' && IM && IM.id === R.inn && !S.flags.solo) return R.k;
+      if (S.scene !== 'trans') S.pianoReq = null;
+    }
+    /* v3.224: a song requested from the inn's pianist, while the evening lasts */
+    R = S && S.pianoReq;
+    if (R) {
+      if (!(S.scene === 'castle' && IM && IM.id === R.inn) || !pianoEve()) {
+        if (S.scene !== 'trans') S.pianoReq = null;
+      } else if (!S.flags.solo) return R.k;
+    }
+    if (S && S.scene === 'castle' && IM && IM.inn) return 'sneak'; /* v3.184: the inns */
+    if (S && (S.agOn || S.flOn)) return 'homestead'; /* v3.176: archery and the other lawn games */
+    if (S && (S.pkOn || S.chOn)) return 'camp'; /* v3.169 poker night, v3.160 evening chess */
+    if (S && S.vbOn) return 'town'; /* v3.159: volleyball */
     if (typeof titleOv !== 'undefined' && !titleOv.hidden) return 'title';
     if (S.scene === 'trans' && performance.now() - sndTrans < 1600) return null;
     if (S.flags && S.flags.solo && S.scene !== 'battle') return 'sneak';
@@ -1834,15 +1869,11 @@ hook(
     }
 );
 let sndTrans = 0;
-hook(
-  'startBattle',
-  'v3.150: hooks into the game',
-  sb =>
-    function () {
-      if (performance.now() - sndTrans > 2000) SND.fx('encounter');
-      return sb.apply(this, arguments);
-    }
-);
+/* the encounter sound (unless the scene just changed) (v3.150) */
+function encounterSound() {
+  if (performance.now() - sndTrans > 2000) SND.fx('encounter');
+}
+BATTLE_START_BEFORE.unshift(encounterSound);
 hook(
   'encounter',
   'v3.150: hooks into the game',
@@ -1873,27 +1904,6 @@ hook(
       const r = ge.apply(this, arguments);
       if (h.lv > l0) sndLv = true;
       return r;
-    }
-);
-hook(
-  'showOver',
-  'v3.150: hooks into the game',
-  so =>
-    function (win) {
-      SND.jingle(win ? 'victory' : 'defeat', win ? 5200 : 6000);
-      SND.music(null);
-      if (win && sndLv) setTimeout(() => SND.fx('levelup'), 1900);
-      sndLv = false;
-      return so.apply(this, arguments);
-    }
-);
-hook(
-  'enterInterior',
-  'v3.150: hooks into the game',
-  ei =>
-    function () {
-      if (S.scene === 'castle' || S.scene === 'map') SND.fx('door');
-      return ei.apply(this, arguments);
     }
 );
 hook(

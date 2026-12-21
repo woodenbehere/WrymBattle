@@ -28,3 +28,6 @@ The last line registers all six as `n_panther`, `n_jaguar` and so on (`n_` marks
 
 @@ "MON_ART.skroc ="
 **Sky Roc**: a giant golden-crested bird of prey.
+
+@@ bigCatArt
+**`bigCatArt`**, in parts (v3.262). So that no function runs past 150 lines, `bigCatArt` is split into named parts, each a function of its own just below it: `bigCatArtTail`; `bigCatArtHead` (head); `bigCatArtMarkings`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

@@ -43,8 +43,8 @@ Cutting a cane plot gives 3 stalks, sometimes 4 (35%), and records the day it wa
 @@ millOutTxt
 **`millOutTxt`**: "8 White Cane Sugar, 3 Molasses", leaving out anything that's zero.
 
-@@ "'farmDay',"
-**Each morning** (`farmDay`): a finished batch goes into the crates, with a line in the farm news. If you've hired the **mill hand** and there's no batch on and at least 3 stalks of cane, they're paid (150 G) and start one. They're only paid on days there's work, so an empty winter costs nothing. If you can't pay, the mill sits idle and you're told.
+@@ sugarMillDay
+**Each morning** (`sugarMillDay`, one of the steps of `farmDay`): a finished batch goes into the crates, with a line in the farm news. If you've hired the **mill hand** and there's no batch on and at least 3 stalks of cane, they're paid (150 G) and start one. They're only paid on days there's work, so an empty winter costs nothing. If you can't pay, the mill sits idle and you're told.
 
 @@ "const M = MAPS.farm,"
 ### The building on the farm
@@ -57,10 +57,10 @@ When built, the farm's `build` adds the mill east of the winery: a 5 × 3 buildi
 @@ "layer('castleRender', 'sugarmill-smoke'"
 **Smoke** while a batch is boiling: six puffs rising from the chimney, each on a 0-to-1 loop `u`, swaying, growing and fading.
 
-@@ "'v3.234: cane in the field: tall jointed stalks with…'"
+@@ caneFieldTiles
 ### Cane in the field
 
-A cane plot is drawn as dark soil (darker when watered) and five stalks of different heights, growing from 3 to 15 pixels with the plot's progress `pr`. Each stalk is two shades with **joints** every 3 pixels (cane has nodes like bamboo), leaves once it's a third grown, a yellower colour when nearly ripe, and the lilac **tassel** (the flower) when it's ready.
+`caneFieldTiles` (one of `drawExtraTile`'s extra tiles): a cane plot is drawn as dark soil (darker when watered) and five stalks of different heights, growing from 3 to 15 pixels with the plot's progress `pr`. Each stalk is two shades with **joints** every 3 pixels (cane has nodes like bamboo), leaves once it's a third grown, a yellower colour when nearly ripe, and the lilac **tassel** (the flower) when it's ready.
 
 @@ "'bigPlots',"
 **In the greenhouse** (isometric, [[homestead/2290-the-farm-buildings-go-isometric.js]]): a trick so the ordinary crop drawing doesn't also draw the cane: its plots are **temporarily marked as tilled**, the ordinary drawing runs, and then (in `finally`, so it happens even if the drawing fails) they're put back. Each hidden plot is kept with its key (its tile position), so drawing the cane needs no search. The cane is then drawn itself, as items added to the depth-sorted list: four stalks per bed as lines (two shades), swaying gently, with joints, two curved leaves (`quadraticCurveTo`) and the tassel.
@@ -113,10 +113,10 @@ A cane plot is drawn as dark soil (darker when watered) and five stalks of diffe
 @@ "const M = MAPS.brewery,"
 **The pot still** goes into the brewery's floor plan. **`HOME_TILE['Ծ']`**: a round copper pot on bricks, its narrower top, the **swan neck** curving over to a barrel of cooling water with hoops (`bwHoops`, from the brewery), and a tap.
 
-@@ "let sig = '';"
+@@ "let millArtSig = '';"
 ### The mill in action
 
-A hook on `homeRender`:
+`millArtCheck` and `millFx`, which `homeRender` calls before and after drawing the room:
 
 - **Redrawing when things change**: the room's picture is cached (`HOMEART`), so a short **signature** is made from what the picture shows (a batch on, the filter built, cane in pairs, sugar in sixes, as JSON text). When it differs from last time, only the mill's own rooms are dropped from the cache (every other room's picture stays) and the room repaints, so the sacks and cane rack grow without repainting every frame.
 - **While boiling**: **steam** rising from each kettle (more from the big ones, `am`), and the **fire's glow** under the furnace: a radial gradient added with `'lighter'` (brightening what's below), flickering by multiplying two sines at different speeds, which never quite repeats.

@@ -201,6 +201,14 @@ function gamesJournal() {
     fishN = Object.values(fb).reduce((a, b) => a + (b.n || 0), 0),
     busk = L.busk,
     thief = L.thief;
+  let duels, dW;
+  ({ duels, dW, h } = gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief));
+  /* volleyball */ h = gamesJournalVolleyball(L, jr, h, vb, pk, ar, dg, fb, fishN, duels, dW);
+  /* busking */ h = gamesJournalBusking(f, L, jr, h, ar, dg, busk, thief);
+  return h;
+}
+/* part of gamesJournal */
+function gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief) {
   const duels = L.dag.filter(e => e.m === 'duel'),
     dW = duels.filter(e => e.r === 'w').length;
   const played =
@@ -291,7 +299,11 @@ function gamesJournal() {
           )
         : '');
   }
-  /* volleyball */ {
+  return { duels, dW, h };
+}
+/* part of gamesJournal */
+function gamesJournalVolleyball(L, jr, h, vb, pk, ar, dg, fb, fishN, duels, dW) {
+  {
     const S2 = gStreak(L.vb),
       pf = L.vb.reduce((a, e) => a + e.me, 0),
       pa = L.vb.reduce((a, e) => a + e.bob, 0),
@@ -393,7 +405,11 @@ function gamesJournal() {
       '</div>' +
       (top.length ? gChart('bars', top, { h: 64 }) : '');
   }
-  /* busking */ {
+  return h;
+}
+/* part of gamesJournal */
+function gamesJournalBusking(f, L, jr, h, ar, dg, busk, thief) {
+  {
     const tot = busk.reduce((a, b) => a + b.tips, 0),
       by = {};
     for (const e of busk) by[e.town] = (by[e.town] || 0) + e.tips;

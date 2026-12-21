@@ -47,8 +47,9 @@ A scene for each hero (`ehero_fighter` and so on), and the ending's scenes are m
 @@ playEnding
 **`playEnding(done)`**: runs the opening's player with these lines and a new heading.
 
-@@ "'showOver',"
-**After Zephyrion**: when the battle you won was against the Sky Dragon, the end screen's old "Thank you for playing" is removed, and continuing plays the ending first, marks it seen, then returns you to the world with a reminder that it's still yours to explore.
+@@ endingAfterSkyDragon
+**After Zephyrion** (`endingAfterSkyDragon`, which `showOver` calls): when the battle you won was against the Sky Dragon, the end screen's old "Thank you for playing" is removed, and continuing plays the ending first, marks it seen, then returns you to the world with a reminder that it's still yours to explore.
 
-@@ "'drawOptions',"
-**Options › About** gets "Watch the ending", once you've beaten the Sky Dragon.
+@@ endingOptions
+**Options › About** gets (`endingOptions`) "Watch the ending", once you've beaten the Sky Dragon.
+

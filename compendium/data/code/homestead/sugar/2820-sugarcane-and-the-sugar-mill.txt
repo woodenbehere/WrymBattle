@@ -108,42 +108,36 @@ const millOutTxt = o =>
 // #endregion
 // #region the morning: a finished batch goes to the crates; the mill hand is paid and…
 /* the morning: a finished batch goes to the crates; the mill hand is paid and starts the next */
-hook(
-  'farmDay',
-  'v3.234: the morning: a finished batch goes to the…',
-  fd =>
-    function (d, last) {
-      const r = fd(d, last);
-      try {
-        const F = farm();
-        if (!F.built.sugarmill || !F.mill) return r;
-        const M = F.mill,
-          C = F.crates,
-          news = [];
-        if (M.batch && M.batch.done <= d) {
-          for (const [k, v] of Object.entries(M.batch.out)) if (v) C[k] = (C[k] || 0) + v;
-          news.push(`The sugar mill finished a batch: ${millOutTxt(M.batch.out)}.`);
-          M.batch = null;
-        }
-        /* the mill hand is only paid on days there's a batch to run */
-        if (M.hand && !M.batch && (C.sugarcane || 0) >= 3) {
-          if (S.gil >= MILL_WAGE) {
-            S.gil -= MILL_WAGE;
-            M.paid = (M.paid || 0) + MILL_WAGE;
-            const b = millStart(MILL_BATCH, 0.55);
-            if (b)
-              news.push(
-                `Your mill hand fed ${b.cane} cane through the rollers${b.fresh ? '' : ' (a bit old, so less juice)'}.`
-              );
-          } else news.push('The mill hand couldn’t be paid this morning, so the sugar mill sat idle.');
-        }
-        if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
-      } catch (e) {
-        errNote(e, 'sugar:day');
-      }
-      return r;
+/* each morning (v3.234): a finished batch from the sugar mill, and the mill hand starts the next */
+function sugarMillDay(d, last) {
+  try {
+    const F = farm();
+    if (!F.built.sugarmill || !F.mill) return;
+    const M = F.mill,
+      C = F.crates,
+      news = [];
+    if (M.batch && M.batch.done <= d) {
+      for (const [k, v] of Object.entries(M.batch.out)) if (v) C[k] = (C[k] || 0) + v;
+      news.push(`The sugar mill finished a batch: ${millOutTxt(M.batch.out)}.`);
+      M.batch = null;
     }
-);
+    /* the mill hand is only paid on days there's a batch to run */
+    if (M.hand && !M.batch && (C.sugarcane || 0) >= 3) {
+      if (S.gil >= MILL_WAGE) {
+        S.gil -= MILL_WAGE;
+        M.paid = (M.paid || 0) + MILL_WAGE;
+        const b = millStart(MILL_BATCH, 0.55);
+        if (b)
+          news.push(
+            `Your mill hand fed ${b.cane} cane through the rollers${b.fresh ? '' : ' (a bit old, so less juice)'}.`
+          );
+      } else news.push('The mill hand couldn’t be paid this morning, so the sugar mill sat idle.');
+    }
+    if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
+  } catch (e) {
+    errNote(e, 'sugar:day');
+  }
+}
 
 // #endregion
 // #region on the farm: the mill building, east of the winery
@@ -246,40 +240,36 @@ layer('castleRender', 'sugarmill-smoke', function (next) {
 // #endregion
 // #region cane in the field: tall jointed stalks with long leaves
 /* ---------- cane in the field: tall jointed stalks with long leaves ---------- */
-hook(
-  'drawExtraTile',
-  'v3.234: cane in the field: tall jointed stalks with…',
-  de =>
-    function (t, tx, ty, f, ch) {
-      if (t !== '1' || !IM || IM.id !== 'farm' || !S.flags.farm) return de.apply(this, arguments);
-      const p = farm().plots[plotKey(tx, ty)];
-      if (!p || p.c !== 'sugarcane' || (p.st !== 'planted' && p.st !== 'ready')) return de.apply(this, arguments);
-      f(p.wet ? '#4a3018' : '#6a4a2a', 0, 0, 16, 16);
-      for (let y = 2; y < 16; y += 4) f(p.wet ? '#3a2410' : '#5a3a1e', 1, y, 14, 1);
-      const pr = p.st === 'ready' ? 1 : Math.min(0.95, (p.g || 0) / CROPS.sugarcane.days),
-        hgt = Math.round(3 + pr * 12);
-      for (const [x, sh] of [
-        [3, 0],
-        [7, 1],
-        [11, 0],
-      ]) {
-        const top = 15 - hgt - sh;
-        f('#7a8a3a', x, top, 2, 15 - top);
-        f(pr > 0.6 ? '#b8c058' : '#8ab048', x, top, 1, 15 - top);
-        for (let y = 13; y > top; y -= 3) f('#5a6a2a', x, y, 2, 1);
-        if (pr > 0.3) {
-          f('#5aa040', x - 2, top + 1, 2, 1);
-          f('#5aa040', x + 2, top + 2, 2, 1);
-          f('#6ab84a', x - 3, top + 2, 1, 1);
-          f('#6ab84a', x + 4, top + 3, 1, 1);
-        }
-        if (pr >= 0.99) {
-          f('#c8a8d8', x, top - 2, 1, 2);
-          f('#e8d8f0', x + 1, top - 3, 1, 2);
-        }
-      }
+/* (v3.234) sugarcane in the field — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function caneFieldTiles(t, tx, ty, f, ch) {
+  if (t !== '1' || !IM || IM.id !== 'farm' || !S.flags.farm) return PASS;
+  const p = farm().plots[plotKey(tx, ty)];
+  if (!p || p.c !== 'sugarcane' || (p.st !== 'planted' && p.st !== 'ready')) return PASS;
+  f(p.wet ? '#4a3018' : '#6a4a2a', 0, 0, 16, 16);
+  for (let y = 2; y < 16; y += 4) f(p.wet ? '#3a2410' : '#5a3a1e', 1, y, 14, 1);
+  const pr = p.st === 'ready' ? 1 : Math.min(0.95, (p.g || 0) / CROPS.sugarcane.days),
+    hgt = Math.round(3 + pr * 12);
+  for (const [x, sh] of [
+    [3, 0],
+    [7, 1],
+    [11, 0],
+  ]) {
+    const top = 15 - hgt - sh;
+    f('#7a8a3a', x, top, 2, 15 - top);
+    f(pr > 0.6 ? '#b8c058' : '#8ab048', x, top, 1, 15 - top);
+    for (let y = 13; y > top; y -= 3) f('#5a6a2a', x, y, 2, 1);
+    if (pr > 0.3) {
+      f('#5aa040', x - 2, top + 1, 2, 1);
+      f('#5aa040', x + 2, top + 2, 2, 1);
+      f('#6ab84a', x - 3, top + 2, 1, 1);
+      f('#6ab84a', x + 4, top + 3, 1, 1);
     }
-);
+    if (pr >= 0.99) {
+      f('#c8a8d8', x, top - 2, 1, 2);
+      f('#e8d8f0', x + 1, top - 3, 1, 2);
+    }
+  }
+}
 // #endregion
 // #region and in the greenhouse beds
 /* and in the greenhouse beds */
@@ -1103,66 +1093,61 @@ HOME_TILE['Ծ'] = (a, K, X, Z) => {
 // #endregion
 // #region steam, fire glow and a shimmer over the kettles while a batch is on
 /* steam, fire glow and a shimmer over the kettles while a batch is on */
-{
-  let sig = '';
-  hook(
-    'homeRender',
-    'v3.234: steam, fire glow and a shimmer over the kettles',
-    hr =>
-      function () {
-        if (IM && IM.id === 'sugarmill') {
-          const F = S.flags.farm ? farm() : {},
-            s2 = JSON.stringify([
-              !!(F.mill && F.mill.batch),
-              refined(),
-              Math.ceil(((F.crates || {}).sugarcane || 0) / 2),
-              Math.ceil((((F.crates || {}).rawsugar || 0) + ((F.crates || {}).canesugar || 0)) / 6),
-            ]);
-          if (s2 !== sig) {
-            sig = s2;
-            /* only the mill's own rooms need repainting; every other room's picture stays cached */
-            for (const R of IM.isoRooms || HOME_ROOMS) delete HOMEART[R.n];
+let millArtSig = '';
+/* (v3.234) the sugar mill's own rooms are repainted when its batch, cane or sugar change */
+function millArtCheck() {
+  if (IM && IM.id === 'sugarmill') {
+    const F = S.flags.farm ? farm() : {},
+      s2 = JSON.stringify([
+        !!(F.mill && F.mill.batch),
+        refined(),
+        Math.ceil(((F.crates || {}).sugarcane || 0) / 2),
+        Math.ceil((((F.crates || {}).rawsugar || 0) + ((F.crates || {}).canesugar || 0)) / 6),
+      ]);
+    if (s2 !== millArtSig) {
+      millArtSig = s2;
+      /* only the mill's own rooms need repainting; every other room's picture stays cached */
+      for (const R of IM.isoRooms || HOME_ROOMS) delete HOMEART[R.n];
+    }
+  }
+}
+/* (v3.234) steam, fire glow and a shimmer over the kettles while a batch is on */
+function millFx() {
+  try {
+    if (IM && IM.id === 'sugarmill' && HOME_CUR && S.flags.farm && mill().batch) {
+      const A = HOMEART[HOME_CUR.n];
+      if (A) {
+        const v = A.v,
+          t = S.t,
+          c = ctx;
+        [
+          [0.5, 1.45],
+          [1.45, 1.25],
+          [2.35, 1.05],
+          [3.2, 0.9],
+        ].forEach(([x, am], i) => {
+          for (let k = 0; k < 4; k++) {
+            const u = (t * 0.5 + k / 4 + i * 0.2) % 1,
+              [px, py] = isoP(v, 6 + x + Math.sin(u * 6 + k + i) * 0.12, 1.0 + u * 1.1, 0.5);
+            c.fillStyle = `rgba(240,240,245,${(0.7 * am * (1 - u)).toFixed(2)})`;
+            c.fillRect(Math.round(px), Math.round(py), 2, 1);
           }
-        }
-        const r = hr.apply(this, arguments);
-        try {
-          if (IM && IM.id === 'sugarmill' && HOME_CUR && S.flags.farm && mill().batch) {
-            const A = HOMEART[HOME_CUR.n];
-            if (A) {
-              const v = A.v,
-                t = S.t,
-                c = ctx;
-              [
-                [0.5, 1.45],
-                [1.45, 1.25],
-                [2.35, 1.05],
-                [3.2, 0.9],
-              ].forEach(([x, am], i) => {
-                for (let k = 0; k < 4; k++) {
-                  const u = (t * 0.5 + k / 4 + i * 0.2) % 1,
-                    [px, py] = isoP(v, 6 + x + Math.sin(u * 6 + k + i) * 0.12, 1.0 + u * 1.1, 0.5);
-                  c.fillStyle = `rgba(240,240,245,${(0.7 * am * (1 - u)).toFixed(2)})`;
-                  c.fillRect(Math.round(px), Math.round(py), 2, 1);
-                }
-              });
-              const [fx, fy] = isoP(v, 9.55, 0.25, 0.97),
-                fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
-              c.save();
-              c.globalCompositeOperation = 'lighter';
-              const g = c.createRadialGradient(fx, fy, 1, fx, fy, 20);
-              g.addColorStop(0, `rgba(255,140,40,${0.4 * fl})`);
-              g.addColorStop(1, 'rgba(255,90,20,0)');
-              c.fillStyle = g;
-              c.fillRect(fx - 20, fy - 20, 40, 40);
-              c.restore();
-            }
-          }
-        } catch (e) {
-          errNote(e, 'sugar:fx');
-        }
-        return r;
+        });
+        const [fx, fy] = isoP(v, 9.55, 0.25, 0.97),
+          fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        const g = c.createRadialGradient(fx, fy, 1, fx, fy, 20);
+        g.addColorStop(0, `rgba(255,140,40,${0.4 * fl})`);
+        g.addColorStop(1, 'rgba(255,90,20,0)');
+        c.fillStyle = g;
+        c.fillRect(fx - 20, fy - 20, 40, 40);
+        c.restore();
       }
-  );
+    }
+  } catch (e) {
+    errNote(e, 'sugar:fx');
+  }
 }
 // #endregion
 // #region Bobby has thoughts

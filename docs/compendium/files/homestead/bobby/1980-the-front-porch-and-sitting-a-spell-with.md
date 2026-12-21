@@ -11,14 +11,14 @@ shots: map_farm
 @@ porchChair
 **`porchChair(f, tx)`**: a rocking chair in rectangles: two back posts, a top rail, two slats, the seat with a **red cushion**, legs, and the curved **rocker** drawn as a long bar with its ends a pixel higher.
 
-@@ "'drawExtraTile',"
-**The boards**: three dark seams, a lighter board, a dark band of **shade** from the porch roof along the top, end posts at either end, and a **railing** of balusters everywhere except at column 19, where the steps come down.
+@@ porchTiles
+**The boards** (`porchTiles`, one of `drawExtraTile`'s extra tiles): three dark seams, a lighter board, a dark band of **shade** from the porch roof along the top, end posts at either end, and a **railing** of balusters everywhere except at column 19, where the steps come down.
 
 @@ drawRocker
 **`drawRocker(c, sx, sy, spr, flip)`**: someone sitting in a rocking chair, used by the farm's character drawing ([[towns/0300-castle-valemont-interior.js]]) for Bobby and for you. The whole thing **rocks** up and down a pixel on a sine wave. The sprite is **clipped** above the seat so its legs are hidden, then the chair is drawn over it: the seat, the arms, the rocker.
 
-@@ "'farmNpcs',"
-**Bobby's day spot** is now his chair (sitting), unless he's walking. Talking to him opens the chat, except that on a poker day there's a 15% chance he tells you about tonight instead. Anyone else who'd stand on the porch is moved down a row. While you're sitting, a stand-in character (`heroSit`) is added in your chair, so the hero is drawn rocking there.
+@@ bobbyOnPorch
+**Bobby's day spot** (`bobbyOnPorch`, a step of `farmNpcs`) is now his chair (sitting), unless he's walking. Talking to him opens the chat, except that on a poker day there's a 15% chance he tells you about tonight instead. Anyone else who'd stand on the porch is moved down a row. While you're sitting, a stand-in character (`heroSit`) is added in your chair, so the hero is drawn rocking there.
 
 @@ "'bobbyWalk',"
 Getting up to walk ([[homestead/bobby/1880-bobby-keeps-a-schedule-has-his-own-room.js]]) he stops sitting, and he sits again if the walk ends at his chair. **`hobTalk`** (talking to him elsewhere) opens the chat too.

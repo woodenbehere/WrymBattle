@@ -17,8 +17,8 @@ summary: Version 3.57 gave Vesh a way to deal with guards: throw a stone the way
 @@ stepToward
 **`stepToward(n, gx, gy)`**: one step towards a goal. It tries the **longer** axis first (if the goal is further away sideways, step sideways), then the other; if both are blocked it fails. Setting `ox`/`oy` to minus a tile makes the sprite slide smoothly from its old tile to the new one. This **greedy** step isn't true pathfinding; a guard can get stuck behind a wall, which is why the AI counts failures.
 
-@@ "wn =>"
-**The investigation** (`wanderNPCs`), one decision per guard whenever it has finished sliding and its timer is up:
+@@ guardsInvestigate
+**The investigation** (`guardsInvestigate`, one of the steps of `wanderNPCs`), one decision per guard whenever it has finished sliding and its timer is up:
 
 1. **Go**: a step towards the sound every 0.42 seconds. Arriving within one tile, or failing 5 times, it starts looking.
 2. **Look**: turns to face the other way every 0.8 seconds for 5.5 seconds.

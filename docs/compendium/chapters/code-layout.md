@@ -35,7 +35,7 @@ hook('bobbyAsleep', 'v3.169: Bobby stays up on poker night', ba => function () {
 });
 ```
 
-After this runs, calling `bobbyAsleep()` runs the new version first, which can call the previous one (`ba`). Many functions have been changed this way a dozen times or more; the **Connections** tab of each file and the **Every hook chain** appendix show the whole chain.
+After this runs, calling `bobbyAsleep()` runs the new version first, which can call the previous one (`ba`). Some functions used to be changed this way a dozen times or more; since v3.262 those long chains are folded back into the functions themselves (see [[hooks-and-layers|Hooks and layers]]), and the **Connections** tab of each file and the **Every hook chain** appendix show the whole chain.
 
 ## The folders
 

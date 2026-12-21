@@ -84,34 +84,23 @@ function wizify(L) {
       if (k !== n.spr) n.spr = k;
     }
 }
-{
-  let busy = false;
-  const tick = () => {
-    if (busy || !S || S.scene !== 'castle' || !IM || !inHighmere()) return;
-    busy = true;
-    try {
-      wizify(NPCS);
-      if (MAPS.highmere) {
-        const L = MAPS.highmere.npcs;
-        if (Array.isArray(L)) wizify(L);
-      }
-    } catch (e) {
-      errNote(e, 135);
+/* every few moments, and on entering a room (enterInterior), Highmere's folk are made wizards */
+let wizBusy = false;
+function wizardsTick() {
+  if (wizBusy || !S || S.scene !== 'castle' || !IM || !inHighmere()) return;
+  wizBusy = true;
+  try {
+    wizify(NPCS);
+    if (MAPS.highmere) {
+      const L = MAPS.highmere.npcs;
+      if (Array.isArray(L)) wizify(L);
     }
-    busy = false;
-  };
-  every(300, tick, 'wizards');
-  hook(
-    'enterInterior',
-    'v3.226.1: Highmere is a city of wizards',
-    ei =>
-      function () {
-        const r = ei.apply(this, arguments);
-        tick();
-        return r;
-      }
-  );
+  } catch (e) {
+    errNote(e, 135);
+  }
+  wizBusy = false;
 }
+every(300, wizardsTick, 'wizards');
 hook(
   'folkSpr',
   'v3.226.1: highmere is a city of wizards',

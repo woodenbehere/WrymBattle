@@ -96,6 +96,33 @@ function paintDunBg(M, kinds) {
   return { cv, glows, fx, kind };
 }
 function dbgTools({ R, g, glows, pk, r, sh }) {
+  const { lin, poly, line, ell, glow, VP } = dbgToolsGradients(g, glows);
+  /* a stone or earth floor running back to the horizon */
+  const { floor, pebbles, rockWall, stalactites } = dbgToolsFloors(R, g, pk, r, sh, lin, poly, line, ell, VP);
+  const { stalagmites, torch, crystal, cloudBank } = dbgToolsStalagmites(g, r, sh, poly, line, ell, glow);
+  const { mountains, bones, ribcage } = dbgToolsMountains(g, r, sh, poly, line, ell);
+  return {
+    lin,
+    poly,
+    line,
+    ell,
+    glow,
+    VP,
+    floor,
+    pebbles,
+    rockWall,
+    stalactites,
+    stalagmites,
+    torch,
+    crystal,
+    cloudBank,
+    mountains,
+    bones,
+    ribcage,
+  };
+}
+/* part of dbgTools */
+function dbgToolsGradients(g, glows) {
   const lin = (y0, y1, stops, x0 = 0, x1 = W) => {
     const gr = g.createLinearGradient(0, y0, 0, y1);
     stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
@@ -133,7 +160,10 @@ function dbgTools({ R, g, glows, pk, r, sh }) {
     if (flick) glows.push({ x, y, r: rad * 0.8, col: `rgb(${col})` });
   };
   const VP = [128, 30];
-  /* a stone or earth floor running back to the horizon */
+  return { lin, poly, line, ell, glow, VP };
+}
+/* part of dbgTools */
+function dbgToolsFloors(R, g, pk, r, sh, lin, poly, line, ell, VP) {
   const floor = (c0, c1, lines, lc, opt = {}) => {
     lin(DBG_HOR, H, [c0, c1]);
     if (!lines) return;
@@ -236,6 +266,10 @@ function dbgTools({ R, g, glows, pk, r, sh }) {
       );
     }
   };
+  return { floor, pebbles, rockWall, stalactites };
+}
+/* part of dbgTools */
+function dbgToolsStalagmites(g, r, sh, poly, line, ell, glow) {
   const stalagmites = (n, col, lite, yb = DBG_HOR + 2, maxH = 18) => {
     for (let i = 0; i < n; i++) {
       const x = r(-4, W + 4),
@@ -317,6 +351,10 @@ function dbgTools({ R, g, glows, pk, r, sh }) {
       ell(x - 2, y - 2 + r(-2, 2), rx * 0.85, rx * 0.3, col);
     }
   };
+  return { stalagmites, torch, crystal, cloudBank };
+}
+/* part of dbgTools */
+function dbgToolsMountains(g, r, sh, poly, line, ell) {
   const mountains = (yb, hmax, col, snow, n = 6, seedOff = 0) => {
     let x = -30;
     while (x < W + 30) {
@@ -384,25 +422,7 @@ function dbgTools({ R, g, glows, pk, r, sh }) {
       g.stroke();
     }
   };
-  return {
-    lin,
-    poly,
-    line,
-    ell,
-    glow,
-    VP,
-    floor,
-    pebbles,
-    rockWall,
-    stalactites,
-    stalagmites,
-    torch,
-    crystal,
-    cloudBank,
-    mountains,
-    bones,
-    ribcage,
-  };
+  return { mountains, bones, ribcage };
 }
 const DBG_PAINT = {
   dd1(k) {
@@ -1680,29 +1700,24 @@ const DBG_PAINT = {
     fx.pages = 1;
   },
 };
-hook(
-  'startBattle',
-  'v3.213: every dungeon fights on its own ground',
-  sbD =>
-    function (kind) {
-      const r = sbD.apply(this, arguments);
-      S.dunBg = null;
-      try {
-        if (S.battleReturn !== 'map' && IM && IM.dungeon && !S.sim && S.scene !== 'map') {
-          const ks = Array.isArray(kind) ? kind : [kind];
-          if (!/wyrm$/.test(ks[0] || '')) {
-            S.dunBg = paintDunBg(IM, ks);
-            S.mineGlow = null;
-            S.snow = /^mt/.test(S.dunBg.kind);
-          }
-        }
-      } catch (e) {
-        S.dunBg = null;
-        errNote(e, 'dunBg');
+/* every dungeon fights on its own painted ground (v3.213) */
+function dungeonBattleField(r, kind) {
+  S.dunBg = null;
+  try {
+    if (S.battleReturn !== 'map' && IM && IM.dungeon && !S.sim && S.scene !== 'map') {
+      const ks = Array.isArray(kind) ? kind : [kind];
+      if (!/wyrm$/.test(ks[0] || '')) {
+        S.dunBg = paintDunBg(IM, ks);
+        S.mineGlow = null;
+        S.snow = /^mt/.test(S.dunBg.kind);
       }
-      return r;
     }
-);
+  } catch (e) {
+    S.dunBg = null;
+    errNote(e, 'dunBg');
+  }
+}
+BATTLE_START_AFTER.push(dungeonBattleField);
 hook(
   'battleBackdrop',
   'v3.213: every dungeon fights on its own ground',

@@ -16,8 +16,8 @@ shots: street_chapel
 @@ stGuardTick
 **`stGuardTick(dt)`**: each watchman either **patrols** (walks towards the end he's facing and turns round there) or, if he heard a stone, **investigates** in three phases: `go` to the sound, `look` around for 2.6 seconds (turning back and forth, `sin(t × 2.2)`), and `back` to where he was. He walks at 13 pixels a second, 24 when investigating, 35% faster when the watch is on alert.
 
-@@ "'castleUpdate',"
-**Moving at night**: the guards move, then the normal street movement runs, at **half speed** while sneaking (by passing half the time step), then the checks below.
+@@ streetSoloWalk
+**Moving at night** (`streetSoloWalk`): the guards move, then the normal street movement runs, at **half speed** while sneaking (by passing half the time step), then the checks below.
 
 @@ stSoloAfter
 **`stSoloAfter`**:

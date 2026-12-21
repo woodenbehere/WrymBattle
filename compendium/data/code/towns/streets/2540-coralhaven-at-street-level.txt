@@ -45,7 +45,9 @@ const ST_SCENES = {
 };
 const ST_OF_NPC = n => n._stS || (n._stS = n.y <= 8 ? 'north' : n.y >= 17 ? 'south' : n.x < 14 ? 'quay' : 'chapel');
 const ST = { on: false, scene: 'quay', x: 128, y: 130, cache: {} };
-const stActive = () => !!(S && S.scene === 'castle' && IM && typeof STOWNS !== 'undefined' && STOWNS[IM.id] && !S.cut);
+function stActive() {
+  return !!(S && S.scene === 'castle' && IM && typeof STOWNS !== 'undefined' && STOWNS[IM.id] && !S.cut);
+}
 function stDoorPos(k) {
   for (const id in ST_SCENES) {
     if ((ST_SCENES[id].town || 'coralhaven') !== IM.id) continue;
@@ -57,6 +59,26 @@ function stDoorPos(k) {
 // #region painting
 /* ---------- painting ---------- */
 function stPaint(id) {
+  const { sc, cv, g, sh, r } = stPaintCanvas(id);
+  const { rect, ell, poly, line, lights, coral } = stPaintHelpers(g, sh, r);
+  const { win, port, door, sign } = stPaintWindows(sh, rect, ell, line, lights);
+  const { roofTile, chimney, ICON } = stPaintRoofs(sh, rect, ell, poly, line);
+  const shop = stPaintTimberHouses(sh, rect, ell, poly, line, coral, win, port, door, sign, roofTile, chimney, ICON);
+  /* ---------- per-scene layout ---------- */
+  if (id === 'quay') {
+    /* the open harbour behind, a pier and the lighthouse */
+    stPaintQuay(r, rect, ell, poly, line, shop);
+  } else if (id === 'chapel') {
+    /* the Hero's Diner and the Chapel of the Tide, with Joseph and Mary among the flowers */
+    stPaintChapel(r, rect, ell, poly, line, lights, door, sign, shop);
+  } else {
+    /* north and south streets: four lots, shops and homes mixed */
+    stPaintOther(id, sc, rect, ell, poly, line, lights, shop);
+  }
+  /* palms at the scene edges */ return stPaintPalmsSceneEdges(id, cv, g, poly, line, lights);
+}
+/* part of stPaint */
+function stPaintCanvas(id) {
   const sc = ST_SCENES[id],
     K = 3,
     cv = document.createElement('canvas');
@@ -67,6 +89,10 @@ function stPaint(id) {
   const sh = pShade;
   const R = dbgRng('st' + id),
     r = (a, b) => a + R() * (b - a);
+  return { sc, cv, g, sh, r };
+}
+/* part of stPaint */
+function stPaintHelpers(g, sh, r) {
   const rect = (x, y, w, h, c) => {
       g.fillStyle = c;
       g.fillRect(x, y, w, h);
@@ -137,6 +163,10 @@ function stPaint(id) {
       ell(x + r(1, w - 1), y + r(1, h - 1), r(0.8, 2.2), r(0.5, 1.4), sh(c, r(-0.12, 0.06)));
     for (let i = 0; i < (w * h) / 110; i++) ell(x + r(2, w - 2), y + r(2, h - 2), 0.6, 0.6, '#f8e8d8');
   };
+  return { rect, ell, poly, line, lights, coral };
+}
+/* part of stPaint */
+function stPaintWindows(sh, rect, ell, line, lights) {
   const win = (x, y, w, h, sh2) => {
     rect(x - 2.6, y, 2.6, h, sh2 || '#2a6a8a');
     rect(x + w, y, 2.6, h, sh2 || '#2a6a8a');
@@ -223,6 +253,10 @@ function stPaint(id) {
     rect(x - 6, y - 2, 12, 8, c);
     draw(x, y + 2);
   };
+  return { win, port, door, sign };
+}
+/* part of stPaint */
+function stPaintRoofs(sh, rect, ell, poly, line) {
   const roofTile = (x0, x1, yb, h, c, flat) => {
     poly(
       [
@@ -332,6 +366,10 @@ function stPaint(id) {
       );
     },
   };
+  return { roofTile, chimney, ICON };
+}
+/* part of stPaint */
+function stPaintTimberHouses(sh, rect, ell, poly, line, coral, win, port, door, sign, roofTile, chimney, ICON) {
   const shop = (x0, w, wall, roof, kind, o = {}) => {
     const top = o.top || 26,
       x = x0;
@@ -386,266 +424,265 @@ function stPaint(id) {
     door(x + w / 2, o.doorC);
     if (ICON[kind]) sign(x + w / 2 + 16, top + 16, ICON[kind]);
   };
-  /* ---------- per-scene layout ---------- */
-  if (id === 'quay') {
-    /* the open harbour behind, a pier and the lighthouse */
-    rect(0, 40, W, ST_FLOOR - 40, '#3a9ad8');
-    for (let i = 0; i < 50; i++)
-      line(
-        [
-          [r(100, W), r(42, ST_FLOOR - 2)],
-          [0, 0],
-        ].map((p, j, a) => (j ? [a[0][0] + 4, a[0][1]] : p)),
-        0.4,
-        'rgba(255,255,255,.5)'
-      );
-    ell(240, 40, 60, 4, '#7aa8c8');
-    rect(226, 14, 10, 58, '#f4f0e6');
-    for (let y = 20; y < 70; y += 10) rect(226, y, 10, 4, '#d84a3a');
-    poly(
-      [
-        [224, 14],
-        [238, 14],
-        [231, 6],
-      ],
-      '#3a3a4a'
-    );
-    rect(227, 8, 8, 6, '#bfefff');
-    ST.cacheLH = { x: 231, y: 11 };
-    rect(176, 72, 60, 5, '#8a6a42');
-    for (let x = 178; x < 236; x += 4)
-      line(
-        [
-          [x, 72],
-          [x, 77],
-        ],
-        0.4,
-        '#5a4428'
-      );
-    for (const x of [180, 200, 220]) rect(x, 77, 2, 8, '#5a4428');
-    poly(
-      [
-        [196, 84],
-        [220, 84],
-        [216, 90],
-        [200, 90],
-      ],
-      '#a8402a'
-    );
-    rect(207, 68, 1, 16, '#5a4428');
-    poly(
-      [
-        [208, 69],
-        [216, 80],
-        [208, 80],
-      ],
-      '#f4f0e6'
-    );
-    poly(
-      [
-        [140, 70],
-        [160, 70],
-        [157, 75],
-        [143, 75],
-      ],
-      '#3a6aa8'
-    );
-    rect(150, 60, 1, 10, '#5a4428');
-    shop(4, 108, '#f0b0a0', '#c8503a', 'inn', { top: 20, gallery: 1, chim: 1, flowers: 1, doorC: '#7a4a24' });
-    shop(120, 60, '#e8a8a0', '#a82a2a', 'guild', { top: 34, jetty: 1, doorC: '#5a3a6a' });
-    rect(186, 92, 28, 6, '#8a6a42');
-    for (let k = 0; k < 5; k++)
-      line(
-        [
-          [188, 86 + k * 1.4],
-          [212, 86 + k * 1.4],
-        ],
-        0.3,
-        '#6a5a3a'
-      );
-    for (let k = 0; k < 7; k++)
-      line(
-        [
-          [188 + k * 4, 86],
-          [188 + k * 4, 92],
-        ],
-        0.3,
-        '#6a5a3a'
-      );
-    for (const x of [116, 192]) ell(x, ST_FLOOR + 2, 4, 5, '#7a4a24');
-  } else if (id === 'chapel') {
-    /* the Hero's Diner and the Chapel of the Tide, with Joseph and Mary among the flowers */
-    shop(4, 96, '#f4c8b0', '#e8906a', 'diner', { top: 30, awning: '#c84a3a', flowers: 1, chim: 1 });
-    sign(52 + 16, 46, (x, y) => {
-      ell(x, y, 3, 2, '#f4f0e6');
-      ell(x, y - 0.4, 2, 1.2, '#e84a3a');
-    });
-    /* the chapel */ const cx = 176,
-      cw = 72;
-    rect(cx - cw / 2, 24, cw, ST_FLOOR - 24, '#f4f0e6');
-    for (let y = 28; y < ST_FLOOR; y += 5)
-      for (let x = cx - cw / 2 + ((y / 5) % 2) * 4; x < cx + cw / 2; x += 8)
-        line(
-          [
-            [x, y],
-            [x + 7, y],
-          ],
-          0.3,
-          '#d8d0c0'
-        );
-    poly(
-      [
-        [cx - cw / 2 - 4, 24],
-        [cx + cw / 2 + 4, 24],
-        [cx, 6],
-      ],
-      '#4a6aa8'
-    );
-    rect(cx - 6, -4, 12, 30, '#f4f0e6');
-    poly(
-      [
-        [cx - 8, -4],
-        [cx + 8, -4],
-        [cx, -16],
-      ],
-      '#3a5a9a'
-    );
+  return shop;
+}
+/* part of stPaint */
+function stPaintQuay(r, rect, ell, poly, line, shop) {
+  rect(0, 40, W, ST_FLOOR - 40, '#3a9ad8');
+  for (let i = 0; i < 50; i++)
     line(
       [
-        [cx, -26],
-        [cx, -16],
-      ],
-      1,
-      '#d8a840'
+        [r(100, W), r(42, ST_FLOOR - 2)],
+        [0, 0],
+      ].map((p, j, a) => (j ? [a[0][0] + 4, a[0][1]] : p)),
+      0.4,
+      'rgba(255,255,255,.5)'
     );
+  ell(240, 40, 60, 4, '#7aa8c8');
+  rect(226, 14, 10, 58, '#f4f0e6');
+  for (let y = 20; y < 70; y += 10) rect(226, y, 10, 4, '#d84a3a');
+  poly(
+    [
+      [224, 14],
+      [238, 14],
+      [231, 6],
+    ],
+    '#3a3a4a'
+  );
+  rect(227, 8, 8, 6, '#bfefff');
+  ST.cacheLH = { x: 231, y: 11 };
+  rect(176, 72, 60, 5, '#8a6a42');
+  for (let x = 178; x < 236; x += 4)
     line(
       [
-        [cx - 3, -22],
-        [cx + 3, -22],
+        [x, 72],
+        [x, 77],
       ],
-      1,
-      '#d8a840'
+      0.4,
+      '#5a4428'
     );
-    for (const wx of [cx - 24, cx + 20]) {
-      rect(wx - 4, 40, 9, 20, '#5a5a6a');
-      const cols = ['#e84a4a', '#4a8ae8', '#ffd34a', '#5ad85a'];
-      for (let i = 0; i < 8; i++) rect(wx - 3 + (i % 2) * 4, 41 + Math.floor(i / 2) * 4.6, 3.4, 4, cols[i % 4]);
-      lights.push([wx, 50, 16]);
-    }
-    ell(cx, 34, 7, 7, '#5a5a6a');
-    for (let k = 0; k < 6; k++) {
-      const a = (k * Math.PI) / 3;
-      poly(
-        [
-          [cx, 34],
-          [cx + Math.cos(a) * 6, 34 + Math.sin(a) * 6],
-          [cx + Math.cos(a + 1) * 6, 34 + Math.sin(a + 1) * 6],
-        ],
-        ['#e84a4a', '#4a8ae8', '#ffd34a', '#5ad85a', '#c84ae8', '#4ad8d8'][k]
-      );
-    }
-    lights.push([cx, 34, 12]);
-    door(cx, '#7a4a24');
-    /* flower beds and statues */ for (const [bx, bw, cols] of [
-      [116, 34, ['#ffffff', '#f4f0e0']],
-      [214, 34, ['#e84a4a', '#d8283a']],
-    ]) {
-      rect(bx, ST_FLOOR - 6, bw, 6, '#7a5a3a');
-      for (let i = 0; i < 14; i++) ell(bx + 2 + r(0, bw - 4), ST_FLOOR - 6 - r(0, 4), 1.4, 1.4, cols[i % 2]);
-      for (let i = 0; i < 10; i++) ell(bx + 2 + r(0, bw - 4), ST_FLOOR - 4 - r(0, 3), 1.6, 1, '#3a8a3a');
-    }
-    const statue = (x, robe, mantle) => {
-      rect(x - 5, ST_FLOOR - 6, 10, 6, '#c8c0b0');
-      rect(x - 3, ST_FLOOR - 26, 6, 20, robe);
-      poly(
-        [
-          [x - 4, ST_FLOOR - 22],
-          [x + 4, ST_FLOOR - 22],
-          [x + 5, ST_FLOOR - 6],
-          [x - 5, ST_FLOOR - 6],
-        ],
-        mantle
-      );
-      ell(x, ST_FLOOR - 28, 2.6, 2.8, '#f4ece0');
-      ell(x, ST_FLOOR - 30, 3.4, 1, 'rgba(255,220,120,.8)');
-    };
-  } else {
-    /* north and south streets: four lots, shops and homes mixed */
-    const lots = sc.doors,
-      roofs = ['#d86a5a', '#4aa8a8', '#7a5ab0', '#e8906a', '#3a7ab8', '#5ab88a', '#c87a4a'],
-      walls = ['#f0b8a8', '#f4c8b0', '#e8a8a0', '#f0c0b0'];
-    lots.forEach((d, i) => {
-      const x0 = d.x - 28,
-        w = 56;
-      if (d.kind === 'house')
-        shop(x0 + 2, w - 4, walls[(i + d.v) % 4], roofs[(i * 3 + d.v) % 7], 'house', {
-          top: 36 + (d.v % 2) * 6,
-          chim: 1,
-          flowers: d.v % 2 === 0,
-          noside: d.v % 2 === 1,
-        });
-      else
-        shop(x0 + 1, w - 2, walls[i % 4], roofs[(i * 2 + 1) % 7], d.kind, {
-          top: 28,
-          awning:
-            d.kind === 'weapon'
-              ? '#d84a3a'
-              : d.kind === 'item'
-                ? '#3a9a5a'
-                : d.kind === 'armor'
-                  ? '#3a7ab8'
-                  : '#7a5ab0',
-          jetty: d.kind === 'magic' || d.kind === 'weapon',
-        });
-    });
-    for (const x of [61, 127, 193]) {
+  for (const x of [180, 200, 220]) rect(x, 77, 2, 8, '#5a4428');
+  poly(
+    [
+      [196, 84],
+      [220, 84],
+      [216, 90],
+      [200, 90],
+    ],
+    '#a8402a'
+  );
+  rect(207, 68, 1, 16, '#5a4428');
+  poly(
+    [
+      [208, 69],
+      [216, 80],
+      [208, 80],
+    ],
+    '#f4f0e6'
+  );
+  poly(
+    [
+      [140, 70],
+      [160, 70],
+      [157, 75],
+      [143, 75],
+    ],
+    '#3a6aa8'
+  );
+  rect(150, 60, 1, 10, '#5a4428');
+  shop(4, 108, '#f0b0a0', '#c8503a', 'inn', { top: 20, gallery: 1, chim: 1, flowers: 1, doorC: '#7a4a24' });
+  shop(120, 60, '#e8a8a0', '#a82a2a', 'guild', { top: 34, jetty: 1, doorC: '#5a3a6a' });
+  rect(186, 92, 28, 6, '#8a6a42');
+  for (let k = 0; k < 5; k++)
+    line(
+      [
+        [188, 86 + k * 1.4],
+        [212, 86 + k * 1.4],
+      ],
+      0.3,
+      '#6a5a3a'
+    );
+  for (let k = 0; k < 7; k++)
+    line(
+      [
+        [188 + k * 4, 86],
+        [188 + k * 4, 92],
+      ],
+      0.3,
+      '#6a5a3a'
+    );
+  for (const x of [116, 192]) ell(x, ST_FLOOR + 2, 4, 5, '#7a4a24');
+}
+/* part of stPaint */
+function stPaintChapel(r, rect, ell, poly, line, lights, door, sign, shop) {
+  shop(4, 96, '#f4c8b0', '#e8906a', 'diner', { top: 30, awning: '#c84a3a', flowers: 1, chim: 1 });
+  sign(52 + 16, 46, (x, y) => {
+    ell(x, y, 3, 2, '#f4f0e6');
+    ell(x, y - 0.4, 2, 1.2, '#e84a3a');
+  });
+  /* the chapel */ const cx = 176,
+    cw = 72;
+  rect(cx - cw / 2, 24, cw, ST_FLOOR - 24, '#f4f0e6');
+  for (let y = 28; y < ST_FLOOR; y += 5)
+    for (let x = cx - cw / 2 + ((y / 5) % 2) * 4; x < cx + cw / 2; x += 8)
       line(
         [
-          [x, ST_FLOOR],
-          [x, ST_FLOOR - 30],
+          [x, y],
+          [x + 7, y],
         ],
-        1,
-        '#3a3a40'
+        0.3,
+        '#d8d0c0'
       );
-      rect(x - 2.4, ST_FLOOR - 34, 5.8, 5, '#3a3a40');
-      rect(x - 1.6, ST_FLOOR - 33, 4.2, 3.4, '#d8d0b0');
-      lights.push([x + 0.5, ST_FLOOR - 31, 26]);
-    }
-    if (id === 'north') {
-      rect(132, ST_FLOOR - 10, 22, 10, '#8a6a42');
-      for (let i = 0; i < 22; i += 3)
-        poly(
-          [
-            [132 + i, ST_FLOOR - 16],
-            [135 + i, ST_FLOOR - 16],
-            [135 + i, ST_FLOOR - 12],
-            [132 + i, ST_FLOOR - 12],
-          ],
-          (i / 3) % 2 ? '#f4f0e6' : '#e84a4a'
-        );
-      for (let i = 0; i < 6; i++) ell(136 + i * 3, ST_FLOOR - 10, 1.4, 0.9, ['#c8c8d4', '#86b8d8', '#ffb04a'][i % 3]);
-    } else {
-      for (let k = 0; k < 4; k++)
-        line(
-          [
-            [60, ST_FLOOR - 14 + k * 2],
-            [70, ST_FLOOR - 14 + k * 2],
-          ],
-          0.3,
-          '#6a5a3a'
-        );
-      line(
-        [
-          [60, ST_FLOOR - 15],
-          [70, ST_FLOOR - 15],
-        ],
-        0.6,
-        '#5a4428'
-      );
-      for (const x of [180, 186]) ell(x, ST_FLOOR + 1, 3.6, 4.4, '#7a4a24');
-    }
+  poly(
+    [
+      [cx - cw / 2 - 4, 24],
+      [cx + cw / 2 + 4, 24],
+      [cx, 6],
+    ],
+    '#4a6aa8'
+  );
+  rect(cx - 6, -4, 12, 30, '#f4f0e6');
+  poly(
+    [
+      [cx - 8, -4],
+      [cx + 8, -4],
+      [cx, -16],
+    ],
+    '#3a5a9a'
+  );
+  line(
+    [
+      [cx, -26],
+      [cx, -16],
+    ],
+    1,
+    '#d8a840'
+  );
+  line(
+    [
+      [cx - 3, -22],
+      [cx + 3, -22],
+    ],
+    1,
+    '#d8a840'
+  );
+  for (const wx of [cx - 24, cx + 20]) {
+    rect(wx - 4, 40, 9, 20, '#5a5a6a');
+    const cols = ['#e84a4a', '#4a8ae8', '#ffd34a', '#5ad85a'];
+    for (let i = 0; i < 8; i++) rect(wx - 3 + (i % 2) * 4, 41 + Math.floor(i / 2) * 4.6, 3.4, 4, cols[i % 4]);
+    lights.push([wx, 50, 16]);
   }
-  /* palms at the scene edges */ const palm = (x, y, h) => {
+  ell(cx, 34, 7, 7, '#5a5a6a');
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3;
+    poly(
+      [
+        [cx, 34],
+        [cx + Math.cos(a) * 6, 34 + Math.sin(a) * 6],
+        [cx + Math.cos(a + 1) * 6, 34 + Math.sin(a + 1) * 6],
+      ],
+      ['#e84a4a', '#4a8ae8', '#ffd34a', '#5ad85a', '#c84ae8', '#4ad8d8'][k]
+    );
+  }
+  lights.push([cx, 34, 12]);
+  door(cx, '#7a4a24');
+  /* flower beds and statues */ for (const [bx, bw, cols] of [
+    [116, 34, ['#ffffff', '#f4f0e0']],
+    [214, 34, ['#e84a4a', '#d8283a']],
+  ]) {
+    rect(bx, ST_FLOOR - 6, bw, 6, '#7a5a3a');
+    for (let i = 0; i < 14; i++) ell(bx + 2 + r(0, bw - 4), ST_FLOOR - 6 - r(0, 4), 1.4, 1.4, cols[i % 2]);
+    for (let i = 0; i < 10; i++) ell(bx + 2 + r(0, bw - 4), ST_FLOOR - 4 - r(0, 3), 1.6, 1, '#3a8a3a');
+  }
+  const statue = (x, robe, mantle) => {
+    rect(x - 5, ST_FLOOR - 6, 10, 6, '#c8c0b0');
+    rect(x - 3, ST_FLOOR - 26, 6, 20, robe);
+    poly(
+      [
+        [x - 4, ST_FLOOR - 22],
+        [x + 4, ST_FLOOR - 22],
+        [x + 5, ST_FLOOR - 6],
+        [x - 5, ST_FLOOR - 6],
+      ],
+      mantle
+    );
+    ell(x, ST_FLOOR - 28, 2.6, 2.8, '#f4ece0');
+    ell(x, ST_FLOOR - 30, 3.4, 1, 'rgba(255,220,120,.8)');
+  };
+}
+/* part of stPaint */
+function stPaintOther(id, sc, rect, ell, poly, line, lights, shop) {
+  const lots = sc.doors,
+    roofs = ['#d86a5a', '#4aa8a8', '#7a5ab0', '#e8906a', '#3a7ab8', '#5ab88a', '#c87a4a'],
+    walls = ['#f0b8a8', '#f4c8b0', '#e8a8a0', '#f0c0b0'];
+  lots.forEach((d, i) => {
+    const x0 = d.x - 28,
+      w = 56;
+    if (d.kind === 'house')
+      shop(x0 + 2, w - 4, walls[(i + d.v) % 4], roofs[(i * 3 + d.v) % 7], 'house', {
+        top: 36 + (d.v % 2) * 6,
+        chim: 1,
+        flowers: d.v % 2 === 0,
+        noside: d.v % 2 === 1,
+      });
+    else
+      shop(x0 + 1, w - 2, walls[i % 4], roofs[(i * 2 + 1) % 7], d.kind, {
+        top: 28,
+        awning:
+          d.kind === 'weapon' ? '#d84a3a' : d.kind === 'item' ? '#3a9a5a' : d.kind === 'armor' ? '#3a7ab8' : '#7a5ab0',
+        jetty: d.kind === 'magic' || d.kind === 'weapon',
+      });
+  });
+  for (const x of [61, 127, 193]) {
+    line(
+      [
+        [x, ST_FLOOR],
+        [x, ST_FLOOR - 30],
+      ],
+      1,
+      '#3a3a40'
+    );
+    rect(x - 2.4, ST_FLOOR - 34, 5.8, 5, '#3a3a40');
+    rect(x - 1.6, ST_FLOOR - 33, 4.2, 3.4, '#d8d0b0');
+    lights.push([x + 0.5, ST_FLOOR - 31, 26]);
+  }
+  if (id === 'north') {
+    rect(132, ST_FLOOR - 10, 22, 10, '#8a6a42');
+    for (let i = 0; i < 22; i += 3)
+      poly(
+        [
+          [132 + i, ST_FLOOR - 16],
+          [135 + i, ST_FLOOR - 16],
+          [135 + i, ST_FLOOR - 12],
+          [132 + i, ST_FLOOR - 12],
+        ],
+        (i / 3) % 2 ? '#f4f0e6' : '#e84a4a'
+      );
+    for (let i = 0; i < 6; i++) ell(136 + i * 3, ST_FLOOR - 10, 1.4, 0.9, ['#c8c8d4', '#86b8d8', '#ffb04a'][i % 3]);
+  } else {
+    for (let k = 0; k < 4; k++)
+      line(
+        [
+          [60, ST_FLOOR - 14 + k * 2],
+          [70, ST_FLOOR - 14 + k * 2],
+        ],
+        0.3,
+        '#6a5a3a'
+      );
+    line(
+      [
+        [60, ST_FLOOR - 15],
+        [70, ST_FLOOR - 15],
+      ],
+      0.6,
+      '#5a4428'
+    );
+    for (const x of [180, 186]) ell(x, ST_FLOOR + 1, 3.6, 4.4, '#7a4a24');
+  }
+}
+/* part of stPaint */
+function stPaintPalmsSceneEdges(id, cv, g, poly, line, lights) {
+  const palm = (x, y, h) => {
     line(
       [
         [x, y],
@@ -703,17 +740,6 @@ function stPlace(pos) {
   }
   ST.shown = null;
 }
-hook(
-  'enterInterior',
-  'v3.217: entering, moving, drawing',
-  ei =>
-    function (id, pos) {
-      const r = ei.apply(this, arguments);
-      if (typeof STOWNS !== 'undefined' && STOWNS[id])
-        stPlace(pos && !(pos.x === MAPS[id].entry.x && pos.y === MAPS[id].entry.y) ? pos : null);
-      return r;
-    }
-);
 function stGo(to, side) {
   if (to === 'leave') {
     ST.y = ST_BOT - 6;
@@ -753,96 +779,92 @@ function stNpcPos(n) {
   return n._st;
 }
 const stScale = y => 1.35 + ((y - ST_FLOOR) / (H - ST_FLOOR)) * 0.9;
-hook(
-  'castleUpdate',
-  'v3.217: entering, moving, drawing',
-  cu =>
-    function (dt) {
-      if (!stActive()) return cu.apply(this, arguments);
-      const w = S.world;
-      if (!S.paused && !S.lock) wanderNPCs(dt);
-      if (S.paused || S.dlg || S.cut || S.lock) {
-        w.moving = false;
-        return;
-      }
-      let vx = 0,
-        vy = 0;
-      if (keys.arrowleft || keys.a) vx -= 1;
-      if (keys.arrowright || keys.d) vx += 1;
-      if (keys.arrowup || keys.w) vy -= 1;
-      if (keys.arrowdown || keys.s) vy += 1;
-      if (steer) {
-        const L = Math.hypot(steer.x, steer.y);
-        if (L > 5) {
-          vx = steer.x / L;
-          vy = steer.y / L;
-        }
-      }
-      const L = Math.hypot(vx, vy);
-      w.moving = L > 0;
-      if (!L) return;
-      vx /= L;
-      vy /= L;
-      const sp = 46 * dt * (stScale(ST.y) / 1.8);
-      ST.x += vx * sp;
-      ST.y += vy * sp * 0.75;
-      w.walkT += dt;
-      if (Math.abs(vx) > 0.3) w.face = vx > 0 ? 1 : -1;
-      w.view = Math.abs(vy) > Math.abs(vx) ? (vy < 0 ? 'b' : 'f') : 's';
-      const sc = ST_SCENES[ST.scene];
-      if (ST.x < 3) {
-        if (sc.left) return stGo(sc.left, -1);
-        ST.x = 3;
-      }
-      if (ST.x > W - 3) {
-        if (sc.right) return stGo(sc.right, 1);
-        ST.x = W - 3;
-      }
-      if (ST.y > ST_BOT) {
-        if (sc.bottom) return stGo(sc.bottom, 0);
-        ST.y = ST_BOT;
-      }
-      /* doors: walk up into a doorway */ if (ST.y < ST_FLOOR + 3) {
-        ST.y = ST_FLOOR + 3;
-        if (vy < -0.3) {
-          const d = sc.doors.find(q => Math.abs(q.x - ST.x) < 8);
-          if (d) {
-            const [tx, ty] = d.k.split(',').map(Number),
-              key = 'st' + d.k;
-            bumpT += dt;
-            if (key !== bumpKey || bumpT > 1.4) {
-              bumpKey = key;
-              bumpT = 0;
-              w.moving = false;
-              const DD = (IM.doors || {})[d.k];
-              S.cpos = { x: tx * CT + 8, y: (ty + 1) * CT + 8 };
-              if (DD && DD.house && !S.flags.solo) return showDialog(DD.house);
-              INT.bump = false;
-              interact(tx, ty);
-              return;
-            }
-          }
-        }
-      }
-      /* people: bump to talk */ for (const n of stNPCs()) {
-        const p = stNpcPos(n);
-        if (Math.hypot(p.x - ST.x, (p.y - ST.y) * 1.6) < 9) {
-          const key = 'stn' + NPCS.indexOf(n);
-          bumpT += dt;
-          if (INT.on && (key !== bumpKey || bumpT > 1.4)) {
-            bumpKey = key;
-            bumpT = 0;
-            w.moving = false;
-            const lines = n.talk();
-            if (lines) showDialog(lines);
-          }
-          const a = Math.atan2(ST.y - p.y, ST.x - p.x);
-          ST.x = p.x + Math.cos(a) * 9;
-          ST.y = p.y + (Math.sin(a) * 9) / 1.6;
+/* (v3.217) walking a street scene: left and right along the street, up into doorways, off the ends to the next
+   scene; bump into people to talk */
+function streetWalk(dt) {
+  const w = S.world;
+  if (!S.paused && !S.lock) wanderNPCs(dt);
+  if (S.paused || S.dlg || S.cut || S.lock) {
+    w.moving = false;
+    return;
+  }
+  let vx = 0,
+    vy = 0;
+  if (keys.arrowleft || keys.a) vx -= 1;
+  if (keys.arrowright || keys.d) vx += 1;
+  if (keys.arrowup || keys.w) vy -= 1;
+  if (keys.arrowdown || keys.s) vy += 1;
+  if (steer) {
+    const L = Math.hypot(steer.x, steer.y);
+    if (L > 5) {
+      vx = steer.x / L;
+      vy = steer.y / L;
+    }
+  }
+  const L = Math.hypot(vx, vy);
+  w.moving = L > 0;
+  if (!L) return;
+  vx /= L;
+  vy /= L;
+  const sp = 46 * dt * (stScale(ST.y) / 1.8);
+  ST.x += vx * sp;
+  ST.y += vy * sp * 0.75;
+  w.walkT += dt;
+  if (Math.abs(vx) > 0.3) w.face = vx > 0 ? 1 : -1;
+  w.view = Math.abs(vy) > Math.abs(vx) ? (vy < 0 ? 'b' : 'f') : 's';
+  const sc = ST_SCENES[ST.scene];
+  if (ST.x < 3) {
+    if (sc.left) return stGo(sc.left, -1);
+    ST.x = 3;
+  }
+  if (ST.x > W - 3) {
+    if (sc.right) return stGo(sc.right, 1);
+    ST.x = W - 3;
+  }
+  if (ST.y > ST_BOT) {
+    if (sc.bottom) return stGo(sc.bottom, 0);
+    ST.y = ST_BOT;
+  }
+  /* doors: walk up into a doorway */ if (ST.y < ST_FLOOR + 3) {
+    ST.y = ST_FLOOR + 3;
+    if (vy < -0.3) {
+      const d = sc.doors.find(q => Math.abs(q.x - ST.x) < 8);
+      if (d) {
+        const [tx, ty] = d.k.split(',').map(Number),
+          key = 'st' + d.k;
+        bumpT += dt;
+        if (key !== bumpKey || bumpT > 1.4) {
+          bumpKey = key;
+          bumpT = 0;
+          w.moving = false;
+          const DD = (IM.doors || {})[d.k];
+          S.cpos = { x: tx * CT + 8, y: (ty + 1) * CT + 8 };
+          if (DD && DD.house && !S.flags.solo) return showDialog(DD.house);
+          INT.bump = false;
+          interact(tx, ty);
+          return;
         }
       }
     }
-);
+  }
+  /* people: bump to talk */ for (const n of stNPCs()) {
+    const p = stNpcPos(n);
+    if (Math.hypot(p.x - ST.x, (p.y - ST.y) * 1.6) < 9) {
+      const key = 'stn' + NPCS.indexOf(n);
+      bumpT += dt;
+      if (INT.on && (key !== bumpKey || bumpT > 1.4)) {
+        bumpKey = key;
+        bumpT = 0;
+        w.moving = false;
+        const lines = n.talk();
+        if (lines) showDialog(lines);
+      }
+      const a = Math.atan2(ST.y - p.y, ST.x - p.x);
+      ST.x = p.x + Math.cos(a) * 9;
+      ST.y = p.y + (Math.sin(a) * 9) / 1.6;
+    }
+  }
+}
 function stFigCtx() {
   const m = ctx.canvas;
   let F = stFigCtx.cv;
@@ -997,17 +1019,4 @@ function stFigCtx() {
     S.camOff = { x: 0, y: 0 };
   });
 }
-{
-  const hs = hrScene;
-  hrScene = () => hs() || stActive();
-}
-hook(
-  'czZoomable',
-  'v3.217: entering, moving, drawing',
-  cz =>
-    function () {
-      if (stActive()) return false;
-      return cz();
-    }
-);
 // #endregion

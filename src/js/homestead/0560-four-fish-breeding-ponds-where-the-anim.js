@@ -36,59 +36,53 @@ function pondNear() {
   }
   return -1;
 }
-hook(
-  'farmDay',
-  'v3.8: the pond the hero is facing, or else any pond…',
-  fd0 =>
-    function (k, last) {
-      const r = fd0(k, last);
-      try {
-        const F = farm(),
-          L = larder();
-        for (const p of ponds()) {
-          if (!p.fish || p.n < 2) continue;
-          /* v3.134.1: logistic growth, x' = x + r·x·(1 − x/K): fast while the pond is sparse, slowing as it fills to capacity K */
-          let x = p.x != null ? p.x : p.n;
-          x += POND_R * x * (1 - x / POND_CAP);
-          p.x = x;
-          p.n = Math.min(POND_CAP, Math.round(x));
-          /* v3.134.2: net down to half capacity each morning, where the S-curve grows fastest: r·K/4 = 5 fish a day per pond */
-          if (p.auto && x >= POND_KEEP + 1) {
-            const q = Math.floor(x - POND_KEEP + 1e-9);
-            p.x = x - q;
-            p.n = Math.round(p.x);
-            L[p.fish] = (L[p.fish] || 0) + q;
-            p.got = (p.got || 0) + q;
-            if (last) {
-              F.news = F.news || [];
-              F.news.push(`I netted ${q} ${FISHD[p.fish].name} from the ponds into the larder.`);
-            }
-          }
-          /* v3.134.3: frogs share every stocked pond and follow the same S-curve, so the ponds give frog legs as well (5 a day each) */
-          {
-            let y = p.fx != null ? p.fx : 2;
-            y += POND_R * y * (1 - y / POND_CAP);
-            p.fx = y;
-            p.frogs = Math.min(POND_CAP, Math.round(y));
-            if (p.auto && y >= POND_KEEP + 1) {
-              const q = Math.floor(y - POND_KEEP + 1e-9);
-              p.fx = y - q;
-              p.frogs = Math.round(p.fx);
-              L.m_frog = (L.m_frog || 0) + q;
-              p.gotf = (p.gotf || 0) + q;
-              if (last) {
-                F.news = F.news || [];
-                F.news.push(`I caught ${q} frogs in the ponds: ${q} Frog Legs into the larder.`);
-              }
-            }
+/* each morning (v3.8, v3.134): the fish and frogs in the breeding ponds multiply, and the extra are netted into the larder */
+function pondsDay(k, last) {
+  try {
+    const F = farm(),
+      L = larder();
+    for (const p of ponds()) {
+      if (!p.fish || p.n < 2) continue;
+      /* v3.134.1: logistic growth, x' = x + r·x·(1 − x/K): fast while the pond is sparse, slowing as it fills to capacity K */
+      let x = p.x != null ? p.x : p.n;
+      x += POND_R * x * (1 - x / POND_CAP);
+      p.x = x;
+      p.n = Math.min(POND_CAP, Math.round(x));
+      /* v3.134.2: net down to half capacity each morning, where the S-curve grows fastest: r·K/4 = 5 fish a day per pond */
+      if (p.auto && x >= POND_KEEP + 1) {
+        const q = Math.floor(x - POND_KEEP + 1e-9);
+        p.x = x - q;
+        p.n = Math.round(p.x);
+        L[p.fish] = (L[p.fish] || 0) + q;
+        p.got = (p.got || 0) + q;
+        if (last) {
+          F.news = F.news || [];
+          F.news.push(`I netted ${q} ${FISHD[p.fish].name} from the ponds into the larder.`);
+        }
+      }
+      /* v3.134.3: frogs share every stocked pond and follow the same S-curve, so the ponds give frog legs as well (5 a day each) */
+      {
+        let y = p.fx != null ? p.fx : 2;
+        y += POND_R * y * (1 - y / POND_CAP);
+        p.fx = y;
+        p.frogs = Math.min(POND_CAP, Math.round(y));
+        if (p.auto && y >= POND_KEEP + 1) {
+          const q = Math.floor(y - POND_KEEP + 1e-9);
+          p.fx = y - q;
+          p.frogs = Math.round(p.fx);
+          L.m_frog = (L.m_frog || 0) + q;
+          p.gotf = (p.gotf || 0) + q;
+          if (last) {
+            F.news = F.news || [];
+            F.news.push(`I caught ${q} frogs in the ponds: ${q} Frog Legs into the larder.`);
           }
         }
-      } catch (e) {
-        errNote(e, 6);
       }
-      return r;
     }
-);
+  } catch (e) {
+    errNote(e, 6);
+  }
+}
 function pondRefresh() {
   if (IM && IM.id === 'farm' && S.scene === 'castle') {
     drawCastleTex();
@@ -184,66 +178,62 @@ async function pondMenu(i) {
     return ia4(tx, ty);
   });
 }
-hook(
-  'drawExtraTile',
-  'v3.8: the pond the hero is facing, or else any pond…',
-  de5 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm' && t === 'ƥ')) return de5(t, tx, ty, f, ch);
-      const i = pondIx(tx, ty),
-        P = POND_RECTS[i],
-        p = S.flags.farm ? ponds()[i] : {},
-        L = tx === P[0],
-        R = tx === P[2],
-        T = ty === P[1],
-        Bm = ty === P[3];
-      f('#48a838', 0, 0, 16, 16);
-      f('#2a5aa8', 0, 0, 16, 16);
-      for (let k = 0; k < 3; k++) f('#3a72c0', ((tx * 5 + ty * 3 + k * 7) % 12) + 1, 3 + k * 4, 4, 1);
-      const rim = '#8a8a9a',
-        rim2 = '#b0b0be';
-      if (T) {
-        f(rim, 0, 0, 16, 3);
-        f(rim2, 0, 0, 16, 1);
-      }
-      if (Bm) {
-        f(rim, 0, 13, 16, 3);
-        f('#6a6a7a', 0, 15, 16, 1);
-      }
-      if (L) {
-        f(rim, 0, 0, 3, 16);
-        f(rim2, 0, 0, 1, 16);
-      }
-      if (R) {
-        f(rim, 13, 0, 3, 16);
-        f('#6a6a7a', 15, 0, 1, 16);
-      }
-      if ((tx + ty * 2) % 5 === 0) {
-        f('#3a8a2a', 7, 6, 5, 4);
-        f('#2a6a1e', 9, 6, 1, 2);
-        if (p && p.frogs > 0) {
-          f('#5ab83a', 8, 5, 3, 2);
-          f('#3a8a2a', 7, 6, 1, 1);
-          f('#3a8a2a', 11, 6, 1, 1);
-          f('#1b1012', 8, 5, 1, 1);
-          f('#1b1012', 10, 5, 1, 1);
-        } else if (tx % 2) f('#f0a0c0', 8, 7, 2, 2);
-      }
-      if (p && p.fish) {
-        const F = FISHD[p.fish],
-          cells = (P[2] - P[0] + 1) * (P[3] - P[1] + 1),
-          idx = (ty - P[1]) * (P[2] - P[0] + 1) + (tx - P[0]),
-          show = Math.min(12, Math.ceil(p.n / 2.5));
-        for (let s = idx; s < show; s += cells) {
-          const x = 3 + ((s * 7 + tx) % 8),
-            y = 4 + ((s * 5 + ty) % 7),
-            dir = (s + tx) % 2;
-          f(F.col || '#e8a040', x, y, 5, 2);
-          f(F.belly || '#ffffff', x + 1, y + 1, 3, 1);
-          f(F.col || '#e8a040', dir ? x - 2 : x + 5, y, 2, 2);
-          f('#1b1012', dir ? x + 4 : x, y, 1, 1);
-        }
-      }
+/* (v3.8) the farm's breeding ponds — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function pondTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm' && t === 'ƥ')) return PASS;
+  const i = pondIx(tx, ty),
+    P = POND_RECTS[i],
+    p = S.flags.farm ? ponds()[i] : {},
+    L = tx === P[0],
+    R = tx === P[2],
+    T = ty === P[1],
+    Bm = ty === P[3];
+  f('#48a838', 0, 0, 16, 16);
+  f('#2a5aa8', 0, 0, 16, 16);
+  for (let k = 0; k < 3; k++) f('#3a72c0', ((tx * 5 + ty * 3 + k * 7) % 12) + 1, 3 + k * 4, 4, 1);
+  const rim = '#8a8a9a',
+    rim2 = '#b0b0be';
+  if (T) {
+    f(rim, 0, 0, 16, 3);
+    f(rim2, 0, 0, 16, 1);
+  }
+  if (Bm) {
+    f(rim, 0, 13, 16, 3);
+    f('#6a6a7a', 0, 15, 16, 1);
+  }
+  if (L) {
+    f(rim, 0, 0, 3, 16);
+    f(rim2, 0, 0, 1, 16);
+  }
+  if (R) {
+    f(rim, 13, 0, 3, 16);
+    f('#6a6a7a', 15, 0, 1, 16);
+  }
+  if ((tx + ty * 2) % 5 === 0) {
+    f('#3a8a2a', 7, 6, 5, 4);
+    f('#2a6a1e', 9, 6, 1, 2);
+    if (p && p.frogs > 0) {
+      f('#5ab83a', 8, 5, 3, 2);
+      f('#3a8a2a', 7, 6, 1, 1);
+      f('#3a8a2a', 11, 6, 1, 1);
+      f('#1b1012', 8, 5, 1, 1);
+      f('#1b1012', 10, 5, 1, 1);
+    } else if (tx % 2) f('#f0a0c0', 8, 7, 2, 2);
+  }
+  if (p && p.fish) {
+    const F = FISHD[p.fish],
+      cells = (P[2] - P[0] + 1) * (P[3] - P[1] + 1),
+      idx = (ty - P[1]) * (P[2] - P[0] + 1) + (tx - P[0]),
+      show = Math.min(12, Math.ceil(p.n / 2.5));
+    for (let s = idx; s < show; s += cells) {
+      const x = 3 + ((s * 7 + tx) % 8),
+        y = 4 + ((s * 5 + ty) % 7),
+        dir = (s + tx) % 2;
+      f(F.col || '#e8a040', x, y, 5, 2);
+      f(F.belly || '#ffffff', x + 1, y + 1, 3, 1);
+      f(F.col || '#e8a040', dir ? x - 2 : x + 5, y, 2, 2);
+      f('#1b1012', dir ? x + 4 : x, y, 1, 1);
     }
-);
+  }
+}
 // #endregion

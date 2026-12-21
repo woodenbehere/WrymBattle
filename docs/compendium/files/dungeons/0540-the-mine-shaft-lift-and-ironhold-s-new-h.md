@@ -19,8 +19,8 @@ Climbing five levels every time gets old. Version 3.7 added a lift.
 - **The ride:** a 0.9-second effect: the screen darkens and lightens again (`sin(p·π)`), with two cables running down the middle.
 - **Arriving:** halfway through, while it's dark, you're moved to the lift on the chosen level (`ensureMap` builds it if it hasn't been visited this session) and told where you are.
 
-@@ "'enterInterior',"
-**Entering a lift level** marks it as seen and makes sure it has its lift.
+@@ liftStop
+**Entering a lift level** (`liftStop`, called by `enterInterior`) marks it as seen and makes sure it has its lift.
 
 @@ "const IRON_HOUSES = ["
 **Ironhold's upper ward and south lane**: five more homes (more doors for Vesh to visit at night), each with a line of description.

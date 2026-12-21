@@ -25,7 +25,8 @@ It runs whenever the hero steps onto a **new tile** (tracked by a key of the map
 
 A **×** button closes the minimap and an **M** button brings it back; the choice is remembered (`ew-mini-off`). Closing it also un-expands it.
 
-@@ "const sbZ = startBattle;"
+@@ "BATTLE_START_BEFORE.unshift(() => {"
 ### The big view and battles
 
-Battles always draw at normal scale. If the zoomed-out full view is open when a fight starts, it's closed and remembered (`_bigBack`). After the battle, back on the map, it's restored at the same zoom. Entering a building or closing the view on purpose forgets it.
+Battles always draw at normal scale. If the zoomed-out full view is open when a fight starts (a step in `BATTLE_START_BEFORE`), it's closed and remembered (`_bigBack`). After the battle, back on the map, it's restored at the same zoom. Entering a building or closing the view on purpose forgets it.
+

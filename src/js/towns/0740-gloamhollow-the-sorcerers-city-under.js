@@ -16,15 +16,11 @@ function mpCost(h, sk) {
   if (typeof sk === 'string') sk = SK[sk];
   return h && h.eco && sk.mp > 1 ? 1 : sk.mp;
 }
-hook(
-  'startBattle',
-  'v3.21: spells for every magic user: Mana Siphon and Wall',
-  sb7 =>
-    function (k) {
-      if (S && S.heroes) for (const h of S.heroes) h.wall = 0;
-      return sb7(k);
-    }
-);
+/* every hero's magic Wall comes down (v3.21) */
+function resetMagicWalls(k) {
+  if (S && S.heroes) for (const h of S.heroes) h.wall = 0;
+}
+BATTLE_START_BEFORE.unshift(resetMagicWalls);
 hook(
   'hurt',
   'v3.21: spells for every magic user: Mana Siphon and Wall',
@@ -238,87 +234,78 @@ for (const k of ['gweapon', 'garmor', 'gitem', 'gmagic']) NIGHT_SHOPS.add(k);
 // #endregion
 // #region the world: a chasm on the Storm Isles that only the Aurora can descend
 /* the world: a chasm on the Storm Isles that only the Aurora can descend */
-hook(
-  'genWorld',
-  'v3.21: the world: a chasm on the Storm Isles that only…',
-  gw7 =>
-    function (seed, opt) {
-      const Wd = gw7(seed, opt);
-      try {
-        const I = Wd.isles2 && Wd.isles2.ne;
-        if (I) {
-          const T = Wd.tiles,
-            ok = k => I.set.has(k) && [T_GRASS, T_FOREST, T_HILLS].includes(T[k]);
-          let best = null;
-          for (let y = I.cy - 6; y <= I.cy + 6; y++)
-            for (let x = I.cx - 9; x <= I.cx + 9; x++) {
-              const d = Math.hypot(x - I.cx, y - I.cy);
-              if (d < 3.5 || d > 7) continue;
-              const k = y * WT + x;
-              if (
-                !ok(k) ||
-                ![
-                  [1, 0],
-                  [-1, 0],
-                  [0, 1],
-                  [0, -1],
-                ].every(([a, b]) => I.set.has((y + b) * WT + x + a))
-              )
-                continue;
-              const sc = Math.abs(d - 4.5) + (x < I.cx ? 0.5 : 0);
-              if (!best || sc < best.sc) best = { x, y, sc };
-            }
-          if (best) {
-            T[best.y * WT + best.x] = T_HILLS;
-            Wd.chasm = { x: best.x, y: best.y };
-          }
+/* a chasm on the Storm Isles that only the airship can reach (v3.21) */
+function chasmOnWorld(Wd, seed, opt) {
+  try {
+    const I = Wd.isles2 && Wd.isles2.ne;
+    if (I) {
+      const T = Wd.tiles,
+        ok = k => I.set.has(k) && [T_GRASS, T_FOREST, T_HILLS].includes(T[k]);
+      let best = null;
+      for (let y = I.cy - 6; y <= I.cy + 6; y++)
+        for (let x = I.cx - 9; x <= I.cx + 9; x++) {
+          const d = Math.hypot(x - I.cx, y - I.cy);
+          if (d < 3.5 || d > 7) continue;
+          const k = y * WT + x;
+          if (
+            !ok(k) ||
+            ![
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ].every(([a, b]) => I.set.has((y + b) * WT + x + a))
+          )
+            continue;
+          const sc = Math.abs(d - 4.5) + (x < I.cx ? 0.5 : 0);
+          if (!best || sc < best.sc) best = { x, y, sc };
         }
-      } catch (e) {
-        console.warn(e);
+      if (best) {
+        T[best.y * WT + best.x] = T_HILLS;
+        Wd.chasm = { x: best.x, y: best.y };
       }
-      return Wd;
     }
-);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+WORLD_GEN_STEPS.push(chasmOnWorld);
 const onChasm = (px, py) =>
   !!(WORLD && WORLD.chasm && Math.floor(px / TS) === WORLD.chasm.x && Math.floor(py / TS) === WORLD.chasm.y);
-hook(
-  'buildWorld',
-  'v3.21: the world: a chasm on the Storm Isles that only…',
-  bw7 =>
-    function () {
-      bw7();
-      const C = WORLD.chasm;
-      if (!C) return;
-      const P = PAD / TS;
-      for (const cv of [tex, tex2]) {
-        const c = cv.getContext('2d'),
-          X = (C.x + P) * TS,
-          Y = (C.y + P) * TS,
-          f = (col, x, y, w = 1, h = 1) => {
-            c.fillStyle = col;
-            c.fillRect(X + x, Y + y, w, h);
-          };
-        for (let dy = -7; dy <= 7; dy++) {
-          const hw = Math.round(8.5 * Math.sqrt(1 - (dy / 7.6) ** 2));
-          f('#2a2030', 8 - hw - 1, 8 + dy, hw * 2 + 2, 1);
-        }
-        for (let dy = -6; dy <= 6; dy++) {
-          const hw = Math.round(7.5 * Math.sqrt(1 - (dy / 6.6) ** 2));
-          f('#120c18', 8 - hw, 8 + dy, hw * 2, 1);
-        }
-        for (let dy = -4; dy <= 5; dy++) {
-          const hw = Math.round(5 * Math.sqrt(1 - (dy / 5.6) ** 2));
-          f('#06040a', 8 - hw, 8 + dy, hw * 2, 1);
-        }
-        f('#6a3a9a', 3, 4, 1, 1);
-        f('#b48cff', 12, 6, 1, 1);
-        f('#6a3a9a', 10, 12, 1, 1);
-        f(cv === tex2 ? '#e8d8ff' : '#8a5ab8', 7, 9, 1, 1);
-        f('#3a2a4a', 1, 8, 2, 1);
-        f('#3a2a4a', 13, 9, 2, 1);
-      }
+/* the Storm Isles chasm (v3.21) */
+function drawChasmOnWorld() {
+  const C = WORLD.chasm;
+  if (!C) return;
+  const P = PAD / TS;
+  for (const cv of [tex, tex2]) {
+    const c = cv.getContext('2d'),
+      X = (C.x + P) * TS,
+      Y = (C.y + P) * TS,
+      f = (col, x, y, w = 1, h = 1) => {
+        c.fillStyle = col;
+        c.fillRect(X + x, Y + y, w, h);
+      };
+    for (let dy = -7; dy <= 7; dy++) {
+      const hw = Math.round(8.5 * Math.sqrt(1 - (dy / 7.6) ** 2));
+      f('#2a2030', 8 - hw - 1, 8 + dy, hw * 2 + 2, 1);
     }
-);
+    for (let dy = -6; dy <= 6; dy++) {
+      const hw = Math.round(7.5 * Math.sqrt(1 - (dy / 6.6) ** 2));
+      f('#120c18', 8 - hw, 8 + dy, hw * 2, 1);
+    }
+    for (let dy = -4; dy <= 5; dy++) {
+      const hw = Math.round(5 * Math.sqrt(1 - (dy / 5.6) ** 2));
+      f('#06040a', 8 - hw, 8 + dy, hw * 2, 1);
+    }
+    f('#6a3a9a', 3, 4, 1, 1);
+    f('#b48cff', 12, 6, 1, 1);
+    f('#6a3a9a', 10, 12, 1, 1);
+    f(cv === tex2 ? '#e8d8ff' : '#8a5ab8', 7, 9, 1, 1);
+    f('#3a2a4a', 1, 8, 2, 1);
+    f('#3a2a4a', 13, 9, 2, 1);
+  }
+}
+WORLD_DRAW_STEPS.push(drawChasmOnWorld);
 hook(
   'bloodShut',
   'v3.21: the world: a chasm on the Storm Isles that only…',
@@ -360,15 +347,6 @@ hook(
             hd.insertAdjacentHTML('afterend', opt('descend', 'Descend', '', 'Fly the Aurora down into the chasm'));
         }
       }
-    }
-);
-hook(
-  'mapCmd',
-  'v3.21: the world: a chasm on the Storm Isles that only…',
-  mc7 =>
-    function (a) {
-      if (a === 'descend') return chasmGlide().then(umbraDown);
-      return mc7(a);
     }
 );
 // #endregion

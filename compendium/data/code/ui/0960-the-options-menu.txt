@@ -65,6 +65,20 @@ function logWhen(t) {
   }
 }
 function drawOptions() {
+  /* the Options sheet, then the rows later features add to its tabs */
+  if (oTab !== 'about') errView = false; /* v3.232: leaving About closes the error log */
+  drawOptionsCard();
+  backupOptions(); /* v3.49 */
+  openingOptions(); /* v3.51 */
+  endingOptions(); /* v3.97 */
+  controllerOptions(); /* v3.99 */
+  fishingOptions(); /* v3.231 */
+  errLogOptions(); /* v3.232 */
+  coffeeBarOptions(); /* v3.237 */
+  lookOptions(); /* v3.239 */
+}
+/* the Options sheet: the tabs and the card for the open tab (oTab) */
+function drawOptionsCard() {
   const enc = S.world && S.world.enc !== false,
     who = S.heroes.filter(h => S.auto.who[h.key]).map(h => h.name);
   $('optSub').textContent =

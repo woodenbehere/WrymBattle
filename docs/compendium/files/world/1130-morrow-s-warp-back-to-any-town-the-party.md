@@ -7,8 +7,8 @@ Version 3.59 added **Warp**, Morrow's travel spell (30 MP, a tome for 2,500 gold
 @@ ^
 **Registering it**: a skill usable outside battle, a tome, the shop, and a field-spell type. **`WARP_TOWNS`**: the places it can go.
 
-@@ "'enterInterior',"
-**Remembering where you've been.** Entering any warp town records it in `S.flags.warps`. Valemont Village counts as visited from the start.
+@@ warpRemember
+**Remembering where you've been** (`warpRemember`, called by `enterInterior`). Entering any warp town records it in `S.flags.warps`. Valemont Village counts as visited from the start.
 
 @@ warpDest
 **`warpDest()`**: the visited towns, except the one you're in, with their landmarks on the world map (a town that isn't on the map, perhaps not yet built, is left out) and their names.

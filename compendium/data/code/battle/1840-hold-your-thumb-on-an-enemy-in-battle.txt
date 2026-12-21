@@ -71,12 +71,9 @@
     },
     'hold on a foe'
   );
-  {
-    const sb = startBattle;
-    startBattle = function () {
-      HF.on = false;
-      HF.said = false;
-      return sb.apply(this, arguments);
-    };
-  }
+  /* a new battle starts with no foe held */
+  BATTLE_START_BEFORE.unshift(() => {
+    HF.on = false;
+    HF.said = false;
+  });
 }

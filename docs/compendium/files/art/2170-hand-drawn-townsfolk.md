@@ -57,8 +57,8 @@ All drawing uses the `hrPaint` pixel toolkit (see [[hand-drawn-art|Hand-drawn ar
 @@ "'hrBuildNpc',"
 The `hrBuildNpc` hook uses this for every villager that has a spec, falling back to the older look if drawing fails (the error is logged).
 
-@@ "const czBase = czZoomable"
-**Towns at 3×.** Until now only battle and fishing drew at 3×. `hrTown()` is true in any walk-in map except the airship's top deck, while the big map isn't open and the player hasn't zoomed out with the touch zoom (`userZoomedOut`). `hrScene` is widened to include it, so the hooks in [[art/heroes/2070-high-detail-battle-sprites.js]] switch towns, the homestead and every interior to 3× too.
+@@ userZoomedOut
+**Towns at 3×.** Until now only battle and fishing drew at 3×. `hrTown()` is true in any walk-in map except the airship's top deck, while the big map isn't open and the player hasn't zoomed out with the touch zoom (`userZoomedOut`). `hrScene` ([[art/heroes/2070-high-detail-battle-sprites.js]]) counts it as one of its conditions, so towns, the homestead and every interior draw at 3× too. Whether the player has zoomed out is asked of `czPlace` (where zooming out is possible at all), not of `czZoomable`, just as the original zoom test was.
 
 @@ "'czActive',"
 When a town is drawing at 3×, the touch zoom is told it isn't zoomed (`czActive` returns false), so the magnifier still shows and 3× isn't mistaken for zooming in.

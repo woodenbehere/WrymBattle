@@ -33,6 +33,8 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 @@ gamesJournal
 **`gamesJournal()`** builds the page. It gathers each game's records (from their own flags, like `S.flags.chess`, and from the log), then the **overview**: games played in total, the win rate over games that can be won or lost (chess, volleyball and dagger duels), gold won at games (poker winnings, busking tips and loot from clean getaways), and the favourite game (most played).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `gamesJournal` is split into named parts, each a function of its own just below it: `gamesJournalDaggers`; `gamesJournalVolleyball`; `gamesJournalBusking`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* games per week, wins in green */"
 **Games per week**: every logged game, counted into eight weeks ending today (by day number), with how many were wins: a stacked bar chart.
 

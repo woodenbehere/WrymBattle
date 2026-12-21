@@ -340,6 +340,12 @@ function isoPaintHall(st) {
     { P, q, box, disc, cyl, wz, wx, piece } = K,
     S = st,
     sh = pShade;
+  const shell = isoPaintHallShell(v, K, P, q, box, wz, wx, S, sh);
+  /* furniture cut into per-tile pieces so people sort in front of and behind it */
+  return isoPaintHallFurniture(v, K, P, box, disc, cyl, piece, S, sh, shell);
+}
+/* part of isoPaintHall */
+function isoPaintHallShell(v, K, P, q, box, wz, wx, S, sh) {
   const shell = hdPaint(256, 144, {
     draw: a => {
       isoShell(a, K, v, S, { rug: [3, 10.5, 3.4, 9.2] });
@@ -450,7 +456,10 @@ function isoPaintHall(st) {
       );
     },
   });
-  /* furniture cut into per-tile pieces so people sort in front of and behind it */
+  return shell;
+}
+/* part of isoPaintHall */
+function isoPaintHallFurniture(v, K, P, box, disc, cyl, piece, S, sh, shell) {
   for (let i = 0; i < 5; i++)
     piece(i + 0.5 + 1.5, a => {
       box(a, i, i + 1, 0, 0.95, 1, 1.85, '#7a4a24', '#c8904a');
@@ -750,21 +759,50 @@ hook(
       return em0(id);
     }
 );
-hook(
-  'enterInterior',
-  'v3.187: maps',
-  ei2 =>
-    function (id, pos) {
-      const prev = IM;
-      const r = ei2.apply(this, arguments);
-      if (prev && prev.iso && prev !== IM) prev.isoArt = null;
-      return r;
-    }
-);
 // #endregion
 // #region drawing
 /* ---------- drawing ---------- */
 function isoPerson(c, v, spr, X, Y, Z, o) {
+  let r;
+  if (spr && spr._sit && !(o && o.lie)) r = isoPartySeated(c, v, spr, X, Y, Z, o); /* v3.251 */
+  else {
+    r = isoPersonLifted(c, v, spr, X, Y, Z, o);
+    isoMissileCharge(c, v, spr, X, Z, o, r); /* v3.251 */
+  }
+  /* v3.253: note where each hero stands on screen, for their speech bubbles */
+  try {
+    if (spr && r) PTY_SCR.set(spr, { x: r[0], y: r[1] - 15 * (v.s || 1), t: S.t });
+  } catch (e) {
+    errNote(e, 'f3150');
+  }
+  return r;
+}
+/* v3.244: while the hero jumps, the figure is drawn raised */
+function isoPersonLifted(c, v, spr, X, Y, Z, o) {
+  const h = o && o.pose && !S.sitting ? jumpH() : 0;
+  if (!h) return isoPersonPosed(c, v, spr, X, Y, Z, o);
+  const s = (v && v.s) || 1;
+  c.save();
+  c.translate(0, -h * s * 0.9);
+  const r = isoPersonPosed(c, v, spr, X, Y, Z, o);
+  c.restore();
+  return r;
+}
+/* v3.240: the hero sitting on a chair or bench (S.sitting), or lying on a bed */
+function isoPersonPosed(c, v, spr, X, Y, Z, o) {
+  const Q = S.sitting;
+  if (Q && o && o.pose)
+    return Q.lie ? isoPersonDrawn(c, v, spr, X, Q.y, Z - 0.08, { lie: true }) : drawSeatedHero(c, v, spr, X, Y, Z, o);
+  return isoPersonDrawn(c, v, spr, X, Y, Z, o);
+}
+/* animals have their own hand-drawn pictures; everyone else is a figure */
+function isoPersonDrawn(c, v, spr, X, Y, Z, o) {
+  if (spr && spr.hrAni) return drawIsoAnimal(c, v, spr, X, Y, Z, o); /* v3.203 */
+  if (spr && spr.hrHen) return drawIsoHen(c, v, spr, X, Y, Z, o); /* v3.202 */
+  return isoFigure(c, v, spr, X, Y, Z, o);
+}
+/* a figure standing in a painted room: its shadow, then the sprite scaled to the room (lying down if o.lie) */
+function isoFigure(c, v, spr, X, Y, Z, o) {
   const s = (spr.map && spr.map.length < 15 && !(o && o.lie) ? 15 / spr.map.length : 1) * (v.s || 1),
     [px, py] = isoP(v, X, Y, Z);
   c.fillStyle = 'rgba(16,8,8,.3)';
@@ -789,6 +827,11 @@ function isoPerson(c, v, spr, X, Y, Z, o) {
 function isoRender() {
   const A = IM.isoArt;
   if (!A) return;
+  const { c, t, st, hall, P, flame } = isoRenderRoom(A);
+  isoRenderFlames(c, t, st, hall, P, flame);
+}
+/* part of isoRender */
+function isoRenderRoom(A) {
   const v = A.v,
     c = ctx,
     t = S.t,
@@ -894,6 +937,10 @@ function isoRender() {
     for (const gx of [2, 4, 6, 8]) glow(gx - 0.5, 1, 0.39, 12, 0.2);
   }
   c.globalCompositeOperation = 'source-over';
+  return { c, t, st, hall, P, flame };
+}
+/* part of isoRender */
+function isoRenderFlames(c, t, st, hall, P, flame) {
   if (hall) {
     for (const [gx, gy] of HALL_TABLES) flame(gx - 0.5, 0.98, gy - 0.5);
     for (const dx of [-0.25, 0, 0.25]) flame(11.3 + dx, 2.22, 0.35, 0.7);
@@ -973,76 +1020,72 @@ function isoRender() {
 // #endregion
 // #region steering is by screen direction: up on screen is up-and-back into the room
 /* steering is by screen direction: up on screen is up-and-back into the room */
-hook(
-  'castleUpdate',
-  'v3.187: steering is by screen direction: up on screen…',
-  cuI =>
-    function (dt) {
-      if (!(IM && (IM.iso || IM.isoHome))) return cuI.apply(this, arguments);
-      let sx = 0,
-        sy = 0;
-      if (keys.arrowleft || keys.a) sx -= 1;
-      if (keys.arrowright || keys.d) sx += 1;
-      if (keys.arrowup || keys.w) sy -= 1;
-      if (keys.arrowdown || keys.s) sy += 1;
-      sx *= ISO_A;
-      sy *= ISO_B;
-      if (steer) {
-        const L = Math.hypot(steer.x, steer.y);
-        if (L > 5) {
-          sx = steer.x / L;
-          sy = steer.y / L;
-        }
-      }
-      if (!sx && !sy) return cuI.apply(this, arguments);
-      if (Math.abs(sy) > 0.01) S.world.view = sy < 0 ? 'b' : 'f';
-      const gx = sx / (2 * ISO_A) + sy / (2 * ISO_B),
-        gz = -sx / (2 * ISO_A) + sy / (2 * ISO_B),
-        ks = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's'],
-        saved = ks.map(k => keys[k]),
-        st0 = steer;
-      ks.forEach(k => (keys[k] = false));
-      steer = { x: gx * 1000, y: gz * 1000 };
-      const p = S.cpos,
-        x0 = p.x,
-        y0 = p.y,
-        id0 = IM.id;
-      try {
-        const r = cuI.apply(this, arguments);
-        /* moving diagonally on the grid: if one axis is blocked by something you can use, that counts as bumping into it */
-        if (IM.id === id0 && !S.dlg && !S.paused && S.scene === 'castle') {
-          const L = Math.hypot(gx, gz),
-            ux = gx / L,
-            uz = gz / L,
-            cands = [];
-          if (Math.abs(ux) > 0.3 && Math.abs(p.x - x0) < 0.01) cands.push([Math.sign(ux), 0]);
-          if (Math.abs(uz) > 0.3 && Math.abs(p.y - y0) < 0.01) cands.push([0, Math.sign(uz)]);
-          for (const [dx, dy] of cands) {
-            const tx = Math.floor((p.x + dx * 9) / CT),
-              ty = Math.floor((p.y + dy * 9) / CT);
-            if (tx === Math.floor(p.x / CT) && ty === Math.floor(p.y / CT)) continue;
-            const ch = CASTLE[ty] && CASTLE[ty][tx];
-            if (npcAt(tx, ty) || 'LcCBbQqKwdJMXZ@_&[]'.includes(ch) || BUMP_EXTRA.has(ch)) {
-              const key = tx + ',' + ty;
-              if (key !== bumpKey || bumpT > 1.4) {
-                bumpKey = key;
-                bumpT = 0;
-                S.world.moving = false;
-                S.hdir = [dx, dy];
-                interact(tx, ty);
-              }
-              break;
-            }
+/* (v3.187) in a painted (isometric) room, up on the screen is up: the keys or the stick are turned into grid
+   directions for the walk; moving diagonally into something you can use counts as bumping into it */
+function isoSteer(dt) {
+  if (!(IM && (IM.iso || IM.isoHome))) return castleWalk(dt);
+  let sx = 0,
+    sy = 0;
+  if (keys.arrowleft || keys.a) sx -= 1;
+  if (keys.arrowright || keys.d) sx += 1;
+  if (keys.arrowup || keys.w) sy -= 1;
+  if (keys.arrowdown || keys.s) sy += 1;
+  sx *= ISO_A;
+  sy *= ISO_B;
+  if (steer) {
+    const L = Math.hypot(steer.x, steer.y);
+    if (L > 5) {
+      sx = steer.x / L;
+      sy = steer.y / L;
+    }
+  }
+  if (!sx && !sy) return castleWalk(dt);
+  if (Math.abs(sy) > 0.01) S.world.view = sy < 0 ? 'b' : 'f';
+  const gx = sx / (2 * ISO_A) + sy / (2 * ISO_B),
+    gz = -sx / (2 * ISO_A) + sy / (2 * ISO_B),
+    ks = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's'],
+    saved = ks.map(k => keys[k]),
+    st0 = steer;
+  ks.forEach(k => (keys[k] = false));
+  steer = { x: gx * 1000, y: gz * 1000 };
+  const p = S.cpos,
+    x0 = p.x,
+    y0 = p.y,
+    id0 = IM.id;
+  try {
+    castleWalk(dt);
+    /* moving diagonally on the grid: if one axis is blocked by something you can use, that counts as bumping into it */
+    if (IM.id === id0 && !S.dlg && !S.paused && S.scene === 'castle') {
+      const L = Math.hypot(gx, gz),
+        ux = gx / L,
+        uz = gz / L,
+        cands = [];
+      if (Math.abs(ux) > 0.3 && Math.abs(p.x - x0) < 0.01) cands.push([Math.sign(ux), 0]);
+      if (Math.abs(uz) > 0.3 && Math.abs(p.y - y0) < 0.01) cands.push([0, Math.sign(uz)]);
+      for (const [dx, dy] of cands) {
+        const tx = Math.floor((p.x + dx * 9) / CT),
+          ty = Math.floor((p.y + dy * 9) / CT);
+        if (tx === Math.floor(p.x / CT) && ty === Math.floor(p.y / CT)) continue;
+        const ch = CASTLE[ty] && CASTLE[ty][tx];
+        if (npcAt(tx, ty) || 'LcCBbQqKwdJMXZ@_&[]'.includes(ch) || BUMP_EXTRA.has(ch)) {
+          const key = tx + ',' + ty;
+          if (key !== bumpKey || bumpT > 1.4) {
+            bumpKey = key;
+            bumpT = 0;
+            S.world.moving = false;
+            S.hdir = [dx, dy];
+            interact(tx, ty);
           }
+          break;
         }
-        return r;
-      } finally {
-        ks.forEach((k, i) => (keys[k] = saved[i]));
-        steer = st0;
-        if (Math.abs(sx) > 0.2) S.world.face = sx > 0 ? 1 : -1;
       }
     }
-);
+  } finally {
+    ks.forEach((k, i) => (keys[k] = saved[i]));
+    steer = st0;
+    if (Math.abs(sx) > 0.2) S.world.face = sx > 0 ? 1 : -1;
+  }
+}
 // #endregion
 // #region rest: wake upstairs in the guest room
 /* rest: wake upstairs in the guest room */

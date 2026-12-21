@@ -202,6 +202,16 @@ function renderMapMenu() {
 }
 function mapCmd(a) {
   const w = S.world;
+  /* commands from later features: the Homestead ledger (v3.135), the Storm Isles chasm (v3.21), decorating the
+     farmhouse (v3.11), the farm sheets (v3.157), the journal and save slots (v3.5), the big map (v3.4) and the airship deck (v3.3) */
+  if (a === 'homestead') return openLedger();
+  if (a === 'descend') return chasmGlide().then(umbraDown);
+  if (/^hm:/.test(a)) return homeCmd(a);
+  if (/^f[pa]:|^farmsheet$/.test(a)) return farmCmd(a);
+  if (a === 'journal') return openJournal();
+  if (a === 'save') return openSaves();
+  if (a === 'big') return setBig(true);
+  if (a === 'deck') return enterShip();
   if (a === 'fishbook') return openFishBook();
   if (S.scene === 'fish') {
     if (a === 'fishcast') fishCast(rnd(50, 160));

@@ -62,6 +62,8 @@ Moving one tile in X goes 10 pixels right and 5 down; one tile in Z, 10 left and
 
 Each piece's depth is the **X + Z** of its front corner: further back and further left draw first.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `isoPaintHall` is split into named parts, each a function of its own just below it: `isoPaintHallShell`; `isoPaintHallFurniture` (furniture cut into per-tile pieces so people sort in front of and behind it). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "const QUILT_C = ["
 ### The guest room upstairs
 
@@ -82,9 +84,17 @@ Each piece's depth is the **X + Z** of its front corner: further back and furthe
 `ensureMap` builds an inn from either of its ids. Leaving drops the painting to free memory.
 
 @@ isoPerson
+**`isoPerson(c, v, spr, X, Y, Z, o)`**: drawing anyone in a painted room, gathered here from six hooks (v3.262), outermost first:
+
+- A hero **sitting about on the farm** is drawn seated (`isoPartySeated`); otherwise the figure is drawn and Morrow's missile added (`isoMissileCharge`). Either way the hero's place on screen is noted for their speech bubble.
+- **`isoPersonLifted`**: while the hero jumps, the figure is drawn raised.
+- **`isoPersonPosed`**: the hero sitting on a chair or bench (`drawSeatedHero`), or lying on a bed.
+- **`isoPersonDrawn`**: animals have their own pictures (`drawIsoAnimal`, `drawIsoHen`); everyone else is a figure (`isoFigure`, below).
+
+@@ isoFigure
 ### Drawing a frame
 
-**`isoPerson(c, v, spr, X, Y, Z, o)`**: draws someone standing at a 3D point: a soft shadow ellipse on the floor, then the sprite, scaled so every sprite is 15 pixels tall (small sprites are enlarged). If the person has a 3× detailed sprite and a pose (walking, facing back), the detailed pose is drawn instead (`hrDrawPose`).
+**`isoFigure(c, v, spr, X, Y, Z, o)`**: draws someone standing at a 3D point: a soft shadow ellipse on the floor, then the sprite, scaled so every sprite is 15 pixels tall (small sprites are enlarged). If the person has a 3× detailed sprite and a pose (walking, facing back), the detailed pose is drawn instead (`hrDrawPose`).
 
 @@ isoRender
 **`isoRender()`**:
@@ -99,13 +109,15 @@ Each piece's depth is the **X + Z** of its front corner: further back and furthe
 
 The camera offset is set to zero: the diorama always fills the screen exactly.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `isoRender` is split into named parts, each a function of its own just below it: `isoRenderRoom`; `isoRenderFlames`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "layer('castleRender', 'iso@11780'"
 A [[hooks-and-layers|layer]] on `castleRender` draws isometric rooms with `isoRender` and **doesn't call `next()`**, so the flat tile drawing is skipped.
 
-@@ "cuI =>"
+@@ isoSteer
 ### Steering by screen direction
 
-On a flat map, "up" moves north. In an isometric room, pressing **up** should move *up the screen*, which is diagonally back into the room: both X and Z decrease. So in isometric rooms, `castleUpdate` converts the screen direction into grid directions:
+On a flat map, "up" moves north. In an isometric room, pressing **up** should move *up the screen*, which is diagonally back into the room: both X and Z decrease. So in isometric rooms, `isoSteer` (which `castleUpdate` calls for every step in a room) converts the screen direction into grid directions:
 
 - `gx = sx / (2 × 10) + sy / (2 × 5)` and `gz = −sx / (2 × 10) + sy / (2 × 5)`
 

@@ -1979,3 +1979,10 @@ The start of the compendium's automatic list of very long functions. Seven funct
 - The **Manual/Auto** and **Wait/Active** buttons in a battle's top corner are back. The v3.258 speed-up had stopped them from showing, and the magnifier stopped updating for the same reason.
 - Those two buttons now sit side by side, to the left of the pause button, instead of covering it.
 - On a tall phone, a hero's commands (Fight, Magic, Item, Defend and the rest) now sit in two columns in the empty space under the battle. They no longer cover the waiting heroes and their health bars. Short screens and landscape keep the column beside the hero; a wide screen puts it in the dark band to the right of the battle.
+
+## Every function readable in one place (v3.263)
+The compendium's last two automatic lists are cleared: nothing is left on its Optimizations & corrections list.
+- **Long hook chains folded back in.** Twenty functions were changed by six or more later files (`castleUpdate` and `enterInterior` by about twenty each), so what they really did was spread across the game. Each is now written out in one place. It calls every feature's step by name, in the order the hooks ran, and the steps stay in their features' files. `drawExtraTile` asks a list of tile drawers (`EXTRA_TILES`). `genWorld`, `buildWorld` and `startBattle` run while the game is still loading, so they keep lists that each file adds its step to as it loads.
+- **Long functions split.** The 53 functions over 150 lines are now split into 273 named parts, so the longest function is under 150 lines. Each part is given only the values it reads and hands back the ones still needed.
+- **Nothing looks or plays differently.** A checker added for this compares every screen of the game tour, pixel for pixel, with v3.262 (with the dice and the clock held still), and 23 direct tests cover the art and logic that the tour doesn't reach. Every check matches.
+- Along the way, a few functions that captured an older version of another (the zoom test for the 3× towns, Morrow's sparkle and the street movement) now use exactly what the old chain did, written out.

@@ -322,47 +322,42 @@ function aniLie(k) {
   });
 }
 for (const k in ANI_FN) if (MON[k]) MON[k].hrAni = k;
-hook(
-  'isoPerson',
-  'v3.203: lying down: the standing animal sunk into the…',
-  ip =>
-    function (c, v, spr, X, Y, Z, o) {
-      if (!spr || !spr.hrAni) return ip.apply(this, arguments);
-      const k = spr.hrAni,
-        s = v.s || 1,
-        [px, py] = isoP(v, X, Y, Z),
-        t = S.t,
-        h = (X * 7.3 + Z * 13.1) % 7;
-      const rab = /^bunny/.test(k),
-        ph = (t * (rab ? 0.5 : 0.3) + h) % 5;
-      let fr;
-      if (!rab && o && o.rest) fr = 3;
-      else if (rab) fr = ph < 0.5 ? 1 : ph < 1.4 ? 2 : 0;
-      /* cows and sheep only eat at the hay racks: a long slow mouthful with the head down, then up to chew */ else if (
-        o &&
-        o.eat
-      ) {
-        const cyc = (t + ((o.seed || 0) % 6)) % 7;
-        fr = cyc < 4.2 ? 2 : 0;
-      } else fr = o && o.mv ? Math.floor(t * 4) % 2 : 0;
-      const cv = hrEnsure(aniCanvas(k, fr)),
-        w = cv.width / 3,
-        hh = cv.height / 3,
-        flip = o && o.flip,
-        sw = rab ? 4 : /^cow/.test(k) ? 9 : 7;
-      c.fillStyle = 'rgba(16,8,8,.28)';
-      c.beginPath();
-      c.ellipse(px, py, sw * s, 1.8 * s, 0, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(px, py);
-      c.scale(s * (flip ? -1 : 1), s);
-      c.imageSmoothingEnabled = false;
-      c.drawImage(cv, -w / 2, -hh + 1, w, hh);
-      c.restore();
-      return [px, py];
-    }
-);
+/* (v3.203) a rabbit, cow or sheep in a painted room: hopping, grazing at the hay racks, or lying down to rest */
+function drawIsoAnimal(c, v, spr, X, Y, Z, o) {
+  const k = spr.hrAni,
+    s = v.s || 1,
+    [px, py] = isoP(v, X, Y, Z),
+    t = S.t,
+    h = (X * 7.3 + Z * 13.1) % 7;
+  const rab = /^bunny/.test(k),
+    ph = (t * (rab ? 0.5 : 0.3) + h) % 5;
+  let fr;
+  if (!rab && o && o.rest) fr = 3;
+  else if (rab) fr = ph < 0.5 ? 1 : ph < 1.4 ? 2 : 0;
+  /* cows and sheep only eat at the hay racks: a long slow mouthful with the head down, then up to chew */ else if (
+    o &&
+    o.eat
+  ) {
+    const cyc = (t + ((o.seed || 0) % 6)) % 7;
+    fr = cyc < 4.2 ? 2 : 0;
+  } else fr = o && o.mv ? Math.floor(t * 4) % 2 : 0;
+  const cv = hrEnsure(aniCanvas(k, fr)),
+    w = cv.width / 3,
+    hh = cv.height / 3,
+    flip = o && o.flip,
+    sw = rab ? 4 : /^cow/.test(k) ? 9 : 7;
+  c.fillStyle = 'rgba(16,8,8,.28)';
+  c.beginPath();
+  c.ellipse(px, py, sw * s, 1.8 * s, 0, 0, 7);
+  c.fill();
+  c.save();
+  c.translate(px, py);
+  c.scale(s * (flip ? -1 : 1), s);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(cv, -w / 2, -hh + 1, w, hh);
+  c.restore();
+  return [px, py];
+}
 
 // #endregion
 // #region v3.203.1: horse and rider push through forest canopy and wade through swamp…
@@ -520,77 +515,72 @@ function barnSpots(cow) {
   }
   return S2;
 }
-hook(
-  'wanderNPCs',
-  'v3.203: v3.203.2: hay racks in the barn; cows and sheep…',
-  wn =>
-    function (dt) {
-      if (!(IM && IM.id === 'barn')) return wn(dt);
-      const p = S.cpos,
-        ptx = Math.floor(p.x / CT),
-        pty = Math.floor(p.y / CT);
-      for (const n of NPCS) {
-        if (!/^(cow|sheep)/.test(n.mon || '')) continue;
-        if (!n.pen) n.pen = n.wander;
-        if (n.lying) continue;
-        n.ft = (n.ft == null ? Math.random() * 20 : n.ft) - dt;
-        if (n.ft <= 0) {
-          if (n.mode === 'feed') {
-            n.mode = 'roam';
-            n.eating = false;
-            n.wander = n.pen;
-            n.ft = rnd(18, 40);
-          } else {
-            const sp = barnSpots(/^cow/.test(n.mon));
-            if (sp.length) {
-              n.mode = 'feed';
-              n.goal = sp[Math.floor(Math.random() * sp.length)];
-              n.wander = null;
-              n.ft = rnd(22, 40);
-            } else n.ft = 30;
-          }
-        }
-        if (n.mode === 'feed' && !n.ox && !n.oy && !S.dlg) {
-          const [gx, gy, rx] = n.goal;
-          if (n.x === gx && n.y === gy) {
-            n.eating = true;
-            n.face = rx > n.x ? 1 : rx < n.x ? -1 : n.face || 1;
-            continue;
-          }
-          n.eating = false;
-          n.st = (n.st || 0) - dt;
-          if (n.st > 0) continue;
-          n.st = rnd(0.5, 1.1);
-          const opts = [
-            [Math.sign(gx - n.x), 0],
-            [0, Math.sign(gy - n.y)],
-          ].filter(([a, b]) => a || b);
-          let moved = false;
-          for (const [dx, dy] of opts) {
-            const tx = n.x + dx,
-              ty = n.y + dy;
-            if (
-              C_BLOCK.has(CASTLE[ty][tx]) ||
-              (tx === ptx && ty === pty) ||
-              NPCS.some(o => o !== n && o.x === tx && o.y === ty)
-            )
-              continue;
-            n.x = tx;
-            n.y = ty;
-            n.ox = -dx * CT;
-            n.oy = -dy * CT;
-            if (dx) n.face = dx;
-            moved = true;
-            break;
-          }
-          if (!moved && Math.random() < 0.15) {
-            n.mode = 'roam';
-            n.wander = n.pen;
-            n.ft = rnd(8, 20);
-          }
-        }
+/* in the barn, cows and sheep wander between the hay racks (v3.203: v3.203.2) */
+function barnAnimalsWander(dt) {
+  if (!(IM && IM.id === 'barn')) return;
+  const p = S.cpos,
+    ptx = Math.floor(p.x / CT),
+    pty = Math.floor(p.y / CT);
+  for (const n of NPCS) {
+    if (!/^(cow|sheep)/.test(n.mon || '')) continue;
+    if (!n.pen) n.pen = n.wander;
+    if (n.lying) continue;
+    n.ft = (n.ft == null ? Math.random() * 20 : n.ft) - dt;
+    if (n.ft <= 0) {
+      if (n.mode === 'feed') {
+        n.mode = 'roam';
+        n.eating = false;
+        n.wander = n.pen;
+        n.ft = rnd(18, 40);
+      } else {
+        const sp = barnSpots(/^cow/.test(n.mon));
+        if (sp.length) {
+          n.mode = 'feed';
+          n.goal = sp[Math.floor(Math.random() * sp.length)];
+          n.wander = null;
+          n.ft = rnd(22, 40);
+        } else n.ft = 30;
       }
-      wn(dt);
     }
-);
+    if (n.mode === 'feed' && !n.ox && !n.oy && !S.dlg) {
+      const [gx, gy, rx] = n.goal;
+      if (n.x === gx && n.y === gy) {
+        n.eating = true;
+        n.face = rx > n.x ? 1 : rx < n.x ? -1 : n.face || 1;
+        continue;
+      }
+      n.eating = false;
+      n.st = (n.st || 0) - dt;
+      if (n.st > 0) continue;
+      n.st = rnd(0.5, 1.1);
+      const opts = [
+        [Math.sign(gx - n.x), 0],
+        [0, Math.sign(gy - n.y)],
+      ].filter(([a, b]) => a || b);
+      let moved = false;
+      for (const [dx, dy] of opts) {
+        const tx = n.x + dx,
+          ty = n.y + dy;
+        if (
+          C_BLOCK.has(CASTLE[ty][tx]) ||
+          (tx === ptx && ty === pty) ||
+          NPCS.some(o => o !== n && o.x === tx && o.y === ty)
+        )
+          continue;
+        n.x = tx;
+        n.y = ty;
+        n.ox = -dx * CT;
+        n.oy = -dy * CT;
+        if (dx) n.face = dx;
+        moved = true;
+        break;
+      }
+      if (!moved && Math.random() < 0.15) {
+        n.mode = 'roam';
+        n.wander = n.pen;
+        n.ft = rnd(8, 20);
+      }
+    }
+  }
+}
 // #endregion

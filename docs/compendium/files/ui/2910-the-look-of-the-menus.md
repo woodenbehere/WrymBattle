@@ -17,8 +17,8 @@ The themes themselves are in the data folder ([[data/2900-themes.js]]). **`THEME
 
 It's applied as soon as the script loads, before anything is shown.
 
-@@ "'drawOptions',"
-**The Display tab** gets: a grid of **swatches**, one per theme, each drawn in that theme's own colours; four **colour pickers** (`<input type="color">`, the browser's own picker) starting at the theme's values; the two font rows, each choice written in its own font; and Reset.
+@@ lookOptions
+**The Display tab** gets (`lookOptions`, which `drawOptions` calls): a grid of **swatches**, one per theme, each drawn in that theme's own colours; four **colour pickers** (`<input type="color">`, the browser's own picker) starting at the theme's values; the two font rows, each choice written in its own font; and Reset.
 
 @@ "optOv.addEventListener("
 **Choosing**: a theme clears your own colours (they were tweaks to the old theme); a font sets that font; Reset clears everything. The options are redrawn keeping the scroll position.

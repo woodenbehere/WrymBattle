@@ -12,6 +12,12 @@ function dunStamp(draw, hgt) {
   return { cv: hrKeep(cv), dx: -24, dy: -v.y0, w: 48, h: v.y0 + 24 };
 }
 function dunBuild() {
+  const { P, snow, GC, sh, block } = dunBuildPalette();
+  const W = dunBuildCrystals(GC, sh, block);
+  dunBuildTileStamps(P, snow, sh, W);
+}
+/* part of dunBuild */
+function dunBuildPalette() {
   const P = IM.pal,
     snow = !!IM.snow,
     RC = P ? P.r : ['#4a4038', '#5a5048', '#6e6258', '#7a6e62', '#3a322c'],
@@ -89,6 +95,10 @@ function dunBuild() {
       }
       if (extra) extra(a, K, h);
     }, h);
+  return { P, snow, GC, sh, block };
+}
+/* part of dunBuild */
+function dunBuildCrystals(GC, sh, block) {
   const gem = (a, K, h) => {
     for (const [x, z, ht] of [
       [0.3, 1.01, 0.9],
@@ -182,6 +192,10 @@ function dunBuild() {
     a.R(x, y, 1.4, 1, '#ffb8d8');
     a.R(x + 5, y + 1, 1, 1, '#ffffff');
   }, 1.2);
+  return W;
+}
+/* part of dunBuild */
+function dunBuildTileStamps(P, snow, sh, W) {
   W.e = dunStamp((a, K) => {
     for (const [x, z, h, c1, c2] of [
       [0.4, 0.5, 1.1, '#5a8ab8', '#bfefff'],
@@ -303,45 +317,6 @@ const dunOn = () =>
     return cr.apply(this, __A);
   });
 }
-hook(
-  'castleUpdate',
-  'v3.198: a stamp: one tile’s worth of art painted once…',
-  cu =>
-    function (dt) {
-      if (IM && IM.dungeon && !IM.iso) {
-        IM.iso = 'dun';
-        try {
-          return cu.apply(this, arguments);
-        } finally {
-          IM.iso = undefined;
-        }
-      }
-      return cu.apply(this, arguments);
-    }
-);
-hook(
-  'czZoomable',
-  'v3.198: a stamp: one tile’s worth of art painted once…',
-  cz =>
-    function () {
-      if (S && S.scene === 'castle' && IM && IM.dungeon) return false;
-      return cz();
-    }
-);
-{
-  const hs = hrScene;
-  hrScene = () => hs() || !!(S && (S.scene === 'castle' || (S.scene === 'trans' && S.transIn)) && IM && IM.dungeon);
-}
-hook(
-  'enterInterior',
-  'v3.198: a stamp: one tile’s worth of art painted once…',
-  ei =>
-    function () {
-      const r = ei.apply(this, arguments);
-      DUN = null;
-      return r;
-    }
-);
 for (const ch of 'cCOeIzUG') BUMP_EXTRA.add(ch);
 
 // #endregion
@@ -383,23 +358,18 @@ hook(
       return r;
     }
 );
-hook(
-  'homeRender',
-  'v3.198: night burglary: the sleeping houses are…',
-  hr =>
-    function () {
-      hr.apply(this, arguments);
-      if (!IM || !/^h_/.test(IM.id)) return;
-      const p = S.pScreen || { x: W / 2, y: H / 2 },
-        c = ctx,
-        L = (IM.light || 1) * 46,
-        g = c.createRadialGradient(p.x, p.y, L * 0.25, p.x, p.y, L);
-      g.addColorStop(0, 'rgba(8,10,28,0)');
-      g.addColorStop(1, 'rgba(8,10,28,.82)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
-    }
-);
+/* (v3.198) night burglary: the sleeping houses are dark beyond the lamp's reach */
+function burglaryDark() {
+  if (!IM || !/^h_/.test(IM.id)) return;
+  const p = S.pScreen || { x: W / 2, y: H / 2 },
+    c = ctx,
+    L = (IM.light || 1) * 46,
+    g = c.createRadialGradient(p.x, p.y, L * 0.25, p.x, p.y, L);
+  g.addColorStop(0, 'rgba(8,10,28,0)');
+  g.addColorStop(1, 'rgba(8,10,28,.82)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+}
 
 // #endregion
 // #region the host's podium by the diner door: the server waits behind it instead of…

@@ -9,8 +9,8 @@ The two lists of song names, from the songbook in [[audio/1830-16-bit-music-and-
 
 `sndRoll(L, last)` picks at random from the list **without** the one played last time, so the same theme never plays twice in a row.
 
-@@ "'startBattle',"
-Each new battle rolls its theme into `S.btSong`, which `sndPick` plays (unless it's a boss fight, which always gets the boss theme).
+@@ rollBattleSong
+**`rollBattleSong`** (a step before every battle starts): each new battle rolls its theme into `S.btSong`, which `sndPick` plays (unless it's a boss fight, which always gets the boss theme).
 
 @@ "let lastV = ''"
 **Fanfares.** `SND.jingle` is wrapped: whenever the game asks for the `'victory'` jingle, one of the five fanfares is rolled instead (again never the last one), and it's given at least 5.6 seconds to play.

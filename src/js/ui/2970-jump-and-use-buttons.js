@@ -39,41 +39,6 @@ function heroJump() {
     errNote(e, 'jump');
   }
 }
-hook(
-  'castleUpdate',
-  'v3.244: jumping',
-  cu =>
-    function (dt) {
-      const r = cu.apply(this, arguments);
-      if (JUMP.t >= 0) {
-        JUMP.t += dt || 0;
-        if (JUMP.t >= JUMP.D) {
-          JUMP.t = -1;
-          try {
-            SND.fx('tick');
-          } catch (e) {
-            errNote(e, 'jump');
-          }
-        }
-      }
-      return r;
-    }
-);
-hook(
-  'isoPerson',
-  'v3.244: jumping',
-  ip =>
-    function (c, v, spr, X, Y, Z, o) {
-      const h = o && o.pose && !S.sitting ? jumpH() : 0;
-      if (!h) return ip.apply(this, arguments);
-      /* the shadow stays on the ground; only the hero rises */ const s = (v && v.s) || 1;
-      c.save();
-      c.translate(0, -h * s * 0.9);
-      const r = ip.apply(this, arguments);
-      c.restore();
-      return r;
-    }
-);
 // #endregion
 // #region using what you face
 /* ---- using what you face ---- */

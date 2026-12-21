@@ -48,6 +48,8 @@ The finished canvas goes through `hrKeep` so it can be restored if a phone wipes
 
 Otherwise (the original 3.178 path): enlarge and shade with `hrGrid`, then add details by hand with small helpers (`px`, `rect`, `has`).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `hrBuild` is split into named parts, each a function of its own just below it: `hrBuildTrimPixels`; `hrBuildPerHeroTouches` (---- per-hero touches ----). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ hrBuild / single trim pixels inside cloth
 **Stitches.** A single trim pixel in the middle of a cloth area would become an ugly 3 × 3 block. Instead it's turned back into cloth with a small plus-shaped stitch of the trim colour. For the robed heroes, two faint vertical fold lines are shaded into the robe.
 
@@ -71,12 +73,12 @@ Otherwise (the original 3.178 path): enlarge and shade with `hrGrid`, then add d
 `spk` lists every hair and body pixel, where Morrow's sparkles may appear.
 
 @@ "const hrBig ="
-**Drawing at 3×.** `hrBig` is true while the big world map is open, and `hrScene` while in battle or fishing.
+**Drawing at 3×.** `hrBig` is true while the big world map is open. **`hrScene()`** says where the 3× sprites are used: battles and fishing, towns and interiors unless zoomed out (`hrTown`), the inns, the airship's decks, the painted isometric rooms, the big farm buildings, the dungeons (also while fading in) and the street scenes. Each of those used to be added by its own file, wrapping the one before; since v3.262 they're all written in `hrScene` itself.
 
 The `setZoom` hook forces the zoom to 3 in those scenes. The `render` hook checks every frame: entering battle or fishing switches to 3× if needed; leaving them switches back to normal and re-syncs the touch zoom. Both are wrapped in `try` so a problem here can't stop the frame.
 
-@@ "'drawSprite',"
-**The `drawSprite` hook.** When a hero sprite (`hrKey`) is drawn on the main screen at 3× (or on the camp-scene canvas), the cached 3× picture is drawn instead; anything else goes to the old drawer.
+@@ drawSpriteHd
+**`drawSpriteHd`.** When a hero sprite (`hrKey`) is drawn on the main screen at 3× (or on the camp-scene canvas), the cached 3× picture is drawn instead; `drawSprite` uses this for them, and draws anything else the old way.
 
 `L` is one real pixel in game units (1/3). The picture is chosen from the variants: grey, white, sick or normal.
 
@@ -84,3 +86,4 @@ The `setZoom` hook forces the zoom to 3 in those scenes. The `render` hook check
 - **Flipped**: mirrored with `scale(-1, 1)` around the sprite's centre.
 - **Poisoned**: the sprite wobbles sideways (`Math.sin(S.t * 5 + x) * 0.6`, rounded) and is drawn in two pieces: the top as it is, and the legs squashed shorter, so the hero crouches.
 - **Sparkles** (Morrow's robe, `spr.sparkle`): four sparkles twinkle on random hair or body pixels. Each sparkle has a "slot" that changes about twice a second; a hash of the slot number (`sin(...) × 43758.5453`, keeping only the fraction) picks a random but repeatable pixel, and `sin(phase × π)` fades it in and out. Each is a bright pixel with four dimmer ones around it: a tiny star.
+

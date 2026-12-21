@@ -452,17 +452,6 @@ function bigPaint(R) {
 }
 let BIGART = null,
   BIGCAM = null;
-hook(
-  'enterInterior',
-  'v3.197: fixtures',
-  ei =>
-    function () {
-      const r = ei.apply(this, arguments);
-      BIGART = null;
-      BIGCAM = null;
-      return r;
-    }
-);
 // #endregion
 // #region crops in the greenhouse beds
 /* crops in the greenhouse beds */
@@ -673,35 +662,6 @@ for (const [id, o] of [
     }
     return cr.apply(this, __A);
   });
-}
-hook(
-  'castleUpdate',
-  'v3.197: crops in the greenhouse beds',
-  cu =>
-    function (dt) {
-      if (IM && IM.isoBig && !IM.iso) {
-        IM.iso = 'big';
-        try {
-          return cu.apply(this, arguments);
-        } finally {
-          IM.iso = undefined;
-        }
-      }
-      return cu.apply(this, arguments);
-    }
-);
-hook(
-  'czZoomable',
-  'v3.197: crops in the greenhouse beds',
-  cz =>
-    function () {
-      if (S && S.scene === 'castle' && IM && IM.isoBig) return false;
-      return cz();
-    }
-);
-{
-  const hs = hrScene;
-  hrScene = () => hs() || !!(S && S.scene === 'castle' && IM && IM.isoBig);
 }
 for (const ch of 'ñćŵÑĥḿħǂŦ7') BUMP_EXTRA.add(ch);
 // #endregion

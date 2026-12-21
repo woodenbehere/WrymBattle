@@ -35,12 +35,3 @@ bigX.onclick = () => setBig(false);
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('bigmap')) setBig(false);
 });
-hook(
-  'mapCmd',
-  'v3.4: v3.129.2: off-screen test for things drawn on the…',
-  mc1 =>
-    function (a) {
-      if (a === 'big') return setBig(true);
-      return mc1(a);
-    }
-);

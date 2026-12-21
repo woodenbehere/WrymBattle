@@ -36,7 +36,18 @@ The land itself is recoloured by season in a later file ([[world/3000-the-land-c
 **The field**: four rows of 19 plots, plus one more row for each field upgrade. **`isPlot`**: is this tile a plot (in the greenhouse, a 24 × 12 block)? **`plotKey`**: a plot's id, prefixed `g:` in the greenhouse.
 
 @@ farmDay
-**`farmDay(d, last)`**, the work of one morning:
+**`farmDay(d, last)`**: one morning on the homestead, all in one place (v3.262; each part used to be a hook from its own file):
+
+1. **The ledger** (v3.138) notes the stock before (`homeStock`) and marks that the morning is running (`flowInFarm`), so the larder changes in between are counted as the farm's own.
+2. **The daily record** (v3.135) takes a snapshot of the crates and larder (`farmStockSnap`) and the money earned so far.
+3. **The crops and animals** (`farmGrow`, below).
+4. **The ponds** (`pondsDay`), **the rabbitry** (`rabbitryDay`), **the aviary** (`aviaryDay`) and **the orchard, vineyard, hives and vats** (`orchardDay`), each in its own file.
+5. **The day's line** in the homestead history (`farmHistoryDay`).
+6. The ledger records what came in and what was used (`farmFlowDay`), after the `finally` that ends the morning.
+7. **The sugar mill** (`sugarMillDay`) and **the roastery** (`roasteryDay`), whose wages and batches are bought and sold outside the ledger's comparison.
+
+@@ farmGrow
+**`farmGrow(d, last)`**, the work of one morning:
 
 - **Each planted crop**: outside the greenhouse, if the season has changed from the crop's, it **withers**. Otherwise, if it was watered (by hand, by a well, or by rain on the latest day), it grows a day, and when it has grown enough it's **ready**. Wells water it again for tomorrow.
 - **Crows**: without a scarecrow, a 25% chance each morning that crows eat one planted crop.
@@ -56,7 +67,15 @@ Checked every clock tick. On the farm or in the greenhouse, the menu is redrawn 
 The farm counts as outdoors (for night and seasons) and as a "town" (no shops), and chickens, cows and sheep get small sprites.
 
 @@ farmNpcs
-**`farmNpcs()`**: the people on the farm, rebuilt only when the animals or buildings change (compared through a `JSON.stringify` key). Today it's just **Bobby**, the farmhand ([[homestead/bobby]]). An `add` helper and a list of yard spots for wandering animals are left over from when animals roamed the yard; nothing calls it now that each animal lives in its building.
+**`farmNpcs()`**: the people and animals on the farm, built up in steps (v3.262; each was a hook):
+
+1. The mailbox's delivery count (`farmMailboxKey`) throws the cached list away when boxes arrive or are carried in.
+2. **Bobby and the animals** (`farmFolk`, below, cached).
+3. Each later feature then adds to or changes the list: the mailbox and boxes (`farmMailbox`); Bobby leaves the yard while he's indoors (`bobbyOutdoors`) and is back at his spot if you left mid-walk (`bobbyBackHome`); his poker-night reminder (`pokerNightReminder`); his porch chair (`bobbyOnPorch`); the horse by the stable (`horseByStable`); Bobby at his job (`bobbyAtWork`); and no horse here while it's aboard the Aurora.
+4. **The heroes** spending time at the farm are added last (`ptyFor`), and the list without them is kept (`MAPS.farm._baseNpcs`) so they don't stand on anyone.
+
+@@ farmFolk
+**`farmFolk()`**: the people on the farm, rebuilt only when the animals or buildings change (compared through a `JSON.stringify` key). Today it's just **Bobby**, the farmhand ([[homestead/bobby]]). An `add` helper and a list of yard spots for wandering animals are left over from when animals roamed the yard; nothing calls it now that each animal lives in its building.
 
 @@ "MAPS.farm = {"
 **`MAPS.farm`**: 40 × 30 tiles. On the first visit, a welcome; after that, the farm catches up. Its **`build`**:

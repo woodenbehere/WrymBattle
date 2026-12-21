@@ -28,48 +28,36 @@ function sitStand() {
 }
 // #region any step stands you up first
 /* any step stands you up first */
-hook(
-  'castleUpdate',
-  'v3.240: any step stands you up first',
-  cu =>
-    function (dt) {
-      if (S.sitting) {
-        const go =
-          keys.arrowleft ||
-          keys.a ||
-          keys.arrowright ||
-          keys.d ||
-          keys.arrowup ||
-          keys.w ||
-          keys.arrowdown ||
-          keys.s ||
-          (steer && Math.hypot(steer.x, steer.y) > 5);
-        /* you sit by walking into the seat, so let go of the stick once before a step gets you up again */ if (!go)
-          S.sitting.armed = true;
-        if (go && S.sitting.armed && !S.paused && !S.dlg && !S.cut && !S.lock) sitStand();
-        else {
-          S.world.moving = false;
-          if (!S.paused && !S.lock && !S.dlg)
-            try {
-              wanderNPCs(dt);
-            } catch (e) {
-              errNote(e, 'sit:npcs');
-            }
-          return;
+/* (v3.240) while seated: any step stands you up first (once you've let go of the stick after sitting down). True
+   while the hero stays seated, and the room's people still go about their business. */
+function stillSeated(dt) {
+  if (S.sitting) {
+    const go =
+      keys.arrowleft ||
+      keys.a ||
+      keys.arrowright ||
+      keys.d ||
+      keys.arrowup ||
+      keys.w ||
+      keys.arrowdown ||
+      keys.s ||
+      (steer && Math.hypot(steer.x, steer.y) > 5);
+    /* you sit by walking into the seat, so let go of the stick once before a step gets you up again */ if (!go)
+      S.sitting.armed = true;
+    if (go && S.sitting.armed && !S.paused && !S.dlg && !S.cut && !S.lock) sitStand();
+    else {
+      S.world.moving = false;
+      if (!S.paused && !S.lock && !S.dlg)
+        try {
+          wanderNPCs(dt);
+        } catch (e) {
+          errNote(e, 'sit:npcs');
         }
-      }
-      return cu.apply(this, arguments);
+      return true;
     }
-);
-hook(
-  'enterInterior',
-  'v3.240: any step stands you up first',
-  ei =>
-    function () {
-      S.sitting = null;
-      return ei.apply(this, arguments);
-    }
-);
+  }
+  return false;
+}
 hook(
   'toMap',
   'v3.240: any step stands you up first',
@@ -82,77 +70,71 @@ hook(
 // #endregion
 // #region drawing a seated hero: the upper body at seat height, the legs folded under
 /* drawing a seated hero: the upper body at seat height, the legs folded under */
-hook(
-  'isoPerson',
-  'v3.240: drawing a seated hero: the upper body at seat…',
-  ip =>
-    function (c, v, spr, X, Y, Z, o) {
-      const Q = S.sitting;
-      if (!Q || !o || !o.pose) return ip.apply(this, arguments);
-      if (Q.lie) return ip.call(this, c, v, spr, X, Q.y, Z - 0.08, { lie: true });
-      const s = (spr.map && spr.map.length < 15 ? 15 / spr.map.length : 1) * (v.s || 1),
-        [px, py] = isoP(v, X, Y, Z),
-        hh = spr.map ? spr.map.length : 15,
-        pose = { v: Q.v || 'f', st: 0 },
-        flip = Q.flip != null ? Q.flip : o.flip;
-      /* chibi proportions: legs are ~3 of the sprite's rows; seated, the hips sit at shin height, so the whole body only drops ~1.5 rows */
-      const LEG = Math.max(2.5, hh * 0.22),
-        HIP = Q.v === 'b' ? 3.6 : 1.7,
-        D = LEG - HIP,
-        hipY = -HIP;
-      const body = yy => {
-        if (!(spr.hrKey && HR.on && typeof hrDrawPose === 'function' && hrDrawPose(c, spr, 0, yy, pose.v, 0, flip)))
-          drawSprite(c, spr, 0, yy, Object.assign({}, o, { pose: null, flip }));
-      };
-      c.fillStyle = 'rgba(16,8,8,.25)';
-      c.beginPath();
-      c.ellipse(px, py + 1.2 * (v.s || 1), 4.2 * (v.s || 1), 1.6 * (v.s || 1), 0, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(px, py);
-      if (s !== 1) c.scale(s, s);
-      const M = spr.map || [],
-        pal = spr.pal || {},
-        row = (M[M.length - 2] || '') + (M[M.length - 3] || ''),
-        cnt = {};
-      for (const ch of row) if (ch !== '.' && ch !== 'k') cnt[ch] = (cnt[ch] || 0) + 1;
-      const lk = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0],
-        L = pal[lk] || '#3a3a5a',
-        Bt = pal.k || '#2a1a10',
-        ink = '#1b1012';
-      const R = (x, y, w, h, col) => {
-        c.fillStyle = ink;
-        c.fillRect(x - 0.3, y - 0.3, w + 0.6, h + 0.6);
-        c.fillStyle = col;
-        c.fillRect(x, y, w, h);
-      };
-      const legs = () => {
-        /* thighs run toward the viewer (foreshortened), knees, shins down to boots set in front of the seat */
-        const F = 1.1;
-        for (const x0 of [-3.2, 0.5]) {
-          R(x0 + 0.2, hipY + 1.2, 2.3, F + 0.6, pShade(L, -0.22));
-          R(x0 + 0.4, hipY + F + 1.6, 1.9, 0.5, pShade(L, -0.35));
-          R(x0 - 0.1, hipY + F + 1.9, 2.8, 1.1, Bt);
-          c.fillStyle = pShade(Bt, 0.25);
-          c.fillRect(x0, hipY + F + 1.95, 2.6, 0.3);
-        }
-        for (const x0 of [-3.4, 0.4]) {
-          R(x0, hipY - 0.2, 3, 1.6, L);
-          c.fillStyle = pShade(L, 0.22);
-          c.fillRect(x0 + 0.2, hipY + 0.9, 2.6, 0.45);
-        }
-      };
-      if (Q.v !== 'b') legs();
-      c.save();
-      c.beginPath();
-      c.rect(-30, -60, 60, 60 + hipY + 0.6);
-      c.clip();
-      body(D);
-      c.restore();
-      c.restore();
-      return [px, py];
+/* (v3.240) a seated hero: the upper body at seat height, the legs drawn bent in front of the seat */
+function drawSeatedHero(c, v, spr, X, Y, Z, o) {
+  const Q = S.sitting;
+  const s = (spr.map && spr.map.length < 15 ? 15 / spr.map.length : 1) * (v.s || 1),
+    [px, py] = isoP(v, X, Y, Z),
+    hh = spr.map ? spr.map.length : 15,
+    pose = { v: Q.v || 'f', st: 0 },
+    flip = Q.flip != null ? Q.flip : o.flip;
+  /* chibi proportions: legs are ~3 of the sprite's rows; seated, the hips sit at shin height, so the whole body only drops ~1.5 rows */
+  const LEG = Math.max(2.5, hh * 0.22),
+    HIP = Q.v === 'b' ? 3.6 : 1.7,
+    D = LEG - HIP,
+    hipY = -HIP;
+  const body = yy => {
+    if (!(spr.hrKey && HR.on && typeof hrDrawPose === 'function' && hrDrawPose(c, spr, 0, yy, pose.v, 0, flip)))
+      drawSprite(c, spr, 0, yy, Object.assign({}, o, { pose: null, flip }));
+  };
+  c.fillStyle = 'rgba(16,8,8,.25)';
+  c.beginPath();
+  c.ellipse(px, py + 1.2 * (v.s || 1), 4.2 * (v.s || 1), 1.6 * (v.s || 1), 0, 0, 7);
+  c.fill();
+  c.save();
+  c.translate(px, py);
+  if (s !== 1) c.scale(s, s);
+  const M = spr.map || [],
+    pal = spr.pal || {},
+    row = (M[M.length - 2] || '') + (M[M.length - 3] || ''),
+    cnt = {};
+  for (const ch of row) if (ch !== '.' && ch !== 'k') cnt[ch] = (cnt[ch] || 0) + 1;
+  const lk = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0],
+    L = pal[lk] || '#3a3a5a',
+    Bt = pal.k || '#2a1a10',
+    ink = '#1b1012';
+  const R = (x, y, w, h, col) => {
+    c.fillStyle = ink;
+    c.fillRect(x - 0.3, y - 0.3, w + 0.6, h + 0.6);
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  };
+  const legs = () => {
+    /* thighs run toward the viewer (foreshortened), knees, shins down to boots set in front of the seat */
+    const F = 1.1;
+    for (const x0 of [-3.2, 0.5]) {
+      R(x0 + 0.2, hipY + 1.2, 2.3, F + 0.6, pShade(L, -0.22));
+      R(x0 + 0.4, hipY + F + 1.6, 1.9, 0.5, pShade(L, -0.35));
+      R(x0 - 0.1, hipY + F + 1.9, 2.8, 1.1, Bt);
+      c.fillStyle = pShade(Bt, 0.25);
+      c.fillRect(x0, hipY + F + 1.95, 2.6, 0.3);
     }
-);
+    for (const x0 of [-3.4, 0.4]) {
+      R(x0, hipY - 0.2, 3, 1.6, L);
+      c.fillStyle = pShade(L, 0.22);
+      c.fillRect(x0 + 0.2, hipY + 0.9, 2.6, 0.45);
+    }
+  };
+  if (Q.v !== 'b') legs();
+  c.save();
+  c.beginPath();
+  c.rect(-30, -60, 60, 60 + hipY + 0.6);
+  c.clip();
+  body(D);
+  c.restore();
+  c.restore();
+  return [px, py];
+}
 // #endregion
 // #region what furniture does
 /* ---------- what furniture does ---------- */

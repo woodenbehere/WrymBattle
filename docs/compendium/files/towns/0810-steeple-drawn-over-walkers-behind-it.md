@@ -32,9 +32,6 @@ Inside the chapel, the confessional (three tiles at the back right) and the holy
 @@ chapelFixturesArt
 **`chapelFixturesArt(c)`**: the **confessional**, a dark wooden box with a carved top and three doors, the middle one solid (the priest's) and the side ones with **red curtains** (stripes every 3 pixels); and the **holy water** stoup, a stone basin with water.
 
-@@ "dov6 =>"
-Both are painted over the chapel floor.
-
 @@ "let hwT = 0;"
 **The holy water** restores everyone completely (as an inn does) and saves. The pale flash is limited to once every 1.5 seconds, so tapping it repeatedly doesn't strobe. During the vision it's Ilse alone.
 

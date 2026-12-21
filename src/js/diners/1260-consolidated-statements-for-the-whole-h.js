@@ -2,6 +2,12 @@
 function dinerAllReport() {
   const A = Object.entries(dinersAll());
   if (!A.length) return '<p class="tip">No diners open yet.</p>';
+  let { sum, W, T, np7, np, h } = dinerAllReportWeek(A);
+  h = dinerAllReportBalance(A, sum, W, T, np7, np, h);
+  return h;
+}
+/* part of dinerAllReport */
+function dinerAllReportWeek(A) {
   for (const [, D] of A) dinerStats(D);
   const sum = (a, k) => a.reduce((x, e) => x + (e[k] || 0), 0),
     day = S.flags.day || 1,
@@ -109,6 +115,10 @@ function dinerAllReport() {
         { cls: 'tot', c: ['Net cash to you so far', sg(T.collected - T.paidIn - T.inv)] },
       ]
     );
+  return { sum, W, T, np7, np, h };
+}
+/* part of dinerAllReport */
+function dinerAllReportBalance(A, sum, W, T, np7, np, h) {
   const pos = A.reduce((x, [, D]) => x + Math.max(0, D.till), 0),
     owed = A.reduce((x, [, D]) => x + Math.max(0, -D.till), 0),
     stake = T.inv + T.foodIn + T.paidIn - T.collected;
@@ -296,6 +306,32 @@ function drawDiner() {
     $('dClose').onclick = closeDiner;
     return;
   }
+  const { t, D, T, st, tasteTxt } = drawDinerHeader();
+  if (DUI.tab === 'over') {
+    h = drawDinerOver(msg, h, D, tasteTxt);
+  } else if (DUI.tab === 'report') {
+    msg.textContent = DUI.note || 'How this diner is doing. Ratings are what customers gave each plate (1–5 stars).';
+    h = dinerReport(t, D);
+  } else if (DUI.tab === 'menu') {
+    h = drawDinerMenu(msg, h, t, D, T, st, tasteTxt);
+  } else if (DUI.tab === 'stock') {
+    h = drawDinerStock(msg, h, D);
+  } else if (DUI.tab === 'inv') {
+    msg.textContent =
+      DUI.note ||
+      'Ingredients for the dishes on the menu now: what’s in this diner’s kitchen, at the homestead, and in your pack.';
+    h = dinerInv(t, D);
+  } else if (DUI.tab === 'staff') {
+    h = drawDinerStaff(msg, h, t, D);
+  } else if (DUI.tab === 'up') {
+    h = drawDinerUp(msg, h, D, st);
+  }
+  $('dList').innerHTML = h;
+  $('dBtns').innerHTML = '<button class="btn" type="button" id="dClose">Back ↩</button>';
+  $('dClose').onclick = closeDiner;
+}
+/* part of drawDiner */
+function drawDinerHeader() {
   const t = DUI.t,
     D = dinerOf(t),
     T = DINER_TOWNS[t],
@@ -326,162 +362,165 @@ function drawDiner() {
     )
     .join('');
   const tasteTxt = `${MAPS[t].name} loves ${T.taste.map(x => TAG_NAME[x]).join(' and ')}.`;
-  if (DUI.tab === 'over') {
-    const L = D.log[0];
-    msg.textContent = DUI.note || `${tasteTxt} Reputation ${Math.round(D.rep)}/100.`;
-    h =
-      dRow(
-        'Till',
-        `${fmtG(D.till)} waiting${D.till < 0 ? ' (wages owed)' : ''}${DUI.remote ? ' · visit the diner to collect' : ''}`,
-        DUI.remote
-          ? ''
-          : dBtn(D.till < 0 ? 'Pay' : 'Collect', 'collect', !D.till) +
-              ' ' +
-              dBtn('Add to till', 'deposit', S.gil <= 0, 'Put some of your gold into the till')
-      ) +
-      dRow(
-        'Staff',
-        `Cook: ${D.cook ? esc(D.cook.name) + ' (skill ' + D.cook.skill + ')' : 'none'} · Server: ${D.server ? esc(D.server.name) + ' (skill ' + D.server.skill + ')' : 'none'}`,
-        ''
-      ) +
-      dRow(
-        'Runners',
-        D.up.skiff
-          ? `Sky skiff: restocks yesterday’s use + 20, up to ${RUN_LIM.skiff} a day, safe from raids`
-          : D.up.runner1
-            ? `Restock yesterday’s use + ${D.up.runner2 ? 12 : 6}, up to ${D.up.runner2 ? RUN_LIM.runner2 : RUN_LIM.runner1} a day${D.up.sentry ? ' · sentry post on the road' : ''}${D.raided ? ' · <b>ROAD BLOCKED</b>' : D.safeUntil > (S.flags.day || 1) ? ' · road cleared' : ''}`
-            : 'None yet. See Upgrades.',
-        D.raided && !DUI.remote ? dBtn('Clear the road', 'road') : ''
-      ) +
-      (D.log.length
-        ? D.log
-            .map(e =>
-              dRow(
-                `Day ${e.day}`,
-                `${e.served} served${e.missed ? `, ${e.missed} turned away` : ''} · ${fmtG(e.earned)} sales − ${fmtG(e.wages)} wages${e.top ? ' · top: ' + esc(e.top) : ''}${e.news.length ? '<br>' + e.news.map(esc).join(' ') : ''}`,
-                ''
-              )
+  return { t, D, T, st, tasteTxt };
+}
+/* part of drawDiner */
+function drawDinerOver(msg, h, D, tasteTxt) {
+  const L = D.log[0];
+  msg.textContent = DUI.note || `${tasteTxt} Reputation ${Math.round(D.rep)}/100.`;
+  h =
+    dRow(
+      'Till',
+      `${fmtG(D.till)} waiting${D.till < 0 ? ' (wages owed)' : ''}${DUI.remote ? ' · visit the diner to collect' : ''}`,
+      DUI.remote
+        ? ''
+        : dBtn(D.till < 0 ? 'Pay' : 'Collect', 'collect', !D.till) +
+            ' ' +
+            dBtn('Add to till', 'deposit', S.gil <= 0, 'Put some of your gold into the till')
+    ) +
+    dRow(
+      'Staff',
+      `Cook: ${D.cook ? esc(D.cook.name) + ' (skill ' + D.cook.skill + ')' : 'none'} · Server: ${D.server ? esc(D.server.name) + ' (skill ' + D.server.skill + ')' : 'none'}`,
+      ''
+    ) +
+    dRow(
+      'Runners',
+      D.up.skiff
+        ? `Sky skiff: restocks yesterday’s use + 20, up to ${RUN_LIM.skiff} a day, safe from raids`
+        : D.up.runner1
+          ? `Restock yesterday’s use + ${D.up.runner2 ? 12 : 6}, up to ${D.up.runner2 ? RUN_LIM.runner2 : RUN_LIM.runner1} a day${D.up.sentry ? ' · sentry post on the road' : ''}${D.raided ? ' · <b>ROAD BLOCKED</b>' : D.safeUntil > (S.flags.day || 1) ? ' · road cleared' : ''}`
+          : 'None yet. See Upgrades.',
+      D.raided && !DUI.remote ? dBtn('Clear the road', 'road') : ''
+    ) +
+    (D.log.length
+      ? D.log
+          .map(e =>
+            dRow(
+              `Day ${e.day}`,
+              `${e.served} served${e.missed ? `, ${e.missed} turned away` : ''} · ${fmtG(e.earned)} sales − ${fmtG(e.wages)} wages${e.top ? ' · top: ' + esc(e.top) : ''}${e.news.length ? '<br>' + e.news.map(esc).join(' ') : ''}`,
+              ''
             )
-            .join('')
-        : '<p class="tip">No days of business yet. Each new morning the diner serves customers from its stock.</p>');
-  } else if (DUI.tab === 'report') {
-    msg.textContent = DUI.note || 'How this diner is doing. Ratings are what customers gave each plate (1–5 stars).';
-    h = dinerReport(t, D);
-  } else if (DUI.tab === 'menu') {
-    const K = known();
-    msg.textContent = DUI.note || `${D.menu.length}/${dSlots(D)} dishes on the menu. ${tasteTxt}`;
-    h = Object.entries(RECIPES)
-      .map(([id, R]) => {
-        const kn = K.includes(id),
-          on = D.menu.includes(id),
-          like = R.tags.some(x => T.taste.includes(x));
-        const ing = R.ing.map(([s, q]) => `${ingName(s)}${q > 1 ? ' ×' + q : ''}`).join(', ');
-        if (!kn)
-          return dRow(
-            `${esc(R.n)}${R.sig ? ' ✦' : ''}`,
-            `${esc(ing)} · sells ≈${fmtG(priceGuess(D, R, t))}${like ? ' · local favorite' : ''} · needs ${'★'.repeat(R.star)}`,
-            dBtn(`Learn ${fmtG(R.learn)}`, 'learn:' + id, S.gil < R.learn || st < R.star)
-          );
-        const ds = D.dishes && D.dishes[id];
-        return dRow(
-          `${esc(R.n)}${R.sig ? ' ✦' : ''}${on ? ' · ON MENU' : ''}`,
-          `${esc(ing)} · sells ≈${fmtG(priceGuess(D, R, t))}${like ? ' · local favorite' : ''} · ${servings(D.stock, R)} in stock${ds && ds.sold ? ` · ${stars(ds.rate / ds.sold)} (${ds.sold} sold)` : ''}`,
-          dBtn(on ? 'Remove' : 'Add', 'menu:' + id, !on && D.menu.length >= dSlots(D))
-        );
-      })
-      .join('');
-  } else if (DUI.tab === 'stock') {
-    const C = carried(),
-      need = id => D.menu.some(r => RECIPES[r].ing.some(([s]) => fits(s, id)));
-    msg.textContent = DUI.note || 'Carry food in from your pack. Highlighted items are used by this menu.';
-    const ids = [...new Set([...Object.keys(D.stock), ...Object.keys(C)])],
-      cOf = id => foodCat(id) || 'other',
-      ord = c => {
-        const i = LCAT_ORDER.indexOf(c);
-        return i < 0 ? 99 : i;
-      };
-    /* v3.169.1: grouped by type (meat, fish, produce…), alphabetical within each group */
-    ids.sort(
-      (a, b) => ord(cOf(a)) - ord(cOf(b)) || cOf(a).localeCompare(cOf(b)) || foodName(a).localeCompare(foodName(b))
-    );
-    let lastC = null;
-    const grp = id => {
-      const c = cOf(id);
-      if (c === lastC) return '';
-      lastC = c;
-      const n = ids.filter(x => cOf(x) === c).length;
-      return `<p class="lab dstockgrp">${esc(LCAT_NAME[c] || 'Other')} <span>· ${n}</span></p>`;
-    };
-    h = ids.length
-      ? ids
-          .map(
-            id =>
-              grp(id) +
-              dRow(
-                `${esc(foodName(id))}${need(id) ? ' ✓' : ''}`,
-                `Kitchen ×${D.stock[id] || 0} · Your pack ×${C[id] || 0}`,
-                dBtn('+1', 'put:' + id, !C[id], 'Stock one ' + foodName(id)) +
-                  dBtn('All', 'putall:' + id, !C[id], 'Stock all ' + foodName(id)) +
-                  dBtn('Take', 'take:' + id, !D.stock[id], 'Take one ' + foodName(id) + ' back')
-              )
           )
           .join('')
-      : '<p class="tip">Nothing to stock. Monster cuts drop in battle, fish go in the basket, and you can pack farm goods at the homestead larder.</p>';
-    h =
-      dRow('Stock everything the menu uses', 'From your pack', dBtn('Stock', 'putmenu', !Object.keys(C).some(need))) +
-      h;
-  } else if (DUI.tab === 'inv') {
-    msg.textContent =
-      DUI.note ||
-      'Ingredients for the dishes on the menu now: what’s in this diner’s kitchen, at the homestead, and in your pack.';
-    h = dinerInv(t, D);
-  } else if (DUI.tab === 'staff') {
-    if (!D.cands || D.candWeek !== Math.floor((S.flags.day || 1) / 7)) makeCandidates(D, t);
-    msg.textContent =
-      DUI.note ||
-      'Cooks make the food (better cooks charge more). Servers bring in more customers. Wages come out of the till each day. New applicants each week.';
-    const cur = (r, p) =>
-      p
-        ? dRow(
-            `${r === 'cook' ? 'Cook' : 'Server'}: ${esc(p.name)}`,
-            `Skill ${'●'.repeat(p.skill)}${'○'.repeat(3 - p.skill)} · ${esc(p.trait)}${TRAITS[r].find(x => x[0] === p.trait)[1] ? ' (' + TRAITS[r].find(x => x[0] === p.trait)[1] + ')' : ''} · ${fmtG(p.wage)}/day`,
-            dBtn('Dismiss', 'fire:' + r)
-          )
-        : dRow(
-            `${r === 'cook' ? 'Cook' : 'Server'}: none`,
-            r === 'cook' ? 'Without a cook the diner stays closed.' : 'Without a server only a few customers come.',
-            ''
-          );
-    h =
-      cur('cook', D.cook) +
-      cur('server', D.server) +
-      '<p class="tip" style="margin-top:6px">Applicants</p>' +
-      D.cands
-        .map((c, i) =>
-          dRow(
-            `${esc(c.name)} · ${c.role}`,
-            `Skill ${'●'.repeat(c.skill)}${'○'.repeat(3 - c.skill)} · ${esc(c.trait)}${TRAITS[c.role].find(x => x[0] === c.trait)[1] ? ' (' + TRAITS[c.role].find(x => x[0] === c.trait)[1] + ')' : ''} · ${fmtG(c.wage)}/day`,
-            dBtn('Hire', 'hire:' + i)
-          )
-        )
-        .join('');
-  } else if (DUI.tab === 'up') {
-    msg.textContent = DUI.note || 'Upgrades for this diner.';
-    h = Object.entries(DINER_UPS)
-      .map(([k, U]) => {
-        const own = D.up[k],
-          lock = U.need && !D.up[U.need];
+      : '<p class="tip">No days of business yet. Each new morning the diner serves customers from its stock.</p>');
+  return h;
+}
+/* part of drawDiner */
+function drawDinerMenu(msg, h, t, D, T, st, tasteTxt) {
+  const K = known();
+  msg.textContent = DUI.note || `${D.menu.length}/${dSlots(D)} dishes on the menu. ${tasteTxt}`;
+  h = Object.entries(RECIPES)
+    .map(([id, R]) => {
+      const kn = K.includes(id),
+        on = D.menu.includes(id),
+        like = R.tags.some(x => T.taste.includes(x));
+      const ing = R.ing.map(([s, q]) => `${ingName(s)}${q > 1 ? ' ×' + q : ''}`).join(', ');
+      if (!kn)
         return dRow(
-          esc(U.n) + (own ? ' ✓' : ''),
-          `${esc(U.d)}${lock ? ` Needs ${DINER_UPS[U.need].n} first.` : ''}${st < U.star ? ` Needs ${'★'.repeat(U.star)}.` : ''}`,
-          own ? '<span class="own">Owned</span>' : dBtn(fmtG(U.cost), 'up:' + k, S.gil < U.cost || lock || st < U.star)
+          `${esc(R.n)}${R.sig ? ' ✦' : ''}`,
+          `${esc(ing)} · sells ≈${fmtG(priceGuess(D, R, t))}${like ? ' · local favorite' : ''} · needs ${'★'.repeat(R.star)}`,
+          dBtn(`Learn ${fmtG(R.learn)}`, 'learn:' + id, S.gil < R.learn || st < R.star)
         );
-      })
+      const ds = D.dishes && D.dishes[id];
+      return dRow(
+        `${esc(R.n)}${R.sig ? ' ✦' : ''}${on ? ' · ON MENU' : ''}`,
+        `${esc(ing)} · sells ≈${fmtG(priceGuess(D, R, t))}${like ? ' · local favorite' : ''} · ${servings(D.stock, R)} in stock${ds && ds.sold ? ` · ${stars(ds.rate / ds.sold)} (${ds.sold} sold)` : ''}`,
+        dBtn(on ? 'Remove' : 'Add', 'menu:' + id, !on && D.menu.length >= dSlots(D))
+      );
+    })
+    .join('');
+  return h;
+}
+/* part of drawDiner */
+function drawDinerStock(msg, h, D) {
+  const C = carried(),
+    need = id => D.menu.some(r => RECIPES[r].ing.some(([s]) => fits(s, id)));
+  msg.textContent = DUI.note || 'Carry food in from your pack. Highlighted items are used by this menu.';
+  const ids = [...new Set([...Object.keys(D.stock), ...Object.keys(C)])],
+    cOf = id => foodCat(id) || 'other',
+    ord = c => {
+      const i = LCAT_ORDER.indexOf(c);
+      return i < 0 ? 99 : i;
+    };
+  /* v3.169.1: grouped by type (meat, fish, produce…), alphabetical within each group */
+  ids.sort(
+    (a, b) => ord(cOf(a)) - ord(cOf(b)) || cOf(a).localeCompare(cOf(b)) || foodName(a).localeCompare(foodName(b))
+  );
+  let lastC = null;
+  const grp = id => {
+    const c = cOf(id);
+    if (c === lastC) return '';
+    lastC = c;
+    const n = ids.filter(x => cOf(x) === c).length;
+    return `<p class="lab dstockgrp">${esc(LCAT_NAME[c] || 'Other')} <span>· ${n}</span></p>`;
+  };
+  h = ids.length
+    ? ids
+        .map(
+          id =>
+            grp(id) +
+            dRow(
+              `${esc(foodName(id))}${need(id) ? ' ✓' : ''}`,
+              `Kitchen ×${D.stock[id] || 0} · Your pack ×${C[id] || 0}`,
+              dBtn('+1', 'put:' + id, !C[id], 'Stock one ' + foodName(id)) +
+                dBtn('All', 'putall:' + id, !C[id], 'Stock all ' + foodName(id)) +
+                dBtn('Take', 'take:' + id, !D.stock[id], 'Take one ' + foodName(id) + ' back')
+            )
+        )
+        .join('')
+    : '<p class="tip">Nothing to stock. Monster cuts drop in battle, fish go in the basket, and you can pack farm goods at the homestead larder.</p>';
+  h =
+    dRow('Stock everything the menu uses', 'From your pack', dBtn('Stock', 'putmenu', !Object.keys(C).some(need))) + h;
+  return h;
+}
+/* part of drawDiner */
+function drawDinerStaff(msg, h, t, D) {
+  if (!D.cands || D.candWeek !== Math.floor((S.flags.day || 1) / 7)) makeCandidates(D, t);
+  msg.textContent =
+    DUI.note ||
+    'Cooks make the food (better cooks charge more). Servers bring in more customers. Wages come out of the till each day. New applicants each week.';
+  const cur = (r, p) =>
+    p
+      ? dRow(
+          `${r === 'cook' ? 'Cook' : 'Server'}: ${esc(p.name)}`,
+          `Skill ${'●'.repeat(p.skill)}${'○'.repeat(3 - p.skill)} · ${esc(p.trait)}${TRAITS[r].find(x => x[0] === p.trait)[1] ? ' (' + TRAITS[r].find(x => x[0] === p.trait)[1] + ')' : ''} · ${fmtG(p.wage)}/day`,
+          dBtn('Dismiss', 'fire:' + r)
+        )
+      : dRow(
+          `${r === 'cook' ? 'Cook' : 'Server'}: none`,
+          r === 'cook' ? 'Without a cook the diner stays closed.' : 'Without a server only a few customers come.',
+          ''
+        );
+  h =
+    cur('cook', D.cook) +
+    cur('server', D.server) +
+    '<p class="tip" style="margin-top:6px">Applicants</p>' +
+    D.cands
+      .map((c, i) =>
+        dRow(
+          `${esc(c.name)} · ${c.role}`,
+          `Skill ${'●'.repeat(c.skill)}${'○'.repeat(3 - c.skill)} · ${esc(c.trait)}${TRAITS[c.role].find(x => x[0] === c.trait)[1] ? ' (' + TRAITS[c.role].find(x => x[0] === c.trait)[1] + ')' : ''} · ${fmtG(c.wage)}/day`,
+          dBtn('Hire', 'hire:' + i)
+        )
+      )
       .join('');
-  }
-  $('dList').innerHTML = h;
-  $('dBtns').innerHTML = '<button class="btn" type="button" id="dClose">Back ↩</button>';
-  $('dClose').onclick = closeDiner;
+  return h;
+}
+/* part of drawDiner */
+function drawDinerUp(msg, h, D, st) {
+  msg.textContent = DUI.note || 'Upgrades for this diner.';
+  h = Object.entries(DINER_UPS)
+    .map(([k, U]) => {
+      const own = D.up[k],
+        lock = U.need && !D.up[U.need];
+      return dRow(
+        esc(U.n) + (own ? ' ✓' : ''),
+        `${esc(U.d)}${lock ? ` Needs ${DINER_UPS[U.need].n} first.` : ''}${st < U.star ? ` Needs ${'★'.repeat(U.star)}.` : ''}`,
+        own ? '<span class="own">Owned</span>' : dBtn(fmtG(U.cost), 'up:' + k, S.gil < U.cost || lock || st < U.star)
+      );
+    })
+    .join('');
+  return h;
 }
 function closeDiner() {
   DUI.note = '';
@@ -622,38 +661,34 @@ dOv.addEventListener('click', e => {
 });
 // #region tiles: chalkboard menu and the till
 /* tiles: chalkboard menu and the till */
-hook(
-  'drawExtraTile',
-  'v3.70: tiles: chalkboard menu and the till',
-  de4 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.dinerTown) || !'χψ'.includes(t)) return de4(t, tx, ty, f, ch);
-      de4('u', tx, ty, f, ch);
-      if (t === 'χ') {
-        f('#2a1a10', 2, 15, 12, 1);
-        f('#5a3a1e', 2, 0, 12, 11);
-        f('#2a3a2a', 3, 1, 10, 8);
-        f('#e8e8e8', 4, 2, 6, 1);
-        f('#e8e8e8', 4, 4, 8, 1);
-        f('#e8e8e8', 4, 6, 5, 1);
-        f('#ffd34a', 10, 6, 2, 1);
-        f('#5a3a1e', 3, 11, 2, 5);
-        f('#5a3a1e', 11, 11, 2, 5);
-      } else {
-        f('#3a2a1a', 0, 15, 16, 1);
-        f('#8a5a2a', 0, 6, 16, 9);
-        f('#d8b880', 0, 1, 16, 5);
-        f('#7a4a24', 2, 8, 12, 6);
-        f('#6a6a7a', 3, 0, 10, 5);
-        f('#a8a8b8', 4, 1, 8, 2);
-        f('#ffd34a', 5, 1, 1, 1);
-        f('#ffd34a', 7, 1, 1, 1);
-        f('#ffd34a', 9, 1, 1, 1);
-        f('#3a3a44', 4, 4, 8, 1);
-      }
-      return true;
-    }
-);
+/* (v3.70) a diner's chalkboard menu and till, on the floor — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function dinerBoardTiles(t, tx, ty, f, ch, below) {
+  if (!(IM && IM.dinerTown) || !'χψ'.includes(t)) return PASS;
+  below('u');
+  if (t === 'χ') {
+    f('#2a1a10', 2, 15, 12, 1);
+    f('#5a3a1e', 2, 0, 12, 11);
+    f('#2a3a2a', 3, 1, 10, 8);
+    f('#e8e8e8', 4, 2, 6, 1);
+    f('#e8e8e8', 4, 4, 8, 1);
+    f('#e8e8e8', 4, 6, 5, 1);
+    f('#ffd34a', 10, 6, 2, 1);
+    f('#5a3a1e', 3, 11, 2, 5);
+    f('#5a3a1e', 11, 11, 2, 5);
+  } else {
+    f('#3a2a1a', 0, 15, 16, 1);
+    f('#8a5a2a', 0, 6, 16, 9);
+    f('#d8b880', 0, 1, 16, 5);
+    f('#7a4a24', 2, 8, 12, 6);
+    f('#6a6a7a', 3, 0, 10, 5);
+    f('#a8a8b8', 4, 1, 8, 2);
+    f('#ffd34a', 5, 1, 1, 1);
+    f('#ffd34a', 7, 1, 1, 1);
+    f('#ffd34a', 9, 1, 1, 1);
+    f('#3a3a44', 4, 4, 8, 1);
+  }
+  return true;
+}
 {
   layer('interact', 'farmhouse@7260', function (ia5, tx, ty) {
     if (IM && IM.dinerTown && !npcAt(tx, ty)) {

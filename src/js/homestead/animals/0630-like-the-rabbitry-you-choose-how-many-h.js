@@ -8,35 +8,29 @@ function harpies() {
   if (!F.harpies) F.harpies = { n: 0, auto: true, got: 0 };
   return F.harpies;
 }
-hook(
-  'farmDay',
-  'v3.8: v3.157: like the rabbitry, you choose how many…',
-  fd2 =>
-    function (d, last) {
-      const r = fd2(d, last);
-      try {
-        const F = farm(),
-          R = harpies();
-        if (F.built.aviary && R.n >= 2) {
-          R.n = Math.min(HARP_CAP, R.n + Math.max(1, Math.floor(R.n * 0.25)));
-          if (R.auto && R.n > harpKeep()) {
-            const q = R.n - harpKeep();
-            R.n = harpKeep();
-            const L = larder();
-            L.m_harpy = (L.m_harpy || 0) + q;
-            R.got = (R.got || 0) + q;
-            if (last) {
-              F.news = F.news || [];
-              F.news.push(`The aviary sent ${q} Harpy Wing to the larder.`);
-            }
-          }
+/* each morning (v3.157): the aviary breeds, and the extra go to the larder */
+function aviaryDay(d, last) {
+  try {
+    const F = farm(),
+      R = harpies();
+    if (F.built.aviary && R.n >= 2) {
+      R.n = Math.min(HARP_CAP, R.n + Math.max(1, Math.floor(R.n * 0.25)));
+      if (R.auto && R.n > harpKeep()) {
+        const q = R.n - harpKeep();
+        R.n = harpKeep();
+        const L = larder();
+        L.m_harpy = (L.m_harpy || 0) + q;
+        R.got = (R.got || 0) + q;
+        if (last) {
+          F.news = F.news || [];
+          F.news.push(`The aviary sent ${q} Harpy Wing to the larder.`);
         }
-      } catch (e) {
-        errNote(e, 8);
       }
-      return r;
     }
-);
+  } catch (e) {
+    errNote(e, 8);
+  }
+}
 function harpyRow(row, btn) {
   const B = farm().built,
     R = harpies();
@@ -138,53 +132,49 @@ MAPS.aviary = {
 };
 OUTDOOR.delete('aviary');
 for (const c of ['ǂ', 'ʁ']) C_BLOCK.add(c);
-hook(
-  'drawExtraTile',
-  'v3.8: v3.157: like the rabbitry, you choose how many…',
-  de7 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'aviary')) return de7(t, tx, ty, f, ch);
-      if (t === 'ʙ') {
-        f('#4a4a54', 0, 0, 16, 16);
-        f('#3e3e48', 0, 0, 8, 8);
-        f('#3e3e48', 8, 8, 8, 8);
-        if ((tx * 3 + ty) % 5 === 0) {
-          f('#8ab8e8', 5, 6, 3, 1);
-          f('#e8f0ff', 6, 7, 2, 1);
-        }
-        return;
-      }
-      if (t === 'ʁ') {
-        f('#2a2a34', 0, 0, 16, 16);
-        f('#3a3a46', 1, 0, 6, 7);
-        f('#3a3a46', 9, 8, 6, 7);
-        f('#4a4a58', 1, 0, 6, 1);
-        f('#4a4a58', 9, 8, 6, 1);
-        return;
-      }
-      if (t === 'ǂ') {
-        f('#2a2a30', 0, 0, 16, 16);
-        f('#e8c870', 1, 12, 14, 3);
-        f('#c8a04a', 2, 13, 12, 1);
-        f('#5a3a1e', 2, 9, 12, 1);
-        for (let x = 0; x < 16; x += 3) f('#9a9aa8', x, 0, 1, 16);
-        f('#9a9aa8', 0, 0, 16, 1);
-        f('#9a9aa8', 0, 15, 16, 1);
-        f('#c8c8d8', 0, 0, 16, 1);
-        return;
-      }
-      if (t === 'ć') {
-        f('#2a2a34', 0, 0, 16, 16);
-        f('#f0e8d0', 2, 3, 12, 8);
-        f('#3a2418', 2, 3, 12, 1);
-        f('#8ab8e8', 5, 6, 6, 2);
-        f('#3a5a8a', 3, 5, 2, 2);
-        f('#3a5a8a', 11, 5, 2, 2);
-        return;
-      }
-      return de7(t, tx, ty, f, ch);
+/* (v3.8: v3.157) the aviary's perches — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function aviaryTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'aviary')) return PASS;
+  if (t === 'ʙ') {
+    f('#4a4a54', 0, 0, 16, 16);
+    f('#3e3e48', 0, 0, 8, 8);
+    f('#3e3e48', 8, 8, 8, 8);
+    if ((tx * 3 + ty) % 5 === 0) {
+      f('#8ab8e8', 5, 6, 3, 1);
+      f('#e8f0ff', 6, 7, 2, 1);
     }
-);
+    return;
+  }
+  if (t === 'ʁ') {
+    f('#2a2a34', 0, 0, 16, 16);
+    f('#3a3a46', 1, 0, 6, 7);
+    f('#3a3a46', 9, 8, 6, 7);
+    f('#4a4a58', 1, 0, 6, 1);
+    f('#4a4a58', 9, 8, 6, 1);
+    return;
+  }
+  if (t === 'ǂ') {
+    f('#2a2a30', 0, 0, 16, 16);
+    f('#e8c870', 1, 12, 14, 3);
+    f('#c8a04a', 2, 13, 12, 1);
+    f('#5a3a1e', 2, 9, 12, 1);
+    for (let x = 0; x < 16; x += 3) f('#9a9aa8', x, 0, 1, 16);
+    f('#9a9aa8', 0, 0, 16, 1);
+    f('#9a9aa8', 0, 15, 16, 1);
+    f('#c8c8d8', 0, 0, 16, 1);
+    return;
+  }
+  if (t === 'ć') {
+    f('#2a2a34', 0, 0, 16, 16);
+    f('#f0e8d0', 2, 3, 12, 8);
+    f('#3a2418', 2, 3, 12, 1);
+    f('#8ab8e8', 5, 6, 6, 2);
+    f('#3a5a8a', 3, 5, 2, 2);
+    f('#3a5a8a', 11, 5, 2, 2);
+    return;
+  }
+  return PASS;
+}
 {
   layer('interact', 'aviary@4464', function (ia6, tx, ty) {
     if (IM && IM.id === 'aviary' && !npcAt(tx, ty)) {
@@ -201,112 +191,108 @@ hook(
   });
 }
 
-hook(
-  'drawExtraTile',
-  'v3.8: v3.157: like the rabbitry, you choose how many…',
-  de1 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && (IM.id === 'farm' || IM.id === 'greenhouse') && '19078^'.includes(t))) return de1(t, tx, ty, f, ch);
-      if (t === '^') {
-        f('#5a6a7a', 0, 0, 16, 16);
-        f('#bfe0f8', 1, 1, 6, 6);
-        f('#bfe0f8', 9, 1, 6, 6);
-        f('#a8d0f0', 1, 9, 6, 6);
-        f('#a8d0f0', 9, 9, 6, 6);
-        f('#ffffff', 2, 2, 2, 1);
-        f('#ffffff', 10, 2, 2, 1);
-        return;
-      }
-      const grass = () => {
-        f('#48a838', 0, 0, 16, 16);
-        f('#2f7c24', 3, 5);
-        f('#2f7c24', 5, 5);
-        f('#2f7c24', 11, 10);
-        f('#2f7c24', 13, 10);
-      };
-      if (t === '9') {
-        grass();
-        f('#7a5a34', 0, 6, 16, 2);
-        f('#7a5a34', 0, 11, 16, 2);
-        f('#a07a48', 0, 6, 16, 1);
-        for (const x of [1, 13]) {
-          f('#5a3a1e', x, 3, 2, 12);
-          f('#8a6a3a', x, 3, 1, 12);
-        }
-        return;
-      }
-      if (t === '0') {
-        grass();
-        f('#3a2418', 1, 4, 14, 11);
-        f('#8a5a2a', 2, 5, 12, 9);
-        f('#a8703a', 2, 5, 12, 2);
-        f('#5a3a1e', 2, 9, 12, 1);
-        f('#ffd34a', 7, 7, 2, 1);
-        return;
-      }
-      if (t === '7') {
-        grass();
-        f('#5a5a6a', 2, 6, 12, 9);
-        f('#8a8a9a', 2, 6, 12, 2);
-        f('#2a4a8a', 4, 8, 8, 4);
-        f('#5a3a1e', 2, 0, 2, 8);
-        f('#5a3a1e', 12, 0, 2, 8);
-        f('#8a5a2a', 1, 0, 14, 2);
-        return;
-      }
-      if (t === '8') {
-        grass();
-        f('#5a3a1e', 7, 4, 2, 12);
-        f('#8a5a2a', 2, 6, 12, 2);
-        f('#e8c870', 5, 0, 6, 5);
-        f('#3a2418', 6, 2, 1, 1);
-        f('#3a2418', 9, 2, 1, 1);
-        f('#a83a2a', 4, 0, 8, 1);
-        f('#6a8a3a', 5, 7, 6, 5);
-        return;
-      }
-      if (t === '1') {
-        const p = S.flags.farm && S.flags.farm.plots[plotKey(tx, ty)];
-        if (!p) {
-          grass();
-          f('#3e9030', 0, 0, 16, 1);
-          f('#3e9030', 0, 15, 16, 1);
-          f('#7a6a4a', ((tx * 3) % 11) + 2, ((ty * 5) % 11) + 2, 2, 2);
-          return;
-        }
-        f(p.wet ? '#4a3018' : '#6a4a2a', 0, 0, 16, 16);
-        for (let y = 2; y < 16; y += 4) f(p.wet ? '#3a2410' : '#5a3a1e', 1, y, 14, 1);
-        if (p.st === 'planted' || p.st === 'ready') {
-          const C = CROPS[p.c],
-            pr = p.st === 'ready' ? 1 : Math.min(0.95, (p.g || 0) / C.days);
-          if (pr < 0.34) {
-            f('#5ac048', 7, 9, 2, 3);
-            f('#8ae070', 6, 8, 1, 1);
-            f('#8ae070', 9, 8, 1, 1);
-          } else if (pr < 0.99) {
-            f('#3a9a3a', 7, 5, 2, 8);
-            f('#5ac048', 4, 6, 3, 2);
-            f('#5ac048', 9, 7, 3, 2);
-            f('#5ac048', 5, 10, 3, 2);
-            f('#5ac048', 9, 10, 3, 2);
-          } else {
-            f('#3a9a3a', 7, 6, 2, 7);
-            f('#5ac048', 3, 7, 4, 2);
-            f('#5ac048', 9, 7, 4, 2);
-            f(C.c, 5, 2, 6, 5);
-            f(C.c2, 6, 3, 2, 2);
-            f(C.c, 3, 10, 4, 3);
-            f(C.c, 9, 10, 4, 3);
-          }
-        }
-        if (p.st === 'dead') {
-          f('#7a5a3a', 7, 6, 2, 7);
-          f('#8a6a4a', 4, 8, 3, 1);
-          f('#8a6a4a', 9, 9, 3, 1);
-        }
+/* (v3.8: v3.157) the farm's and the greenhouse's fields, crops and well — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function farmFieldTiles(t, tx, ty, f, ch) {
+  if (!(IM && (IM.id === 'farm' || IM.id === 'greenhouse') && '19078^'.includes(t))) return PASS;
+  if (t === '^') {
+    f('#5a6a7a', 0, 0, 16, 16);
+    f('#bfe0f8', 1, 1, 6, 6);
+    f('#bfe0f8', 9, 1, 6, 6);
+    f('#a8d0f0', 1, 9, 6, 6);
+    f('#a8d0f0', 9, 9, 6, 6);
+    f('#ffffff', 2, 2, 2, 1);
+    f('#ffffff', 10, 2, 2, 1);
+    return;
+  }
+  const grass = () => {
+    f('#48a838', 0, 0, 16, 16);
+    f('#2f7c24', 3, 5);
+    f('#2f7c24', 5, 5);
+    f('#2f7c24', 11, 10);
+    f('#2f7c24', 13, 10);
+  };
+  if (t === '9') {
+    grass();
+    f('#7a5a34', 0, 6, 16, 2);
+    f('#7a5a34', 0, 11, 16, 2);
+    f('#a07a48', 0, 6, 16, 1);
+    for (const x of [1, 13]) {
+      f('#5a3a1e', x, 3, 2, 12);
+      f('#8a6a3a', x, 3, 1, 12);
+    }
+    return;
+  }
+  if (t === '0') {
+    grass();
+    f('#3a2418', 1, 4, 14, 11);
+    f('#8a5a2a', 2, 5, 12, 9);
+    f('#a8703a', 2, 5, 12, 2);
+    f('#5a3a1e', 2, 9, 12, 1);
+    f('#ffd34a', 7, 7, 2, 1);
+    return;
+  }
+  if (t === '7') {
+    grass();
+    f('#5a5a6a', 2, 6, 12, 9);
+    f('#8a8a9a', 2, 6, 12, 2);
+    f('#2a4a8a', 4, 8, 8, 4);
+    f('#5a3a1e', 2, 0, 2, 8);
+    f('#5a3a1e', 12, 0, 2, 8);
+    f('#8a5a2a', 1, 0, 14, 2);
+    return;
+  }
+  if (t === '8') {
+    grass();
+    f('#5a3a1e', 7, 4, 2, 12);
+    f('#8a5a2a', 2, 6, 12, 2);
+    f('#e8c870', 5, 0, 6, 5);
+    f('#3a2418', 6, 2, 1, 1);
+    f('#3a2418', 9, 2, 1, 1);
+    f('#a83a2a', 4, 0, 8, 1);
+    f('#6a8a3a', 5, 7, 6, 5);
+    return;
+  }
+  if (t === '1') {
+    const p = S.flags.farm && S.flags.farm.plots[plotKey(tx, ty)];
+    if (!p) {
+      grass();
+      f('#3e9030', 0, 0, 16, 1);
+      f('#3e9030', 0, 15, 16, 1);
+      f('#7a6a4a', ((tx * 3) % 11) + 2, ((ty * 5) % 11) + 2, 2, 2);
+      return;
+    }
+    f(p.wet ? '#4a3018' : '#6a4a2a', 0, 0, 16, 16);
+    for (let y = 2; y < 16; y += 4) f(p.wet ? '#3a2410' : '#5a3a1e', 1, y, 14, 1);
+    if (p.st === 'planted' || p.st === 'ready') {
+      const C = CROPS[p.c],
+        pr = p.st === 'ready' ? 1 : Math.min(0.95, (p.g || 0) / C.days);
+      if (pr < 0.34) {
+        f('#5ac048', 7, 9, 2, 3);
+        f('#8ae070', 6, 8, 1, 1);
+        f('#8ae070', 9, 8, 1, 1);
+      } else if (pr < 0.99) {
+        f('#3a9a3a', 7, 5, 2, 8);
+        f('#5ac048', 4, 6, 3, 2);
+        f('#5ac048', 9, 7, 3, 2);
+        f('#5ac048', 5, 10, 3, 2);
+        f('#5ac048', 9, 10, 3, 2);
+      } else {
+        f('#3a9a3a', 7, 6, 2, 7);
+        f('#5ac048', 3, 7, 4, 2);
+        f('#5ac048', 9, 7, 4, 2);
+        f(C.c, 5, 2, 6, 5);
+        f(C.c2, 6, 3, 2, 2);
+        f(C.c, 3, 10, 4, 3);
+        f(C.c, 9, 10, 4, 3);
       }
     }
-);
+    if (p.st === 'dead') {
+      f('#7a5a3a', 7, 6, 2, 7);
+      f('#8a6a4a', 4, 8, 3, 1);
+      f('#8a6a4a', 9, 9, 3, 1);
+    }
+  }
+}
 const curPlot = () => {
   if (!IM || (IM.id !== 'farm' && IM.id !== 'greenhouse') || S.scene !== 'castle') return null;
   const x = Math.floor(S.cpos.x / CT),
@@ -505,15 +491,6 @@ async function farmCmd(a) {
   }
   if (a === 'farmsheet') return openFarm();
 }
-hook(
-  'mapCmd',
-  'v3.8: v3.157: like the rabbitry, you choose how many…',
-  mc3 =>
-    function (a) {
-      if (/^f[pa]:|^farmsheet$/.test(a)) return farmCmd(a);
-      return mc3(a);
-    }
-);
 function sellOne(k, n) {
   const F = farm(),
     q = Math.min(F.crates[k] || 0, n);
@@ -820,20 +797,15 @@ function openFarm() {
 // #endregion
 // #region the homestead on the world map, a few leagues from Castle Valemont
 /* the homestead on the world map, a few leagues from Castle Valemont */
-hook(
-  'genWorld',
-  'v3.8: the homestead on the world map, a few leagues…',
-  gw0 =>
-    function (seed, opt) {
-      const Wd = gw0(seed, opt);
-      try {
-        placeFarm(Wd);
-      } catch (e) {
-        errNote(e, 9);
-      }
-      return Wd;
-    }
-);
+/* the homestead's spot on the world map, a few leagues from Valemont (v3.8) */
+function homesteadOnWorld(Wd, seed, opt) {
+  try {
+    placeFarm(Wd);
+  } catch (e) {
+    errNote(e, 9);
+  }
+}
+WORLD_GEN_STEPS.push(homesteadOnWorld);
 function placeFarm(Wd) {
   const c = Wd.castle;
   if (!c) return;
@@ -897,35 +869,31 @@ function placeFarm(Wd) {
     msg: 'Your homestead. Bobby waves from the fence.',
   });
 }
-hook(
-  'buildWorld',
-  'v3.8: the homestead on the world map, a few leagues…',
-  bw0 =>
-    function () {
-      bw0();
-      const F = WORLD.farm;
-      if (!F) return;
-      const P = PAD / TS;
-      for (const cv of [tex, tex2]) {
-        const c = cv.getContext('2d'),
-          X = (F.x + P) * TS,
-          Y = (F.y + P) * TS,
-          f = (col, x, y, w = 1, h = 1) => {
-            c.fillStyle = col;
-            c.fillRect(X + x, Y + y, w, h);
-          };
-        f('#6a4a2a', -6, 9, 10, 6);
-        for (let y = 10; y < 15; y += 2) f('#4a8a2a', -5, y, 8, 1);
-        f('#3a2418', 2, 3, 12, 10);
-        f('#e8d8b0', 3, 6, 10, 7);
-        f('#a83a2a', 1, 1, 14, 5);
-        f('#7a2418', 1, 5, 14, 1);
-        f('#5a3a24', 7, 9, 2, 4);
-        f('#7ab0e0', 4, 8, 2, 2);
-        f('#7ab0e0', 10, 8, 2, 2);
-        f('#8a6a3a', -6, 15, 22, 1);
-        for (let x = -6; x < 16; x += 4) f('#5a3a1e', x, 13, 1, 3);
-      }
-    }
-);
+/* the homestead drawn on the world map: the house, the barn and the fences (v3.8) */
+function drawHomesteadOnWorld() {
+  const F = WORLD.farm;
+  if (!F) return;
+  const P = PAD / TS;
+  for (const cv of [tex, tex2]) {
+    const c = cv.getContext('2d'),
+      X = (F.x + P) * TS,
+      Y = (F.y + P) * TS,
+      f = (col, x, y, w = 1, h = 1) => {
+        c.fillStyle = col;
+        c.fillRect(X + x, Y + y, w, h);
+      };
+    f('#6a4a2a', -6, 9, 10, 6);
+    for (let y = 10; y < 15; y += 2) f('#4a8a2a', -5, y, 8, 1);
+    f('#3a2418', 2, 3, 12, 10);
+    f('#e8d8b0', 3, 6, 10, 7);
+    f('#a83a2a', 1, 1, 14, 5);
+    f('#7a2418', 1, 5, 14, 1);
+    f('#5a3a24', 7, 9, 2, 4);
+    f('#7ab0e0', 4, 8, 2, 2);
+    f('#7ab0e0', 10, 8, 2, 2);
+    f('#8a6a3a', -6, 15, 22, 1);
+    for (let x = -6; x < 16; x += 4) f('#5a3a1e', x, 13, 1, 3);
+  }
+}
+WORLD_DRAW_STEPS.push(drawHomesteadOnWorld);
 // #endregion

@@ -102,6 +102,13 @@ function chIsoPiece(c, p, bx, bz, t, lift) {
     sp = Math.sin(CHI.phi),
     cp = Math.cos(CHI.phi),
     K = CHI.k * 1.08;
+  const { sx, Y, base, dark, hi, ink } = chIsoPieceBase(c, bx, bz, lift, w, sp, K);
+  /* body: the outline from the profile, each side mirrored, filled with a soft left-to-right shade */
+  const topY = chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink);
+  return chIsoPieceTop(c, ty, sp, cp, K, sx, Y, base, hi, ink, topY);
+}
+/* part of chIsoPiece */
+function chIsoPieceBase(c, bx, bz, lift, w, sp, K) {
   const [sx, sy] = chIsoProj(bx, bz, 0),
     Y = sy - (lift || 0) * K;
   const base = w ? '#efe4cc' : '#3a2620',
@@ -112,7 +119,10 @@ function chIsoPiece(c, p, bx, bz, t, lift) {
   c.beginPath();
   c.ellipse(sx + 2, sy + 1, 0.36 * K, 0.36 * K * sp, 0, 0, 7);
   c.fill();
-  /* body: the outline from the profile, each side mirrored, filled with a soft left-to-right shade */
+  return { sx, Y, base, dark, hi, ink };
+}
+/* part of chIsoPiece */
+function chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink) {
   const pts = P.map(([r, h]) => [r * K, h * K * cp]);
   const g = c.createLinearGradient(sx - 0.35 * K, 0, sx + 0.35 * K, 0);
   g.addColorStop(0, hi);
@@ -218,6 +228,10 @@ function chIsoPiece(c, p, bx, bz, t, lift) {
     c.stroke();
     c.restore();
   }
+  return topY;
+}
+/* part of chIsoPiece */
+function chIsoPieceTop(c, ty, sp, cp, K, sx, Y, base, hi, ink, topY) {
   if (ty === 'b') {
     c.strokeStyle = ink;
     c.lineWidth = 0.5;

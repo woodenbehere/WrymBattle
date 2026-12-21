@@ -28,8 +28,8 @@ The chosen file is read as text and parsed. It must be a game backup (`app` is `
 @@ bkRestore
 **`bkRestore(o)`**: deletes the device's current saves, writes back every key from the backup (only game keys, only text values, so a tampered file can't write anything else), records the backup date and reloads the page so the game starts from the restored saves. If the phone's storage refuses (full), you're told and nothing reloads.
 
-@@ "'drawOptions',"
-**In Options › Gameplay**, rows are added: back up (Share… where possible, and Save file), and either "Restore from backup" (choose a file) or, once one's chosen, a confirmation showing its date, how many saves and which version, with Restore and Cancel. Their buttons are handled by one click listener on the Options sheet.
+@@ backupOptions
+**In Options › Gameplay** (`backupOptions`, which `drawOptions` calls), rows are added: back up (Share… where possible, and Save file), and either "Restore from backup" (choose a file) or, once one's chosen, a confirmation showing its date, how many saves and which version, with Restore and Cancel. Their buttons are handled by one click listener on the Options sheet.
 
 @@ "const tb = titleOv.querySelector('.tbtns');"
 **On the title screen.** After a reinstall there are no saves, so the title screen shows "Restore a saved-game backup" (hidden once you have saves, unless a backup is waiting). It picks a file, then asks you to tap again to confirm.

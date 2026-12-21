@@ -6,10 +6,10 @@ shots: map_farm
 @@ ^
 **`hsOpt()`** returns nothing now: the homestead's own button in the walk-in menu is gone, and the **Homestead** command in the main menu opens the ledger instead.
 
-@@ "fdH =>"
+@@ farmStockSnap
 ### A daily record
 
-To draw charts, the homestead needs history. Around each morning's update (`farmDay`), a **snapshot** of every crate and the larder is taken before and after; anything that went **up** is what was produced that morning (`p`). Each day's record also holds the **populations** (hens, cows, sheep, rabbits, harpies, and the fish and frogs in each pond) and total earnings, with the day's sales worked out as the difference from the day before (`de`). Only the last **45 days** are kept (`splice` trims the front of the list).
+To draw charts, the homestead needs history. Around each morning's update (`farmDay`), a **snapshot** (`farmStockSnap`) of every crate and the larder is taken before and after; anything that went **up** is what was produced that morning (`p`). Each day's record also holds the **populations** (hens, cows, sheep, rabbits, harpies, and the fish and frogs in each pond) and total earnings, with the day's sales worked out as the difference from the day before (`de`). Only the last **45 days** are kept (`splice` trims the front of the list).
 
 @@ "const HS_COL = ["
 **`HS_COL`**: six chart colours.
@@ -53,3 +53,5 @@ To draw charts, the homestead needs history. Around each morning's update (`farm
 - **Financial reports**: from `finReport` ([[homestead/1760-homestead-ledger.js]]).
 
 Before you've found the homestead, every tab just says where it is.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `drawLedger` is split into named parts, each a function of its own just below it: `drawLedgerOverview`; `drawLedgerFieldsGreen`; `drawLedgerCoop`; `drawLedgerBarn`; `drawLedgerRabbitAviary`; `drawLedgerPonds`; `drawLedgerOrchard`; `drawLedgerBrew`; `drawLedgerMoney`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

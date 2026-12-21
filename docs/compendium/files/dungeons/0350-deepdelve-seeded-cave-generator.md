@@ -18,6 +18,8 @@ The same seed always gives the same level, so levels can be generated afresh eac
 
 The grid starts as solid rock (`R`). `carve(x, y)` makes a tile into floor (`m`), never on the outer edge. The start is at the bottom middle.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `caveGen` is split into named parts, each a function of its own just below it: `caveGenCarve`; `caveGenReach`; `caveGenChests`; `caveGenResult`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "const room = (x, y, rx, ry) => {"
 **Chambers and tunnels.**
 

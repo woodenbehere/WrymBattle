@@ -301,10 +301,6 @@ hook(
 );
 MAPS.ship_below.isoHome = true;
 MAPS.ship_below.isoRooms = BELOW_ROOMS;
-{
-  const hs4 = hrScene;
-  hrScene = () => hs4() || !!(S && S.scene === 'castle' && IM && IM.id === 'ship_below');
-}
 hook(
   'czActive',
   'v3.191: the shell extras: portholes, lanterns on…',
@@ -317,42 +313,23 @@ hook(
 // #endregion
 // #region the ladder: climb up it out of sight before the deck appears; come down it…
 /* the ladder: climb up it out of sight before the deck appears; come down it when you arrive */
-hook(
-  'enterInterior',
-  'v3.191: the ladder: climb up it out of sight before the…',
-  eiB =>
-    function (id, pos) {
-      if (IM && IM.id === 'ship_below' && id === 'ship_top' && !S._ladGo && S.scene === 'castle') {
-        if (!S._lad) S._lad = { t0: S.t, dir: 1, args: [id, pos] };
-        return;
-      }
-      const from = IM && IM.id,
-        r = eiB.apply(this, arguments);
-      if (id === 'ship_below' && from === 'ship_top') S._lad = { t0: S.t, dir: -1 };
-      return r;
-    }
-);
-hook(
-  'castleUpdate',
-  'v3.191: the ladder: climb up it out of sight before the…',
-  cuB =>
-    function (dt) {
-      if (IM && IM.id === 'ship_below' && S._lad) {
-        const L = S._lad;
-        if (S.t - L.t0 >= 1) {
-          S._lad = null;
-          if (L.dir > 0) {
-            S._ladGo = true;
-            try {
-              enterInterior(...L.args);
-            } finally {
-              S._ladGo = false;
-            }
-          }
+/* (v3.191) the ladder: climb it out of sight before the deck above appears. True while that's happening. */
+function shipLadderClimb() {
+  if (IM && IM.id === 'ship_below' && S._lad) {
+    const L = S._lad;
+    if (S.t - L.t0 >= 1) {
+      S._lad = null;
+      if (L.dir > 0) {
+        S._ladGo = true;
+        try {
+          enterInterior(...L.args);
+        } finally {
+          S._ladGo = false;
         }
-        return;
       }
-      return cuB.apply(this, arguments);
     }
-);
+    return true;
+  }
+  return false;
+}
 // #endregion

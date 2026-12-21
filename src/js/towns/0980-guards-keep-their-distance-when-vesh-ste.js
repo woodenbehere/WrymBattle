@@ -30,20 +30,14 @@ function clearGuards() {
   }
   S.soloGrace = 2.5;
 }
-hook(
-  'enterInterior',
-  'v3.35.2: when Vesh comes out of the inn, a house or the…',
-  ei =>
-    function (...a) {
-      const r = ei.apply(this, a);
-      try {
-        if (S.flags.solo && IM && MAPS[IM.id] && MAPS[IM.id].night) clearGuards();
-      } catch (e) {
-        errNote(e, 29);
-      }
-      return r;
-    }
-);
+/* (v3.35.2) when Vesh comes out of an inn, a house or a shop at night, the guards keep their distance */
+function guardsClearAtNight() {
+  try {
+    if (S.flags.solo && IM && MAPS[IM.id] && MAPS[IM.id].night) clearGuards();
+  } catch (e) {
+    errNote(e, 29);
+  }
+}
 hook(
   'soloTick',
   'v3.35.2: when Vesh comes out of the inn, a house or the…',

@@ -22,8 +22,8 @@ shots: map_coop
 @@ "OUTDOOR.delete('coop');"
 The coop is indoors, and its walls, nests, perches, trough and sign are solid.
 
-@@ "'drawExtraTile',"
-**Drawing the tiles** (for both the coop and the barn, flat view): **`r(k)`** is a small **hash** of the tile position and a number (multiplying by three large primes and combining with XOR), giving a different but fixed "random" value for each tile, so the straw looks scattered yet never changes. **`straw()`** draws six short strands; **`boards()`** planks. Then each tile: straw floor, the plank aisle, walls, the sign, nest boxes (with an **egg** in most when you have hens), perches, hay, milk cans, stall rails and the trough. Anything else is left to the earlier drawing code.
+@@ coopBarnTiles
+**Drawing the tiles** (`coopBarnTiles`, one of `drawExtraTile`'s extra tiles) (for both the coop and the barn, flat view): **`r(k)`** is a small **hash** of the tile position and a number (multiplying by three large primes and combining with XOR), giving a different but fixed "random" value for each tile, so the straw looks scattered yet never changes. **`straw()`** draws six short strands; **`boards()`** planks. Then each tile: straw floor, the plank aisle, walls, the sign, nest boxes (with an **egg** in most when you have hens), perches, hay, milk cans, stall rails and the trough. Anything else is left to the earlier drawing code.
 
 These maps are now drawn in isometric view by [[homestead/2290-the-farm-buildings-go-isometric.js]]; this flat drawing is used during cutscenes and on the zoomed-out view.
 

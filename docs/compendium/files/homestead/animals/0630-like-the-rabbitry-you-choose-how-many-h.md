@@ -8,8 +8,8 @@ shots: map_aviary map_farm map_greenhouse
 
 **`harpKeep()`** and **`harpies()`**: the number of breeders to keep and the aviary's state, as for the rabbitry ([[homestead/animals/0610-you-choose-how-many-breeders-stay-in-th.js]]).
 
-@@ "fd2 =>"
-**Breeding**: each morning, a quarter more (rounded down, at least one), up to 40; the surplus over the breeders goes to the larder as **Harpy Wing**. Keeping `k` breeders gives about `k / 4` wings a day.
+@@ aviaryDay
+**Breeding** (`aviaryDay`, one of the steps of `farmDay`): each morning, a quarter more (rounded down, at least one), up to 40; the surplus over the breeders goes to the larder as **Harpy Wing**. Keeping `k` breeders gives about `k / 4` wings a day.
 
 @@ harpyRow
 **`harpyRow`**: the aviary's row in the sheet. Its buttons buy a pair and turn sending on or off through the shared animal functions (`buyPair`, `toggleSending`, [[homestead/animals/0605-buying-and-selling-animals.js]]).
@@ -23,16 +23,16 @@ shots: map_aviary map_farm map_greenhouse
 @@ "MAPS.aviary = {"
 **The map**: 23 × 14, a flagstone floor (`ʙ`), stone walls (`ʁ`), the cages (`ǂ`), and the sign. The cages and walls are solid.
 
-@@ "de7 =>"
-**Drawing** (flat view): flagstones with the odd darker stone, stone walls, iron cages with bars and a perch, and the sign.
+@@ aviaryTiles
+**Drawing** (`aviaryTiles`, one of `drawExtraTile`'s extra tiles; flat view): flagstones with the odd darker stone, stone walls, iron cages with bars and a perch, and the sign.
 
 @@ "layer('interact', 'aviary@4464'"
 **Walking into things**: an empty cage has a line (a harpy in one talks instead, since people are checked first), the sign opens the breeding settings ([[homestead/animals/1860-the-aviary-sign-runs-the-aviary-breeder.js]]), and the aviary door on the farm leads in.
 
-@@ "de1 =>"
+@@ farmFieldTiles
 ### Drawing the farm
 
-**`drawExtraTile`** for the farm and greenhouse (flat view): the greenhouse wall (`^`), the **fence** (`9`, posts and two rails on grass), the shipping **bin** (`0`), the **well** (`7`), the **scarecrow** (`8`) and the **field plots** (`1`):
+**`farmFieldTiles`** (one of `drawExtraTile`'s extra tiles) for the farm and greenhouse (flat view): the greenhouse wall (`^`), the **fence** (`9`, posts and two rails on grass), the shipping **bin** (`0`), the **well** (`7`), the **scarecrow** (`8`) and the **field plots** (`1`):
 
 - Untilled: grass.
 - Tilled: brown soil with furrows, darker when watered.
@@ -60,9 +60,6 @@ They're inserted just after the walk-in menu's heading, on the farm and in the g
 
 @@ farmCmd
 **`farmCmd(a)`**: carries out a command. The **all** versions loop over `plotsWhere`; Plant all asks once and plants until the seeds run out. `farmRefresh` repaints the farm texture, the menu, and saves. It's an `async` function so it can `await` the seed choice.
-
-@@ "mc3 =>"
-Commands beginning `fp:` (one plot) or `fa:` (all), and `farmsheet`, are sent here (matched with a regular expression).
 
 @@ sellOne
 ### Selling
@@ -96,10 +93,10 @@ An HTML sheet built once and attached next to the shop sheet, with accessible di
 @@ openFarm
 `openFarm()` opens it.
 
-@@ "gw0 =>"
+@@ homesteadOnWorld
 ### The homestead on the world map
 
-**`placeFarm(Wd)`**, during world generation:
+**`placeFarm(Wd)`**, during world generation (`homesteadOnWorld` is its step in `WORLD_GEN_STEPS`):
 
 1. **What you can reach on foot**: a **flood fill** from the party's starting tile over every walkable tile (not blocked, not water), marking each in a `Uint8Array` (one byte per tile, compact and fast). It uses a list as a stack (`pop`), visiting depth-first; the order doesn't matter, only which tiles are reached.
 2. **The best spot**: a reachable grass tile whose eight neighbours are grass too, 7 to 22 tiles from Castle Valemont, not within 5 tiles of another landmark. The score prefers about **9 tiles** from the castle, plus a tiny fixed tie-breaker from the position (`(x × 31 + y × 17) % 7 × 0.1`) so the choice doesn't depend on search order.
@@ -107,5 +104,6 @@ An HTML sheet built once and attached next to the shop sheet, with accessible di
 
 The flood fill guarantees the homestead is never cut off by water or mountains.
 
-@@ "bw0 =>"
-**Drawing it**: a little farmhouse and fence painted onto both world textures (`tex`, `tex2`).
+@@ drawHomesteadOnWorld
+**Drawing it** (`drawHomesteadOnWorld`, a step in `WORLD_DRAW_STEPS`): a little farmhouse and fence painted onto both world textures (`tex`, `tex2`).
+

@@ -16,6 +16,8 @@ The choices: 18% are **old** (grey hair); 55% are women; a hair style suited to 
 @@ vilPort
 **`vilPort(L, mood, frame)`**: paints the portrait pixel by pixel on a 32 × 32 canvas (`R` fills a rectangle, `D` a single pixel), with shades of each colour made by `pShade` (darker for shadow, lighter for highlights). `ink` is the near-black used for outlines. With `frame`, it sits in a wooden frame of four nested squares.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `vilPort` is split into named parts, each a function of its own just below it: `vilPortCanvas`; `vilPortFrame`; `vilPortFace`; `vilPortHair`; `vilPortHats` (hats). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* long hair falls behind the shoulders */"
 In painting order, so later things cover earlier ones:
 

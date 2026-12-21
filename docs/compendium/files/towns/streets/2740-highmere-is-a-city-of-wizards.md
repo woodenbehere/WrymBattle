@@ -21,8 +21,8 @@ shots: street_h_main street_h_lane inn_highmere
 @@ wizify
 **`wizify(L)`**: swaps everyone in a people list to their wizard sprite.
 
-@@ "let busy = false;"
-**When to do it**: on entering any map (a hook on `enterInterior`), and every 300 milliseconds while you're in Highmere (a timer on the main loop's clock, `every`), to catch anyone added later, such as people who come out at night. Outside Highmere the check returns at once. The `busy` flag guards against overlapping runs, though in JavaScript's single thread a synchronous function can't overlap itself.
+@@ wizardsTick
+**When to do it**: on entering any map (`enterInterior` calls `wizardsTick`), and every 300 milliseconds while you're in Highmere (a timer on the main loop's clock, `every`), to catch anyone added later, such as people who come out at night. Outside Highmere the check returns at once. The `busy` flag guards against overlapping runs, though in JavaScript's single thread a synchronous function can't overlap itself.
 
 @@ "'folkSpr',"
 **Street folk** (`folkSpr`, [[towns/streets/2580-living-coralhaven.js]]): in Highmere, a townsperson kind is built as a wizard too, with colours from its name.

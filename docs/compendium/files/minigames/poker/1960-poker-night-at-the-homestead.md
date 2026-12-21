@@ -35,8 +35,8 @@ The kitchen table tile is `'θ'`. Adding it to `BUMP_EXTRA` makes it something y
 @@ "// #region the night they arrive, and Bobby's reminder during the day"
 A check every second (a timer on the main loop's clock, `every(1000, …)`) for the moment poker night starts or ends. `was` remembers the last answer so it only acts on a change. When it changes and you’re in the farmhouse, the people list is refreshed (unless Bobby is mid-walk). When it starts while you’re on the farm or in the house, you hear the wagons arrive. The `first` check just records the state, so loading a save mid-evening doesn’t announce anything.
 
-@@ farmNpcs
-During the day on poker day, while Bobby is out on the farm, talking to him reminds you about tonight’s game. The hook wraps his `talk` once (`_pk` marks that it’s done) and falls back to his normal talk on other days or once he’s indoors.
+@@ pokerNightReminder
+**`pokerNightReminder`** (a step of `farmNpcs`): during the day on poker day, while Bobby is out on the farm, talking to him reminds you about tonight’s game. It wraps his `talk` once (`_pk` marks that it’s done) and falls back to his normal talk on other days or once he’s indoors.
 
 @@ pkOffer
 `pkOffer(line)`: the buy-in. If you’re already playing, nothing. Otherwise show the greeting (if any) and Bobby’s offer with your gold. `askChoice` returns a promise; the `.then` runs when you pick. Choosing to buy in checks you can afford it, takes 1,000 gold, saves, and starts the game.

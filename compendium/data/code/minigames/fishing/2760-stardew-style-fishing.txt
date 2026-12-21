@@ -91,6 +91,11 @@ function mgUpdate(F, dt) {
     return;
   }
   /* the green bar: hold to rise, let go to fall; it bounces off the bottom */
+  const { WY, R, RY, FY, inside, T } = mgUpdateBar(F, dt, f, M);
+  mgUpdateTreasure(F, dt, f, M, WY, R, RY, FY, inside, T);
+}
+/* part of mgUpdate */
+function mgUpdateBar(F, dt, f, M) {
   if (F.reel) M.zv -= 330 * dt;
   else M.zv += 250 * dt;
   M.zv = Math.max(-170, Math.min(200, M.zv));
@@ -179,6 +184,10 @@ function mgUpdate(F, dt) {
   M.prog = Math.max(0, Math.min(1, M.prog));
   /* a treasure chest sometimes floats up in the bar: hold it inside the bar to grab it */
   const T = M.tr;
+  return { WY, R, RY, FY, inside, T };
+}
+/* part of mgUpdate */
+function mgUpdateTreasure(F, dt, f, M, WY, R, RY, FY, inside, T) {
   if (T && !T.got) {
     if (M.t >= T.at) T.on = true;
     if (T.on) {

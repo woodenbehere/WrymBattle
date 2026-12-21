@@ -26,8 +26,8 @@ Once you have the airship, you can leave the helm and walk around it. The two de
 - `_`: the store counter;
 - `U`, `N`: ladders.
 
-@@ "'drawExtraTile',"
-On a ship map, those tiles are drawn by `drawShipTile` instead of the general tile painter.
+@@ shipDeckTiles
+**`shipDeckTiles`** (one of `drawExtraTile`'s extra tiles, [[towns/0320-towns-shared-interior-engine.js]]): on a ship map, those tiles are drawn by `drawShipTile` instead of the general tile painter.
 
 @@ "SHOPS.aurora = {"
 **Aurora Stores**: Quartermaster Hilde's supplies.

@@ -191,16 +191,11 @@ const SHIP_TILE = {
     return this.U;
   },
 };
-hook(
-  'drawExtraTile',
-  'v3.3: walking the decks of the aurora and',
-  de0 =>
-    function (t, tx, ty, f, ch) {
-      if (IM && IM.ship && (SHIP_T.has(t) || t === 'u' || t === 'U' || t === 'N'))
-        return drawShipTile(t, tx, ty, f, ch);
-      return de0(t, tx, ty, f, ch);
-    }
-);
+/* (v3.3) the airship's decks — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function shipDeckTiles(t, tx, ty, f, ch) {
+  if (IM && IM.ship && (SHIP_T.has(t) || t === 'u' || t === 'U' || t === 'N')) return drawShipTile(t, tx, ty, f, ch);
+  return PASS;
+}
 
 SHOPS.aurora = {
   name: 'Aurora Stores',
@@ -421,15 +416,6 @@ hook(
     return ia0(tx, ty);
   });
 }
-hook(
-  'mapCmd',
-  'v3.3: walking the decks of the aurora and',
-  mc0 =>
-    function (a) {
-      if (a === 'deck') return enterShip();
-      return mc0(a);
-    }
-);
 
 // #region the battle simulator
 /* the battle simulator */

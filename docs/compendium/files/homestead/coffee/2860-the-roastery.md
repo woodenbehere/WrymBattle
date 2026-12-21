@@ -22,8 +22,8 @@ shots: map_farm
 @@ roastStart
 **`roastStart(lv, n, q)`**: roasted coffee weighs about **84%** of the green beans (adjusted a little by quality), since real roasting drives off about a sixth of the weight as water and smoke. Ready next morning, after **resting**.
 
-@@ "'farmDay',"
-**Each morning**: a rested batch goes into the crates; a hired roaster, with 3 lbs or more of green coffee and no batch on, is paid and roasts a batch at the house roast. They're only paid on days there's coffee to roast.
+@@ roasteryDay
+**Each morning** (`roasteryDay`, one of the steps of `farmDay`): a rested batch goes into the crates; a hired roaster, with 3 lbs or more of green coffee and no batch on, is paid and roasts a batch at the house roast. They're only paid on days there's coffee to roast.
 
 @@ "const M = MAPS.farm,"
 ### On the farm
@@ -73,8 +73,8 @@ A 4 × 3 building beside the stable, with a door inside.
 @@ "layer('interact', 'roastery'"
 **Walking into things**: the door goes in; the roaster opens the menu; everything else explains itself.
 
-@@ "const hr = homeRender;"
-**Redrawing when things change** (the same signature trick as the sugar mill: a batch on, sacks in fives, which roasts you have, bags in fours), and while a batch rests, a few wisps rising from the cooling tray.
+@@ "let roasteryArtSig = '';"
+**Redrawing when things change** (`roasteryArtCheck`, and `roasteryFx` for the wisps, both called by `homeRender`) (the same signature trick as the sugar mill: a batch on, sacks in fives, which roasts you have, bags in fours), and while a batch rests, a few wisps rising from the cooling tray.
 
 @@ "const T = Object.values(BOB_TOPICS)"
 **Bobby** on coffee: light tastes of fruit, dark of a campfire; let the beans rest a day.

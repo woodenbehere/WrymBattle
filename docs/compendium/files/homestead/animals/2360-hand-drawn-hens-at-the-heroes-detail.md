@@ -17,14 +17,17 @@ shots: map_coop
 - **The eye**: a dark dot with a white glint.
 - **The wing**: rows of feathers, each a curved line in the wing shadow colour.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `henArt` is split into named parts, each a function of its own just below it: `henArtBody`; `henArtHead`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "const HEN_ART = {};"
 **`henCanvas(k, fr)`**: each breed-and-pose is painted once and cached. The three hen monsters are tagged with their breed (`hrHen`).
 
-@@ "'isoPerson',"
-**Drawing a hen** in an isometric room:
+@@ drawIsoHen
+**Drawing a hen** in an isometric room (`drawIsoHen`, which `isoPerson` uses for hens):
 
 - **A per-hen offset** `h`, from her position (`(X × 7.3 + Z × 13.1) % 5`), so each hen keeps her own rhythm.
 - **Pecking** for the first 0.45 of every 4-unit cycle (about 0.8 seconds in every 7), otherwise alternating standing and stepping three times a second.
 - **A shadow ellipse**, then the cached painting drawn at a third of its size (it was painted at 3×), mirrored if she faces right, with smoothing off so the pixels stay crisp.
 
 It returns the screen position, as `isoPerson` does, for speech bubbles.
+

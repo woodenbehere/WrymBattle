@@ -16,11 +16,8 @@ Townsfolk are registered under keys `npc:1`, `npc:2`… (`HR_REG`), and the high
 @@ "hs0 =>"
 **The cache** (`hrSet`): each townsperson's detailed sprite is built once in four versions (normal, grey for stone, white for a flash, green for poison) and cached. The cache key includes a **signature** of its colours and map, so if a sprite is recoloured it's rebuilt rather than showing stale art.
 
-@@ "dsI =>"
-**`drawSprite`**: the first time a townsperson's sprite is drawn on screen in a 3× scene (small enough, and with a matching template, `tfSpecFor`), it's registered and tagged with its key (`spr.hrKey`), so the 3× path takes over from then on.
-
-@@ "const hsc = hrScene;"
-Inns count as 3× scenes, and the camera can't be zoomed out inside one (`czZoomable`).
+@@ hrRegisterTownsfolk
+**`hrRegisterTownsfolk`** (called by `drawSprite`): the first time a townsperson's sprite is drawn on screen in a 3× scene (small enough, and with a matching template, `tfSpecFor`), it's registered and tagged with its key (`spr.hrKey`), so the 3× path takes over from then on.
 
 @@ "const DRINKS = {"
 ### Drinks
@@ -41,8 +38,8 @@ Inns count as 3× scenes, and the camera can't be zoomed out inside one (`czZoom
 
 Only one drink at a time. **`drinkNow()`**: the current drink if it has battles left. **`bDrink()`**: the drink in effect in this battle (`S.battleDrink`, fixed when the battle starts).
 
-@@ "sbD =>"
-**Each battle start** (`startBattle`): one battle is used up and the drink is noted for this battle; after the normal start, Mead and Wine restore HP and MP. A moment later the log says how many battles are left (`setTimeout` 0.7 seconds, after the battle's own opening lines). When it runs out, it's cleared.
+@@ drinkBattleBefore
+**Each battle start** (`drinkBattleBefore` and `drinkBattleAfter`, steps before and after `startBattle` sets up the fight): one battle is used up and the drink is noted for this battle; after the normal start, Mead and Wine restore HP and MP. A moment later the log says how many battles are left (`setTimeout` 0.7 seconds, after the battle's own opening lines). When it runs out, it's cleared.
 
 @@ "hiD =>"
 **The effects**: damage dealt is multiplied in `hitDragon`, damage taken in `hurt`; turn speed and rewards are read by the battle loop in [[core/0830-flow.js]] through **`drinkHaste()`** and **`drinkRew()`**, which return 1 (no change) when there's no drink.
@@ -86,7 +83,4 @@ Walking into furniture (an `interact` [[hooks-and-layers|layer]]):
 
 @@ "const irI = innRest;"
 **Waking up**: after paying for a night, the party wakes in the guest room.
-
-@@ "spI =>"
-The footsteps are quiet inside (`sndPick` returns the sneaking sound).
 

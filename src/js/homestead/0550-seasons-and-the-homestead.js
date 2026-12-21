@@ -155,6 +155,29 @@ const isPlot = (x, y) =>
   inGH() ? x >= 2 && x <= 25 && y >= 2 && y <= 13 : x >= FIELD_X0 && x <= FIELD_X1 && FIELD_ROWS().includes(y);
 const plotKey = (x, y) => (inGH() ? 'g:' : '') + x + ',' + y;
 function farmDay(d, last) {
+  /* v3.138: the ledger notes everything that came in or was used */
+  flowSync();
+  flowInFarm = true;
+  const a = homeStock();
+  try {
+    const F = farm(),
+      snap = farmStockSnap(F),
+      e0 = F.earned || 0;
+    farmGrow(d, last);
+    pondsDay(d, last); /* v3.134 */
+    rabbitryDay(d, last); /* v3.141 */
+    aviaryDay(d, last); /* v3.157 */
+    orchardDay(d, last); /* v3.134 */
+    farmHistoryDay(F, snap, e0, d); /* v3.135 */
+  } finally {
+    flowInFarm = false;
+  }
+  farmFlowDay(d, a);
+  sugarMillDay(d, last); /* v3.234 */
+  roasteryDay(d, last); /* v3.236 */
+}
+/* the crops grow (or wither, or the crows get one) and the animals give eggs, milk and wool */
+function farmGrow(d, last) {
   const F = farm(),
     B = F.built,
     rain = last && wxRainy(),
@@ -254,6 +277,24 @@ for (const k of ['chick', 'cow', 'sheep']) {
 let farmNpcCache = null,
   farmNpcKey = '';
 function farmNpcs() {
+  const bc = farmMailboxKey(); /* v3.11 */
+  let L = farmFolk();
+  L = farmMailbox(L, bc); /* v3.11 */
+  L = bobbyOutdoors(L); /* v3.159 */
+  L = bobbyBackHome(L); /* v3.159 */
+  L = pokerNightReminder(L); /* v3.169 */
+  L = bobbyOnPorch(L); /* v3.170 */
+  L = horseByStable(L); /* v3.200 */
+  L = bobbyAtWork(L); /* v3.224 */
+  if (shipHorse())
+    L = L.filter(n => n !== HORSE_NPC); /* v3.250: only one horse at a time: while it's aboard the Aurora, not here */
+  /* v3.251: the heroes who are spending time at the farm */
+  MAPS.farm._baseNpcs = L;
+  const P = ptyFor('farm');
+  return P.length ? L.concat(P) : L;
+}
+/* Bobby and the farm animals (cached until the animals or the coop and barn change) */
+function farmFolk() {
   const F = S && S.flags && S.flags.farm ? farm() : null,
     A = F ? F.animals : {},
     B = F ? F.built : {},
@@ -410,4 +451,3 @@ MAPS.greenhouse = {
 };
 OUTDOOR.delete('greenhouse');
 // #endregion
-

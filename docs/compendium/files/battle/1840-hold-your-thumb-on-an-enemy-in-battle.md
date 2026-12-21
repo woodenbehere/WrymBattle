@@ -20,5 +20,6 @@ The listeners use the **capture** phase on the whole document, so they see the t
 - **Who to attack:** the enemy under the finger right now.
 - **Acting:** if a hero's menu is open with Fight available, the ring closes, the attack is queued, the phone vibrates briefly, and the first time you're told what's happening.
 
-@@ "const sb = startBattle;"
-Each new battle resets it.
+@@ "BATTLE_START_BEFORE.unshift(() => {"
+Each new battle resets it (a step in `BATTLE_START_BEFORE`).
+

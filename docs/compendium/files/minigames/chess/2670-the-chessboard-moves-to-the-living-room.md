@@ -17,8 +17,8 @@ What Bobby says by the board, and the farmhouse’s list of people again: while 
 @@ fhWalk
 **fhWalk(from, to, last, done)** starts Bobby walking: it finds a path between two tiles (the horse’s path-finder, reused), adds an optional last step, and creates a temporary walking Bobby with his own lines.
 
-@@ wanderNPCs
-Each frame (a hook on `wanderNPCs`, which moves people around), the walking Bobby takes his next step once he has finished sliding into the current tile (`ox`/`oy` are his leftover pixel offset). He waits if you’re standing in his way, faces the way he walks, and when the path runs out the walk ends and `done()` runs.
+@@ farmhouseWalkStep
+Each frame (`farmhouseWalkStep`, one of the steps of `wanderNPCs`, which moves people around), the walking Bobby takes his next step once he has finished sliding into the current tile (`ox`/`oy` are his leftover pixel offset). He waits if you’re standing in his way, faces the way he walks, and when the path runs out the walk ends and `done()` runs.
 
 @@ "// #region while you're in the house: Bobby comes in the front door and heads for the…"
 Every half second (`every(500, …)`), while you’re in the farmhouse, it checks Bobby’s routine: out, in for the evening, or asleep. When that changes, he walks it: in the front door to his chair, from his chair to bed at bedtime, and from bed out to the porch in the morning, with a line and a door sound.

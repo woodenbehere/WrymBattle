@@ -93,19 +93,14 @@ function seaPool() {
   const sfx = SEA_TIERS[seaTier()][0];
   return (isNight() ? SEA_NIGHT : SEA_DAY).map(f => f.map(k => k + sfx));
 }
-hook(
-  'startBattle',
-  'v3.16: sea battles by day and by night harder t',
-  sb2 =>
-    function (kinds) {
-      const r = sb2(kinds);
-      const k0 = Array.isArray(kinds) ? kinds[0] : kinds;
-      if (MON[k0] && MON[k0].bg === 'sea' && isNight()) {
-        makeFieldBg('seanight');
-      }
-      return r;
-    }
-);
+/* a sea battle at night is fought on the dark sea (v3.16) */
+function seaBattleAtNight(r, kinds) {
+  const k0 = Array.isArray(kinds) ? kinds[0] : kinds;
+  if (MON[k0] && MON[k0].bg === 'sea' && isNight()) {
+    makeFieldBg('seanight');
+  }
+}
+BATTLE_START_AFTER.push(seaBattleAtNight);
 {
   layer('tickClock', 'map@5064', function (tc7, dt) {
     tc7(dt);

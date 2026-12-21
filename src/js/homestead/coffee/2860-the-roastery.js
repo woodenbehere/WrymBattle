@@ -78,40 +78,32 @@ function roastStart(lv, n, q) {
   saveGame();
   return R.batch;
 }
-hook(
-  'farmDay',
-  'v3.236: the roastery',
-  fd =>
-    function (d, last) {
-      const r = fd(d, last);
-      try {
-        const F = farm();
-        if (!F.built.roastery || !F.roast) return r;
-        const R = F.roast,
-          news = [];
-        if (R.batch && R.batch.done <= d) {
-          const L = ROAST_LV[R.batch.lv];
-          F.crates[L.k] = (F.crates[L.k] || 0) + R.batch.out;
-          news.push(
-            `The roastery’s ${L.n.toLowerCase()} roast has rested: ${R.batch.out} lbs of coffee in the crates.`
-          );
-          R.batch = null;
-        }
-        /* the roaster is only paid on days there's coffee to roast */
-        if (R.hand && !R.batch && greenHave() >= 3) {
-          if (S.gil >= ROASTER_WAGE) {
-            S.gil -= ROASTER_WAGE;
-            const b = roastStart(R.lv || 'm', ROAST_BATCH, 0.55);
-            if (b) news.push(`Your roaster roasted ${b.n} lbs of green coffee ${ROAST_LV[b.lv].n.toLowerCase()}.`);
-          } else news.push('The roaster couldn’t be paid, so the drum stayed cold.');
-        }
-        if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
-      } catch (e) {
-        errNote(e, 'roast:day');
-      }
-      return r;
+/* each morning (v3.236): a rested roast goes to the crates, and the roaster starts the next */
+function roasteryDay(d, last) {
+  try {
+    const F = farm();
+    if (!F.built.roastery || !F.roast) return;
+    const R = F.roast,
+      news = [];
+    if (R.batch && R.batch.done <= d) {
+      const L = ROAST_LV[R.batch.lv];
+      F.crates[L.k] = (F.crates[L.k] || 0) + R.batch.out;
+      news.push(`The roastery’s ${L.n.toLowerCase()} roast has rested: ${R.batch.out} lbs of coffee in the crates.`);
+      R.batch = null;
     }
-);
+    /* the roaster is only paid on days there's coffee to roast */
+    if (R.hand && !R.batch && greenHave() >= 3) {
+      if (S.gil >= ROASTER_WAGE) {
+        S.gil -= ROASTER_WAGE;
+        const b = roastStart(R.lv || 'm', ROAST_BATCH, 0.55);
+        if (b) news.push(`Your roaster roasted ${b.n} lbs of green coffee ${ROAST_LV[b.lv].n.toLowerCase()}.`);
+      } else news.push('The roaster couldn’t be paid, so the drum stayed cold.');
+    }
+    if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
+  } catch (e) {
+    errNote(e, 'roast:day');
+  }
+}
 // #region on the farm, beside the stable
 /* ---------- on the farm, beside the stable ---------- */
 {
@@ -678,47 +670,46 @@ layer('interact', 'roastery', function (next, tx, ty) {
   }
   return next(tx, ty);
 });
-{
-  const hr = homeRender;
-  let sig = '';
-  homeRender = function () {
-    if (IM && IM.id === 'roastery') {
-      const F = S.flags.farm ? farm() : {},
-        C = F.crates || {},
-        s2 = JSON.stringify([
-          !!(F.roast && F.roast.batch),
-          Math.ceil(((C.greencoffee_w || 0) + (C.greencoffee_n || 0)) / 5),
-          C.roast_l > 0,
-          C.roast_m > 0,
-          C.roast_d > 0,
-          Math.ceil(((C.roast_l || 0) + (C.roast_m || 0) + (C.roast_d || 0)) / 4),
-        ]);
-      if (s2 !== sig) {
-        sig = s2;
-        HOMEART = {};
-      }
+let roasteryArtSig = '';
+/* (v3.236) the roastery's picture is repainted when its batch, beans or roasts change */
+function roasteryArtCheck() {
+  if (IM && IM.id === 'roastery') {
+    const F = S.flags.farm ? farm() : {},
+      C = F.crates || {},
+      s2 = JSON.stringify([
+        !!(F.roast && F.roast.batch),
+        Math.ceil(((C.greencoffee_w || 0) + (C.greencoffee_n || 0)) / 5),
+        C.roast_l > 0,
+        C.roast_m > 0,
+        C.roast_d > 0,
+        Math.ceil(((C.roast_l || 0) + (C.roast_m || 0) + (C.roast_d || 0)) / 4),
+      ]);
+    if (s2 !== roasteryArtSig) {
+      roasteryArtSig = s2;
+      HOMEART = {};
     }
-    const r = hr.apply(this, arguments);
-    try {
-      if (IM && IM.id === 'roastery' && HOME_CUR && S.flags.farm && roastery().batch) {
-        const A = HOMEART[HOME_CUR.n];
-        if (A) {
-          const v = A.v,
-            t = S.t,
-            c = ctx;
-          for (let k = 0; k < 5; k++) {
-            const u = (t * 0.4 + k / 5) % 1,
-              [px, py] = isoP(v, 2.75 + Math.sin(u * 6 + k) * 0.1, 2.6 + u * 1.2, 0.4);
-            c.fillStyle = `rgba(200,190,180,${(0.55 * (1 - u)).toFixed(2)})`;
-            c.fillRect(Math.round(px), Math.round(py), 2, 1);
-          }
+  }
+}
+/* (v3.236) smoke from the drum while a roast is on */
+function roasteryFx() {
+  try {
+    if (IM && IM.id === 'roastery' && HOME_CUR && S.flags.farm && roastery().batch) {
+      const A = HOMEART[HOME_CUR.n];
+      if (A) {
+        const v = A.v,
+          t = S.t,
+          c = ctx;
+        for (let k = 0; k < 5; k++) {
+          const u = (t * 0.4 + k / 5) % 1,
+            [px, py] = isoP(v, 2.75 + Math.sin(u * 6 + k) * 0.1, 2.6 + u * 1.2, 0.4);
+          c.fillStyle = `rgba(200,190,180,${(0.55 * (1 - u)).toFixed(2)})`;
+          c.fillRect(Math.round(px), Math.round(py), 2, 1);
         }
       }
-    } catch (e) {
-      errNote(e, 'roast:fx');
     }
-    return r;
-  };
+  } catch (e) {
+    errNote(e, 'roast:fx');
+  }
 }
 try {
   const T = Object.values(BOB_TOPICS).find(t => t.qs && t.qs.some(q => q[0] === 'What about sugarcane?'));

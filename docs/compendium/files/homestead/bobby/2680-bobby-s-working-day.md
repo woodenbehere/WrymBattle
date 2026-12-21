@@ -51,14 +51,14 @@ It returns `null` if the goal can't be reached.
 @@ bobBusy
 **`bobBusy()`**: true while anything is happening that he shouldn't walk off during: a dialogue, a cutscene, sitting on the porch, chess, or any of the minigame overlays (volleyball, the chat, chess, poker and others, found by their element ids).
 
-@@ "'farmNpcs',"
-**Arriving on the farm**: he's already at the current job, sitting if it's the porch. His `talk` is wrapped (once, marked by `_jt`): at a job, there's a 60% chance he says one of that job's lines instead of opening the chat.
+@@ bobbyAtWork
+**Arriving on the farm** (`bobbyAtWork`, a step of `farmNpcs`): he's already at the current job, sitting if it's the porch. His `talk` is wrapped (once, marked by `_jt`): at a job, there's a 60% chance he says one of that job's lines instead of opening the chat.
 
 @@ "every("
 **The day moving on**: every 0.7 seconds on the farm (`every(700, …)`), if he's free and not already sliding, he checks his job. If he isn't at it, he stands up and walks there by `bobPath`; at the end he sits if it's the porch, and faces towards the middle of the farm.
 
-@@ "'wanderNPCs',"
-**Walking briskly**: on top of the usual slide between tiles, his offset shrinks by another 22 pixels a second while he's walking, so he gets to work faster than the other characters stroll.
+@@ bobbyWorkWalkStep
+**Walking briskly** (`bobbyWorkWalkStep`, one of the steps of `wanderNPCs`): on top of the usual slide between tiles, his offset shrinks by another 22 pixels a second while he's walking, so he gets to work faster than the other characters stroll.
 
 @@ "layer('castleRender', 'farm@15230'"
 ### Props and a little life

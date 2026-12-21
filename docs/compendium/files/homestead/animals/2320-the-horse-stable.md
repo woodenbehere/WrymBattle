@@ -31,14 +31,14 @@ On the world map the rider is drawn instead of the walking party (not while camp
 
 **`horsePath(sx, sy, tx, ty)`**: the shortest walk across the farm, by **breadth-first search** over open tiles (not fences, house walls, doors or exits). Each tile is stored as one number (`y × 100 + x`) so it can be a key in a `Map` of where each tile was reached from; the path is read back from the goal.
 
-@@ "wn =>"
-**Walking back**: each time the horse has finished sliding into a tile, it takes the next step of its path, unless **you're standing there**, in which case it waits for you to move. When the path runs out, it grazes in its paddock again.
+@@ horseWalkStep
+**Walking back** (`horseWalkStep`, one of the steps of `wanderNPCs`): each time the horse has finished sliding into a tile, it takes the next step of its path, unless **you're standing there**, in which case it waits for you to move. When the path runs out, it grazes in its paddock again.
 
 @@ "const HORSE_NPC = {"
 **`HORSE_NPC`**: the horse as a person on the farm; talking to it opens its menu. Its sprite is a **getter** (`Object.defineProperty`), worked out each time it's drawn: the coat, which way it's walking (front, back or side, from its sliding offset) and the trot frame.
 
-@@ "fn =>"
-It's on the farm when it's not being ridden and not waiting out on the world map. If it was left outside its paddock (say, by an old save), it's put back.
+@@ horseByStable
+**`horseByStable`** (a step of `farmNpcs`): it's on the farm when it's not being ridden and not waiting out on the world map. If it was left outside its paddock (say, by an old save), it's put back.
 
 @@ horseRefresh
 **`horseMount(on)`**: getting on or off. Getting off **on the farm**, the horse appears where you are and walks itself back to the trough. Getting off **on the world map**, it waits right there (`H.map`), drawn by [[homestead/animals/2400-calling-the-horse-it-gallops-up-from-wh.js]]; walk back to it to ride again.

@@ -77,50 +77,45 @@ function themeApply() {
   document.documentElement.classList.toggle('themeSmallFont', T.fb && T.fb !== 'pixel');
 }
 themeApply();
-hook(
-  'drawOptions',
-  'v3.239: the look of the menus',
-  dO =>
-    function () {
-      dO();
-      if (oTab !== 'display') return;
-      const card = $('optCard'),
-        T = themeGet(),
-        cur = T.preset || 'classic',
-        P = THEMES[cur];
-      const sw = Object.entries(THEMES)
-        .map(
-          ([k, t]) =>
-            `<button type="button" class="thsw${k === cur ? ' on' : ''}" data-th="${k}" title="${t.n}" style="background:${t.v.panel2};border-color:${t.v.lineHi};color:${t.v.text}"><span style="background:${t.v.gold}"></span>${t.n}</button>`
-        )
-        .join('');
-      const col = (k, lab, def) =>
-        `<label class="thcol">${lab}<input type="color" data-thc="${k}" value="${T[k] || def}"></label>`;
-      const fseg = (k, cur2) =>
-        `<div class="thfonts">${Object.entries(THEME_FONTS)
-          .map(
-            ([fk, f]) =>
-              `<button type="button" class="thf${(cur2 || 'pixel') === fk ? ' on' : ''}" data-thf="${k}:${fk}" style="font-family:${k === 'fd' ? f.d : f.b}">${f.n}</button>`
-          )
-          .join('')}</div>`;
-      card.insertAdjacentHTML(
-        'beforeend',
-        `<p class="lab">Menu theme</p><div class="thgrid">${sw}</div>` +
-          optRow(
-            'Your own colors',
-            'Fine-tune the chosen theme. Reset to go back to its colors.',
-            `<div class="thcols">${col('accent', 'Accent', P.v.gold)}${col('panel', 'Panels', P.v.panel)}${col('text', 'Text', P.v.text)}${col('border', 'Borders', P.v.line)}</div>`
-          ) +
-          optRow('Title font', 'Headings, buttons and labels.', fseg('fd', T.fd)) +
-          optRow('Text font', 'Messages, menus and descriptions.', fseg('fb', T.fb)) +
-          optRow(
-            'Reset the look',
-            'Back to the classic colors and pixel fonts.',
-            '<button type="button" class="btn sm" data-threset="1">Reset</button>'
-          )
-      );
-    }
-);
+/* Options › Display: the look of the menus (v3.239) */
+function lookOptions() {
+  if (oTab !== 'display') return;
+  const card = $('optCard'),
+    T = themeGet(),
+    cur = T.preset || 'classic',
+    P = THEMES[cur];
+  const sw = Object.entries(THEMES)
+    .map(
+      ([k, t]) =>
+        `<button type="button" class="thsw${k === cur ? ' on' : ''}" data-th="${k}" title="${t.n}" style="background:${t.v.panel2};border-color:${t.v.lineHi};color:${t.v.text}"><span style="background:${t.v.gold}"></span>${t.n}</button>`
+    )
+    .join('');
+  const col = (k, lab, def) =>
+    `<label class="thcol">${lab}<input type="color" data-thc="${k}" value="${T[k] || def}"></label>`;
+  const fseg = (k, cur2) =>
+    `<div class="thfonts">${Object.entries(THEME_FONTS)
+      .map(
+        ([fk, f]) =>
+          `<button type="button" class="thf${(cur2 || 'pixel') === fk ? ' on' : ''}" data-thf="${k}:${fk}" style="font-family:${k === 'fd' ? f.d : f.b}">${f.n}</button>`
+      )
+      .join('')}</div>`;
+  card.insertAdjacentHTML(
+    'beforeend',
+    `<p class="lab">Menu theme</p><div class="thgrid">${sw}</div>` +
+      optRow(
+        'Your own colors',
+        'Fine-tune the chosen theme. Reset to go back to its colors.',
+        `<div class="thcols">${col('accent', 'Accent', P.v.gold)}${col('panel', 'Panels', P.v.panel)}${col('text', 'Text', P.v.text)}${col('border', 'Borders', P.v.line)}</div>`
+      ) +
+      optRow('Title font', 'Headings, buttons and labels.', fseg('fd', T.fd)) +
+      optRow('Text font', 'Messages, menus and descriptions.', fseg('fb', T.fb)) +
+      optRow(
+        'Reset the look',
+        'Back to the classic colors and pixel fonts.',
+        '<button type="button" class="btn sm" data-threset="1">Reset</button>'
+      )
+  );
+}
 optOv.addEventListener(
   'click',
   e => {

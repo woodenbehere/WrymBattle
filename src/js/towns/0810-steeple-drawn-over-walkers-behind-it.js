@@ -103,15 +103,6 @@ function roseGardenArt(c) {
   f('#5a8ad8', mx + 1, my + 16, 4, 1);
   f('#d8283a', mx + 2, my + 17, 2, 1);
 }
-hook(
-  'drawOverlays',
-  'v3.24: the rose garden and Mary’s statue, right of the…',
-  dov5 =>
-    function (c) {
-      dov5(c);
-      if (IM && IM.id === 'coralhaven') roseGardenArt(c);
-    }
-);
 MAPS.coralhaven.npcs.push({
   x: MARY_AT[0],
   y: MARY_AT[1],
@@ -190,15 +181,6 @@ function chapelFixturesArt(c) {
     f('#e8c048', X + 6, Y - 2, 4, 1);
   }
 }
-hook(
-  'drawOverlays',
-  'v3.24: inside: the confessional at the back, its line…',
-  dov6 =>
-    function (c) {
-      dov6(c);
-      if (IM && IM.id === 'chapel') chapelFixturesArt(c);
-    }
-);
 {
   let hwT = 0;
   const holyWater = {

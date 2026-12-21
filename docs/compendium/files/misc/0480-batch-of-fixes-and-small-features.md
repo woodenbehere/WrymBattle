@@ -38,5 +38,3 @@ shots: overworld map_village
 
 **`villagersHome()`**: in the four main towns, every villager who isn't a guard, sailor or monster gets a `when` test (whether they're shown) wrapped to also require that it's **daytime** (or that they're walking off home), keeping any test they already had. Their starting spot is remembered so they can come back in the morning. The walk home itself is in [[towns/streets/0490-at-dusk-villagers-in-view-walk-off.js]].
 
-@@ "'enterInterior',"
-This is done on entering a town, and entering the thieves' guild checks the password sign.

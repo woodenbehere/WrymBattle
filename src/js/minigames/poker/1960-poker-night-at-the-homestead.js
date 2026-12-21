@@ -119,25 +119,20 @@ BUMP_EXTRA.add('θ');
     'poker night'
   );
 }
-hook(
-  'farmNpcs',
-  'v3.169: the night they arrive, and Bobby’s reminder…',
-  fn3 =>
-    function () {
-      const L = fn3();
-      if (pkDay() && !bobbyIn())
-        for (const n of L)
-          if (n.spr === 'bobby' && !n._pk) {
-            n._pk = 1;
-            const t0 = n.talk;
-            n.talk = () =>
-              pkDay() && !bobbyIn()
-                ? ['Bobby: Poker night tonight! The boys come by at sundown. Buy-in’s a thousand gold.']
-                : t0();
-          }
-      return L;
-    }
-);
+/* (v3.169) on poker night, Bobby reminds you the boys come by at sundown */
+function pokerNightReminder(L) {
+  if (pkDay() && !bobbyIn())
+    for (const n of L)
+      if (n.spr === 'bobby' && !n._pk) {
+        n._pk = 1;
+        const t0 = n.talk;
+        n.talk = () =>
+          pkDay() && !bobbyIn()
+            ? ['Bobby: Poker night tonight! The boys come by at sundown. Buy-in’s a thousand gold.']
+            : t0();
+      }
+  return L;
+}
 function pkOffer(line) {
   if (S.pkOn) return;
   askChoice(

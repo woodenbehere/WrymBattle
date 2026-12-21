@@ -405,25 +405,21 @@ function chPiece(c, p, x, y) {
 }
 C_BLOCK.add('ɮ');
 BUMP_EXTRA.add('ɮ');
-hook(
-  'drawExtraTile',
-  'v3.160: the table in Bobby’s room',
-  de11 =>
-    function (t, tx, ty, f, ch) {
-      if (t !== 'ɮ' || !(IM && IM.id === 'farmhouse')) return de11(t, tx, ty, f, ch);
-      f('#7a5232', 0, 0, 16, 16);
-      for (const y of [3, 8, 13]) f('#5e3c22', 0, y, 16, 1);
-      f('#5a3a1e', 2, 10, 2, 6);
-      f('#5a3a1e', 12, 10, 2, 6);
-      f('#8a5a2e', 0, 3, 16, 8);
-      f('#6a4426', 0, 10, 16, 1);
-      for (let r = 0; r < 3; r++)
-        for (let k = 0; k < 6; k++) f((r + k) % 2 ? '#3a2418' : '#e8d0a0', 2 + k * 2, 4 + r * 2, 2, 2);
-      f('#f4eee0', 4, 3, 1, 2);
-      f('#2a1a14', 11, 6, 1, 2);
-      return;
-    }
-);
+/* (v3.160) the chess table in Bobby's room — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function chessTableTiles(t, tx, ty, f, ch) {
+  if (t !== 'ɮ' || !(IM && IM.id === 'farmhouse')) return PASS;
+  f('#7a5232', 0, 0, 16, 16);
+  for (const y of [3, 8, 13]) f('#5e3c22', 0, y, 16, 1);
+  f('#5a3a1e', 2, 10, 2, 6);
+  f('#5a3a1e', 12, 10, 2, 6);
+  f('#8a5a2e', 0, 3, 16, 8);
+  f('#6a4426', 0, 10, 16, 1);
+  for (let r = 0; r < 3; r++)
+    for (let k = 0; k < 6; k++) f((r + k) % 2 ? '#3a2418' : '#e8d0a0', 2 + k * 2, 4 + r * 2, 2, 2);
+  f('#f4eee0', 4, 3, 1, 2);
+  f('#2a1a14', 11, 6, 1, 2);
+  return;
+}
 {
   layer('interact', 'farmhouse@9632', function (ia11, tx, ty) {
     if (IM && IM.id === 'farmhouse' && !npcAt(tx, ty) && CASTLE[ty] && CASTLE[ty][tx] === 'ɮ') {
@@ -780,14 +776,4 @@ window.addEventListener(
   },
   true
 );
-hook(
-  'sndPick',
-  'v3.160: Bobby sits by the board in the evening',
-  sp8 =>
-    function () {
-      if (S && S.chOn) return 'camp';
-      return sp8();
-    }
-);
 // #endregion
-

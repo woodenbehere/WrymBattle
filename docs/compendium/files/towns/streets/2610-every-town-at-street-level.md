@@ -68,5 +68,8 @@ Drawn over every street except Coralhaven's (which has its own):
 - **Gloamhollow** and **Highmere**: slow motes of light drifting up, fading in and out (`sin(u × π)`), violet or white.
 - **Elsewhere** by day: three **birds** (dark "m" shapes with flapping wingtips).
 
-@@ "'castleUpdate',"
-**Walking up to things**: pushing up at the middle of a scene with the Sky Road rubble or the airship (and not at a door) does what walking into it on the map would: the rubble is examined (by interacting with its map tile, 16, 7), and the airship's landing talks to you.
+@@ streetFixtures
+**Walking up to things** (`streetFixtures`, called by `castleUpdate` after each step): pushing up at the middle of a scene with the Sky Road rubble or the airship (and not at a door) does what walking into it on the map would: the rubble is examined (by interacting with its map tile, 16, 7), and the airship's landing talks to you.
+
+@@ stPaintT
+**`stPaintT`**, in parts (v3.262). So that no function runs past 150 lines, `stPaintT` is split into named parts, each a function of its own just below it: `stPaintTScenery`; `stPaintTRoof`; `stPaintTSetup`; `stPaintTHelpers`; `stPaintTVillageFarm`; `stPaintTDwarf` (the cavern vault: rock, stalactites, a far glow of forges, hanging chains); `stPaintTArcane`; `stPaintTStorm`; `stPaintTAurora` (the Aurora as she looks from her own deck — beige envelope, dark hull with brass portholes, gold rails, the iron cabin, a golden dragon at the bow, and her propellers); `stPaintTShipRail`; `stPaintTShipRigging`; `stPaintTShipLights`; `stPaintTGround` (---- the ground ----); `stPaintTSpire`; `stPaintTGothic`; `stPaintTOther`; `stPaintTWindows`; `stPaintTShopIcons`; `stPaintTSigns`; `stPaintTFixtures` (---- fixtures ----); `stPaintTVillageProps`; `stPaintTGloamProps`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

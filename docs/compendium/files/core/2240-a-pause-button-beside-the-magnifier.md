@@ -22,5 +22,3 @@ Tapping the button doesn't also count as a tap on the game behind it (`stopPropa
 @@ "layer('tickClock'"
 The **play-time** stat and the sky clock also stop.
 
-@@ "'czZoomable',"
-**A fix in 3.192.1.** Isometric rooms (the farmhouse, inns, the ship) don't allow the zoomed-out view, which used to leave the room drawn in one corner of a bigger canvas, and always draw at full detail (`hrScene`).

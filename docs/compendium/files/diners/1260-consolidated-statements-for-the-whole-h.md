@@ -14,6 +14,8 @@ shots: map_diner_village map_farmhouse
 - **By location**: one row per diner, so you can see which carry the business.
 - **Top dishes, all diners** and **most used ingredients**.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `dinerAllReport` is split into named parts, each a function of its own just below it: `dinerAllReportWeek`; `dinerAllReportBalance`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ LCAT_ORDER
 **`LCAT_ORDER`** and **`LCAT_NAME`**: the order and names of food categories in lists.
 
@@ -42,6 +44,8 @@ The tabs:
 - **Staff**: the cook and server (skill as ●●○, trait), with **Dismiss**, and this week's **applicants** with **Hire** (new ones each week).
 - **Upgrades**: each one, owned, locked (needing another first, or more stars), or with its price.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drawDiner` is split into named parts, each a function of its own just below it: `drawDinerHeader`; `drawDinerOver`; `drawDinerMenu`; `drawDinerStock`; `drawDinerStaff`; `drawDinerUp`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ closeDiner
 **`closeDiner()`**: back to the journal if it was opened from there; otherwise refresh the diner's people and save.
 
@@ -60,10 +64,10 @@ One listener: a tab changes the page; otherwise the button's action is split int
 
 Then it saves and redraws.
 
-@@ "'drawExtraTile',"
+@@ dinerBoardTiles
 ### The chalkboard and the till
 
-On the diner's top-down tiles: the **chalkboard** (a dark green board in a wooden frame, on legs, with white chalk lines and a yellow price), and the **till** (a wooden counter with a grey cash register on it, gold keys and a drawer line).
+On the diner's top-down tiles (`dinerBoardTiles`, one of `drawExtraTile`'s extra tiles; the floor under each is drawn first with `below('u')`): the **chalkboard** (a dark green board in a wooden frame, on legs, with white chalk lines and a yellow price), and the **till** (a wooden counter with a grey cash register on it, gold keys and a drawer line).
 
 @@ "layer('interact', 'farmhouse@7260'"
 **Walking into things** in a diner: the counter opens the sheet at the right tab (the kitchen at **stock**, the till and podium at the **overview**, other counters at the **menu**), or the lease offer; the chalkboard reads out today's menu and prices; the tables have a line or two (someone carved a V into one, and Vesh looks innocent). In the farmhouse, the pantry (`α`) opens the larder.

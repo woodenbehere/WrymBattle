@@ -341,15 +341,6 @@ function warrenArt(c) {
       }
     }
 }
-hook(
-  'drawOverlays',
-  'v3.116: the way down is a burrow hole; the way back up…',
-  dov9 =>
-    function (c) {
-      dov9(c);
-      if (IM && /^rh\d+$/.test(IM.id)) warrenArt(c);
-    }
-);
 climbBossFalls(
   'v3.116: the way down is a burrow hole; the way back up…',
   'hareking',
@@ -362,18 +353,13 @@ climbBossFalls(
 const T_HOLE = 24;
 ENTRANCES.add(T_HOLE);
 TILE_NAME[T_HOLE] = 'The Rabbit Hole';
-hook(
-  'genWorld',
-  'v3.116: the hole on the world map',
-  gw2 =>
-    function (seed, opt) {
-      const G = gw2(seed, opt);
-      if (seed !== WSEED) return G;
-      const { x, y } = HOLE_AT;
-      G.tiles[y * WT + x] = T_HOLE;
-      G.lands.push({ id: 'warren', name: 'The Rabbit Hole', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
-      return G;
-    }
-);
+/* the Rabbit Hole (v3.116) */
+function rabbitHoleOnWorld(G, seed, opt) {
+  if (seed !== WSEED) return;
+  const { x, y } = HOLE_AT;
+  G.tiles[y * WT + x] = T_HOLE;
+  G.lands.push({ id: 'warren', name: 'The Rabbit Hole', x: (x + 0.5) * TS, y: (y + 0.5) * TS });
+}
+WORLD_GEN_STEPS.push(rabbitHoleOnWorld);
 climbEntrance('v3.116: the hole on the world map', T_HOLE, 'holeLock', 'rh1');
 // #endregion

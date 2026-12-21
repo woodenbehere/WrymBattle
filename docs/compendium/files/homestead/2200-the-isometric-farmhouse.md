@@ -57,9 +57,17 @@ The result is cached per room (`HOMEART`) until you leave the map.
 **`HOME_CUR`**: the room currently shown. Entering another map clears the cache and the current room.
 
 @@ homeRender
+**`homeRender()`**: drawing a painted (isometric) room, with what later features add (v3.262; each was a hook):
+
+1. Rooms whose picture shows what's going on in them are **repainted** when that changes: the roastery, the sugar mill, the brewery and the winery (`roasteryArtCheck`, `millArtCheck`, `vatsArtCheck`).
+2. In a map with only one room, that room is always the current one.
+3. The room itself (`homeRooms`, below).
+4. Light and life laid over it: the chapel's windows and the Seraph (`chapelLight`), the darkness of a house on a night burglary (`burglaryDark`), the vats bubbling (`vatsFx`), the mill's steam and fire (`millFx`), and the roaster's smoke (`roasteryFx`).
+
+@@ homeRooms
 ### Drawing a frame
 
-**`homeRender()`**:
+**`homeRooms()`**:
 
 1. **Which room**: the one you're standing in; if you're on a threshold that belongs to no room, the last one shown; failing that, the third room, or the last one on maps with fewer.
 2. **The shell**, as one image.
@@ -69,5 +77,8 @@ The result is cached per room (`HOMEART`) until you leave the map.
 6. **Light** (`lighter` compositing): lamps and the hearth, the room's lights, a shaft of light down the airship's gangway, candles on the dining table; at night the windows go dark blue with a few stars; by day a faint shaft of sunlight falls from each left-wall window across the floor.
 7. **The hearth's fire**: five flickering tongues of flame and a bright base.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `homeRooms` is split into named parts, each a function of its own just below it: `homeRoomsCurrent`; `homeRoomsDraw`; `homeRoomsPeople`; `homeRoomsLights`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "layer('castleRender', 'isoHome@11945'"
 A [[hooks-and-layers|layer]] on `castleRender`: any map marked **`isoHome`** is drawn by `homeRender` (except during cutscenes), and the flat view is skipped. The farmhouse is the first such map.
+

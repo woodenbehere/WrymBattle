@@ -30,13 +30,15 @@ Each walker starts near a spot (with a seeded random offset, `dbgRng`) and is gi
 @@ "'stNPCs',"
 **The folk replace the old sprites**: the street's original townsfolk list (`stNPCs`) now returns nobody.
 
-@@ "'castleUpdate',"
-**Bumping into folk**: they're solid (you're pushed back to 9 pixels, depth stretched × 1.6), and walking into someone makes them stop, face you and talk.
+@@ streetFolkStep
+**Bumping into folk** (`streetFolkStep`, called by `castleUpdate` after each step): they're solid (you're pushed back to 9 pixels, depth stretched × 1.6), and walking into someone makes them stop, face you and talk.
 
 @@ stJoseph
 ### The statues
 
 **`stJoseph(g, x, yb)`**: St. Joseph in white stone, painted with polygons, ellipses and lines: a pedestal, his staff with lilies in his right hand, a robe and mantle with folds, the **Child Jesus** on his left arm in a little white robe with his arms open and a small halo, Joseph's arm cradling him, his hair, beard, gentle face and halo, and a soft shine on the stone.
+
+**In parts (v3.262).** So that no function runs past 150 lines, `stJoseph` is split into named parts, each a function of its own just below it: `stJosephHelpers`; `stJosephBody`; `stJosephArms`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "'stPaint',"
 ### Richer scenery
@@ -86,3 +88,6 @@ The painted-scene cache is cleared so the new statue appears.
 
 @@ "'stDrawFolk',"
 Walkers are drawn with `folkDrawPose` in that view, stepping left, standing, right, standing; everyone else as before.
+
+@@ stMary
+**`stMary`**, in parts (v3.262). So that no function runs past 150 lines, `stMary` is split into named parts, each a function of its own just below it: `stMaryHelpers`; `stMaryBase` (the base: a dark wooden plinth, a band of sea waves, and the globe of the world); `stMaryRobe`; `stMaryArmsOpenLowered` (arms open and lowered, palms forward, the mantle sleeves draping from them); `stMaryRedRoseCandles`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

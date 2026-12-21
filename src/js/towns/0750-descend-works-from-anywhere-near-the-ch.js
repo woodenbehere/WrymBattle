@@ -107,18 +107,13 @@ hook(
       }
     }
 );
-hook(
-  'enterInterior',
-  'v3.21: only magic users go down: the others wait in town',
-  ei7 =>
-    function (id, pos) {
-      const M = ensureMap(id);
-      if (M && M.bwd) benchOn();
-      else if (id === 'chapel' && S.flags.vision) benchOn(['white']);
-      else benchOff();
-      return ei7(id, pos);
-    }
-);
+/* (v3.21) where only the magic users go (the Black Wizards' rooms, or the chapel after the vision), the others wait on the bench */
+function benchForRoom(id) {
+  const M = ensureMap(id);
+  if (M && M.bwd) benchOn();
+  else if (id === 'chapel' && S.flags.vision) benchOn(['white']);
+  else benchOff();
+}
 hook(
   'leaveCastle',
   'v3.21: only magic users go down: the others wait in town',
@@ -309,83 +304,68 @@ const UMBRA_NPCS = [
 // #endregion
 // #region hat-shaped A-frame houses
 /* hat-shaped A-frame houses */
-hook(
-  'drawOverlays',
-  'v3.21: hat-shaped A-frame houses',
-  dov =>
-    function (c) {
-      if (!IM || !(IM.buildings || []).some(b => b.hat)) return dov(c);
-      const all = IM.buildings;
-      IM.buildings = all.filter(b => !b.hat);
-      try {
-        dov(c);
-      } finally {
-        IM.buildings = all;
-      }
-      const P = IM.pal || UMBRA_PAL;
-      for (const b of all) {
-        if (!b.hat) continue;
-        const X = b.x * CT,
-          Y = b.y * CT,
-          w = b.w * CT,
-          h = b.h * CT,
-          f = (col, x, y, ww = 1, hh = 1) => {
-            c.fillStyle = col;
-            c.fillRect(X + x, Y + y, ww, hh);
-          };
-        f(P.f[0], 0, 0, w, h);
-        for (let k = 0; k < (w * h) / 60; k++) f(P.f[(k % 2) + 1], (k * 37) % w, (k * 53) % h, 2, 1);
-        const by = h - 30,
-          hw0 = w / 2 - 3,
-          cx = w / 2;
-        for (let y = 0; y < by; y++) {
-          const t = y / by,
-            half = Math.max(1, Math.round(1 + t * (hw0 - 6))),
-            bend = Math.round(Math.max(0, 10 - y) * 0.7);
-          f('#211a2c', Math.round(cx - half + bend), y, half * 2, 1);
-          f('#16111e', Math.round(cx + bend), y, half, 1);
-          if (y % 5 === 4) f('#2c2438', Math.round(cx - half + bend), y, 1, 1);
-        }
-        f(b.band || '#6a3a9a', Math.round(cx - (hw0 - 6)), by - 6, (hw0 - 6) * 2, 5);
-        f('#e8c048', cx - 3, by - 6, 6, 5);
-        f('#211a2c', cx - 1, by - 5, 2, 3);
-        for (let y = 0; y < 8; y++) {
-          const hh = Math.round(Math.sqrt(1 - ((y - 3.5) / 4) ** 2) * (w / 2));
-          f(y < 3 ? '#3a3050' : '#2a2238', cx - hh, by + y - 2, hh * 2, 1);
-        }
-        f('#4a3e64', 4, by - 2, w - 8, 1);
-        f('#1a1422', 4, by + 6, w - 8, h - by - 6);
-        f('#241c30', 5, by + 6, w - 10, h - by - 7);
-        for (const wx of [8, w - 14]) {
-          f('#0e0a14', wx, by + 10, 6, 6);
-          f('#ffd34a', wx + 1, by + 11, 4, 4);
-          f('#fff3c4', wx + 1, by + 11, 2, 2);
-        }
-        const dx = (b.door - b.x) * 16;
-        f('#0e0a14', dx + 2, h - 16, 12, 16);
-        f('#4a2a5a', dx + 3, h - 15, 10, 15);
-        f('#2e1a3a', dx + 8, h - 15, 1, 15);
-        f('#e8c048', dx + 10, h - 8, 1, 2);
-        if (b.sign) {
-          const sx = X + cx,
-            sy = Y + by - 17;
-          c.fillStyle = '#2a1a10';
-          c.fillRect(sx - 7, sy - 5, 14, 10);
-          c.fillStyle = '#e8d0a0';
-          c.fillRect(sx - 6, sy - 4, 12, 8);
-          drawSign(
-            (col, x, y, ww = 1, hh = 1) => {
-              c.fillStyle = col;
-              c.fillRect(Math.round(x), Math.round(y), ww, hh);
-            },
-            b.sign,
-            sx,
-            sy
-          );
-        }
-      }
-    }
-);
+/* a hat-shaped A-frame house of Gloamhollow (v3.21): drawOverlays draws these in place of the usual house */
+function drawHatHouse(c, b) {
+  const P = IM.pal || UMBRA_PAL;
+  const X = b.x * CT,
+    Y = b.y * CT,
+    w = b.w * CT,
+    h = b.h * CT,
+    f = (col, x, y, ww = 1, hh = 1) => {
+      c.fillStyle = col;
+      c.fillRect(X + x, Y + y, ww, hh);
+    };
+  f(P.f[0], 0, 0, w, h);
+  for (let k = 0; k < (w * h) / 60; k++) f(P.f[(k % 2) + 1], (k * 37) % w, (k * 53) % h, 2, 1);
+  const by = h - 30,
+    hw0 = w / 2 - 3,
+    cx = w / 2;
+  for (let y = 0; y < by; y++) {
+    const t = y / by,
+      half = Math.max(1, Math.round(1 + t * (hw0 - 6))),
+      bend = Math.round(Math.max(0, 10 - y) * 0.7);
+    f('#211a2c', Math.round(cx - half + bend), y, half * 2, 1);
+    f('#16111e', Math.round(cx + bend), y, half, 1);
+    if (y % 5 === 4) f('#2c2438', Math.round(cx - half + bend), y, 1, 1);
+  }
+  f(b.band || '#6a3a9a', Math.round(cx - (hw0 - 6)), by - 6, (hw0 - 6) * 2, 5);
+  f('#e8c048', cx - 3, by - 6, 6, 5);
+  f('#211a2c', cx - 1, by - 5, 2, 3);
+  for (let y = 0; y < 8; y++) {
+    const hh = Math.round(Math.sqrt(1 - ((y - 3.5) / 4) ** 2) * (w / 2));
+    f(y < 3 ? '#3a3050' : '#2a2238', cx - hh, by + y - 2, hh * 2, 1);
+  }
+  f('#4a3e64', 4, by - 2, w - 8, 1);
+  f('#1a1422', 4, by + 6, w - 8, h - by - 6);
+  f('#241c30', 5, by + 6, w - 10, h - by - 7);
+  for (const wx of [8, w - 14]) {
+    f('#0e0a14', wx, by + 10, 6, 6);
+    f('#ffd34a', wx + 1, by + 11, 4, 4);
+    f('#fff3c4', wx + 1, by + 11, 2, 2);
+  }
+  const dx = (b.door - b.x) * 16;
+  f('#0e0a14', dx + 2, h - 16, 12, 16);
+  f('#4a2a5a', dx + 3, h - 15, 10, 15);
+  f('#2e1a3a', dx + 8, h - 15, 1, 15);
+  f('#e8c048', dx + 10, h - 8, 1, 2);
+  if (b.sign) {
+    const sx = X + cx,
+      sy = Y + by - 17;
+    c.fillStyle = '#2a1a10';
+    c.fillRect(sx - 7, sy - 5, 14, 10);
+    c.fillStyle = '#e8d0a0';
+    c.fillRect(sx - 6, sy - 4, 12, 8);
+    drawSign(
+      (col, x, y, ww = 1, hh = 1) => {
+        c.fillStyle = col;
+        c.fillRect(Math.round(x), Math.round(y), ww, hh);
+      },
+      b.sign,
+      sx,
+      sy
+    );
+  }
+}
 
 // #endregion
 // #region the Gate of the Depths
@@ -762,18 +742,6 @@ hook(
   pr7 =>
     function (k) {
       return k === 'black' ? false : pr7(k);
-    }
-);
-hook(
-  'showOver',
-  'v3.21: the Archmage promotion now comes from King…',
-  so7 =>
-    function (win) {
-      if (win && S.foes && S.foes.some(f => f.kind === 'bwking')) {
-        S.flags.bwKing = true;
-        S._bwKingNew = true;
-      }
-      return so7(win);
     }
 );
 hook(

@@ -67,3 +67,6 @@ Two tricks appear throughout:
 
 @@ "layer('castleRender', 'street-mist'"
 After the people are drawn (a [[hooks-and-layers|layer]] on `castleRender`), the front pass draws the mist.
+
+@@ stAnims
+**`stAnims`**, in parts (v3.262). So that no function runs past 150 lines, `stAnims` is split into named parts, each a function of its own just below it: `stAnimsHen`; `stAnimsSmoke`; `stAnimsFountain`; `stAnimsForge`; `stAnimsSteam`; `stAnimsBrazier`; `stAnimsBooks`; `stAnimsOwl`; `stAnimsVane`; `stAnimsBoat`; `stAnimsArc`; `stAnimsCauldron`; `stAnimsMist`; `stAnimsProp`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

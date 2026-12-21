@@ -862,27 +862,6 @@ hook(
       return r;
     }
 );
-hook(
-  'castleUpdate',
-  'v3.247: v3.247.4: getting up is foolproof — a chess…',
-  cu =>
-    function (dt) {
-      if (S.sitting && !S.dlg && !S.cut && !S.lock && !S.chOn) {
-        const go =
-          keys.arrowleft ||
-          keys.a ||
-          keys.arrowright ||
-          keys.d ||
-          keys.arrowup ||
-          keys.w ||
-          keys.arrowdown ||
-          keys.s ||
-          (steer && Math.hypot(steer.x, steer.y) > 5);
-        if (go) sitStand();
-      }
-      return cu.apply(this, arguments);
-    }
-);
 heroJump = (f =>
   function () {
     if (S && S.scene === 'castle' && S.sitting && !S.dlg && !S.chOn) {
@@ -946,20 +925,17 @@ function unstick() {
   }
   return false;
 }
-{
-  const cu = castleUpdate;
-  let chk = 0;
-  castleUpdate = function (dt) {
-    if (S.scene === 'castle' && !S.sitting && !S.cut && !S.lock && (chk -= dt || 0) <= 0) {
-      chk = 0.25;
-      try {
-        unstick();
-      } catch (e) {
-        errNote(e, 'unstick');
-      }
+/* castleUpdate checks four times a second that the hero isn't stuck inside something */
+let unstickT = 0;
+function unstickCheck(dt) {
+  if (S.scene === 'castle' && !S.sitting && !S.cut && !S.lock && (unstickT -= dt || 0) <= 0) {
+    unstickT = 0.25;
+    try {
+      unstick();
+    } catch (e) {
+      errNote(e, 'unstick');
     }
-    return cu.apply(this, arguments);
-  };
+  }
 }
 // #endregion
 // #region a save made while seated stores the spot you'll stand up to, not the chair
@@ -994,29 +970,21 @@ function stBank(sc, y, from) {
   const up = from != null ? from <= (Wt.y0 + Wt.y1) / 2 : y <= (Wt.y0 + Wt.y1) / 2;
   return up ? Wt.y0 : Wt.y1;
 }
-hook(
-  'castleUpdate',
-  'v3.247: v3.247.7: the Mill Lane stream is water…',
-  cu =>
-    function (dt) {
-      if (!stActive() || !ST_WATER[ST.scene]) return cu.apply(this, arguments);
-      const ox = ST.x,
-        oy = ST.y;
-      const r = cu.apply(this, arguments);
-      if (stActive() && ST_WATER[ST.scene] && stWet(ST.scene, ST.x, ST.y)) {
-        const nx = ST.x,
-          ny = ST.y;
-        if (!stWet(ST.scene, nx, oy)) ST.y = oy;
-        else if (!stWet(ST.scene, ox, ny)) ST.x = ox;
-        else if (stWet(ST.scene, ox, oy)) ST.y = stBank(ST.scene, ny);
-        else {
-          ST.x = ox;
-          ST.y = oy;
-        }
-      }
-      return r;
+/* (v3.247.7) the Mill Lane stream is water: a step into it slides along the bank, or goes back (ox, oy: where
+   the hero stood before the step) */
+function streetStreamBank(ox, oy) {
+  if (stActive() && ST_WATER[ST.scene] && stWet(ST.scene, ST.x, ST.y)) {
+    const nx = ST.x,
+      ny = ST.y;
+    if (!stWet(ST.scene, nx, oy)) ST.y = oy;
+    else if (!stWet(ST.scene, ox, ny)) ST.x = ox;
+    else if (stWet(ST.scene, ox, oy)) ST.y = stBank(ST.scene, ny);
+    else {
+      ST.x = ox;
+      ST.y = oy;
     }
-);
+  }
+}
 hook(
   'stFolkTick',
   'v3.247: v3.247.7: the Mill Lane stream is water…',

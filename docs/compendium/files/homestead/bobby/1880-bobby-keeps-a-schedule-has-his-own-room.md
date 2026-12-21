@@ -11,8 +11,8 @@ Both tests read the game clock (`S.flags.clock`, minutes since the start; `% 144
 - **`bobbyIn()`**: from 6:30 PM (18 × 60 + 30 = 1110 minutes) until 6 AM, he's indoors.
 - **`bobbyAsleep()`**: from 10 PM until 6 AM, he's in bed.
 
-@@ "'farmNpcs',"
-**Outdoors**: while he's indoors, Bobby is filtered out of the yard's characters.
+@@ bobbyOutdoors
+**Outdoors** (`bobbyOutdoors`, a step of `farmNpcs`): while he's indoors, Bobby is filtered out of the yard's characters.
 
 @@ "const M = MAPS.farmhouse,"
 ### His room: the east wing
@@ -25,8 +25,8 @@ The farmhouse map is **widened** to 34 tiles and given a new room. Its `build` i
 @@ "layer('interact', 'farmhouse@9444'"
 Walking into one shows its text (unless a person stands there).
 
-@@ "'drawExtraTile',"
-**Painting the room** (16 × 16 tiles drawn with `f(colour, x, y, w, h)` rectangles): the plank floor with dark seams every 5 pixels and a lighter board offset by position, a **rug** in the middle of the room (red with a gold border, tiles 26 to 30 by 6 to 8), and each of the ten things drawn in a few rectangles: hat and coat on pegs, a shelf of almanac spines, the cup with its shine, the two-tile bed with the quilt's coloured squares, the portrait in a frame, the rocking chair's curved runners, the banjo's round body and neck, the rod and tackle box, the dog bed with its rope toy, the shelf of seed jars.
+@@ bobbyRoomTiles
+**Painting the room** (`bobbyRoomTiles`, one of `drawExtraTile`'s extra tiles) (16 × 16 tiles drawn with `f(colour, x, y, w, h)` rectangles): the plank floor with dark seams every 5 pixels and a lighter board offset by position, a **rug** in the middle of the room (red with a gold border, tiles 26 to 30 by 6 to 8), and each of the ten things drawn in a few rectangles: hat and coat on pegs, a shelf of almanac spines, the cup with its shine, the two-tile bed with the quilt's coloured squares, the portrait in a frame, the rocking chair's curved runners, the banjo's round body and neck, the rod and tackle box, the dog bed with its rope toy, the shelf of seed jars.
 
 @@ "d = Object.getOwnPropertyDescriptor(M, 'npcs');"
 **Bobby indoors**: the farmhouse's list of characters is a **getter** (worked out each time it's read), so it's wrapped with `Object.defineProperty`, keeping the old getter and adding Bobby: in bed and snoring after 10 PM (`sleep: true`, drawn lying down), otherwise by the rocking chair with one of five evening remarks.
@@ -44,11 +44,11 @@ Otherwise, on the farm or in the farmhouse, it just refreshes the character list
 @@ BOBBY_DOOR
 **`bobbyRoute(x, y)`**: from his spot, up to the path in front of the house (row 12), along it to the door's column, then the door, as a list of tiles. **`bobbyWalk`** stores a walk and stops his usual wandering.
 
-@@ "'wanderNPCs',"
-**Walking it**: each time he has finished sliding into his last tile (`ox`, `oy` back to 0), he takes the next one: his tile is set to it, and his offset set to minus one tile in the direction moved, which the usual movement code then slides back to zero, so he glides. He **waits** if you're standing on his next tile, and the walk is dropped if you leave the farm.
+@@ bobbyWalkStep
+**Walking it** (`bobbyWalkStep`, one of the steps of `wanderNPCs`): each time he has finished sliding into his last tile (`ox`, `oy` back to 0), he takes the next one: his tile is set to it, and his offset set to minus one tile in the direction moved, which the usual movement code then slides back to zero, so he glides. He **waits** if you're standing on his next tile, and the walk is dropped if you leave the farm.
 
-@@ "'v3.159: if you leave mid-walk, Bobby is back at his…',"
-Coming back to the farm with no walk going, Bobby is put back at his spot (15, 13).
+@@ bobbyBackHome
+**`bobbyBackHome`** (a step of `farmNpcs`): coming back to the farm with no walk going, Bobby is put back at his spot (15, 13).
 
 @@ VB_X0
 ### The volleyball court
@@ -102,5 +102,3 @@ Walking into the net offers a game, first to 7, with your record against him if 
 @@ "window.addEventListener("
 **Keys** while playing: left/right or A/D to move, Space, Up, W, Enter or Z to jump, Escape to quit. They're caught **first** (the `true` means the capture phase) and stopped, so the rest of the game doesn't also react to them.
 
-@@ "'sndPick',"
-While playing, the music is the town tune.

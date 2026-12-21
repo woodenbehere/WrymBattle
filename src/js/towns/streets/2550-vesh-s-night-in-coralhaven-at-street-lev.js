@@ -65,24 +65,21 @@ function stGuardTick(dt) {
     }
   }
 }
-hook(
-  'castleUpdate',
-  'v3.218: vesh s night in coralhaven at street lev',
-  cu =>
-    function (dt) {
-      if (!(stActive() && S.flags.solo)) return cu.apply(this, arguments);
-      if (!S.paused && !S.dlg && !S.cut && !S.lock) stGuardTick(dt);
-      const x0 = ST.x,
-        y0 = ST.y,
-        sc0 = ST.scene;
-      /* walk slower while sneaking */ if (S.sneak) {
-        const r = cu.apply(this, [dt * 0.5]);
-        return stSoloAfter(dt, x0, y0, sc0) || r;
-      }
-      const r = cu.apply(this, arguments);
-      return stSoloAfter(dt, x0, y0, sc0) || r;
-    }
-);
+/* (v3.218) Vesh's night work in a street scene: the guards patrol, she walks at half speed while sneaking, and
+   being seen is checked after each step */
+function streetSoloWalk(dt) {
+  if (!S.paused && !S.dlg && !S.cut && !S.lock) stGuardTick(dt);
+  const x0 = ST.x,
+    y0 = ST.y,
+    sc0 = ST.scene;
+  /* walk slower while sneaking */ if (S.sneak) {
+    streetWalk(dt * 0.5);
+    stSoloAfter(dt, x0, y0, sc0);
+    return;
+  }
+  streetWalk(dt);
+  stSoloAfter(dt, x0, y0, sc0);
+}
 function stSoloAfter(dt, x0, y0, sc0) {
   if (!stActive() || !S.flags.solo) return;
   S.croom = ST_SCENES[ST.scene].name;

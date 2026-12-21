@@ -38,8 +38,8 @@ Version 3.176 gave Ilse a second way to fight. Once promoted to High Cleric she 
 
 The farm's map is wrapped (in the older hook style): after the farm is built, the grass in the lane becomes range turf, the three targets and bales are placed, and the bow rack and fletcher's crate go in. The targets, bales and rack are solid (`C_BLOCK`), and the targets and rack can be used (`BUMP_EXTRA`).
 
-@@ "'drawExtraTile',"
-**Drawing the new tiles** on the 2D farm map, 16 × 16 pixels each with `f(colour, x, y, w, h)`: the range turf, a target (a straw boss with rings of white, black, blue, red and gold), a hay bale, the bow rack with bows hanging on it, and the fletcher's crate with arrows standing in it, their fletchings in the arrow colours.
+@@ archeryRangeTiles
+**Drawing the new tiles** (`archeryRangeTiles`, one of `drawExtraTile`'s extra tiles) on the 2D farm map, 16 × 16 pixels each with `f(colour, x, y, w, h)`: the range turf, a target (a straw boss with rings of white, black, blue, red and gold), a hay bale, the bow rack with bows hanging on it, and the fletcher's crate with arrows standing in it, their fletchings in the arrow colours.
 
 @@ "layer('interact', 'farm@10380'"
 **Using them.** On the farm, using a target or the rack offers the range; using the crate opens the fletcher's crate straight away.
@@ -89,6 +89,8 @@ While the arrow flies (about a quarter second), it lands at the end: its score i
 @@ arDraw
 **`arDraw()`: the view down the range.** The sky follows the clock: a gradient from day blue to night blue by how dark it is (`nightAmt()`), warmed toward orange-red around sunrise (6 AM) and sunset (7 PM) (`glow` peaks within 80 minutes of each). After dark, stars appear.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `arDraw` is split into named parts, each a function of its own just below it: `arDrawScene`; `arDrawTarget`; `arDrawBow` (limbs, flexing as you draw); `arDrawScoreLine`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* the sun crosses the sky from 6 AM to 7 PM"
 The sun crosses the sky from 6 AM to 7 PM, then the moon rises. Then the treeline, the lane narrowing toward the target, the straw butt and the target face, scaled for the distance, with the arrows already shot sticking in it. After dark, a lantern lights the target.
 
@@ -104,5 +106,6 @@ A **wind flag** streams in the wind's direction, longer in stronger wind. Then t
 @@ arEnd
 **`arEnd(quit)`** closes the range (`aimClose`) and refreshes the map. The keys (arrows or WASD to aim, Space or Enter to draw and loose, Escape to leave) are handled by the shell while the range is open.
 
-@@ "'sndPick',"
-The homestead theme plays at the range and the fletcher's crate. And the `battleRender` hook draws any arrow in flight over the battle scene.
+@@ "'battleRender',"
+The homestead theme plays at the range and the fletcher's crate (`sndPick`). The `battleRender` hook draws any arrow in flight over the battle scene.
+

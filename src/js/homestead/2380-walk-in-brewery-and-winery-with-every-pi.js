@@ -639,94 +639,88 @@ for (const at of ['brewery', 'winery']) {
 // #endregion
 // #region when a batch starts or finishes, the vats are repainted
 /* when a batch starts or finishes, the vats are repainted */
-{
-  const hr = homeRender;
-  let sig = '';
-  homeRender = function () {
-    if (IM && (IM.id === 'brewery' || IM.id === 'winery')) {
-      const s2 = IM.id + JSON.stringify(bwVats());
-      if (s2 !== sig) {
-        sig = s2;
-        HOMEART = {};
-      }
+let vatsArtSig = '';
+/* the brewery and winery pictures are repainted when a batch starts or finishes */
+function vatsArtCheck() {
+  if (IM && (IM.id === 'brewery' || IM.id === 'winery')) {
+    const s2 = IM.id + JSON.stringify(bwVats());
+    if (s2 !== vatsArtSig) {
+      vatsArtSig = s2;
+      HOMEART = {};
     }
-    const r = hr.apply(this, arguments);
-    if (IM && (IM.id === 'brewery' || IM.id === 'winery') && HOME_CUR) {
-      const A = HOMEART[HOME_CUR.n];
-      if (A) {
-        const v = A.v,
-          t = S.t,
-          V = bwVats(),
-          c = ctx;
-        BW_VATS.forEach(([x, y], i) => {
-          if (!V[i]) return;
-          const X = x - 1 + 0.5,
-            Z = y - 1 + 0.5;
-          for (let k = 0; k < 3; k++) {
-            const u = (t * 0.6 + k / 3 + i * 0.27) % 1,
-              [px, py] = isoP(
-                v,
-                X + (IM.id === 'brewery' ? 0 : Math.sin(k * 2 + t) * 0.15),
-                IM.id === 'brewery' ? 1.95 + u * 0.8 : 1.65 + u * 0.5,
-                Z
-              );
-            c.fillStyle = `rgba(${IM.id === 'brewery' ? '240,250,255' : '200,120,160'},${(0.8 * (1 - u)).toFixed(2)})`;
-            c.fillRect(Math.round(px), Math.round(py), 1, 1);
-          }
-        });
-        if (IM.id === 'brewery') {
-          const [fx, fy] = isoP(v, 2, 0.3, 2.9),
-            fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
-          c.save();
-          c.globalCompositeOperation = 'lighter';
-          const g = c.createRadialGradient(fx, fy, 1, fx, fy, 22);
-          g.addColorStop(0, `rgba(255,140,40,${0.35 * fl})`);
-          g.addColorStop(1, 'rgba(255,90,20,0)');
-          c.fillStyle = g;
-          c.fillRect(fx - 22, fy - 22, 44, 44);
-          c.restore();
-          for (let k = 0; k < 4; k++) {
-            const u = (t * 0.35 + k / 4) % 1,
-              [sx, sy] = isoP(v, 2 + Math.sin(u * 6 + k) * 0.1, 3.5 + u * 0.6, 2);
-            c.fillStyle = `rgba(220,220,230,${(0.5 * (1 - u)).toFixed(2)})`;
-            c.fillRect(Math.round(sx), Math.round(sy), 2, 1);
-          }
+  }
+}
+/* bubbles in the working vats, and the brewery's fire */
+function vatsFx() {
+  if (IM && (IM.id === 'brewery' || IM.id === 'winery') && HOME_CUR) {
+    const A = HOMEART[HOME_CUR.n];
+    if (A) {
+      const v = A.v,
+        t = S.t,
+        V = bwVats(),
+        c = ctx;
+      BW_VATS.forEach(([x, y], i) => {
+        if (!V[i]) return;
+        const X = x - 1 + 0.5,
+          Z = y - 1 + 0.5;
+        for (let k = 0; k < 3; k++) {
+          const u = (t * 0.6 + k / 3 + i * 0.27) % 1,
+            [px, py] = isoP(
+              v,
+              X + (IM.id === 'brewery' ? 0 : Math.sin(k * 2 + t) * 0.15),
+              IM.id === 'brewery' ? 1.95 + u * 0.8 : 1.65 + u * 0.5,
+              Z
+            );
+          c.fillStyle = `rgba(${IM.id === 'brewery' ? '240,250,255' : '200,120,160'},${(0.8 * (1 - u)).toFixed(2)})`;
+          c.fillRect(Math.round(px), Math.round(py), 1, 1);
+        }
+      });
+      if (IM.id === 'brewery') {
+        const [fx, fy] = isoP(v, 2, 0.3, 2.9),
+          fl = 0.6 + 0.4 * Math.sin(t * 11) * Math.sin(t * 7.3);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        const g = c.createRadialGradient(fx, fy, 1, fx, fy, 22);
+        g.addColorStop(0, `rgba(255,140,40,${0.35 * fl})`);
+        g.addColorStop(1, 'rgba(255,90,20,0)');
+        c.fillStyle = g;
+        c.fillRect(fx - 22, fy - 22, 44, 44);
+        c.restore();
+        for (let k = 0; k < 4; k++) {
+          const u = (t * 0.35 + k / 4) % 1,
+            [sx, sy] = isoP(v, 2 + Math.sin(u * 6 + k) * 0.1, 3.5 + u * 0.6, 2);
+          c.fillStyle = `rgba(220,220,230,${(0.5 * (1 - u)).toFixed(2)})`;
+          c.fillRect(Math.round(sx), Math.round(sy), 2, 1);
         }
       }
     }
-    return r;
-  };
+  }
 }
 // #endregion
 // #region cows and sheep lie down for a rest now and then
 /* cows and sheep lie down for a rest now and then */
-hook(
-  'wanderNPCs',
-  'v3.204: cows and sheep lie down for a rest now and then',
-  wn =>
-    function (dt) {
-      if (IM && IM.id === 'barn')
-        for (const n of NPCS) {
-          if (!/^(cow|sheep)/.test(n.mon || '')) continue;
-          if (n.lying) {
-            n.lt -= dt;
-            if (n.lt <= 0) {
-              n.lying = false;
-              n.wander = n.pen;
-              n.ft = rnd(10, 25);
-            }
-            continue;
-          }
-          if (n.mode !== 'feed' && !n.ox && !n.oy && Math.random() < dt / 45) {
-            n.lying = true;
-            n.lt = rnd(18, 45);
-            n.wander = null;
-            n.eating = false;
-          }
+/* cows and sheep lie down for a rest now and then (v3.204) */
+function barnAnimalsRest(dt) {
+  if (IM && IM.id === 'barn')
+    for (const n of NPCS) {
+      if (!/^(cow|sheep)/.test(n.mon || '')) continue;
+      if (n.lying) {
+        n.lt -= dt;
+        if (n.lt <= 0) {
+          n.lying = false;
+          n.wander = n.pen;
+          n.ft = rnd(10, 25);
         }
-      wn(dt);
+        continue;
+      }
+      if (n.mode !== 'feed' && !n.ox && !n.oy && Math.random() < dt / 45) {
+        n.lying = true;
+        n.lt = rnd(18, 45);
+        n.wander = null;
+        n.eating = false;
+      }
     }
-);
+}
 hook(
   'barnNpcs',
   'v3.204: cows and sheep lie down for a rest now and then',

@@ -149,15 +149,11 @@ function bkRestore(o) {
 }
 // #region Options › Gameplay: the backup rows
 /* Options › Gameplay: the backup rows */
-hook(
-  'drawOptions',
-  'v3.49: Options › Gameplay: the backup rows',
-  dOpt =>
-    function () {
-      dOpt();
-      if (oTab !== 'play') return;
-      const card = $('optCard');
-      const rows = `<p class="lab">Save backup</p>
+/* Options › Gameplay: the save backup rows (v3.49) */
+function backupOptions() {
+  if (oTab !== 'play') return;
+  const card = $('optCard');
+  const rows = `<p class="lab">Save backup</p>
   ${optRow(
     'Back up saves',
     `Your saves live only on this device; uninstalling the app or clearing its data erases them. Keep a backup file in Google Drive or your email. ${bkLastText()}`,
@@ -176,9 +172,8 @@ hook(
           '<button type="button" class="btn sm" data-o="bk:pick">Choose file…</button>'
         )
   }`;
-      card.insertAdjacentHTML('beforeend', rows);
-    }
-);
+  card.insertAdjacentHTML('beforeend', rows);
+}
 optOv.addEventListener(
   'click',
   e => {

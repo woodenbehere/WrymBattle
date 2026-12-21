@@ -621,24 +621,6 @@ function trialStart(who) {
   say(`The trial begins! ${S.heroes.find(h => h.key === who).name} must prove worthy of the ${P.cls}’s mantle.`);
 }
 hook(
-  'showOver',
-  'v3.6: the trial bosses',
-  so2 =>
-    function (win) {
-      const tr = S.sim && S.sim.trial;
-      if (tr && win) S.sim.won = true;
-      const r = so2(win);
-      if (tr) {
-        $('overT').textContent = win ? 'Trial passed!' : 'Trial failed';
-        $('overP').textContent = win
-          ? 'The party is restored, and a new path opens.'
-          : 'Everyone is helped back to their feet. Try again when you’re ready.';
-        $('again').textContent = 'Continue';
-      }
-      return r;
-    }
-);
-hook(
   'toCastle',
   'v3.6: the trial bosses',
   tc2 =>

@@ -53,7 +53,7 @@ shots: street_v_square street_t_main chess
 @@ "const PTY_SCR = new Map();"
 ### The party chatting
 
-**`PTY_SCR`**: where each person was last drawn on screen, recorded by hooks on `isoPerson` and `drawSprite`, with the time, so speech bubbles can go over their heads whichever way the room is drawn.
+**`PTY_SCR`**: where each person was last drawn on screen, recorded by `isoPerson` and `drawSprite` after drawing a party member, with the time, so speech bubbles can go over their heads whichever way the room is drawn.
 
 @@ barkBubble
 **`barkBubble(c, x, y, txt)`**: a speech bubble: a dark outline, a cream box sized to the text (at most 120 pixels, kept on screen), a little pointer underneath, and the text centred.

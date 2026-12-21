@@ -80,46 +80,37 @@ const INK_LINES = [
   'Inkwell: Every hero deserves a name that fits. Shall I amend the record?',
   'Inkwell: Careful with the quill. I only just cleaned it.',
 ];
-hook(
-  'enterInterior',
-  'v3.40: inkwell the name keeper in every town',
-  ei2 =>
-    function (...a) {
-      const r = ei2.apply(this, a);
-      try {
-        if (IM && INK_TOWNS.includes(IM.id) && !NPCS.some(n => n.inkwell)) {
-          const p = inkSpot();
-          if (p) {
-            const n = {
-              x: p[0],
-              y: p[1],
-              spr: 'inkwell',
-              inkwell: true,
-              wander: [
-                Math.max(1, p[0] - 5),
-                Math.max(1, p[1] - 3),
-                Math.min(CW - 2, p[0] + 5),
-                Math.min(CH - 2, p[1] + 3),
-              ],
-              _home: true,
-              _sx: p[0],
-              _sy: p[1],
-              _gone: homeTime(),
-            };
-            n.when = () => !homeTime() || n._leaving;
-            /* v3.91: Inkwell strolls around town and walks home at dusk like everyone else */ NPCS.push(
-              Object.assign(n, {
-                talk: () => [
-                  pick(INK_LINES),
-                  'Inkwell: When you want a name changed, just tap me on the shoulder twice.',
-                ],
-              })
-            );
-          }
-        }
-      } catch (e) {
-        console.warn(e);
+/* (v3.40, v3.91) Inkwell the name keeper is in every town he visits, strolling about and walking home at dusk */
+function inkwellArrives() {
+  try {
+    if (IM && INK_TOWNS.includes(IM.id) && !NPCS.some(n => n.inkwell)) {
+      const p = inkSpot();
+      if (p) {
+        const n = {
+          x: p[0],
+          y: p[1],
+          spr: 'inkwell',
+          inkwell: true,
+          wander: [
+            Math.max(1, p[0] - 5),
+            Math.max(1, p[1] - 3),
+            Math.min(CW - 2, p[0] + 5),
+            Math.min(CH - 2, p[1] + 3),
+          ],
+          _home: true,
+          _sx: p[0],
+          _sy: p[1],
+          _gone: homeTime(),
+        };
+        n.when = () => !homeTime() || n._leaving;
+        /* v3.91: Inkwell strolls around town and walks home at dusk like everyone else */ NPCS.push(
+          Object.assign(n, {
+            talk: () => [pick(INK_LINES), 'Inkwell: When you want a name changed, just tap me on the shoulder twice.'],
+          })
+        );
       }
-      return r;
     }
-);
+  } catch (e) {
+    console.warn(e);
+  }
+}

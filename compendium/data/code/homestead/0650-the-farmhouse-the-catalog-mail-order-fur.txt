@@ -305,66 +305,65 @@ const boxCount = () => Object.values(home().boxes).reduce((a, b) => a + (b || 0)
 // #endregion
 // #region the farm gets a mailbox and the delivery pile
 /* the farm gets a mailbox and the delivery pile */
-hook(
-  'farmNpcs',
-  'v3.11: the farm gets a mailbox and the delivery pile',
-  fn0 =>
-    function () {
-      const h = S && S.flags && S.flags.home,
-        bc = h ? boxCount() : 0,
-        key = bc + '|';
-      if (farmNpcs._k !== key) {
-        farmNpcCache = null;
-        farmNpcs._k = key;
-      }
-      const L = fn0();
-      if (!L._home) {
-        L._home = true;
+/* (v3.11) the farm's people list is made again when the number of delivery boxes changes; returns that number */
+function farmMailboxKey() {
+  const h = S && S.flags && S.flags.home,
+    bc = h ? boxCount() : 0,
+    key = bc + '|';
+  if (farmNpcs._k !== key) {
+    farmNpcCache = null;
+    farmNpcs._k = key;
+  }
+  return bc;
+}
+/* (v3.11) the mailbox, and up to three delivery boxes from the catalog waiting by the gate */
+function farmMailbox(L, bc) {
+  if (!L._home) {
+    L._home = true;
+    L.push({
+      x: 16,
+      y: 11,
+      mon: 'mailbox',
+      oy: 7,
+      talk: () => [
+        pick([
+          'The mailbox. Nothing but a spider in it today.',
+          'The little red flag is down. No mail.',
+          'The mailbox creaks open. Empty.',
+        ]),
+      ],
+    });
+    if (bc)
+      for (let k = 0; k < Math.min(3, bc); k++)
         L.push({
-          x: 16,
-          y: 11,
-          mon: 'mailbox',
+          x: [23, 24, 24][k],
+          y: [11, 11, 10][k],
+          mon: 'box',
           oy: 7,
-          talk: () => [
-            pick([
-              'The mailbox. Nothing but a spider in it today.',
-              'The little red flag is down. No mail.',
-              'The mailbox creaks open. Empty.',
-            ]),
-          ],
-        });
-        if (bc)
-          for (let k = 0; k < Math.min(3, bc); k++)
-            L.push({
-              x: [23, 24, 24][k],
-              y: [11, 11, 10][k],
-              mon: 'box',
-              oy: 7,
-              talk: () => {
-                const H = home(),
-                  n = boxCount();
-                askChoice(
-                  `${n} delivery box${n > 1 ? 'es' : ''} from the Valemont Home Goods Catalog. Carry ${n > 1 ? 'them' : 'it'} inside?`,
-                  ['Carry inside', 'Leave them']
-                ).then(c => {
-                  if (c !== 0) return;
-                  for (const id in H.boxes) {
-                    H.inv[id] = (H.inv[id] || 0) + H.boxes[id];
-                  }
-                  H.boxes = {};
-                  farmNpcs._k = null;
-                  NPCS = MAPS.farm.npcs;
-                  say('You haul everything into the farmhouse. Time to decorate!');
-                  saveGame();
-                  renderMenu();
-                });
-                return null;
-              },
+          talk: () => {
+            const H = home(),
+              n = boxCount();
+            askChoice(
+              `${n} delivery box${n > 1 ? 'es' : ''} from the Valemont Home Goods Catalog. Carry ${n > 1 ? 'them' : 'it'} inside?`,
+              ['Carry inside', 'Leave them']
+            ).then(c => {
+              if (c !== 0) return;
+              for (const id in H.boxes) {
+                H.inv[id] = (H.inv[id] || 0) + H.boxes[id];
+              }
+              H.boxes = {};
+              farmNpcs._k = null;
+              NPCS = MAPS.farm.npcs;
+              say('You haul everything into the farmhouse. Time to decorate!');
+              saveGame();
+              renderMenu();
             });
-      }
-      return L;
-    }
-);
+            return null;
+          },
+        });
+  }
+  return L;
+}
 
 // #endregion
 // #region the farmhouse interior
@@ -486,44 +485,40 @@ function homeNpcs() {
   homeCache = L;
   return L;
 }
-hook(
-  'drawExtraTile',
-  'v3.11: the farmhouse interior',
-  de2 =>
-    function (t, tx, ty, f, ch) {
-      if (!isWoodRoom()) return de2(t, tx, ty, f, ch);
-      if (t === '`') {
-        f('#6a4a2a', 0, 0, 16, 16);
-        for (const y of [0, 5, 10]) f('#4a3018', 0, y + 4, 16, 1);
-        f('#8a6a3a', 0, 0, 16, 1);
-        if (ty === 0 && tx % 4 === 1) {
-          f('#3a2418', 3, 3, 10, 9);
-          f('#86b4f2', 4, 4, 8, 7);
-          f('#bfe0f8', 4, 4, 3, 3);
-          f('#3a2418', 7, 4, 1, 7);
-          f('#3a2418', 4, 7, 8, 1);
-        }
-        if (!C_BLOCK.has(ch(tx, ty + 1))) f('#2a1608', 0, 14, 16, 2);
-        return;
-      }
-      const r = de2(t, tx, ty, f, ch);
-      const h = S.flags.home;
-      if (t === 'u' && h && IM.id === 'farmhouse') {
-        const p = h.placed.find(q => q.x === tx && q.y === ty && FURN[q.id] && FURN[q.id].walk);
-        if (p) {
-          const [c1, c2] = RUGCOL[p.id];
-          f(c1, 1, 1, 14, 14);
-          f(c2, 1, 1, 14, 1);
-          f(c2, 1, 14, 14, 1);
-          f(c2, 1, 1, 1, 14);
-          f(c2, 14, 1, 1, 14);
-          f(c2, 5, 5, 6, 6);
-          f(c1, 6, 6, 4, 4);
-        }
-      }
-      return r;
+/* (v3.11) wood-panelled rooms (the farmhouse and the diners): walls with windows, and rugs on the farmhouse floor — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function woodRoomTiles(t, tx, ty, f, ch, below) {
+  if (!isWoodRoom()) return PASS;
+  if (t === '`') {
+    f('#6a4a2a', 0, 0, 16, 16);
+    for (const y of [0, 5, 10]) f('#4a3018', 0, y + 4, 16, 1);
+    f('#8a6a3a', 0, 0, 16, 1);
+    if (ty === 0 && tx % 4 === 1) {
+      f('#3a2418', 3, 3, 10, 9);
+      f('#86b4f2', 4, 4, 8, 7);
+      f('#bfe0f8', 4, 4, 3, 3);
+      f('#3a2418', 7, 4, 1, 7);
+      f('#3a2418', 4, 7, 8, 1);
     }
-);
+    if (!C_BLOCK.has(ch(tx, ty + 1))) f('#2a1608', 0, 14, 16, 2);
+    return;
+  }
+  below(t);
+  const h = S.flags.home;
+  if (t === 'u' && h && IM.id === 'farmhouse') {
+    const p = h.placed.find(q => q.x === tx && q.y === ty && FURN[q.id] && FURN[q.id].walk);
+    if (p) {
+      const [c1, c2] = RUGCOL[p.id];
+      f(c1, 1, 1, 14, 14);
+      f(c2, 1, 1, 14, 1);
+      f(c2, 1, 14, 14, 1);
+      f(c2, 1, 1, 1, 14);
+      f(c2, 14, 1, 1, 14);
+      f(c2, 5, 5, 6, 6);
+      f(c1, 6, 6, 4, 4);
+    }
+  }
+  return;
+}
 {
   layer('interact', 'farm@4789', function (ia3, tx, ty) {
     if (IM && IM.id === 'farm' && !npcAt(tx, ty)) {
@@ -638,15 +633,6 @@ async function homeCmd(a) {
     return renderMenu();
   }
 }
-hook(
-  'mapCmd',
-  'v3.11: decorating',
-  mc4 =>
-    function (a) {
-      if (/^hm:/.test(a)) return homeCmd(a);
-      return mc4(a);
-    }
-);
 
 // #endregion
 // #region the Valemont Home Goods Catalog

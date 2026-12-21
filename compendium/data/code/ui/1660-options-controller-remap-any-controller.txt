@@ -172,33 +172,29 @@ function gpQuick(A, ly) {
 // #endregion
 // #region the Controller tab
 /* the Controller tab */
-hook(
-  'drawOptions',
-  'v3.99: the Controller tab',
-  dOpt4 =>
-    function () {
-      dOpt4();
-      const tabs = $('optTabs');
-      if (tabs && !tabs.querySelector('[data-v="pad"]')) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ffm-cmd';
-        b.dataset.o = 'tab';
-        b.dataset.v = 'pad';
-        b.textContent = 'Controller';
-        const ab = tabs.querySelector('[data-v="about"]');
-        ab ? ab.before(b) : tabs.appendChild(b);
-      }
-      if (tabs)
-        for (const b of tabs.querySelectorAll('[data-o="tab"]'))
-          b.setAttribute('aria-pressed', String(b.dataset.v === oTab));
-      if (oTab !== 'pad') return;
-      const p = gpPad();
-      const chip = A => {
-        const on = GP.listen === A.k;
-        return `<span class="gpbind"><button type="button" class="btn sm gpchip${on ? ' listen' : ''}" data-o="gpmap" data-v="${A.k}">${on ? 'Press a button…' : esc(gpGlyphs(A.k))}</button>${!A.must && (GP.map[A.k] || []).length ? `<button type="button" class="btn sm gpclr" data-o="gpclr" data-v="${A.k}" aria-label="Clear ${esc(A.n)}">Clear</button>` : ''}</span>`;
-      };
-      $('optCard').innerHTML = `<div class="gptab">
+/* the Controller tab: remap any controller (v3.99) */
+function controllerOptions() {
+  const tabs = $('optTabs');
+  if (tabs && !tabs.querySelector('[data-v="pad"]')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ffm-cmd';
+    b.dataset.o = 'tab';
+    b.dataset.v = 'pad';
+    b.textContent = 'Controller';
+    const ab = tabs.querySelector('[data-v="about"]');
+    ab ? ab.before(b) : tabs.appendChild(b);
+  }
+  if (tabs)
+    for (const b of tabs.querySelectorAll('[data-o="tab"]'))
+      b.setAttribute('aria-pressed', String(b.dataset.v === oTab));
+  if (oTab !== 'pad') return;
+  const p = gpPad();
+  const chip = A => {
+    const on = GP.listen === A.k;
+    return `<span class="gpbind"><button type="button" class="btn sm gpchip${on ? ' listen' : ''}" data-o="gpmap" data-v="${A.k}">${on ? 'Press a button…' : esc(gpGlyphs(A.k))}</button>${!A.must && (GP.map[A.k] || []).length ? `<button type="button" class="btn sm gpclr" data-o="gpclr" data-v="${A.k}" aria-label="Clear ${esc(A.n)}">Clear</button>` : ''}</span>`;
+  };
+  $('optCard').innerHTML = `<div class="gptab">
     ${optRow('Controller', p ? `${gpNice(p.id)} connected.` : 'No controller found. Pair a PS5 or other Bluetooth controller with this device, then press any button on it.', '')}
     ${optRow(
       'Rumble',
@@ -219,8 +215,7 @@ hook(
       .join('')}
     ${optRow('Reset', 'Put every button back the way it started.', '<button type="button" class="btn sm" data-o="gpreset">Reset to default</button>')}
   </div>`;
-    }
-);
+}
 optOv.addEventListener(
   'click',
   e => {

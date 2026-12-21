@@ -165,19 +165,14 @@ FISH.push(
   }
 );
 for (const f of FISH) if (f.fresh) FISHD[f.id] = f;
-hook(
-  'genWorld',
-  'v3.116: v3.121: Willow Pond, just east of the…',
-  gw4 =>
-    function (seed, opt) {
-      const G = gw4(seed, opt);
-      if (seed !== WSEED) return G;
-      for (const [x, y] of POND_TILES) G.tiles[y * WT + x] = T_POND;
-      G.tiles[POND_AT.y * WT + POND_AT.x] = T_PDOCK;
-      G.lands.push({ id: 'pond', name: 'Willow Pond', x: (POND_AT.x + 0.5) * TS, y: (POND_AT.y + 1.5) * TS });
-      return G;
-    }
-);
+/* Willow Pond, just east of the homestead (v3.116: v3.121) */
+function willowPondOnWorld(G, seed, opt) {
+  if (seed !== WSEED) return;
+  for (const [x, y] of POND_TILES) G.tiles[y * WT + x] = T_POND;
+  G.tiles[POND_AT.y * WT + POND_AT.x] = T_PDOCK;
+  G.lands.push({ id: 'pond', name: 'Willow Pond', x: (POND_AT.x + 0.5) * TS, y: (POND_AT.y + 1.5) * TS });
+}
+WORLD_GEN_STEPS.push(willowPondOnWorld);
 const onPondDock = () => {
   const w = S.world,
     f = S.flags || {};
@@ -231,24 +226,19 @@ hook(
       return ns0();
     }
 );
-hook(
-  'mapUpdate',
-  'v3.116: v3.121: Willow Pond, just east of the…',
-  mu4 =>
-    function (dt) {
-      mu4(dt);
-      const on = onPondDock();
-      if (on !== !!S.onDock) {
-        S.onDock = on;
-        renderMenu();
-        if (on) {
-          const P = pondSchool();
-          say(
-            P.fish.length
-              ? `Willow Pond. ${P.fish.length} fish are rising; choose Fish to cast from the dock.`
-              : 'Willow Pond is fished out for today. It restocks tomorrow.'
-          );
-        }
-      }
+/* standing on the Willow Pond dock (v3.116): offer Fish, and say how many are rising */
+function pondDockCheck() {
+  const on = onPondDock();
+  if (on !== !!S.onDock) {
+    S.onDock = on;
+    renderMenu();
+    if (on) {
+      const P = pondSchool();
+      say(
+        P.fish.length
+          ? `Willow Pond. ${P.fish.length} fish are rising; choose Fish to cast from the dock.`
+          : 'Willow Pond is fished out for today. It restocks tomorrow.'
+      );
     }
-);
+  }
+}

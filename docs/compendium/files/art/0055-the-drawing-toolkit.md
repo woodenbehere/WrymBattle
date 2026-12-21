@@ -56,6 +56,8 @@ Because it works from the base colour, a design can say "the shadow of the cloak
 | `a.dot(x, y, c)` | one real pixel, snapped to the 3× grid |
 | `a.g` | the raw canvas context, for anything else |
 
+**In parts (v3.262).** So that no function runs past 150 lines, `hdPaint` is split into named parts, each a function of its own just below it: `hdPaintCanvas`; `hdPaintQuantize`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ hdPaint / if (o.quant !== false && pal.size) {
 **Snapping to the palette** (unless `quant: false`). The pixels are read back:
 

@@ -11,8 +11,8 @@ Two spells, learnt by **every** magic user (`MAGES`). Since a tome is for one cl
 @@ mpCost
 **`mpCost(h, sk)`**: what a spell costs this hero: 1 MP with the Thrift Ring (`h.eco`), otherwise the spell's cost. Twenty-odd places use it.
 
-@@ "sb7 =>"
-Every battle starts with no Wall (`startBattle`).
+@@ resetMagicWalls
+Every battle starts with no Wall (`resetMagicWalls`, a step before every battle starts).
 
 @@ "hu7 =>"
 **Wall reflects magic** (`hurt`): if a magic attack hits a hero whose wall still has charges, one charge is used, violet sparks fly back, a ring flashes, "Reflect" pops up, and the enemy takes **80%** of the damage instead. The hero takes nothing.
@@ -43,13 +43,13 @@ Rods, staves, robes and hats for magic users (nothing metal), and two prizes wit
 @@ "const B = SPR.black,"
 **The townsfolk**: nothing but sorcerers, made by recolouring the Black Mage's sprite (`mk` spreads the original palette, `...B.pal`, then overrides a few colours).
 
-@@ "gw7 =>"
+@@ chasmOnWorld
 ### The chasm
 
-**`genWorld`**: on the north-east Storm Isle, search a ring 3.5 to 7 tiles from the isle's centre for a grass, forest or hill tile with land to its west and north, preferring 4.5 tiles out and the east side (the score is how far from ideal). That tile becomes the **chasm** (`WORLD.chasm`). It runs inside `try … catch`, so a failure can't break world generation. `onChasm(px, py)`: is this point on it?
+**`chasmOnWorld`** (a step in `WORLD_GEN_STEPS`): on the north-east Storm Isle, search a ring 3.5 to 7 tiles from the isle's centre for a grass, forest or hill tile with land to its west and north, preferring 4.5 tiles out and the east side (the score is how far from ideal). That tile becomes the **chasm** (`WORLD.chasm`). It runs inside `try … catch`, so a failure can't break world generation. `onChasm(px, py)`: is this point on it?
 
-@@ "bw7 =>"
-**Drawing it** (`buildWorld`): the chasm is painted straight onto the world texture, in **both** frames (`tex` and `tex2`, which alternate for animation): three nested ellipses, each darker, built row by row (each row's half-width from the ellipse formula, `hw = r × √(1 − (dy/ry)²)`), with violet specks of light far below, one of which twinkles between the frames.
+@@ drawChasmOnWorld
+**Drawing it** (`drawChasmOnWorld`, a step in `WORLD_DRAW_STEPS`): the chasm is painted straight onto the world texture, in **both** frames (`tex` and `tex2`, which alternate for animation): three nested ellipses, each darker, built row by row (each row's half-width from the ellipse formula, `hw = r × √(1 − (dy/ry)²)`), with violet specks of light far below, one of which twinkles between the frames.
 
 @@ "bs7 =>"
 **You can't walk onto it.** It reuses the check the Blood Moon uses for closed places (`bloodShut`), with a message at most once every three seconds. The airship can't land on it either (`canLand`).

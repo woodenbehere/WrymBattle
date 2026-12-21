@@ -19,6 +19,8 @@ It's a good example of [[graphics-basics|drawing with the Canvas API]]: the whol
 
 **Colours.** Each part has a named colour: `B` body, `D` dark shading, `BEL` belly, `MEM` wing membrane, `RIB` wing bones, `HORN`, `EYE`, `TOOTH`, `SP` spines. The default is the red Ember Wyrm; look 2 (the Molten phase) is darker with glowing orange; looks 3 to 6 (frost, earth, sky and water) replace the whole set at once with **destructuring assignment** (`({ B, D, … } = { … })`; the brackets are needed so JavaScript doesn't read the `{` as a block).
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drawDragon` is split into named parts, each a function of its own just below it: `drawDragonFarWing`; `drawDragonHead`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "// far wing"
 **The far wing** is drawn first, so everything else covers it: a polygon from the shoulder out to three tips that move with `fl`, then lines from the shoulder to each tip for the wing bones.
 

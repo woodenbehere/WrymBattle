@@ -35,5 +35,6 @@ The `'h'` given to some shapes marks them as hair, which the kit can treat separ
 @@ "const B = NPCSPR.bobby;"
 **Joining the heroes' drawing**: his sprite gets the new colours, the standard man's pixel outline (`VMAP.man`, used for its size and as a fallback) and `hrKey: 'bobby'`, which tells the hero drawing code to use the painters above. Any cached old drawing of him is thrown away.
 
-@@ "const view = n => {"
-**Walking**: a hook on `drawSprite` makes it so that while Bobby is sliding between tiles on the main screen, his pose comes from the direction: walking up shows his **back**, down his **front**, and sideways his front, mirrored to face the way he's going. The step cycle `[1, 0, 2, 0]` at 7 a second is the usual walk: left foot, together, right foot, together. Lying down, knocked out, or standing still, the normal drawing is used. Bobby's entry in the people list is looked up again only when the list changes, not on every drawing.
+@@ "const bobView = n => {"
+**Walking** (`drawBobbyWalking`, which `drawSprite` tries first for Bobby):  while Bobby is sliding between tiles on the main screen, his pose comes from the direction: walking up shows his **back**, down his **front**, and sideways his front, mirrored to face the way he's going. The step cycle `[1, 0, 2, 0]` at 7 a second is the usual walk: left foot, together, right foot, together. Lying down, knocked out, or standing still, the normal drawing is used. Bobby's entry in the people list is looked up again only when the list changes, not on every drawing.
+

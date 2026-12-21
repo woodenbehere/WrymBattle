@@ -9,8 +9,8 @@ shots: street_g_west street_g_east inn_umbra
 @@ bmKey
 **`bmKey(k)`**: the black-mage version of sprite `k`, stored as `bm_<k>`: one of the four sorcerer sprites from [[towns/0740-gloamhollow-the-sorcerers-city-under.js]] (`bwiz1`–`bwiz4`), chosen by `wizHash` of the name ([[towns/streets/2740-highmere-is-a-city-of-wizards.js]]), so each person keeps the same look. Wizards and Inkwell are left as they are.
 
-@@ "const tick = () => {"
-On entering a map (a hook on `enterInterior`), and every 300 milliseconds while in Gloamhollow (`every(300, …)`, on the main loop's clock), everyone on the map is swapped to their black-mage sprite.
+@@ blackMagesTick
+On entering a map (`enterInterior` calls `blackMagesTick`), and every 300 milliseconds while in Gloamhollow (`every(300, …)`, on the main loop's clock), everyone on the map is swapped to their black-mage sprite.
 
 @@ "'folkSpr',"
 Street folk become black mages too.

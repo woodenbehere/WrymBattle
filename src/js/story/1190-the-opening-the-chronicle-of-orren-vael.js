@@ -620,27 +620,22 @@ introOv.addEventListener('keydown', e => {
 // #endregion
 // #region Options › About: watch it again
 /* Options › About: watch it again */
-hook(
-  'drawOptions',
-  'v3.51: Options › About: watch it again',
-  dOpt2 =>
-    function () {
-      dOpt2();
-      if (oTab !== 'about' || aboutLog) return;
-      const ab = $('optCard').querySelector('.about');
-      if (!ab) return;
-      const row = document.createElement('div');
-      row.innerHTML = optRow(
-        'The opening',
-        'Watch the chronicle of Orren Vael again.',
-        '<button type="button" class="btn sm" data-o="intro">Watch</button>'
-      );
-      const lt = ab.querySelector('[data-o="latest"]'),
-        first = lt ? lt.closest('.orow') : ab.querySelector('.orow');
-      if (first) first.after(row.firstElementChild);
-      else ab.appendChild(row.firstElementChild);
-    }
-);
+/* Options › About: watch the opening again (v3.51) */
+function openingOptions() {
+  if (oTab !== 'about' || aboutLog) return;
+  const ab = $('optCard').querySelector('.about');
+  if (!ab) return;
+  const row = document.createElement('div');
+  row.innerHTML = optRow(
+    'The opening',
+    'Watch the chronicle of Orren Vael again.',
+    '<button type="button" class="btn sm" data-o="intro">Watch</button>'
+  );
+  const lt = ab.querySelector('[data-o="latest"]'),
+    first = lt ? lt.closest('.orow') : ab.querySelector('.orow');
+  if (first) first.after(row.firstElementChild);
+  else ab.appendChild(row.firstElementChild);
+}
 optOv.addEventListener(
   'click',
   e => {

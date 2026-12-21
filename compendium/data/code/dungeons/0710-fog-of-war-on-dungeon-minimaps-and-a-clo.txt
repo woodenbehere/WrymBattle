@@ -56,17 +56,6 @@ function fogReveal() {
     }
   });
 }
-hook(
-  'enterInterior',
-  'v3.17: fog of war on dungeon minimaps and a clo',
-  ei3 =>
-    function (id, pos) {
-      const r = ei3(id, pos);
-      S.fogKey = null;
-      if (isFogMap()) fogReveal();
-      return r;
-    }
-);
 function fogLayer(sc) {
   const f = fogArr(IM);
   if (f.cv && f.drawn === f.ver && f.cv.width === f.w * sc) return f.cv;
@@ -116,16 +105,14 @@ miniM.onclick = () => setMini(false);
 // #region v3.17.1: battles always draw at the true 1x scale; full view steps aside for…
 /* v3.17.1: battles always draw at the true 1x scale; full view steps aside for the fight and comes back after */
 {
-  const sbZ = startBattle;
-  startBattle = function (k) {
+  BATTLE_START_BEFORE.unshift(() => {
     if (document.body.classList.contains('bigmap')) {
       S._bigBack = true;
       document.body.classList.remove('bigmap');
       bigX.hidden = bigZ.hidden = true;
       setZoom(1);
     }
-    return sbZ(k);
-  };
+  });
   const tmZ = toMap;
   toMap = function (...a) {
     const r = tmZ.apply(this, a);
@@ -157,4 +144,3 @@ hook(
   bigX.onclick = () => setBig(false);
 }
 // #endregion
-

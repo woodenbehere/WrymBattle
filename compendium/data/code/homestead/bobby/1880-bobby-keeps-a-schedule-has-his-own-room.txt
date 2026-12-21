@@ -12,15 +12,10 @@ function bobbyAsleep() {
 }
 // #region outdoors: Bobby only stands in the yard during the day
 /* outdoors: Bobby only stands in the yard during the day */
-hook(
-  'farmNpcs',
-  'v3.159: outdoors: Bobby only stands in the yard during…',
-  fn1 =>
-    function () {
-      const L = fn1();
-      return bobbyIn() ? L.filter(n => n.spr !== 'bobby') : L;
-    }
-);
+/* (v3.159) Bobby only stands in the yard while he isn't indoors */
+function bobbyOutdoors(L) {
+  return bobbyIn() ? L.filter(n => n.spr !== 'bobby') : L;
+}
 // #endregion
 // #region the farmhouse grows an east wing: Bobby's room
 /* ---- the farmhouse grows an east wing: Bobby's room ---- */
@@ -92,127 +87,123 @@ const BOBBY_THINGS = {
     return ia9(tx, ty);
   });
 }
-hook(
-  'drawExtraTile',
-  'v3.159: the farmhouse grows an east wing: Bobby’s room',
-  de9 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farmhouse')) return de9(t, tx, ty, f, ch);
-      const floor = () => {
-        f('#7a5232', 0, 0, 16, 16);
-        for (const y of [3, 8, 13]) f('#5e3c22', 0, y, 16, 1);
-        f('#8a6240', (tx * 5 + ty * 3) % 12, 0, 1, 16);
-      };
-      if (t === 'ʊ') {
-        floor();
-        if (tx >= 26 && tx <= 30 && ty >= 6 && ty <= 8) {
-          f('#8a3a3a', 0, 0, 16, 16);
-          f('#c8a060', 0, 0, 16, 1);
-          f('#c8a060', 0, 15, 16, 1);
-          for (let k = 0; k < 16; k += 4) f('#6a4a7a', k, 4, 2, 8);
-        }
-        return;
-      }
-      if (!'ɖɚɜɓɘəɕɗɛɝ'.includes(t)) return de9(t, tx, ty, f, ch);
-      floor();
-      if (t === 'ɖ') {
-        f('#5a3a1e', 1, 2, 14, 2);
-        f('#c8a048', 2, 4, 8, 3);
-        f('#e8c870', 3, 3, 6, 1);
-        f('#a8783a', 1, 6, 10, 1);
-        f('#5a6a3a', 10, 4, 4, 10);
-        f('#4a5a2a', 10, 4, 4, 2);
-        f('#8a6a3a', 4, 8, 3, 4);
-      }
-      if (t === 'ɚ') {
-        f('#5a3a1e', 1, 0, 14, 15);
-        f('#3a2418', 2, 1, 12, 13);
-        const C = ['#c8a060', '#7a3a3a', '#3a5a7a', '#e8c870', '#4a6a3a', '#8a6a3a'];
-        for (let k = 0; k < 6; k++) {
-          f(C[k], 2 + k * 2, 2, 2, 5);
-          f(C[(k + 3) % 6], 2 + k * 2, 8, 2, 5);
-        }
-        f('#5a3a1e', 2, 7, 12, 1);
-      }
-      if (t === 'ɜ') {
-        f('#5a3a1e', 1, 0, 14, 15);
-        f('#3a2418', 2, 1, 12, 13);
-        f('#d8b048', 5, 3, 6, 4);
-        f('#f0d870', 6, 3, 2, 2);
-        f('#d8b048', 7, 7, 2, 2);
-        f('#a8802a', 5, 9, 6, 2);
-        f('#e8e0d0', 3, 11, 10, 2);
-      }
-      if (t === 'ɓ') {
-        const head = ch(tx + 1, ty) !== 'ɓ';
-        f('#5a3a1e', 0, 2, 16, 13);
-        if (head) {
-          f('#5a3a1e', 13, 0, 3, 15);
-          f('#f0ece0', 8, 4, 5, 9);
-          f('#d8d0c0', 8, 12, 5, 1);
-        } else f('#5a3a1e', 0, 0, 3, 15);
-        const Q = ['#c84a4a', '#4a7ac8', '#e8c048', '#5aa85a'];
-        for (let y = 3; y < 14; y += 4)
-          for (let x = head ? 0 : 3; x < (head ? 8 : 16); x += 4) f(Q[(x + y + tx) % 4], x, y, 4, Math.min(4, 14 - y));
-      }
-      if (t === 'ɘ') {
-        f('#6a4426', 2, 6, 12, 9);
-        f('#8a5a2e', 2, 6, 12, 2);
-        f('#3a2418', 5, 0, 7, 6);
-        f('#c8b890', 6, 1, 5, 4);
-        f('#e89a3a', 7, 3, 3, 2);
-        f('#3a5a8a', 9, 1, 1, 2);
-      }
-      if (t === 'ə') {
-        f('#6a4426', 3, 2, 2, 10);
-        f('#6a4426', 11, 2, 2, 10);
-        f('#8a5a2e', 3, 2, 10, 2);
-        f('#8a5a2e', 3, 8, 10, 2);
-        f('#c84a4a', 5, 8, 6, 2);
-        f('#5a3a1e', 1, 13, 14, 2);
-        f('#7a4a26', 2, 12, 12, 1);
-      }
-      if (t === 'ɕ') {
-        f('#5a3a1e', 7, 10, 2, 5);
-        f('#5a3a1e', 4, 14, 8, 1);
-        f('#e8e0c8', 4, 6, 8, 7);
-        f('#8a6a3a', 4, 6, 8, 1);
-        f('#8a6a3a', 4, 12, 8, 1);
-        f('#6a4426', 7, 0, 2, 7);
-        f('#c8c8d0', 8, 1, 1, 11);
-        f('#c8c8d0', 6, 2, 1, 10);
-      }
-      if (t === 'ɗ') {
-        f('#c8a060', 2, 0, 1, 14);
-        f('#e8e0d0', 3, 1, 1, 6);
-        f('#3a5a3a', 6, 8, 9, 6);
-        f('#5a7a5a', 6, 8, 9, 2);
-        f('#c8c8d0', 9, 10, 3, 1);
-      }
-      if (t === 'ɛ') {
-        f('#7a4a2a', 1, 6, 14, 9);
-        f('#a86a3a', 2, 7, 12, 7);
-        f('#c8a070', 3, 8, 10, 5);
-        f('#e8e0c8', 5, 9, 6, 2);
-        f('#c84a4a', 5, 9, 1, 2);
-        f('#c84a4a', 10, 9, 1, 2);
-      }
-      if (t === 'ɝ') {
-        f('#6a4426', 1, 8, 14, 7);
-        f('#8a5a2e', 1, 8, 14, 2);
-        for (const [x, c] of [
-          [2, '#c8a048'],
-          [6, '#6a9a4a'],
-          [10, '#c86a3a'],
-        ]) {
-          f('#d8e8f0', x, 2, 3, 6);
-          f(c, x, 4, 3, 4);
-          f('#8a6a3a', x, 1, 3, 1);
-        }
-      }
-      return;
+/* (v3.159) the farmhouse's east wing: Bobby's room — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function bobbyRoomTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farmhouse')) return PASS;
+  const floor = () => {
+    f('#7a5232', 0, 0, 16, 16);
+    for (const y of [3, 8, 13]) f('#5e3c22', 0, y, 16, 1);
+    f('#8a6240', (tx * 5 + ty * 3) % 12, 0, 1, 16);
+  };
+  if (t === 'ʊ') {
+    floor();
+    if (tx >= 26 && tx <= 30 && ty >= 6 && ty <= 8) {
+      f('#8a3a3a', 0, 0, 16, 16);
+      f('#c8a060', 0, 0, 16, 1);
+      f('#c8a060', 0, 15, 16, 1);
+      for (let k = 0; k < 16; k += 4) f('#6a4a7a', k, 4, 2, 8);
     }
-);
+    return;
+  }
+  if (!'ɖɚɜɓɘəɕɗɛɝ'.includes(t)) return PASS;
+  floor();
+  if (t === 'ɖ') {
+    f('#5a3a1e', 1, 2, 14, 2);
+    f('#c8a048', 2, 4, 8, 3);
+    f('#e8c870', 3, 3, 6, 1);
+    f('#a8783a', 1, 6, 10, 1);
+    f('#5a6a3a', 10, 4, 4, 10);
+    f('#4a5a2a', 10, 4, 4, 2);
+    f('#8a6a3a', 4, 8, 3, 4);
+  }
+  if (t === 'ɚ') {
+    f('#5a3a1e', 1, 0, 14, 15);
+    f('#3a2418', 2, 1, 12, 13);
+    const C = ['#c8a060', '#7a3a3a', '#3a5a7a', '#e8c870', '#4a6a3a', '#8a6a3a'];
+    for (let k = 0; k < 6; k++) {
+      f(C[k], 2 + k * 2, 2, 2, 5);
+      f(C[(k + 3) % 6], 2 + k * 2, 8, 2, 5);
+    }
+    f('#5a3a1e', 2, 7, 12, 1);
+  }
+  if (t === 'ɜ') {
+    f('#5a3a1e', 1, 0, 14, 15);
+    f('#3a2418', 2, 1, 12, 13);
+    f('#d8b048', 5, 3, 6, 4);
+    f('#f0d870', 6, 3, 2, 2);
+    f('#d8b048', 7, 7, 2, 2);
+    f('#a8802a', 5, 9, 6, 2);
+    f('#e8e0d0', 3, 11, 10, 2);
+  }
+  if (t === 'ɓ') {
+    const head = ch(tx + 1, ty) !== 'ɓ';
+    f('#5a3a1e', 0, 2, 16, 13);
+    if (head) {
+      f('#5a3a1e', 13, 0, 3, 15);
+      f('#f0ece0', 8, 4, 5, 9);
+      f('#d8d0c0', 8, 12, 5, 1);
+    } else f('#5a3a1e', 0, 0, 3, 15);
+    const Q = ['#c84a4a', '#4a7ac8', '#e8c048', '#5aa85a'];
+    for (let y = 3; y < 14; y += 4)
+      for (let x = head ? 0 : 3; x < (head ? 8 : 16); x += 4) f(Q[(x + y + tx) % 4], x, y, 4, Math.min(4, 14 - y));
+  }
+  if (t === 'ɘ') {
+    f('#6a4426', 2, 6, 12, 9);
+    f('#8a5a2e', 2, 6, 12, 2);
+    f('#3a2418', 5, 0, 7, 6);
+    f('#c8b890', 6, 1, 5, 4);
+    f('#e89a3a', 7, 3, 3, 2);
+    f('#3a5a8a', 9, 1, 1, 2);
+  }
+  if (t === 'ə') {
+    f('#6a4426', 3, 2, 2, 10);
+    f('#6a4426', 11, 2, 2, 10);
+    f('#8a5a2e', 3, 2, 10, 2);
+    f('#8a5a2e', 3, 8, 10, 2);
+    f('#c84a4a', 5, 8, 6, 2);
+    f('#5a3a1e', 1, 13, 14, 2);
+    f('#7a4a26', 2, 12, 12, 1);
+  }
+  if (t === 'ɕ') {
+    f('#5a3a1e', 7, 10, 2, 5);
+    f('#5a3a1e', 4, 14, 8, 1);
+    f('#e8e0c8', 4, 6, 8, 7);
+    f('#8a6a3a', 4, 6, 8, 1);
+    f('#8a6a3a', 4, 12, 8, 1);
+    f('#6a4426', 7, 0, 2, 7);
+    f('#c8c8d0', 8, 1, 1, 11);
+    f('#c8c8d0', 6, 2, 1, 10);
+  }
+  if (t === 'ɗ') {
+    f('#c8a060', 2, 0, 1, 14);
+    f('#e8e0d0', 3, 1, 1, 6);
+    f('#3a5a3a', 6, 8, 9, 6);
+    f('#5a7a5a', 6, 8, 9, 2);
+    f('#c8c8d0', 9, 10, 3, 1);
+  }
+  if (t === 'ɛ') {
+    f('#7a4a2a', 1, 6, 14, 9);
+    f('#a86a3a', 2, 7, 12, 7);
+    f('#c8a070', 3, 8, 10, 5);
+    f('#e8e0c8', 5, 9, 6, 2);
+    f('#c84a4a', 5, 9, 1, 2);
+    f('#c84a4a', 10, 9, 1, 2);
+  }
+  if (t === 'ɝ') {
+    f('#6a4426', 1, 8, 14, 7);
+    f('#8a5a2e', 1, 8, 14, 2);
+    for (const [x, c] of [
+      [2, '#c8a048'],
+      [6, '#6a9a4a'],
+      [10, '#c86a3a'],
+    ]) {
+      f('#d8e8f0', x, 2, 3, 6);
+      f(c, x, 4, 3, 4);
+      f('#8a6a3a', x, 1, 3, 1);
+    }
+  }
+  return;
+}
 // #endregion
 // #region Bobby indoors: rocking-chair corner in the evening, asleep in bed late at night
 /* Bobby indoors: rocking-chair corner in the evening, asleep in bed late at night */
@@ -341,58 +332,48 @@ function bobbyWalk(n, path, done) {
   BOB_WALK = { n, path: path.slice(), done };
   n.wander = null;
 }
-hook(
-  'wanderNPCs',
-  'v3.159: Bobby walks to the farmhouse door at dusk (and…',
-  wn =>
-    function (dt) {
-      wn(dt);
-      const W = BOB_WALK;
-      if (!W) return;
-      const n = W.n;
-      if (!NPCS.includes(n) || !IM || IM.id !== 'farm') {
-        BOB_WALK = null;
-        return;
-      }
-      if (n.ox || n.oy) return;
-      const nx = W.path[0];
-      if (!nx) {
-        BOB_WALK = null;
-        W.done();
-        return;
-      }
-      const p = S.cpos;
-      if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1])
-        return; /* waits politely if you're in the way */
-      W.path.shift();
-      const dx = nx[0] - n.x,
-        dy = nx[1] - n.y;
-      n.x = nx[0];
-      n.y = nx[1];
-      n.ox = -dx * CT;
-      n.oy = -dy * CT;
-      if (dx) n.face = dx;
-    }
-);
+/* Bobby walks his path to the farmhouse door at dusk, and back in the morning (v3.159) */
+function bobbyWalkStep(dt) {
+  const W = BOB_WALK;
+  if (!W) return;
+  const n = W.n;
+  if (!NPCS.includes(n) || !IM || IM.id !== 'farm') {
+    BOB_WALK = null;
+    return;
+  }
+  if (n.ox || n.oy) return;
+  const nx = W.path[0];
+  if (!nx) {
+    BOB_WALK = null;
+    W.done();
+    return;
+  }
+  const p = S.cpos;
+  if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1])
+    return; /* waits politely if you're in the way */
+  W.path.shift();
+  const dx = nx[0] - n.x,
+    dy = nx[1] - n.y;
+  n.x = nx[0];
+  n.y = nx[1];
+  n.ox = -dx * CT;
+  n.oy = -dy * CT;
+  if (dx) n.face = dx;
+}
 // #endregion
 // #region if you leave mid-walk, Bobby is back at his spot (or indoors) next time
 /* if you leave mid-walk, Bobby is back at his spot (or indoors) next time */
-hook(
-  'farmNpcs',
-  'v3.159: if you leave mid-walk, Bobby is back at his…',
-  fn2 =>
-    function () {
-      const L = fn2();
-      if (!BOB_WALK)
-        for (const n of L)
-          if (n.spr === 'bobby') {
-            n.x = 15;
-            n.y = 13;
-            n.ox = n.oy = 0;
-          }
-      return L;
-    }
-);
+/* (v3.159) if you left while Bobby was walking, he is back at his spot */
+function bobbyBackHome(L) {
+  if (!BOB_WALK)
+    for (const n of L)
+      if (n.spr === 'bobby') {
+        n.x = 15;
+        n.y = 13;
+        n.ox = n.oy = 0;
+      }
+  return L;
+}
 
 // #endregion
 // #region the volleyball court east of the house
@@ -413,32 +394,28 @@ const VB_X0 = 27,
 }
 C_BLOCK.add('ʋ');
 for (const k of 'ʋɖɚɜɓɘəɕɗɛɝ') BUMP_EXTRA.add(k);
-hook(
-  'drawExtraTile',
-  'v3.159: the volleyball court east of the house',
-  de10 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm') || (t !== 'ɤ' && t !== 'ʋ')) return de10(t, tx, ty, f, ch);
-      f('#e8d4a0', 0, 0, 16, 16);
-      for (let k = 0; k < 5; k++) f('#d8c088', (tx * 7 + ty * 3 + k * 5) % 15, (k * 7 + tx) % 15, 1, 1);
-      if (tx === VB_X0) f('#ffffff', 0, 0, 1, 16);
-      if (tx === VB_X1) f('#ffffff', 15, 0, 1, 16);
-      if (ty === VB_Y0) f('#ffffff', 0, 0, 16, 1);
-      if (ty === VB_Y1) f('#ffffff', 0, 15, 16, 1);
-      if (t === 'ʋ') {
-        const end = ty === VB_Y0 || ty === VB_Y1;
-        f('#ffffff', 7, 0, 2, 16);
-        if (end) {
-          f('#6a6a74', 6, 0, 4, 16);
-          f('#9a9aa8', 6, 0, 1, 16);
-        } else {
-          for (let y = 1; y < 16; y += 3) f('rgba(40,40,50,.7)', 4, y, 8, 1);
-          for (let x = 4; x < 12; x += 3) f('rgba(40,40,50,.7)', x, 0, 1, 16);
-        }
-      }
-      return;
+/* (v3.159) the volleyball court east of the house — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function volleyballTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm') || (t !== 'ɤ' && t !== 'ʋ')) return PASS;
+  f('#e8d4a0', 0, 0, 16, 16);
+  for (let k = 0; k < 5; k++) f('#d8c088', (tx * 7 + ty * 3 + k * 5) % 15, (k * 7 + tx) % 15, 1, 1);
+  if (tx === VB_X0) f('#ffffff', 0, 0, 1, 16);
+  if (tx === VB_X1) f('#ffffff', 15, 0, 1, 16);
+  if (ty === VB_Y0) f('#ffffff', 0, 0, 16, 1);
+  if (ty === VB_Y1) f('#ffffff', 0, 15, 16, 1);
+  if (t === 'ʋ') {
+    const end = ty === VB_Y0 || ty === VB_Y1;
+    f('#ffffff', 7, 0, 2, 16);
+    if (end) {
+      f('#6a6a74', 6, 0, 4, 16);
+      f('#9a9aa8', 6, 0, 1, 16);
+    } else {
+      for (let y = 1; y < 16; y += 3) f('rgba(40,40,50,.7)', 4, y, 8, 1);
+      for (let x = 4; x < 12; x += 3) f('rgba(40,40,50,.7)', x, 0, 1, 16);
     }
-);
+  }
+  return;
+}
 {
   layer('interact', 'farm@9492', function (ia10, tx, ty) {
     if (IM && IM.id === 'farm' && !npcAt(tx, ty) && CASTLE[ty] && CASTLE[ty][tx] === 'ʋ') {
@@ -816,13 +793,4 @@ window.addEventListener(
   true
 );
 
-hook(
-  'sndPick',
-  'v3.159: the game itself: a side view, you on the left…',
-  sp7 =>
-    function () {
-      if (S && S.vbOn) return 'town';
-      return sp7();
-    }
-);
 // #endregion

@@ -15,8 +15,8 @@ shots: map_stable overworld
 @@ horseKey
 **`horseKey(coat, view, fr)`**: a sprite entry for each coat, view and frame (`horse_chestnut_f_1`). It has an empty pixel map; it's only a marker (`hrHorse`) telling `drawSprite` to use the painting. **`horseSpr`** is **replaced** to return these, so the older code that asked for the old pixel horse now gets the painted one.
 
-@@ "'drawSprite',"
-**Drawing** any horse sprite: its painting at a third size, crisp, mirrored only for the side view.
+@@ drawHorseSprite
+**Drawing** any horse sprite (`drawHorseSprite`, which `drawSprite` uses for horses): its painting at a third size, crisp, mirrored only for the side view.
 
 @@ horseTrack
 ### Which way the rider faces
@@ -46,8 +46,11 @@ Moving, it alternates trot frames eight times a second and bobs a pixel.
 @@ "'drawWalker',"
 It's drawn **before** the party if it's behind them (higher on the screen), otherwise after, a two-item depth sort.
 
-@@ "'mapUpdate',"
-**Walking back to it**: once you've moved more than 18 pixels away (`mapLock`, so you don't remount the moment you step off), coming within 9 pixels mounts you again, unless you're sailing or in a dialogue.
+@@ horseWaitsOnMap
+**Walking back to it** (`horseWaitsOnMap`, called by `mapUpdate`): once you've moved more than 18 pixels away (`mapLock`, so you don't remount the moment you step off), coming within 9 pixels mounts you again, unless you're sailing or in a dialogue.
 
 @@ "'sysChips',"
 **The action ring**: when the horse is waiting far away (48 pixels or more), **Ride** becomes **Call** ([[homestead/animals/2400-calling-the-horse-it-gallops-up-from-wh.js]]); while it's on its way or close by, the entry is removed.
+
+@@ horseCanvas
+**`horseCanvas`**, in parts (v3.262). So that no function runs past 150 lines, `horseCanvas` is split into named parts, each a function of its own just below it: `horseCanvasLegsFarPair`; `horseCanvasBlaze`; `horseCanvasBridle`; `horseCanvasBody`; `horseCanvasHead`; `horseCanvasBack`; `horseCanvasSaddle`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

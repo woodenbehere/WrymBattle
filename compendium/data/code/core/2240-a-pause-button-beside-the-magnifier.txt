@@ -105,17 +105,4 @@ function placePause() {
 // #endregion
 // #region v3.192.1: isometric rooms never use the zoom-out view (it left the room…
 /* v3.192.1: isometric rooms never use the zoom-out view (it left the room drawn in a corner of a bigger canvas) and always draw at full detail */
-hook(
-  'czZoomable',
-  'v3.192: v3.192.1: isometric rooms never use the…',
-  czI =>
-    function () {
-      if (S && S.scene === 'castle' && IM && (IM.isoHome || IM.iso || IM.isoShip || IM.inn)) return false;
-      return czI();
-    }
-);
-{
-  const hsI = hrScene;
-  hrScene = () => hsI() || !!(S && S.scene === 'castle' && IM && (IM.isoHome || IM.iso || IM.isoShip));
-}
 // #endregion

@@ -51,6 +51,8 @@ The painting tools (below) come from `dbgTools`, and the painting itself from `D
 - `poly`, `line` (round-ended, round-jointed) and `ell` draw shapes;
 - `glow(x, y, rad, col, a)` paints a soft radial glow, and records it so it also **flickers** live.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `dbgTools` is split into named parts, each a function of its own just below it: `dbgToolsGradients`; `dbgToolsFloors` (a stone or earth floor running back to the horizon); `dbgToolsStalagmites`; `dbgToolsMountains`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "const floor = (c0, c1, lines, lc, opt = {}) => {"
 **`floor(c0, c1, lines, lc, opt)`: a floor in perspective.** A gradient from the horizon down, then horizontal lines placed at `(k / lines)^1.7` of the way down. The power makes them bunch up near the horizon and spread out nearer the viewer, as floor tiles do in perspective. With `radial`, lines also run from near the vanishing point `VP` (the centre of the horizon) out to the bottom edge, like the joints of flagstones converging into the distance. Everything is clipped to the floor area.
 
@@ -115,8 +117,8 @@ The painting tools (below) come from `dbgTools`, and the painting itself from `D
 @@ "gloam(k) {"
 **Gloamhollow Depths**: a drowned **cathedral**: a round **rose window** of violet glass (circles with eight spokes, glowing), Gothic arches, candles and floating **pages**.
 
-@@ "'startBattle',"
-**When it's used.** For a battle in a dungeon (not one returning to the world map, not a practice simulation), except against a dragon (each has its own lair), the backdrop is painted and kept in `S.dunBg`. The mine's own glows are switched off (this replaces them), and snow falls in the mountain scenes.
+@@ dungeonBattleField
+**When it's used** (`dungeonBattleField`, a step after every battle starts). For a battle in a dungeon (not one returning to the world map, not a practice simulation), except against a dragon (each has its own lair), the backdrop is painted and kept in `S.dunBg`. The mine's own glows are switched off (this replaces them), and snow falls in the mountain scenes.
 
 @@ "'battleBackdrop',"
 **Drawing it.** The battle draws its backdrop with `battleBackdrop()` ([[core/0110-render.js]]); this hooks it to draw the painted canvas, scaled to 256 × 144, while a dungeon battle is on. The glows are drawn after the battle, in the `battleRender` hook.

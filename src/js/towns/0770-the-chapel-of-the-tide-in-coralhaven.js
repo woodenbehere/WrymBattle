@@ -99,22 +99,6 @@ function drawChurch(c, b) {
   f('#e8c048', sx + 5, top - 7, 1, 9);
   f('#e8c048', sx + 3, top - 4, 5, 1);
 }
-hook(
-  'drawOverlays',
-  'v3.22: the church in town: white stone, a steeple, and…',
-  dov2 =>
-    function (c) {
-      if (!IM || !(IM.buildings || []).some(b => b.church)) return dov2(c);
-      const all = IM.buildings;
-      IM.buildings = all.filter(b => !b.church);
-      try {
-        dov2(c);
-      } finally {
-        IM.buildings = all;
-      }
-      for (const b of all) if (b.church) drawChurch(c, b);
-    }
-);
 
 // #endregion
 // #region inside: pews, a red runner, an altar, and the great windows
@@ -243,15 +227,6 @@ function chapelArt(c) {
   f('#6a4220', 6 * T, Hd - T, T, T);
   f('#5a3418', 6 * T + 2, Hd - T, T - 4, T);
 }
-hook(
-  'drawOverlays',
-  'v3.22: inside: pews, a red runner, an altar, and the…',
-  dov3 =>
-    function (c) {
-      dov3(c);
-      if (IM && IM.id === 'chapel') chapelArt(c);
-    }
-);
 
 // #endregion
 // #region the Seraph

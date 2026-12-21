@@ -11,10 +11,10 @@ shots: map_rabbitry
 @@ rabbits
 **`rabbits()`**: the rabbitry's state: how many, whether surplus goes to the larder automatically, and how many have been sent in total.
 
-@@ "fd1 =>"
+@@ rabbitryDay
 ### Breeding
 
-Each morning (`farmDay`), if the rabbitry is built and there's at least a pair, the number grows by **half**, rounded down but at least one (`R.n + max(1, floor(R.n × 0.5))`), up to 100. This is **exponential** growth: the bigger the warren, the more it grows, unlike the ponds' S-curve ([[homestead/0560-four-fish-breeding-ponds-where-the-anim.js]]), which slows as it fills. Then, if sending is on, everything over the chosen number of breeders goes to the **larder** as Hare Haunch.
+Each morning (`rabbitryDay`, one of the steps of `farmDay`), if the rabbitry is built and there's at least a pair, the number grows by **half**, rounded down but at least one (`R.n + max(1, floor(R.n × 0.5))`), up to 100. This is **exponential** growth: the bigger the warren, the more it grows, unlike the ponds' S-curve ([[homestead/0560-four-fish-breeding-ponds-where-the-anim.js]]), which slows as it fills. Then, if sending is on, everything over the chosen number of breeders goes to the **larder** as Hare Haunch.
 
 So keeping `k` breeders gives `k / 2` Hare Haunch a day forever: 12 breeders give 6, the maximum 66 give 33.
 
@@ -30,8 +30,8 @@ So keeping `k` breeders gives `k / 2` Hare Haunch a day forever: 12 breeders giv
 @@ "MAPS.rabbitry = {"
 **The map**: 24 × 15: hutches (`ħ`) along the back wall with the sign in the middle, troughs of carrots and greens (`ŵ`), a plank aisle up the middle, and the door. Indoors, and the hutches are solid.
 
-@@ "'drawExtraTile',"
-**Drawing** (flat view): the hutches (wooden frames with wire fronts) and the carrot troughs are drawn here. For every other tile (straw, planks, walls), the coop's drawing code is reused by **temporarily pretending** this map is the coop: `IM.id` is set to `'coop'`, the earlier drawing runs, and `finally` sets the id back. A quick way to share code that checks the map's id, though a shared helper would be clearer.
+@@ rabbitryTiles
+**Drawing** (`rabbitryTiles`, one of `drawExtraTile`'s extra tiles; flat view): the hutches (wooden frames with wire fronts) and the carrot troughs are drawn here. For every other tile (straw, planks, walls), the coop's drawing code is reused by **temporarily pretending** this map is the coop: `IM.id` is set to `'coop'`, the older tile drawers draw it (`below(t)`), and `finally` sets the id back. A quick way to share code that checks the map's id, though a shared helper would be clearer.
 
 @@ "layer('interact', 'rabbitry@4422'"
 **Walking into things**: the hutches and trough have lines, the sign opens the breeding settings (`rabSign`, [[homestead/animals/1790-the-rabbitry-sign-is-where-you-run.js]]), and the rabbitry's door on the farm leads inside.

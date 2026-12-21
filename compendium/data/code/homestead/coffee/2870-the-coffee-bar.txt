@@ -217,6 +217,11 @@ function baDrawCust(c, o, x, y, mood, t) {
       return;
     }
   }
+  const { L, ey } = baDrawCustBody(c, o, mood, bob);
+  baDrawCustFace(c, mood, L, ey);
+}
+/* part of baDrawCust */
+function baDrawCustBody(c, o, mood, bob) {
   const L = o.look;
   /* shoulders and shirt */ smPoly(
     c,
@@ -323,6 +328,10 @@ function baDrawCust(c, o, x, y, mood, t) {
     pShade(L.h, -0.2),
     0.9
   );
+  return { L, ey };
+}
+/* part of baDrawCust */
+function baDrawCustFace(c, mood, L, ey) {
   smLine(
     c,
     [
@@ -1597,30 +1606,25 @@ layer('tickClock', 'barista', function (next, dt) {
 // #endregion
 // #region difficulty in Options › Gameplay, and the games journal
 /* ---------- difficulty in Options › Gameplay, and the games journal ---------- */
-hook(
-  'drawOptions',
-  'v3.237: difficulty in Options › Gameplay, and the games…',
-  dO =>
-    function () {
-      dO();
-      if (oTab !== 'play') return;
-      const card = $('optCard'),
-        k = baK(),
-        row = optRow(
-          'Coffee bar difficulty',
-          BA_DIFF[k].txt,
-          optSeg('bdiff', k, [
-            ['easy', 'Easy'],
-            ['medium', 'Medium'],
-            ['hard', 'Hard'],
-          ])
-        );
-      const fr = [...card.querySelectorAll('[data-o="fdiff"]')].pop(),
-        r = fr && fr.closest('.orow');
-      if (r) r.insertAdjacentHTML('afterend', row);
-      else card.insertAdjacentHTML('beforeend', row);
-    }
-);
+/* Options › Gameplay: the coffee bar difficulty, and the games that use it (v3.237) */
+function coffeeBarOptions() {
+  if (oTab !== 'play') return;
+  const card = $('optCard'),
+    k = baK(),
+    row = optRow(
+      'Coffee bar difficulty',
+      BA_DIFF[k].txt,
+      optSeg('bdiff', k, [
+        ['easy', 'Easy'],
+        ['medium', 'Medium'],
+        ['hard', 'Hard'],
+      ])
+    );
+  const fr = [...card.querySelectorAll('[data-o="fdiff"]')].pop(),
+    r = fr && fr.closest('.orow');
+  if (r) r.insertAdjacentHTML('afterend', row);
+  else card.insertAdjacentHTML('beforeend', row);
+}
 optOv.addEventListener(
   'click',
   e => {

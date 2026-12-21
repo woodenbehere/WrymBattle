@@ -30,8 +30,8 @@ A battle's backdrop is normally painted from its colour set ([[battle/0180-a-bat
 - **Level 4, the fungal cave**: four giant mushrooms (pale stalks, half-ellipse caps in teal, violet or pink, each glowing).
 - **Level 5, the magma cave**: seven glowing **lava cracks** (random wandering lines), a pool of lava along the back (an orange-to-red gradient) with two big orange glows, and orange crystals.
 
-@@ "'startBattle',"
-**When it applies.** Only for battles inside Deepdelve (not ones that return to the world map), not in a practice simulation, and not against Gravemaw, the earth dragon (its lair has its own look). The cave backdrop is repainted and decorated.
+@@ mineBattleField
+**When it applies** (`mineBattleField`, a step after every battle starts). Only for battles inside Deepdelve (not ones that return to the world map), not in a practice simulation, and not against Gravemaw, the earth dragon (its lair has its own look). The cave backdrop is repainted and decorated.
 
 @@ "'battleRender',"
 **Glows, live.** The decorations are painted once, but the glows are drawn every frame on top, using the `'lighter'` compositing mode, which **adds** colours together (like light, so glows brighten what's under them rather than covering it). Each glow is a radial gradient whose strength pulses with its own sine wave, and at the brightest moment of the pulse a white pixel **sparkles** at the crystal's tip.

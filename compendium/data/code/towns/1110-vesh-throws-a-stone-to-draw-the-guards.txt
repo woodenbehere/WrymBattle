@@ -1,25 +1,6 @@
 /* ---------- v3.57: Vesh throws a stone to draw the guards away ---------- */
 let stoneCd = 0,
   S_STONE = null;
-hook(
-  'castleUpdate',
-  'v3.57: vesh throws a stone to draw the guards',
-  cu =>
-    function (dt) {
-      const p = S.cpos,
-        ox = p.x,
-        oy = p.y;
-      const r = cu(dt);
-      if (S.scene === 'castle' && S.cpos) {
-        const dx = S.cpos.x - ox,
-          dy = S.cpos.y - oy,
-          L = Math.hypot(dx, dy);
-        if (L > 0.2) S.lastDir = { x: dx / L, y: dy / L };
-      }
-      if (stoneCd > 0) stoneCd -= dt;
-      return r;
-    }
-);
 function throwStone() {
   if (!S.flags.solo || S.scene !== 'castle') return;
   if (stoneCd > 0) {
@@ -107,61 +88,56 @@ function stepToward(n, gx, gy) {
   }
   return false;
 }
-hook(
-  'wanderNPCs',
-  'v3.57: vesh throws a stone to draw the guards',
-  wn =>
-    function (dt) {
-      wn(dt);
-      if (!S.flags || !S.flags.solo) return;
-      for (const n of NPCS) {
-        const v = n.inv;
-        if (!v || n.ox || n.oy) continue;
-        v.t -= dt;
-        if (v.t > 0) continue;
-        if (v.ph === 'go') {
-          v.t = 0.42;
-          const far = Math.abs(n.x - v.x) + Math.abs(n.y - v.y);
-          if (far <= 1 || v.stuck > 4) {
-            v.ph = 'look';
-            v.until = performance.now() + 5500;
-            continue;
-          }
-          if (!stepToward(n, v.x, v.y)) v.stuck++;
-        } else if (v.ph === 'look') {
-          v.t = 0.8;
-          n.face = -(n.face || 1);
-          if (performance.now() > v.until) {
-            v.ph = 'back';
-            v.stuck = 0;
-          }
-        } else {
-          v.t = 0.6;
-          const W0 = n._w;
-          let gx = n.home.x,
-            gy = n.home.y;
-          if (W0) {
-            gx = Math.max(W0[0], Math.min(W0[2], n.x));
-            gy = Math.max(W0[1], Math.min(W0[3], n.y));
-            if (gx === n.x && gy === n.y) {
-              gx = Math.round((W0[0] + W0[2]) / 2);
-              gy = Math.round((W0[1] + W0[3]) / 2);
-            }
-          }
-          const inBox = W0
-            ? n.x >= W0[0] && n.x <= W0[2] && n.y >= W0[1] && n.y <= W0[3]
-            : n.x === n.home.x && n.y === n.home.y;
-          if (inBox || v.stuck > 8) {
-            if (W0) n.wander = W0;
-            n._w = null;
-            n.inv = null;
-            continue;
-          }
-          if (!stepToward(n, gx, gy)) v.stuck++;
+/* on Vesh's night work, guards walk over to where a stone landed, look about, then go back (v3.57) */
+function guardsInvestigate(dt) {
+  if (!S.flags || !S.flags.solo) return;
+  for (const n of NPCS) {
+    const v = n.inv;
+    if (!v || n.ox || n.oy) continue;
+    v.t -= dt;
+    if (v.t > 0) continue;
+    if (v.ph === 'go') {
+      v.t = 0.42;
+      const far = Math.abs(n.x - v.x) + Math.abs(n.y - v.y);
+      if (far <= 1 || v.stuck > 4) {
+        v.ph = 'look';
+        v.until = performance.now() + 5500;
+        continue;
+      }
+      if (!stepToward(n, v.x, v.y)) v.stuck++;
+    } else if (v.ph === 'look') {
+      v.t = 0.8;
+      n.face = -(n.face || 1);
+      if (performance.now() > v.until) {
+        v.ph = 'back';
+        v.stuck = 0;
+      }
+    } else {
+      v.t = 0.6;
+      const W0 = n._w;
+      let gx = n.home.x,
+        gy = n.home.y;
+      if (W0) {
+        gx = Math.max(W0[0], Math.min(W0[2], n.x));
+        gy = Math.max(W0[1], Math.min(W0[3], n.y));
+        if (gx === n.x && gy === n.y) {
+          gx = Math.round((W0[0] + W0[2]) / 2);
+          gy = Math.round((W0[1] + W0[3]) / 2);
         }
       }
+      const inBox = W0
+        ? n.x >= W0[0] && n.x <= W0[2] && n.y >= W0[1] && n.y <= W0[3]
+        : n.x === n.home.x && n.y === n.home.y;
+      if (inBox || v.stuck > 8) {
+        if (W0) n.wander = W0;
+        n._w = null;
+        n.inv = null;
+        continue;
+      }
+      if (!stepToward(n, gx, gy)) v.stuck++;
     }
-);
+  }
+}
 {
   layer('castleRender', 'castle@6543', function (cr) {
     cr();

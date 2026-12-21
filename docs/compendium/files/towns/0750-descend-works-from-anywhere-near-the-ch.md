@@ -25,8 +25,8 @@ A [[hooks-and-layers|layer]] on the clock re-draws the menu whenever the airship
 @@ "sg7 =>"
 **Saving with someone benched**: the save must include the whole party, so `saveGame` briefly puts everyone back, saves, and restores the smaller party. The restore is in a **`finally`** block, which runs even if saving throws, so the game can't be left with the wrong party.
 
-@@ "ei7 =>"
-**When to bench**: entering any floor of the Depths benches the non-mages; entering the chapel during the White Mage's vision leaves only her; anywhere else, everyone is back.
+@@ benchForRoom
+**When to bench** (`benchForRoom`, called by `enterInterior`): entering any floor of the Depths benches the non-mages; entering the chapel during the White Mage's vision leaves only her; anywhere else, everyone is back.
 
 @@ "lc7 =>"
 **Leaving**: from a floor of the Depths you return to Gloamhollow's gate; from Gloamhollow, the airship climbs out. Going to the world map always brings the party back together.
@@ -39,10 +39,10 @@ A 34 × 25 cavern city (`R` is rock, `y` floor, `G` floating violet flames), its
 @@ "const UMBRA_NPCS = ["
 **Its people**: the Aurora's landing (take off or stay), the **gatekeeper** of the Depths, and sorcerers wandering or standing with things to say, one of whom changes his greeting once King Nocturne is beaten.
 
-@@ "dov =>"
+@@ drawHatHouse
 ### Hat-shaped houses
 
-**`drawOverlays`**: buildings marked `hat` are taken out of the list while the normal drawing runs (restored in `finally`), then drawn here as **witches' hats**:
+**`drawHatHouse(c, b)`**: `drawOverlays` draws buildings marked `hat` with this instead of the usual house, as **witches' hats**:
 
 - **The cone**: row by row, the width grows from the tip (`half = 1 + t × (hw0 − 6)`), and the top **bends** sideways (`bend`, fading out over the first 10 rows), so the point droops like a real hat. The right half is shaded darker.
 - **The band and buckle**: a coloured band with a gold buckle.

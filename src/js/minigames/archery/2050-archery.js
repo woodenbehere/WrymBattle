@@ -194,79 +194,75 @@ const AR = { rack: [14, 10], line: 12, lane: [4, 13], rows: [9, 10, 11], tx: 3, 
 }
 for (const c of 'ʒʓʕʖ') C_BLOCK.add(c);
 for (const c of 'ʒʕʖ') BUMP_EXTRA.add(c);
-hook(
-  'drawExtraTile',
-  'v3.176: the archery range on the homestead’s west lawn…',
-  de15 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm') || !'ʔʒʓʕʖ'.includes(t)) return de15(t, tx, ty, f, ch);
-      const lane = () => {
-        f('#b89a62', 0, 0, 16, 16);
-        for (let k = 0; k < 6; k++) f('#a8885a', (tx * 7 + ty * 5 + k * 5) % 15, (k * 6 + tx) % 15, 2, 1);
-        if (ty === AR.rows[0]) f('#8a7048', 0, 0, 16, 1);
-        if (ty === AR.rows[2]) f('#8a7048', 0, 15, 16, 1);
-      };
-      if (t === 'ʔ') {
-        lane();
-        if (tx === AR.line) f('#f4f0e6', 7, 0, 2, 16);
-        return;
-      }
-      if (t === 'ʒ') {
-        lane();
-        f('#4a3018', 3, 10, 2, 6);
-        f('#4a3018', 11, 10, 2, 6);
-        f('#c8a858', 1, 1, 14, 13);
-        f('#a8883a', 1, 12, 14, 2);
-        for (const [r, col] of [
-          [6, '#f4f0e6'],
-          [5, '#2a2a30'],
-          [4, '#3a6ac8'],
-          [3, '#c8302a'],
-          [1, '#ffd34a'],
-        ]) {
-          for (let y = -r; y <= r; y++) {
-            const w = Math.round(Math.sqrt(r * r - y * y));
-            f(col, 8 - w, 7 + y, w * 2, 1);
-          }
-        }
-        return;
-      }
-      if (t === 'ʓ') {
-        f('#7ab04a', 0, 0, 16, 16);
-        f('#c8a858', 1, 4, 14, 11);
-        f('#a8883a', 1, 12, 14, 3);
-        f('#e8c878', 2, 5, 12, 1);
-        for (let x = 2; x < 14; x += 3) f('#a8883a', x, 7, 1, 5);
-        f('#6a5020', 1, 8, 14, 1);
-        return;
-      }
-      if (t === 'ʕ') {
-        f('#7ab04a', 0, 0, 16, 16);
-        f('#5a3a1e', 2, 2, 2, 13);
-        f('#5a3a1e', 12, 2, 2, 13);
-        f('#7a4a26', 2, 4, 12, 2);
-        f('#7a4a26', 2, 10, 12, 2);
-        f('#8a5a2a', 5, 1, 1, 14);
-        f('#e8e0d0', 5, 1, 1, 1);
-        f('#6a4022', 8, 2, 1, 12);
-        f('#c8a060', 10, 1, 1, 13);
-        f('#f4f0e6', 4, 7, 1, 1);
-        f('#f4f0e6', 9, 6, 1, 1);
-        return;
-      }
-      if (t === 'ʖ') {
-        f('#7ab04a', 0, 0, 16, 16);
-        f('#6a4426', 2, 5, 12, 9);
-        f('#8a5a2e', 2, 5, 12, 2);
-        f('#4a3018', 2, 13, 12, 1);
-        for (let x = 4; x < 13; x += 2) {
-          f('#8a5a2a', x, 1, 1, 5);
-          f(['#ff7a2a', '#86e0ff', '#ffe14a', '#a8f05a', '#e8e0d0'][x % 5], x, 0, 1, 2);
-        }
-        return;
+/* (v3.176) the archery range on the west lawn — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function archeryRangeTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm') || !'ʔʒʓʕʖ'.includes(t)) return PASS;
+  const lane = () => {
+    f('#b89a62', 0, 0, 16, 16);
+    for (let k = 0; k < 6; k++) f('#a8885a', (tx * 7 + ty * 5 + k * 5) % 15, (k * 6 + tx) % 15, 2, 1);
+    if (ty === AR.rows[0]) f('#8a7048', 0, 0, 16, 1);
+    if (ty === AR.rows[2]) f('#8a7048', 0, 15, 16, 1);
+  };
+  if (t === 'ʔ') {
+    lane();
+    if (tx === AR.line) f('#f4f0e6', 7, 0, 2, 16);
+    return;
+  }
+  if (t === 'ʒ') {
+    lane();
+    f('#4a3018', 3, 10, 2, 6);
+    f('#4a3018', 11, 10, 2, 6);
+    f('#c8a858', 1, 1, 14, 13);
+    f('#a8883a', 1, 12, 14, 2);
+    for (const [r, col] of [
+      [6, '#f4f0e6'],
+      [5, '#2a2a30'],
+      [4, '#3a6ac8'],
+      [3, '#c8302a'],
+      [1, '#ffd34a'],
+    ]) {
+      for (let y = -r; y <= r; y++) {
+        const w = Math.round(Math.sqrt(r * r - y * y));
+        f(col, 8 - w, 7 + y, w * 2, 1);
       }
     }
-);
+    return;
+  }
+  if (t === 'ʓ') {
+    f('#7ab04a', 0, 0, 16, 16);
+    f('#c8a858', 1, 4, 14, 11);
+    f('#a8883a', 1, 12, 14, 3);
+    f('#e8c878', 2, 5, 12, 1);
+    for (let x = 2; x < 14; x += 3) f('#a8883a', x, 7, 1, 5);
+    f('#6a5020', 1, 8, 14, 1);
+    return;
+  }
+  if (t === 'ʕ') {
+    f('#7ab04a', 0, 0, 16, 16);
+    f('#5a3a1e', 2, 2, 2, 13);
+    f('#5a3a1e', 12, 2, 2, 13);
+    f('#7a4a26', 2, 4, 12, 2);
+    f('#7a4a26', 2, 10, 12, 2);
+    f('#8a5a2a', 5, 1, 1, 14);
+    f('#e8e0d0', 5, 1, 1, 1);
+    f('#6a4022', 8, 2, 1, 12);
+    f('#c8a060', 10, 1, 1, 13);
+    f('#f4f0e6', 4, 7, 1, 1);
+    f('#f4f0e6', 9, 6, 1, 1);
+    return;
+  }
+  if (t === 'ʖ') {
+    f('#7ab04a', 0, 0, 16, 16);
+    f('#6a4426', 2, 5, 12, 9);
+    f('#8a5a2e', 2, 5, 12, 2);
+    f('#4a3018', 2, 13, 12, 1);
+    for (let x = 4; x < 13; x += 2) {
+      f('#8a5a2a', x, 1, 1, 5);
+      f(['#ff7a2a', '#86e0ff', '#ffe14a', '#a8f05a', '#e8e0d0'][x % 5], x, 0, 1, 2);
+    }
+    return;
+  }
+}
 {
   layer('interact', 'farm@10380', function (ia14, tx, ty) {
     if (IM && IM.id === 'farm' && !npcAt(tx, ty) && CASTLE[ty] && 'ʒʕʖ'.includes(CASTLE[ty][tx])) {
@@ -511,6 +507,14 @@ function arFinish() {
   saveGame();
 }
 function arDraw() {
+  const { G, c, D, dark } = arDrawScene();
+  const bend = arDrawTarget(G, c, D, dark);
+  /* limbs, flexing as you draw */
+  arDrawBow(G, c, bend);
+  arDrawScoreLine(G, D);
+}
+/* part of arDraw */
+function arDrawScene() {
   const G = AG,
     c = G.c,
     D = AR_DIST[G.round];
@@ -583,6 +587,10 @@ function arDraw() {
   c.lineTo(-10, 144);
   c.closePath();
   c.fill();
+  return { G, c, D, dark };
+}
+/* part of arDraw */
+function arDrawTarget(G, c, D, dark) {
   const cx = TCX,
     cy = 62,
     r = D.r;
@@ -677,7 +685,10 @@ function arDraw() {
     gx = 150,
     gy = 104,
     skin = (heroSpr(G.lead).pal || {}).s || '#c48a5e';
-  /* limbs, flexing as you draw */
+  return bend;
+}
+/* part of arDraw */
+function arDrawBow(G, c, bend) {
   const limb = (x0, y0, x1, y1, qx, qy) => {
     c.strokeStyle = '#3a2410';
     c.lineWidth = 6;
@@ -786,6 +797,9 @@ function arDraw() {
   c.strokeRect(8.5, 40.5, 9, Math.round(72 * 0.14) + 1);
   c.fillStyle = '#e8e8f0';
   c.fillRect(8, 41 + Math.round(72 * 0.14), 10, 1);
+}
+/* part of arDraw */
+function arDrawScoreLine(G, D) {
   const wn = Math.round((Math.abs(G.wind) / AR_DIST[2].wind) * 3),
     wa = wn ? (G.wind < 0 ? '←' : '→').repeat(wn) : 'calm',
     sc = `${G.lead.name} · ${D.n} · arrow ${Math.min(9, G.shot + 1)} of 9 · wind ${wa} · ${G.score} pts`;
@@ -814,15 +828,6 @@ function arEnd(quit) {
     errNote(e, 96);
   }
 }
-hook(
-  'sndPick',
-  'v3.176: the archery game: a view down the range',
-  sp10 =>
-    function () {
-      if (S && (S.agOn || S.flOn)) return 'homestead';
-      return sp10();
-    }
-);
 
 hook(
   'battleRender',

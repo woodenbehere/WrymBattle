@@ -69,41 +69,36 @@ function fhWalk(from, to, last, done) {
   NPCS = MAPS.farmhouse.npcs;
   return true;
 }
-hook(
-  'wanderNPCs',
-  'v3.223: the chessboard moves to the living room',
-  wn =>
-    function (dt) {
-      wn(dt);
-      const W = FH_WALK;
-      if (!W) return;
-      const n = W.n;
-      if (!IM || IM.id !== 'farmhouse' || S.scene !== 'castle') {
-        FH_WALK = null;
-        return;
-      }
-      if (!NPCS.includes(n)) NPCS = MAPS.farmhouse.npcs;
-      if (n.ox || n.oy) return;
-      const nx = W.path[0];
-      if (!nx) {
-        FH_WALK = null;
-        NPCS = MAPS.farmhouse.npcs;
-        W.done && W.done();
-        return;
-      }
-      const p = S.cpos;
-      if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1]) return;
-      W.path.shift();
-      const dx = nx[0] - n.x,
-        dy = nx[1] - n.y;
-      n.x = nx[0];
-      n.y = nx[1];
-      n.ox = -dx * CT;
-      n.oy = -dy * CT;
-      if (dx) n.face = dx;
-      n.dir = dy < 0 ? 'b' : dy > 0 ? 'f' : 's';
-    }
-);
+/* Bobby walks through the farmhouse to the chessboard in the living room (v3.223) */
+function farmhouseWalkStep(dt) {
+  const W = FH_WALK;
+  if (!W) return;
+  const n = W.n;
+  if (!IM || IM.id !== 'farmhouse' || S.scene !== 'castle') {
+    FH_WALK = null;
+    return;
+  }
+  if (!NPCS.includes(n)) NPCS = MAPS.farmhouse.npcs;
+  if (n.ox || n.oy) return;
+  const nx = W.path[0];
+  if (!nx) {
+    FH_WALK = null;
+    NPCS = MAPS.farmhouse.npcs;
+    W.done && W.done();
+    return;
+  }
+  const p = S.cpos;
+  if (Math.floor(p.x / CT) === nx[0] && Math.floor(p.y / CT) === nx[1]) return;
+  W.path.shift();
+  const dx = nx[0] - n.x,
+    dy = nx[1] - n.y;
+  n.x = nx[0];
+  n.y = nx[1];
+  n.ox = -dx * CT;
+  n.oy = -dy * CT;
+  if (dx) n.face = dx;
+  n.dir = dy < 0 ? 'b' : dy > 0 ? 'f' : 's';
+}
 // #region while you're in the house: Bobby comes in the front door and heads for the…
 /* while you're in the house: Bobby comes in the front door and heads for the living room, and at bedtime walks back through the house to bed */
 {

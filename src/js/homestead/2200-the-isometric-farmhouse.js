@@ -834,30 +834,25 @@ function furnArt(id, or, s) {
 }
 let HOMEART = {},
   HOME_CUR = null;
-hook(
-  'enterInterior',
-  'v3.188: furniture art is painted once per piece (and…',
-  ei3 =>
-    function (id) {
-      const prev = IM;
-      const r = ei3.apply(this, arguments);
-      if (prev !== IM) {
-        HOMEART = {};
-        HOME_CUR = null;
-      }
-      return r;
-    }
-);
 MAPS.farmhouse.isoHome = true;
 function homeRender() {
-  const p = S.cpos,
-    tx = Math.floor(p.x / CT),
-    ty = Math.floor(p.y / CT),
-    RL = IM.isoRooms || HOME_ROOMS,
-    R0 = homeRoomAt(tx, ty, RL);
-  if (R0) HOME_CUR = R0;
-  if (HOME_CUR && !RL.includes(HOME_CUR)) HOME_CUR = R0;
-  const R = HOME_CUR || RL[Math.min(2, RL.length - 1)];
+  /* rooms whose picture depends on what's going on in them are repainted when that changes */
+  roasteryArtCheck(); /* v3.236 */
+  millArtCheck(); /* v3.234 */
+  vatsArtCheck(); /* the brewery and winery */
+  /* v3.194: in a single-room map the room is always the current one */
+  if (IM && IM.isoRooms && IM.isoRooms.length === 1 && !HOME_CUR) HOME_CUR = IM.isoRooms[0];
+  homeRooms();
+  chapelLight(); /* v3.196 */
+  burglaryDark(); /* v3.198 */
+  vatsFx(); /* the brewery and winery */
+  millFx(); /* v3.234 */
+  roasteryFx(); /* v3.236 */
+}
+/* the painted isometric rooms: the current room's picture (painted once and kept), the people in it, and the walls
+   that fade when you walk behind them */
+function homeRooms() {
+  const { p, R } = homeRoomsCurrent();
   const A = HOMEART[R.n] || (HOMEART[R.n] = homePaint(R)),
     v = A.v,
     c = ctx,
@@ -866,6 +861,24 @@ function homeRender() {
     P = (X, Y, Z) => isoP(v, X, Y, Z),
     s = v.s,
     h = S.flags.home;
+  const { inDoor, inR, G, stamp, items, lights } = homeRoomsDraw(R, A, v, c, P, s, h);
+  homeRoomsPeople(p, R, v, c, t, P, s, h, inDoor, inR, G, stamp, items, lights);
+  homeRoomsLights(R, c, t, n, P, s, G, lights);
+}
+/* part of homeRooms */
+function homeRoomsCurrent() {
+  const p = S.cpos,
+    tx = Math.floor(p.x / CT),
+    ty = Math.floor(p.y / CT),
+    RL = IM.isoRooms || HOME_ROOMS,
+    R0 = homeRoomAt(tx, ty, RL);
+  if (R0) HOME_CUR = R0;
+  if (HOME_CUR && !RL.includes(HOME_CUR)) HOME_CUR = R0;
+  const R = HOME_CUR || RL[Math.min(2, RL.length - 1)];
+  return { p, R };
+}
+/* part of homeRooms */
+function homeRoomsDraw(R, A, v, c, P, s, h) {
   c.save();
   c.imageSmoothingEnabled = false;
   c.drawImage(hrEnsure(A.shell), 0, 0, W, H);
@@ -946,6 +959,10 @@ function homeRender() {
       f: () => c.drawImage(hrEnsure(pc.cv), pc.x, pc.y, pc.w, pc.h),
     })),
     lights = [];
+  return { inDoor, inR, G, stamp, items, lights };
+}
+/* part of homeRooms */
+function homeRoomsPeople(p, R, v, c, t, P, s, h, inDoor, inR, G, stamp, items, lights) {
   for (const q of NPCS) {
     if (q.when && !q.when()) continue;
     const X = q.x - R.x + 0.5 + (q.ox || 0) / CT,
@@ -1055,6 +1072,9 @@ function homeRender() {
   items.sort((a, b) => a.z - b.z).forEach(i => i.f());
   /* light: lamps and the hearth, candles on the dining table, the stove, daylight through the windows */
   c.globalCompositeOperation = 'lighter';
+}
+/* part of homeRooms */
+function homeRoomsLights(R, c, t, n, P, s, G, lights) {
   const glow = (X, Y, Z, r, al) => {
     const [px, py] = P(X, Y, Z),
       R2 = r * s * (1 + Math.sin(t * 7 + X * 3 + Z) * 0.05),

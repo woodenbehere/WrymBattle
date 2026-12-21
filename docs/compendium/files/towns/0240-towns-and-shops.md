@@ -44,4 +44,7 @@ summary: Every shop's stock; the list of towns; shop signs; resting at the inn (
   - **camp** (costs a tent; not aboard a vessel);
   - switch **encounters** on or off.
 
-Many later files hook `mapCmd` to add their own commands.
+Later features add their own commands at the top of `mapCmd` (see below).
+
+Commands from later features are checked first (v3.262; each was a hook): the Homestead ledger, gliding down the Storm Isles chasm, decorating the farmhouse (`hm:`), the farm sheets (`fp:`, `fa:`, `farmsheet`), the journal and save slots, the big map, and the airship's deck.
+

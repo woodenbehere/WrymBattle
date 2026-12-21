@@ -15,6 +15,52 @@ const shDeck = (gx, gy) => {
 };
 let SHIPART = null;
 function shipPaint() {
+  const { P, q, box, cyl } = shipPaintSetup();
+  const { X, Z, HD, pieces, piece, OUTL } = shipPaintDecks();
+  const EDGES = shipPaintEdges(OUTL);
+  const shell = hdPaint(SH_WW, SH_WH, {
+    draw: a => {
+      /* keel */ shipPaintKeel(P, q, X, Z, HD, OUTL, EDGES, a);
+      /* the hatch: a raised coaming round a dark hole (the ladder is drawn live, so it can vanish into the dark) */
+      shipPaintHatch(P, q, box, X, Z, EDGES, a);
+    },
+  });
+  /* the dragon figurehead, cut out so it sits in front of the bow rail */
+  piece(9998, a => {
+    /* the bow ram: a brass dragon figurehead on a riveted collar, its fluted spike thrust forward like a tongue of flame */
+    {
+      const { BD, H } = shipPaintBowScrollwork(P, box, X, Z, a);
+      shipPaintSkull(a, BD, H);
+    }
+  });
+  const { ram, SZ, SX, stern } = shipPaintStern(P, box, Z, pieces, piece);
+  /* four lift propellers on outriggers: an arm runs straight out from each side of the hull, then straight down to the rotor hub */
+  const { HY, PROPS, ZF, ZN, armsFar, armsNear } = shipPaintPropellers(P, box, cyl, X, Z, pieces, piece);
+  const { exhaust, YC, ZC, rAt, BY, BH } = shipPaintEngineHouse(P, q, box, X, Z, pieces, piece);
+  const { balloon, ropes } = shipPaintRails(Z, pieces, piece, YC, ZC, rAt, BY, BH);
+  return {
+    shell,
+    pieces,
+    balloon,
+    stern,
+    exhaust,
+    ram,
+    EDGES,
+    ropes,
+    YC,
+    ZC,
+    SX,
+    SZ,
+    armsFar,
+    armsNear,
+    PROPS,
+    ZF,
+    ZN,
+    HY,
+  };
+}
+/* part of shipPaint */
+function shipPaintSetup() {
   const P = (X, Y, Z) => {
       const [x, y] = shP(X, Y, Z);
       return [x - SH_WX0, y - SH_WY0];
@@ -78,6 +124,10 @@ function shipPaint() {
     }
     a.P(pts, c);
   };
+  return { P, q, box, cyl };
+}
+/* part of shipPaint */
+function shipPaintDecks() {
   const X = gx => gx - SH_X0,
     Z = gy => gy - SH_Z0,
     HD = 2.4,
@@ -121,6 +171,10 @@ function shipPaint() {
   for (let g = 8; g <= 15; g++) OUTL.push([XR(g), g - SH_Z0 + 0.5]);
   OUTL.push([XR(15), 8], [XL(15), 8]);
   for (let g = 15; g >= 8; g--) OUTL.push([XL(g), g - SH_Z0 + 0.5]);
+  return { X, Z, HD, pieces, piece, OUTL };
+}
+/* part of shipPaint */
+function shipPaintEdges(OUTL) {
   const EDGES = [];
   for (let k = 0; k < OUTL.length; k++) {
     const p0 = OUTL[k],
@@ -133,350 +187,355 @@ function shipPaint() {
       nz = -dx / L;
     EDGES.push({ p0, p1, L, nx, nz, vis: nx + nz > 0.05 });
   }
-  const shell = hdPaint(SH_WW, SH_WH, {
-    draw: a => {
-      /* keel */ q(
-        a,
-        [
-          [X(7), -HD, Z(11)],
-          [X(26), -HD, Z(11)],
-          [X(26), -HD - 0.5, Z(12)],
-          [X(7), -HD - 0.5, Z(12)],
-        ],
-        '#3a2414'
-      );
-      /* hull sides on every edge that faces you, planked, with a gilt rail and round brass portholes */
-      for (const e of EDGES) {
-        if (!e.vis) continue;
-        const [x0, z0] = e.p0,
-          [x1, z1] = e.p1,
-          col = e.nz > 0.7 ? '#6a4428' : e.nx > 0.7 ? '#553620' : '#5e3c24',
-          ln = e.nz > 0.7 ? '#4a2c18' : '#3a2010';
-        q(
-          a,
-          [
-            [x0, 0, z0],
-            [x1, 0, z1],
-            [x1, -HD, z1],
-            [x0, -HD, z0],
-          ],
-          col
-        );
-        for (const y of [-0.6, -1.3, -2]) a.L([P(x0, y, z0), P(x1, y, z1)], 0.5, ln);
-        a.L([P(x0, -0.12, z0), P(x1, -0.12, z1)], 0.8, '#c8a060');
-        if (e.L >= 2.5) {
-          const tx = (x1 - x0) / e.L,
-            tz = (z1 - z0) / e.L;
-          for (let d = 1.2; d < e.L - 0.8; d += 3) {
-            const cx = x0 + tx * d,
-              cz = z0 + tz * d;
-            if (e.nz > 0.7 && (Math.abs(cx - 5.5) < 0.9 || Math.abs(cx - 15.5) < 0.9)) continue;
-            const ring = (r, c, du = 0, dy = 0) => {
-              const pts = [];
-              for (let k = 0; k < 20; k++) {
-                const th = (k * Math.PI) / 10,
-                  u = Math.cos(th) * r + du,
-                  y = -0.95 + Math.sin(th) * r + dy;
-                pts.push(P(cx + tx * u, y, cz + tz * u));
-              }
-              a.P(pts, c);
-            };
-            ring(0.3, '#c8a050');
-            ring(0.22, '#6aa0d0');
-            ring(0.08, '#d8ecf8', -0.07, 0.07);
+  return EDGES;
+}
+/* part of shipPaint */
+function shipPaintKeel(P, q, X, Z, HD, OUTL, EDGES, a) {
+  q(
+    a,
+    [
+      [X(7), -HD, Z(11)],
+      [X(26), -HD, Z(11)],
+      [X(26), -HD - 0.5, Z(12)],
+      [X(7), -HD - 0.5, Z(12)],
+    ],
+    '#3a2414'
+  );
+  /* hull sides on every edge that faces you, planked, with a gilt rail and round brass portholes */
+  for (const e of EDGES) {
+    if (!e.vis) continue;
+    const [x0, z0] = e.p0,
+      [x1, z1] = e.p1,
+      col = e.nz > 0.7 ? '#6a4428' : e.nx > 0.7 ? '#553620' : '#5e3c24',
+      ln = e.nz > 0.7 ? '#4a2c18' : '#3a2010';
+    q(
+      a,
+      [
+        [x0, 0, z0],
+        [x1, 0, z1],
+        [x1, -HD, z1],
+        [x0, -HD, z0],
+      ],
+      col
+    );
+    for (const y of [-0.6, -1.3, -2]) a.L([P(x0, y, z0), P(x1, y, z1)], 0.5, ln);
+    a.L([P(x0, -0.12, z0), P(x1, -0.12, z1)], 0.8, '#c8a060');
+    if (e.L >= 2.5) {
+      const tx = (x1 - x0) / e.L,
+        tz = (z1 - z0) / e.L;
+      for (let d = 1.2; d < e.L - 0.8; d += 3) {
+        const cx = x0 + tx * d,
+          cz = z0 + tz * d;
+        if (e.nz > 0.7 && (Math.abs(cx - 5.5) < 0.9 || Math.abs(cx - 15.5) < 0.9)) continue;
+        const ring = (r, c, du = 0, dy = 0) => {
+          const pts = [];
+          for (let k = 0; k < 20; k++) {
+            const th = (k * Math.PI) / 10,
+              u = Math.cos(th) * r + du,
+              y = -0.95 + Math.sin(th) * r + dy;
+            pts.push(P(cx + tx * u, y, cz + tz * u));
           }
-        }
-      }
-      /* deck planks run fore and aft, trimmed to the outline */
-      a.clip(
-        OUTL.map(([x, z]) => P(x, 0, z)),
-        () => {
-          for (let gz = -1; gz < 10; gz++)
-            for (let gx = -1; gx < 34; gx++) {
-              const x = gx,
-                z = gz;
-              for (let i = 0; i < 2; i++)
-                q(
-                  a,
-                  [
-                    [x, 0, z + i * 0.5],
-                    [x + 1, 0, z + i * 0.5],
-                    [x + 1, 0, z + i * 0.5 + 0.5],
-                    [x, 0, z + i * 0.5 + 0.5],
-                  ],
-                  ['#5a6478', '#646e84', '#56607a'][((gz + 8) * 2 + i + ((gx + 6) >> 2)) % 3]
-                );
-              a.L([P(x, 0, z), P(x + 1, 0, z)], 0.4, '#3e4658');
-              if ((gx + 6 + (gz + 8) * 3) % 4 === 0) a.L([P(x, 0, z), P(x, 0, z + 1)], 0.4, '#3e4658');
-            }
-        }
-      );
-      for (const e of EDGES) if (e.vis) a.L([P(e.p0[0], 0, e.p0[1]), P(e.p1[0], 0, e.p1[1])], 0.6, '#3a4054');
-      /* vents */ for (const [vx, vy] of [
-        [16, 9],
-        [24, 9],
-        [16, 14],
-        [24, 14],
-      ]) {
-        const x = X(vx),
-          z = Z(vy);
-        q(
-          a,
-          [
-            [x + 0.15, 0, z + 0.25],
-            [x + 0.85, 0, z + 0.25],
-            [x + 0.85, 0, z + 0.75],
-            [x + 0.15, 0, z + 0.75],
-          ],
-          '#2a2e38'
-        );
-        for (let i = 0; i < 4; i++)
-          a.L([P(x + 0.2, 0, z + 0.33 + i * 0.12), P(x + 0.8, 0, z + 0.33 + i * 0.12)], 0.5, '#6a7488');
-      }
-      /* the hatch: a raised coaming round a dark hole (the ladder is drawn live, so it can vanish into the dark) */
-      {
-        const x = X(21),
-          z = Z(12),
-          fr = '#7a5a3a',
-          ft =
-            '#9a7a50'; /* the shaft: a dark well with its two far walls showing, then the frame boards round the rim */
-        q(
-          a,
-          [
-            [x + 0.12, 0, z + 0.12],
-            [x + 0.88, 0, z + 0.12],
-            [x + 0.88, 0, z + 0.88],
-            [x + 0.12, 0, z + 0.88],
-          ],
-          '#0e0a0c'
-        );
-        q(
-          a,
-          [
-            [x + 0.12, 0.16, z + 0.12],
-            [x + 0.88, 0.16, z + 0.12],
-            [x + 0.88, 0, z + 0.12],
-            [x + 0.12, 0, z + 0.12],
-          ],
-          '#2a1c14'
-        );
-        q(
-          a,
-          [
-            [x + 0.12, 0.16, z + 0.12],
-            [x + 0.12, 0.16, z + 0.88],
-            [x + 0.12, 0, z + 0.88],
-            [x + 0.12, 0, z + 0.12],
-          ],
-          '#1e140e'
-        );
-        box(a, x - 0.04, x + 1.04, 0, 0.16, z - 0.04, z + 0.12, fr, ft);
-        box(a, x - 0.04, x + 0.12, 0, 0.16, z + 0.12, z + 1.04, fr, ft);
-        box(a, x + 0.88, x + 1.04, 0, 0.16, z + 0.12, z + 1.04, fr, ft);
-        box(a, x + 0.12, x + 0.88, 0, 0.16, z + 0.88, z + 1.04, fr, ft);
-        for (const [x0, z0, x1, z1] of [
-          [x - 0.04, z - 0.04, x + 1.04, z - 0.04],
-          [x - 0.04, z - 0.04, x - 0.04, z + 1.04],
-        ])
-          a.L([P(x0, 0.16, z0), P(x1, 0.16, z1)], 0.4, '#5a3e26');
-      }
-      /* the far railings follow the outline's far edges */
-      const posts = new Set(),
-        post = (x, z, big) => {
-          const k = x.toFixed(2) + ',' + z.toFixed(2);
-          if (posts.has(k)) return;
-          posts.add(k);
-          a.L([P(x, 0, z), P(x, 0.85, z)], big ? 1 : 0.5, big ? '#c8a060' : '#a8884a');
+          a.P(pts, c);
         };
-      const rail = (p0, p1) => {
-        const n = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 3));
-        for (let k = 0; k <= n; k++) {
-          const t = k / n;
-          post(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, k % 3 === 0);
-        }
-        a.L([P(p0[0], 0.85, p0[1]), P(p1[0], 0.85, p1[1])], 1.1, '#e0c070');
-        a.L([P(p0[0], 0.45, p0[1]), P(p1[0], 0.45, p1[1])], 0.5, '#a8884a');
-      };
-      for (const e of EDGES) if (!e.vis) rail(e.p0, e.p1);
-    },
-  });
-  /* the dragon figurehead, cut out so it sits in front of the bow rail */
-  piece(9998, a => {
-    /* the bow ram: a brass dragon figurehead on a riveted collar, its fluted spike thrust forward like a tongue of flame */
-    {
-      const z = Z(11) + 1,
-        x0 = X(38),
-        BR = '#c8a050',
-        BL = '#f0d890',
-        BD = '#8a6a2a',
-        BS = '#6a4a1e';
-      /* gilt scrollwork on the bow below the collar */ for (const [cz, cy, r] of [
-        [z - 0.55, -0.8, 0.38],
-        [z + 0.55, -0.8, 0.38],
-        [z, -1.55, 0.3],
-      ]) {
-        const pts = [];
-        for (let k = 0; k <= 22; k++) {
-          const th = k * 0.42,
-            rr = r * (1 - k / 26);
-          pts.push(P(x0 + 0.01, cy + Math.sin(th) * rr, cz + Math.cos(th) * rr));
-        }
-        a.L(pts, 0.55, BL);
-      }
-      a.L([P(x0 + 0.01, -0.25, z - 1), P(x0 + 0.01, -0.25, z + 1)], 0.7, BR);
-      a.L([P(x0 + 0.01, -2.1, z - 0.7), P(x0 + 0.01, -2.1, z + 0.7)], 0.7, BR);
-      /* collar */ box(a, x0, x0 + 0.45, -0.65, 0.95, z - 0.62, z + 0.62, BD, BR);
-      box(a, x0 + 0.45, x0 + 0.6, -0.45, 0.8, z - 0.5, z + 0.5, BR, BL);
-      for (let k = 0; k < 5; k++) {
-        const zz = z - 0.5 + k * 0.25;
-        const [rx, ry] = P(x0 + 0.45, 0.82, zz);
-        a.R(rx - 0.5, ry - 0.5, 1, 1, BL);
-        const [sx, sy] = P(x0 + 0.45, -0.55, zz);
-        a.R(sx - 0.5, sy - 0.5, 1, 1, BL);
-      }
-      {
-        const [gx, gy] = P(x0 + 0.46, 0.15, z + 0.63);
-        a.E(gx, gy, 1.8, 2.2, '#a81e2a');
-        a.E(gx - 0.4, gy - 0.6, 0.7, 0.7, '#ff8a8a');
-      }
-      /* v3.226.7: the same golden dragon as at the dock — a scaled neck rising from the collar, horned head, open jaw with teeth, ruby eye */
-      const pr = (x, y, r) => {
-        const p = P(x, y, z),
-          q2 = P(x, y + r, z);
-        return [p[0], p[1], Math.hypot(q2[0] - p[0], q2[1] - p[1])];
-      };
-      const NK = [
-        [x0 + 0.45, 0.35],
-        [x0 + 0.85, 1.0],
-        [x0 + 1.15, 1.75],
-        [x0 + 1.3, 2.45],
-        [x0 + 1.35, 3.0],
-      ];
-      const nk = [];
-      for (let k = 0; k <= 24; k++) {
-        const t = (k / 24) * (NK.length - 1),
-          i0 = Math.min(NK.length - 2, Math.floor(t)),
-          f = t - i0;
-        nk.push([NK[i0][0] + (NK[i0 + 1][0] - NK[i0][0]) * f, NK[i0][1] + (NK[i0 + 1][1] - NK[i0][1]) * f]);
-      }
-      nk.forEach(([x, y], k) => {
-        const r = 0.5 - k * 0.008,
-          [px, py, rp] = pr(x, y, r);
-        a.E(px, py, rp + 0.8, rp + 0.8, BS);
-      });
-      nk.forEach(([x, y], k) => {
-        const r = 0.5 - k * 0.008,
-          [px, py, rp] = pr(x, y, r);
-        a.E(px, py, rp, rp, BR);
-        a.E(px + rp * 0.25, py, rp * 0.45, rp * 0.65, '#e0b858');
-      });
-      for (let k = 1; k < nk.length; k += 2) {
-        const [x, y] = nk[k],
-          r = 0.5 - k * 0.008,
-          [px, py, rp] = pr(x, y, r);
-        a.L(
-          [
-            [px - rp * 0.95, py + rp * 0.15],
-            [px - rp * 0.3, py + rp * 0.55],
-            [px + rp * 0.4, py + rp * 0.5],
-            [px + rp * 0.95, py + rp * 0.05],
-          ],
-          0.7,
-          BD
-        );
-        a.L(
-          [
-            [px - rp * 0.6, py + rp * 0.35],
-            [px + rp * 0.6, py + rp * 0.3],
-          ],
-          0.35,
-          BL
-        );
-      }
-      /* a crest of fins down the back of the neck */ for (let k = 4; k < 22; k += 4) {
-        const [x, y] = nk[k];
-        a.P([P(x - 0.38, y - 0.1, z), P(x - 0.7, y + 0.25, z), P(x - 0.36, y + 0.3, z)], k % 8 === 4 ? BL : BR);
-      }
-      /* the head */ const hx = x0 + 1.3,
-        hy = 2.85,
-        H = (u, v, dz) => P(hx + u, hy + v, z + (dz || 0));
-      const skull = [
-          [-0.2, 0.1],
-          [0.2, 0.62],
-          [0.9, 0.78],
-          [1.7, 0.6],
-          [2.45, 0.32],
-          [2.85, 0.12],
-          [2.7, -0.02],
-          [1.6, 0.0],
-          [0.6, -0.05],
-          [-0.1, -0.3],
-        ],
-        jaw = [
-          [0.2, -0.18],
-          [1.3, -0.12],
-          [2.2, -0.45],
-          [2.5, -0.7],
-          [2.2, -0.78],
-          [1.1, -0.62],
-          [0.2, -0.5],
-        ];
-      a.P(
-        skull.map(([u, v]) => H(u, v, -0.06)),
-        '#5a3c18'
-      );
-      a.P(
-        jaw.map(([u, v]) => H(u, v, -0.05)),
-        '#5a3c18'
-      );
-      a.P([H(0.4, -0.05), H(2.6, 0), H(2.4, -0.5), H(1.2, -0.4)], '#3a0c10');
-      a.P([H(0.8, -0.18), H(2.1, -0.12), H(1.8, -0.32), H(1, -0.34)], '#c83a4a');
-      a.P(
-        jaw.map(([u, v]) => H(u, v, 0.22)),
-        '#b8862e'
-      );
-      a.P(
-        skull.map(([u, v]) => H(u, v, 0.24)),
-        '#c8963a'
-      );
-      a.P([H(0.3, 0.5, 0.25), H(0.9, 0.66, 0.25), H(1.8, 0.5, 0.25), H(1.1, 0.3, 0.25)], '#f0d080');
-      a.P([H(1.6, 0.3, 0.25), H(2.5, 0.2, 0.25), H(1.9, 0.12, 0.25)], '#e8c060');
-      for (let k = 0; k < 5; k++) {
-        const u = 1.0 + k * 0.33;
-        a.L([H(u, 0.0, 0.25), H(u + 0.06, -0.17, 0.25)], 0.5, '#fff3c4');
-        a.L([H(u - 0.05, -0.42 + k * 0.06, 0.24), H(u, -0.25 + k * 0.05, 0.24)], 0.5, '#fff3c4');
-      }
-      for (const [a0, b0, c0] of [
-        [
-          [0.1, 0.5],
-          [-0.8, 1.0],
-          [-0.95, 0.85],
-        ],
-        [
-          [0.45, 0.64],
-          [-0.35, 1.3],
-          [-0.55, 1.2],
-        ],
-        [
-          [0.85, 0.72],
-          [0.2, 1.4],
-          [0.02, 1.34],
-        ],
-      ]) {
-        a.P([H(...a0, 0.1), H(...b0, 0.1), H(...c0, 0.1), H(a0[0] + 0.3, a0[1] - 0.08, 0.1)], '#e8c060');
-        a.L([H(...a0, 0.1), H(...b0, 0.1)], 0.45, BD);
-      }
-      {
-        const [ex, ey] = H(1.25, 0.42, 0.25);
-        a.E(ex, ey, 1.3, 0.9, '#e83a3a');
-        a.R(ex - 0.3, ey - 0.5, 0.6, 0.5, '#ffd0d0');
-      }
-      {
-        const [nx, ny] = H(2.6, 0.2, 0.25);
-        a.E(nx, ny, 0.6, 0.4, '#3a2410');
+        ring(0.3, '#c8a050');
+        ring(0.22, '#6aa0d0');
+        ring(0.08, '#d8ecf8', -0.07, 0.07);
       }
     }
+  }
+  /* deck planks run fore and aft, trimmed to the outline */
+  a.clip(
+    OUTL.map(([x, z]) => P(x, 0, z)),
+    () => {
+      for (let gz = -1; gz < 10; gz++)
+        for (let gx = -1; gx < 34; gx++) {
+          const x = gx,
+            z = gz;
+          for (let i = 0; i < 2; i++)
+            q(
+              a,
+              [
+                [x, 0, z + i * 0.5],
+                [x + 1, 0, z + i * 0.5],
+                [x + 1, 0, z + i * 0.5 + 0.5],
+                [x, 0, z + i * 0.5 + 0.5],
+              ],
+              ['#5a6478', '#646e84', '#56607a'][((gz + 8) * 2 + i + ((gx + 6) >> 2)) % 3]
+            );
+          a.L([P(x, 0, z), P(x + 1, 0, z)], 0.4, '#3e4658');
+          if ((gx + 6 + (gz + 8) * 3) % 4 === 0) a.L([P(x, 0, z), P(x, 0, z + 1)], 0.4, '#3e4658');
+        }
+    }
+  );
+  for (const e of EDGES) if (e.vis) a.L([P(e.p0[0], 0, e.p0[1]), P(e.p1[0], 0, e.p1[1])], 0.6, '#3a4054');
+  /* vents */ for (const [vx, vy] of [
+    [16, 9],
+    [24, 9],
+    [16, 14],
+    [24, 14],
+  ]) {
+    const x = X(vx),
+      z = Z(vy);
+    q(
+      a,
+      [
+        [x + 0.15, 0, z + 0.25],
+        [x + 0.85, 0, z + 0.25],
+        [x + 0.85, 0, z + 0.75],
+        [x + 0.15, 0, z + 0.75],
+      ],
+      '#2a2e38'
+    );
+    for (let i = 0; i < 4; i++)
+      a.L([P(x + 0.2, 0, z + 0.33 + i * 0.12), P(x + 0.8, 0, z + 0.33 + i * 0.12)], 0.5, '#6a7488');
+  }
+}
+/* part of shipPaint */
+function shipPaintHatch(P, q, box, X, Z, EDGES, a) {
+  {
+    const x = X(21),
+      z = Z(12),
+      fr = '#7a5a3a',
+      ft = '#9a7a50'; /* the shaft: a dark well with its two far walls showing, then the frame boards round the rim */
+    q(
+      a,
+      [
+        [x + 0.12, 0, z + 0.12],
+        [x + 0.88, 0, z + 0.12],
+        [x + 0.88, 0, z + 0.88],
+        [x + 0.12, 0, z + 0.88],
+      ],
+      '#0e0a0c'
+    );
+    q(
+      a,
+      [
+        [x + 0.12, 0.16, z + 0.12],
+        [x + 0.88, 0.16, z + 0.12],
+        [x + 0.88, 0, z + 0.12],
+        [x + 0.12, 0, z + 0.12],
+      ],
+      '#2a1c14'
+    );
+    q(
+      a,
+      [
+        [x + 0.12, 0.16, z + 0.12],
+        [x + 0.12, 0.16, z + 0.88],
+        [x + 0.12, 0, z + 0.88],
+        [x + 0.12, 0, z + 0.12],
+      ],
+      '#1e140e'
+    );
+    box(a, x - 0.04, x + 1.04, 0, 0.16, z - 0.04, z + 0.12, fr, ft);
+    box(a, x - 0.04, x + 0.12, 0, 0.16, z + 0.12, z + 1.04, fr, ft);
+    box(a, x + 0.88, x + 1.04, 0, 0.16, z + 0.12, z + 1.04, fr, ft);
+    box(a, x + 0.12, x + 0.88, 0, 0.16, z + 0.88, z + 1.04, fr, ft);
+    for (const [x0, z0, x1, z1] of [
+      [x - 0.04, z - 0.04, x + 1.04, z - 0.04],
+      [x - 0.04, z - 0.04, x - 0.04, z + 1.04],
+    ])
+      a.L([P(x0, 0.16, z0), P(x1, 0.16, z1)], 0.4, '#5a3e26');
+  }
+  /* the far railings follow the outline's far edges */
+  const posts = new Set(),
+    post = (x, z, big) => {
+      const k = x.toFixed(2) + ',' + z.toFixed(2);
+      if (posts.has(k)) return;
+      posts.add(k);
+      a.L([P(x, 0, z), P(x, 0.85, z)], big ? 1 : 0.5, big ? '#c8a060' : '#a8884a');
+    };
+  const rail = (p0, p1) => {
+    const n = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 3));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      post(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, k % 3 === 0);
+    }
+    a.L([P(p0[0], 0.85, p0[1]), P(p1[0], 0.85, p1[1])], 1.1, '#e0c070');
+    a.L([P(p0[0], 0.45, p0[1]), P(p1[0], 0.45, p1[1])], 0.5, '#a8884a');
+  };
+  for (const e of EDGES) if (!e.vis) rail(e.p0, e.p1);
+}
+/* part of shipPaint */
+function shipPaintBowScrollwork(P, box, X, Z, a) {
+  const z = Z(11) + 1,
+    x0 = X(38),
+    BR = '#c8a050',
+    BL = '#f0d890',
+    BD = '#8a6a2a',
+    BS = '#6a4a1e';
+  /* gilt scrollwork on the bow below the collar */ for (const [cz, cy, r] of [
+    [z - 0.55, -0.8, 0.38],
+    [z + 0.55, -0.8, 0.38],
+    [z, -1.55, 0.3],
+  ]) {
+    const pts = [];
+    for (let k = 0; k <= 22; k++) {
+      const th = k * 0.42,
+        rr = r * (1 - k / 26);
+      pts.push(P(x0 + 0.01, cy + Math.sin(th) * rr, cz + Math.cos(th) * rr));
+    }
+    a.L(pts, 0.55, BL);
+  }
+  a.L([P(x0 + 0.01, -0.25, z - 1), P(x0 + 0.01, -0.25, z + 1)], 0.7, BR);
+  a.L([P(x0 + 0.01, -2.1, z - 0.7), P(x0 + 0.01, -2.1, z + 0.7)], 0.7, BR);
+  /* collar */ box(a, x0, x0 + 0.45, -0.65, 0.95, z - 0.62, z + 0.62, BD, BR);
+  box(a, x0 + 0.45, x0 + 0.6, -0.45, 0.8, z - 0.5, z + 0.5, BR, BL);
+  for (let k = 0; k < 5; k++) {
+    const zz = z - 0.5 + k * 0.25;
+    const [rx, ry] = P(x0 + 0.45, 0.82, zz);
+    a.R(rx - 0.5, ry - 0.5, 1, 1, BL);
+    const [sx, sy] = P(x0 + 0.45, -0.55, zz);
+    a.R(sx - 0.5, sy - 0.5, 1, 1, BL);
+  }
+  {
+    const [gx, gy] = P(x0 + 0.46, 0.15, z + 0.63);
+    a.E(gx, gy, 1.8, 2.2, '#a81e2a');
+    a.E(gx - 0.4, gy - 0.6, 0.7, 0.7, '#ff8a8a');
+  }
+  /* v3.226.7: the same golden dragon as at the dock — a scaled neck rising from the collar, horned head, open jaw with teeth, ruby eye */
+  const pr = (x, y, r) => {
+    const p = P(x, y, z),
+      q2 = P(x, y + r, z);
+    return [p[0], p[1], Math.hypot(q2[0] - p[0], q2[1] - p[1])];
+  };
+  const NK = [
+    [x0 + 0.45, 0.35],
+    [x0 + 0.85, 1.0],
+    [x0 + 1.15, 1.75],
+    [x0 + 1.3, 2.45],
+    [x0 + 1.35, 3.0],
+  ];
+  const nk = [];
+  for (let k = 0; k <= 24; k++) {
+    const t = (k / 24) * (NK.length - 1),
+      i0 = Math.min(NK.length - 2, Math.floor(t)),
+      f = t - i0;
+    nk.push([NK[i0][0] + (NK[i0 + 1][0] - NK[i0][0]) * f, NK[i0][1] + (NK[i0 + 1][1] - NK[i0][1]) * f]);
+  }
+  nk.forEach(([x, y], k) => {
+    const r = 0.5 - k * 0.008,
+      [px, py, rp] = pr(x, y, r);
+    a.E(px, py, rp + 0.8, rp + 0.8, BS);
   });
+  nk.forEach(([x, y], k) => {
+    const r = 0.5 - k * 0.008,
+      [px, py, rp] = pr(x, y, r);
+    a.E(px, py, rp, rp, BR);
+    a.E(px + rp * 0.25, py, rp * 0.45, rp * 0.65, '#e0b858');
+  });
+  for (let k = 1; k < nk.length; k += 2) {
+    const [x, y] = nk[k],
+      r = 0.5 - k * 0.008,
+      [px, py, rp] = pr(x, y, r);
+    a.L(
+      [
+        [px - rp * 0.95, py + rp * 0.15],
+        [px - rp * 0.3, py + rp * 0.55],
+        [px + rp * 0.4, py + rp * 0.5],
+        [px + rp * 0.95, py + rp * 0.05],
+      ],
+      0.7,
+      BD
+    );
+    a.L(
+      [
+        [px - rp * 0.6, py + rp * 0.35],
+        [px + rp * 0.6, py + rp * 0.3],
+      ],
+      0.35,
+      BL
+    );
+  }
+  /* a crest of fins down the back of the neck */ for (let k = 4; k < 22; k += 4) {
+    const [x, y] = nk[k];
+    a.P([P(x - 0.38, y - 0.1, z), P(x - 0.7, y + 0.25, z), P(x - 0.36, y + 0.3, z)], k % 8 === 4 ? BL : BR);
+  }
+  /* the head */ const hx = x0 + 1.3,
+    hy = 2.85,
+    H = (u, v, dz) => P(hx + u, hy + v, z + (dz || 0));
+  return { BD, H };
+}
+/* part of shipPaint */
+function shipPaintSkull(a, BD, H) {
+  const skull = [
+      [-0.2, 0.1],
+      [0.2, 0.62],
+      [0.9, 0.78],
+      [1.7, 0.6],
+      [2.45, 0.32],
+      [2.85, 0.12],
+      [2.7, -0.02],
+      [1.6, 0.0],
+      [0.6, -0.05],
+      [-0.1, -0.3],
+    ],
+    jaw = [
+      [0.2, -0.18],
+      [1.3, -0.12],
+      [2.2, -0.45],
+      [2.5, -0.7],
+      [2.2, -0.78],
+      [1.1, -0.62],
+      [0.2, -0.5],
+    ];
+  a.P(
+    skull.map(([u, v]) => H(u, v, -0.06)),
+    '#5a3c18'
+  );
+  a.P(
+    jaw.map(([u, v]) => H(u, v, -0.05)),
+    '#5a3c18'
+  );
+  a.P([H(0.4, -0.05), H(2.6, 0), H(2.4, -0.5), H(1.2, -0.4)], '#3a0c10');
+  a.P([H(0.8, -0.18), H(2.1, -0.12), H(1.8, -0.32), H(1, -0.34)], '#c83a4a');
+  a.P(
+    jaw.map(([u, v]) => H(u, v, 0.22)),
+    '#b8862e'
+  );
+  a.P(
+    skull.map(([u, v]) => H(u, v, 0.24)),
+    '#c8963a'
+  );
+  a.P([H(0.3, 0.5, 0.25), H(0.9, 0.66, 0.25), H(1.8, 0.5, 0.25), H(1.1, 0.3, 0.25)], '#f0d080');
+  a.P([H(1.6, 0.3, 0.25), H(2.5, 0.2, 0.25), H(1.9, 0.12, 0.25)], '#e8c060');
+  for (let k = 0; k < 5; k++) {
+    const u = 1.0 + k * 0.33;
+    a.L([H(u, 0.0, 0.25), H(u + 0.06, -0.17, 0.25)], 0.5, '#fff3c4');
+    a.L([H(u - 0.05, -0.42 + k * 0.06, 0.24), H(u, -0.25 + k * 0.05, 0.24)], 0.5, '#fff3c4');
+  }
+  for (const [a0, b0, c0] of [
+    [
+      [0.1, 0.5],
+      [-0.8, 1.0],
+      [-0.95, 0.85],
+    ],
+    [
+      [0.45, 0.64],
+      [-0.35, 1.3],
+      [-0.55, 1.2],
+    ],
+    [
+      [0.85, 0.72],
+      [0.2, 1.4],
+      [0.02, 1.34],
+    ],
+  ]) {
+    a.P([H(...a0, 0.1), H(...b0, 0.1), H(...c0, 0.1), H(a0[0] + 0.3, a0[1] - 0.08, 0.1)], '#e8c060');
+    a.L([H(...a0, 0.1), H(...b0, 0.1)], 0.45, BD);
+  }
+  {
+    const [ex, ey] = H(1.25, 0.42, 0.25);
+    a.E(ex, ey, 1.3, 0.9, '#e83a3a');
+    a.R(ex - 0.3, ey - 0.5, 0.6, 0.5, '#ffd0d0');
+  }
+  {
+    const [nx, ny] = H(2.6, 0.2, 0.25);
+    a.E(nx, ny, 0.6, 0.4, '#3a2410');
+  }
+}
+/* part of shipPaint */
+function shipPaintStern(P, box, Z, pieces, piece) {
   const ram = pieces.pop();
   /* the stern drive: a long shaft out of the hull on a bracket (the big propeller turns live behind it) */
   const SZ = Z(11) + 1,
@@ -489,7 +548,10 @@ function shipPaint() {
     a.L([P(0, -0.2, SZ + 0.6), P(-2.2, -0.5, SZ)], 1.2, '#6a4428');
   });
   const stern = pieces.pop();
-  /* four lift propellers on outriggers: an arm runs straight out from each side of the hull, then straight down to the rotor hub */
+  return { ram, SZ, SX, stern };
+}
+/* part of shipPaint */
+function shipPaintPropellers(P, box, cyl, X, Z, pieces, piece) {
   const OUT = 2.6,
     HY = -2.8,
     AY = -1.2,
@@ -535,6 +597,10 @@ function shipPaint() {
         box(a, xe - 0.03, xe + 0.33, y - 0.03, y + 0.03, z - 0.17, z + 0.17, '#5a5e68', '#8a92a2');
     }
   });
+  return { HY, PROPS, ZF, ZN, armsFar, armsNear };
+}
+/* part of shipPaint */
+function shipPaintEngineHouse(P, q, box, X, Z, pieces, piece) {
   const exhaust = pieces.pop();
   /* engine house (no funnel), crates, the helm: cut-outs so the crew walk in front of and behind them */
   piece(X(10.5) + Z(12), a => {
@@ -628,6 +694,10 @@ function shipPaint() {
     },
     BY = -210,
     BH = 270;
+  return { exhaust, YC, ZC, rAt, BY, BH };
+}
+/* part of shipPaint */
+function shipPaintRails(Z, pieces, piece, YC, ZC, rAt, BY, BH) {
   const PB = (X, Y, Z) => {
     const [x, y] = shP(X, Y, Z);
     return [x - SH_WX0, y - BY];
@@ -719,26 +789,7 @@ function shipPaint() {
       ropes.push([[x, 0.85, zRail], [x + 0.5, YC - r * 0.72, ZC + side * r * 0.7], side]);
     }
   }
-  return {
-    shell,
-    pieces,
-    balloon,
-    stern,
-    exhaust,
-    ram,
-    EDGES,
-    ropes,
-    YC,
-    ZC,
-    SX,
-    SZ,
-    armsFar,
-    armsNear,
-    PROPS,
-    ZF,
-    ZN,
-    HY,
-  };
+  return { balloon, ropes };
 }
 // #region the ground far below, from the real world map, hazy; painted once at 1× and…
 /* the ground far below, from the real world map, hazy; painted once at 1× and slid with parallax */
@@ -794,6 +845,19 @@ function shipGround() {
 }
 let SHIPGROUND = null;
 function shipRender() {
+  const { A, c, t, n, p, w } = shipRenderSetup();
+  const H8 = S._hatch,
+    PX = p.x / CT - SH_X0,
+    PZ = p.y / CT - SH_Z0,
+    HX = 21 - SH_X0 + 0.5,
+    HZ = 12 - SH_Z0 + 0.4;
+  const { camX, camY, P, rotors } = shipRenderCameraClouds(A, c, t, n, H8, PX, PZ, HX, HZ);
+  const { hx0, hz0, hole, ladder, rope, items } = shipRenderPropellers(A, c, camX, camY, P, rotors);
+  shipRenderPeople(c, t, w, H8, PX, PZ, HX, HZ, P, hx0, hz0, hole, ladder, items);
+  shipRenderBalloonRopes(A, c, t, n, camX, camY, P, rotors, rope);
+}
+/* part of shipRender */
+function shipRenderSetup() {
   if (!SHIPART) SHIPART = shipPaint();
   const A = SHIPART,
     c = ctx,
@@ -803,11 +867,10 @@ function shipRender() {
     w = S.world;
   if (!SHIPGROUND || Math.abs(SHIPGROUND.wx - w.x / TS) + Math.abs(SHIPGROUND.wy - w.y / TS) > 6)
     SHIPGROUND = shipGround();
-  const H8 = S._hatch,
-    PX = p.x / CT - SH_X0,
-    PZ = p.y / CT - SH_Z0,
-    HX = 21 - SH_X0 + 0.5,
-    HZ = 12 - SH_Z0 + 0.4;
+  return { A, c, t, n, p, w };
+}
+/* part of shipRender */
+function shipRenderCameraClouds(A, c, t, n, H8, PX, PZ, HX, HZ) {
   const focus = H8 ? shP(HX, 0, HZ) : shP(PX, 0, PZ),
     camX = Math.max(SH_WX0, Math.min(SH_WX0 + SH_WW - W, focus[0] - W / 2)),
     camY = Math.max(SH_WY0 - 40, Math.min(SH_WY0 + SH_WH - H, focus[1] - H * 0.56));
@@ -915,6 +978,10 @@ function shipRender() {
       c.fill();
     }
   };
+  return { camX, camY, P, rotors };
+}
+/* part of shipRender */
+function shipRenderPropellers(A, c, camX, camY, P, rotors) {
   {
     const b = A.armsFar;
     c.drawImage(hrEnsure(b.cv), b.x - camX, b.y - camY, b.w, b.h);
@@ -987,6 +1054,10 @@ function shipRender() {
     z: pc.z,
     f: () => c.drawImage(hrEnsure(pc.cv), pc.x - camX, pc.y - camY, pc.w, pc.h),
   }));
+  return { hx0, hz0, hole, ladder, rope, items };
+}
+/* part of shipRender */
+function shipRenderPeople(c, t, w, H8, PX, PZ, HX, HZ, P, hx0, hz0, hole, ladder, items) {
   const person = (spr, X, Y, Z, o, clip) => {
     const [px, py] = P(X, Y, Z);
     if (Y >= 0) {
@@ -1077,6 +1148,9 @@ function shipRender() {
   items.sort((a, b) => a.z - b.z).forEach(i => i.f());
   /* the near railings: posts and a rail only, so they never hide anyone */
   c.strokeStyle = '#e0c070';
+}
+/* part of shipRender */
+function shipRenderBalloonRopes(A, c, t, n, camX, camY, P, rotors, rope) {
   for (const e of A.EDGES) {
     if (!e.vis) continue;
     const n = Math.max(1, Math.round(e.L));
@@ -1148,19 +1222,6 @@ function shipRender() {
   S.camOff = { x: 0, y: 0 };
 }
 MAPS.ship_top.isoShip = true;
-{
-  const hs3 = hrScene;
-  hrScene = () => hs3() || !!(S && S.scene === 'castle' && IM && IM.id === 'ship_top');
-}
-hook(
-  'czZoomable',
-  'v3.190: the ground far below, from the real world map…',
-  czS =>
-    function () {
-      if (S && S.scene === 'castle' && IM && (IM.id === 'ship_top' || IM.id === 'ship_below')) return false;
-      return czS();
-    }
-);
 hook(
   'czActive',
   'v3.190: the ground far below, from the real world map…',
@@ -1180,69 +1241,26 @@ hook(
     return crS.apply(this, __A);
   });
 }
-hook(
-  'castleUpdate',
-  'v3.190: the ground far below, from the real world map…',
-  cuS =>
-    function (dt) {
-      if (IM && IM.id === 'ship_top' && S._hatch) {
-        const H8 = S._hatch;
-        if (S.t - H8.t0 >= 0.9) {
-          S._hatch = null;
-          if (H8.dir < 0) {
-            S._hatchGo = true;
-            try {
-              enterInterior(...H8.args);
-            } finally {
-              S._hatchGo = false;
-            }
-          }
+/* (v3.190) climbing down through the hatch: sink into it first, then go below. True while that's happening. */
+function shipHatchClimb() {
+  if (IM && IM.id === 'ship_top' && S._hatch) {
+    const H8 = S._hatch;
+    if (S.t - H8.t0 >= 0.9) {
+      S._hatch = null;
+      if (H8.dir < 0) {
+        S._hatchGo = true;
+        try {
+          enterInterior(...H8.args);
+        } finally {
+          S._hatchGo = false;
         }
-        return;
       }
-      return cuS.apply(this, arguments);
     }
-);
+    return true;
+  }
+  return false;
+}
 // #endregion
 // #region climbing down: sink into the hatch first, then go below; coming up: rise out…
 /* climbing down: sink into the hatch first, then go below; coming up: rise out of it */
-hook(
-  'enterInterior',
-  'v3.190: climbing down: sink into the hatch first, then…',
-  eiS =>
-    function (id, pos) {
-      if (IM && IM.id === 'ship_top' && id === 'ship_below' && !S._hatchGo && S.scene === 'castle') {
-        if (!S._hatch) {
-          S._hatch = { t0: S.t, dir: -1, args: [id, pos] };
-        }
-        return;
-      }
-      const from = IM && IM.id,
-        r = eiS.apply(this, arguments);
-      if (id === 'ship_top' && from === 'ship_below') {
-        S._hatch = { t0: S.t, dir: 1 };
-      }
-      if (id !== 'ship_top') {
-        SHIPART = null;
-        SHIPGROUND = null;
-      }
-      return r;
-    }
-);
-hook(
-  'castleUpdate',
-  'v3.190: climbing down: sink into the hatch first, then…',
-  cuR =>
-    function (dt) {
-      if (IM && IM.isoShip && !IM.iso && !IM.isoHome) {
-        IM.iso = 'ship';
-        try {
-          return cuR.apply(this, arguments);
-        } finally {
-          IM.iso = undefined;
-        }
-      }
-      return cuR.apply(this, arguments);
-    }
-);
 // #endregion

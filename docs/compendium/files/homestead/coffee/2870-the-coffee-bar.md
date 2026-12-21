@@ -58,6 +58,8 @@ Skin tones, hair and shirt colours to mix, and sixteen names (Old Tobin, of the 
 @@ baDrawCust
 **`baDrawCust(c, o, x, y, mood, t)`**: a customer at the counter, bobbing gently: Bobby as his portrait, anyone else drawn from shapes: shoulders and shirt, neck and head, **hair** in one of five styles, a hat, and a **face by mood**: smiling eyes and mouth when happy, a flat mouth when neutral, slanted brows and a frown when cross.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `baDrawCust` is split into named parts, each a function of its own just below it: `baDrawCustBody`; `baDrawCustFace`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ baBg
 **`baBg`**: tiled wall, shelves of cups and jars, and the counter.
 
@@ -149,10 +151,10 @@ Points are only added to the trace once the finger has moved more than 1.2 pixel
 @@ "layer('tickClock', 'barista'"
 The clock stops during a shift; the lesson card uses a serif font.
 
-@@ "'drawOptions',"
+@@ coffeeBarOptions
 ### Options and the journal
 
-**Coffee bar difficulty** is added to the gameplay options, just after the fishing difficulty row if it's there, as a three-way switch with a description. One click listener on the options panel, in the capture phase, handles it.
+**Coffee bar difficulty** is added to the gameplay options (`coffeeBarOptions`, which `drawOptions` calls), just after the fishing difficulty row if it's there, as a three-way switch with a description. One click listener on the options panel, in the capture phase, handles it.
 
 @@ "'gLog',"
 **`gLog('barista', …)`**: shifts are kept in the games log (the last 300).

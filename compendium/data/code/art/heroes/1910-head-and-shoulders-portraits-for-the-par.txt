@@ -7,6 +7,24 @@ function drawPortrait(h) {
     P = promoted(key),
     ck = key + (P ? 'P' : '') + (h.ko ? 'k' : h.stone ? 's' : '');
   if (PORT_CACHE[ck]) return PORT_CACHE[ck];
+  const { c, x, R, D } = drawPortraitCanvas();
+  const { pal, body, neck, face, shut } = drawPortraitBust(h, R, D);
+  if (key === 'fighter') {
+    drawPortraitFighter(P, R, D, pal, body, neck, face, shut);
+  } else if (key === 'thief') {
+    drawPortraitThief(P, R, D, pal, body, neck, face, shut);
+  } else if (key === 'white') {
+    drawPortraitWhite(P, R, D, pal, body, neck, face, shut);
+  } else if (key === 'black') {
+    drawPortraitBlack(P, R, D, pal, body, shut);
+  } else if (key === 'summoner') {
+    drawPortraitSummoner(P, R, D, pal, body, neck, face, shut);
+  }
+  /* outline the frame */
+  return drawPortraitOutlineFrame(h, ck, c, x);
+}
+/* part of drawPortrait */
+function drawPortraitCanvas() {
   const c = document.createElement('canvas');
   c.width = 32;
   c.height = 32;
@@ -16,6 +34,10 @@ function drawPortrait(h) {
       x.fillRect(X, Y, W, H);
     },
     D = (X, Y, col) => R(X, Y, 1, 1, col);
+  return { c, x, R, D };
+}
+/* part of drawPortrait */
+function drawPortraitBust(h, R, D) {
   const pal = heroSpr(h).pal,
     skin = pal.s || '#e8b48a',
     sk2 = pShade(skin, -0.18),
@@ -90,208 +112,220 @@ function drawPortrait(h) {
     }
   };
   const shut = h.ko || h.stone;
-  if (key === 'fighter') {
-    const hair = pal.h,
-      hd = pal.H || pShade(hair, -0.3),
-      hl = pShade(hair, 0.4);
-    if (P) {
-      body(pal.a || '#c8d0da', pal.A || '#8a94a0', pShade(pal.a || '#c8d0da', 0.4));
-      R(1, 23, 6, 9, pal.c);
-      R(25, 23, 6, 9, pShade(pal.c, -0.2));
-      R(4, 22, 8, 4, pal.a);
-      R(20, 22, 8, 4, pal.a);
-      R(4, 22, 8, 1, pShade(pal.a, 0.4));
-      R(20, 22, 8, 1, pShade(pal.a, 0.4));
-      R(15, 26, 2, 6, pal.b);
-      R(12, 28, 8, 2, pal.b);
-      R(13, 25, 6, 1, pal.g);
-    } else {
-      body(pal.b, pal.d, pShade(pal.b, 0.25));
-      R(4, 22, 7, 4, '#8a94a0');
-      R(21, 22, 7, 4, '#8a94a0');
-      R(4, 22, 7, 1, '#c8d0da');
-      R(21, 22, 7, 1, '#c8d0da');
-      R(13, 24, 6, 1, pal.d);
-      D(19, 26, pal.g);
-      D(20, 26, pal.g);
-    }
-    neck();
-    face({ stern: true, iris: '#4a2e1c', closed: shut });
-    /* swept-back hair with a spike toward the left */
-    R(9, 3, 14, 5, hair);
-    R(7, 4, 3, 3, hair);
-    R(5, 5, 3, 2, hair);
-    R(4, 6, 2, 1, hd);
-    R(22, 5, 2, 6, hair);
-    R(9, 7, 3, 3, hair);
-    R(21, 7, 2, 5, hd);
-    R(9, 8, 1, 4, hair);
-    R(11, 3, 9, 1, hl);
-    R(8, 5, 4, 1, hl);
-    R(12, 4, 6, 1, hl);
-    R(18, 6, 4, 1, hd);
-    R(14, 7, 6, 1, hd);
-    D(10, 9, hd);
-    R(9, 12, 1, 4, hd);
-    R(22, 12, 1, 3, hd); /* sideburns */
-    if (P) {
-      R(10, 2, 12, 2, pal.g);
-      D(16, 1, pal.g);
-      D(15, 1, pShade(pal.g, 0.4));
-      R(10, 2, 12, 1, pShade(pal.g, 0.35));
-    }
-  } else if (key === 'thief') {
-    const band = pal.h,
-      bd = pShade(band, -0.3),
-      bl = pShade(band, 0.3);
-    body(P ? pal.b : pal.b, P ? pal.d : pal.d, pShade(pal.b, 0.2));
-    R(14, 25, 4, 7, P ? pal.d : pal.d);
-    R(10, 27, 2, 2, pShade(pal.b, -0.4));
-    neck();
-    face({ smirk: !shut, iris: '#6a4a2a', closed: shut, brow: '#2a1a10' });
-    /* scruffy hair under the bandana */
-    R(9, 8, 3, 4, '#3a2618');
-    R(20, 8, 3, 5, '#3a2618');
-    D(9, 12, '#3a2618');
-    D(22, 13, '#3a2618');
-    R(9, 4, 14, 5, band);
-    R(8, 5, 1, 4, band);
-    R(23, 5, 1, 4, bd);
-    R(9, 4, 14, 1, bl);
-    R(10, 5, 8, 1, bl);
-    R(9, 8, 14, 1, bd);
-    R(23, 7, 4, 2, band);
-    R(25, 9, 3, 2, bd);
-    R(27, 10, 2, 3, bd);
-    D(26, 8, bl); /* the tied tail */
-    if (P) {
-      R(10, 15, 12, 7, pal.m || '#1a1c2e');
-      R(10, 15, 12, 1, pShade(pal.m || '#1a1c2e', 0.2));
-      R(9, 4, 14, 1, pal.c);
-      R(23, 7, 3, 1, pal.c);
-    } else {
-      R(12, 21, 9, 3, pal.c);
-      R(11, 22, 11, 2, pal.c);
-      R(12, 21, 9, 1, pShade(pal.c, 0.25));
-      R(19, 23, 3, 4, pShade(pal.c, -0.2));
-    }
-  } else if (key === 'white') {
-    const hood = pal.h,
-      hd = pShade(hood, -0.12),
-      hd2 = pShade(hood, -0.25),
-      trim = pal.r;
-    body(pal.b, pal.d || pShade(pal.b, -0.15), pShade(pal.b, 0.3));
-    R(10, 23, 12, 2, trim);
-    R(15, 25, 2, 7, trim);
-    neck();
-    face({ iris: '#4a2a1a', closed: shut, brow: '#1e120c', blush: true, blushCol: '#8a4a3a' });
-    R(10, 9, 2, 4, '#24160e');
-    R(20, 9, 2, 3, '#24160e');
-    D(12, 9, '#4a3020');
-    D(10, 12, '#24160e');
-    D(21, 11, '#24160e'); /* a little golden hair */
-    /* the hood */
-    R(8, 3, 16, 5, hood);
-    R(10, 2, 12, 1, hood);
-    R(7, 6, 2, 15, hood);
-    R(23, 6, 2, 15, hd);
-    R(6, 10, 2, 13, hood);
-    R(24, 10, 2, 13, hd2);
-    R(8, 7, 2, 4, hood);
-    R(22, 7, 2, 4, hd);
-    R(9, 3, 10, 1, '#ffffff');
-    R(23, 8, 1, 13, hd2);
-    R(5, 18, 3, 6, hood);
-    R(24, 18, 3, 6, hd2);
-    R(9, 4, 3, 2, trim);
-    D(10, 4, pShade(trim, 0.4)); /* the blue mark */
-    if (P) {
-      R(8, 7, 16, 1, pal.g);
-      R(15, 3, 2, 3, pal.o);
-      D(15, 3, '#ffffff');
-      R(10, 23, 12, 1, pal.g);
-    }
-  } else if (key === 'black') {
-    const hat = P ? pal.T : pal.h,
-      hd = P ? pal.t : pal.H,
-      hl = pShade(hat, 0.25);
-    body(P ? pal.b : pal.b, P ? pal.B : pal.B, pShade(pal.b, 0.2));
-    /* a deep hood: the face stays in shadow, eyes glowing */
-    R(7, 4, 18, 18, hat);
-    R(9, 2, 14, 2, hat);
-    R(12, 1, 8, 1, hat);
-    R(5, 12, 3, 12, hat);
-    R(24, 12, 3, 12, hd);
-    R(23, 4, 2, 18, hd);
-    R(10, 2, 8, 1, hl);
-    R(8, 4, 3, 8, hl);
-    R(10, 8, 12, 11, '#16161c');
-    R(11, 7, 10, 1, '#16161c');
-    const glow = shut ? '#4a4a52' : pal.y || '#ffd23a';
-    R(12, 12, 2, 2, glow);
-    R(18, 12, 2, 2, glow);
-    if (!shut) {
-      D(12, 12, '#ffffff');
-      D(18, 12, '#ffffff');
-    }
-    /* the long beard */
-    const beard = pal.g || '#d8d8e0',
-      bs = pShade(beard, -0.2);
-    R(11, 16, 10, 4, beard);
-    R(10, 19, 12, 6, beard);
-    R(11, 25, 10, 3, beard);
-    R(12, 28, 8, 2, beard);
-    R(14, 30, 4, 2, beard);
-    R(19, 18, 3, 12, bs);
-    R(15, 17, 2, 1, bs);
-    R(11, 16, 10, 1, pShade(beard, 0.2));
-    if (P) {
-      R(7, 10, 18, 1, pal.n);
-      R(5, 22, 2, 2, pal.n);
-      R(25, 22, 2, 2, pal.n);
-    }
-  } else if (key === 'summoner') {
-    const hair = pal.h,
-      hd = pShade(hair, -0.3),
-      hl = pShade(hair, 0.35),
-      robe = pal.b,
-      gold = pal.g;
-    R(6, 10, 4, 16, hd);
-    R(22, 10, 4, 16, hd);
-    R(5, 18, 3, 9, hd);
-    R(24, 18, 3, 9, hd); /* long hair behind */
-    body(robe, pal.d || pShade(robe, -0.3), pShade(robe, 0.25));
-    R(11, 23, 10, 2, gold);
-    R(15, 25, 2, 3, gold);
-    D(15, 27, pShade(gold, 0.4));
-    if (P) {
-      R(11, 23, 10, 1, pal.c);
-      R(6, 26, 4, 6, pal.c);
-      R(22, 26, 4, 6, pal.c);
-    }
-    neck();
-    face({ iris: '#3a2418', closed: shut, brow: '#2a1a20', blush: true });
-    R(8, 4, 16, 5, hair);
-    R(10, 3, 12, 1, hair);
-    R(7, 7, 3, 8, hair);
-    R(22, 7, 3, 9, hd);
-    R(9, 8, 4, 2, hair);
-    R(19, 8, 3, 3, hd);
-    R(13, 8, 2, 1, hair);
-    R(10, 3, 8, 1, hl);
-    R(8, 5, 5, 1, hl);
-    R(7, 8, 1, 6, hl);
-    R(8, 6, 16, 1, gold);
-    D(16, 6, '#e85a8a');
-    R(8, 6, 3, 1, pShade(gold, 0.35)); /* circlet */
-    const horn = pal.o || '#e8d6a0',
-      hs = pShade(horn, -0.25);
-    R(8, 1, 2, 4, horn);
-    R(7, 0, 2, 2, horn);
-    R(22, 1, 2, 4, hs);
-    R(23, 0, 2, 2, hs);
+  return { pal, body, neck, face, shut };
+}
+/* part of drawPortrait */
+function drawPortraitFighter(P, R, D, pal, body, neck, face, shut) {
+  const hair = pal.h,
+    hd = pal.H || pShade(hair, -0.3),
+    hl = pShade(hair, 0.4);
+  if (P) {
+    body(pal.a || '#c8d0da', pal.A || '#8a94a0', pShade(pal.a || '#c8d0da', 0.4));
+    R(1, 23, 6, 9, pal.c);
+    R(25, 23, 6, 9, pShade(pal.c, -0.2));
+    R(4, 22, 8, 4, pal.a);
+    R(20, 22, 8, 4, pal.a);
+    R(4, 22, 8, 1, pShade(pal.a, 0.4));
+    R(20, 22, 8, 1, pShade(pal.a, 0.4));
+    R(15, 26, 2, 6, pal.b);
+    R(12, 28, 8, 2, pal.b);
+    R(13, 25, 6, 1, pal.g);
+  } else {
+    body(pal.b, pal.d, pShade(pal.b, 0.25));
+    R(4, 22, 7, 4, '#8a94a0');
+    R(21, 22, 7, 4, '#8a94a0');
+    R(4, 22, 7, 1, '#c8d0da');
+    R(21, 22, 7, 1, '#c8d0da');
+    R(13, 24, 6, 1, pal.d);
+    D(19, 26, pal.g);
+    D(20, 26, pal.g);
   }
-  /* outline the frame */
+  neck();
+  face({ stern: true, iris: '#4a2e1c', closed: shut });
+  /* swept-back hair with a spike toward the left */
+  R(9, 3, 14, 5, hair);
+  R(7, 4, 3, 3, hair);
+  R(5, 5, 3, 2, hair);
+  R(4, 6, 2, 1, hd);
+  R(22, 5, 2, 6, hair);
+  R(9, 7, 3, 3, hair);
+  R(21, 7, 2, 5, hd);
+  R(9, 8, 1, 4, hair);
+  R(11, 3, 9, 1, hl);
+  R(8, 5, 4, 1, hl);
+  R(12, 4, 6, 1, hl);
+  R(18, 6, 4, 1, hd);
+  R(14, 7, 6, 1, hd);
+  D(10, 9, hd);
+  R(9, 12, 1, 4, hd);
+  R(22, 12, 1, 3, hd); /* sideburns */
+  if (P) {
+    R(10, 2, 12, 2, pal.g);
+    D(16, 1, pal.g);
+    D(15, 1, pShade(pal.g, 0.4));
+    R(10, 2, 12, 1, pShade(pal.g, 0.35));
+  }
+}
+/* part of drawPortrait */
+function drawPortraitThief(P, R, D, pal, body, neck, face, shut) {
+  const band = pal.h,
+    bd = pShade(band, -0.3),
+    bl = pShade(band, 0.3);
+  body(P ? pal.b : pal.b, P ? pal.d : pal.d, pShade(pal.b, 0.2));
+  R(14, 25, 4, 7, P ? pal.d : pal.d);
+  R(10, 27, 2, 2, pShade(pal.b, -0.4));
+  neck();
+  face({ smirk: !shut, iris: '#6a4a2a', closed: shut, brow: '#2a1a10' });
+  /* scruffy hair under the bandana */
+  R(9, 8, 3, 4, '#3a2618');
+  R(20, 8, 3, 5, '#3a2618');
+  D(9, 12, '#3a2618');
+  D(22, 13, '#3a2618');
+  R(9, 4, 14, 5, band);
+  R(8, 5, 1, 4, band);
+  R(23, 5, 1, 4, bd);
+  R(9, 4, 14, 1, bl);
+  R(10, 5, 8, 1, bl);
+  R(9, 8, 14, 1, bd);
+  R(23, 7, 4, 2, band);
+  R(25, 9, 3, 2, bd);
+  R(27, 10, 2, 3, bd);
+  D(26, 8, bl); /* the tied tail */
+  if (P) {
+    R(10, 15, 12, 7, pal.m || '#1a1c2e');
+    R(10, 15, 12, 1, pShade(pal.m || '#1a1c2e', 0.2));
+    R(9, 4, 14, 1, pal.c);
+    R(23, 7, 3, 1, pal.c);
+  } else {
+    R(12, 21, 9, 3, pal.c);
+    R(11, 22, 11, 2, pal.c);
+    R(12, 21, 9, 1, pShade(pal.c, 0.25));
+    R(19, 23, 3, 4, pShade(pal.c, -0.2));
+  }
+}
+/* part of drawPortrait */
+function drawPortraitWhite(P, R, D, pal, body, neck, face, shut) {
+  const hood = pal.h,
+    hd = pShade(hood, -0.12),
+    hd2 = pShade(hood, -0.25),
+    trim = pal.r;
+  body(pal.b, pal.d || pShade(pal.b, -0.15), pShade(pal.b, 0.3));
+  R(10, 23, 12, 2, trim);
+  R(15, 25, 2, 7, trim);
+  neck();
+  face({ iris: '#4a2a1a', closed: shut, brow: '#1e120c', blush: true, blushCol: '#8a4a3a' });
+  R(10, 9, 2, 4, '#24160e');
+  R(20, 9, 2, 3, '#24160e');
+  D(12, 9, '#4a3020');
+  D(10, 12, '#24160e');
+  D(21, 11, '#24160e'); /* a little golden hair */
+  /* the hood */
+  R(8, 3, 16, 5, hood);
+  R(10, 2, 12, 1, hood);
+  R(7, 6, 2, 15, hood);
+  R(23, 6, 2, 15, hd);
+  R(6, 10, 2, 13, hood);
+  R(24, 10, 2, 13, hd2);
+  R(8, 7, 2, 4, hood);
+  R(22, 7, 2, 4, hd);
+  R(9, 3, 10, 1, '#ffffff');
+  R(23, 8, 1, 13, hd2);
+  R(5, 18, 3, 6, hood);
+  R(24, 18, 3, 6, hd2);
+  R(9, 4, 3, 2, trim);
+  D(10, 4, pShade(trim, 0.4)); /* the blue mark */
+  if (P) {
+    R(8, 7, 16, 1, pal.g);
+    R(15, 3, 2, 3, pal.o);
+    D(15, 3, '#ffffff');
+    R(10, 23, 12, 1, pal.g);
+  }
+}
+/* part of drawPortrait */
+function drawPortraitBlack(P, R, D, pal, body, shut) {
+  const hat = P ? pal.T : pal.h,
+    hd = P ? pal.t : pal.H,
+    hl = pShade(hat, 0.25);
+  body(P ? pal.b : pal.b, P ? pal.B : pal.B, pShade(pal.b, 0.2));
+  /* a deep hood: the face stays in shadow, eyes glowing */
+  R(7, 4, 18, 18, hat);
+  R(9, 2, 14, 2, hat);
+  R(12, 1, 8, 1, hat);
+  R(5, 12, 3, 12, hat);
+  R(24, 12, 3, 12, hd);
+  R(23, 4, 2, 18, hd);
+  R(10, 2, 8, 1, hl);
+  R(8, 4, 3, 8, hl);
+  R(10, 8, 12, 11, '#16161c');
+  R(11, 7, 10, 1, '#16161c');
+  const glow = shut ? '#4a4a52' : pal.y || '#ffd23a';
+  R(12, 12, 2, 2, glow);
+  R(18, 12, 2, 2, glow);
+  if (!shut) {
+    D(12, 12, '#ffffff');
+    D(18, 12, '#ffffff');
+  }
+  /* the long beard */
+  const beard = pal.g || '#d8d8e0',
+    bs = pShade(beard, -0.2);
+  R(11, 16, 10, 4, beard);
+  R(10, 19, 12, 6, beard);
+  R(11, 25, 10, 3, beard);
+  R(12, 28, 8, 2, beard);
+  R(14, 30, 4, 2, beard);
+  R(19, 18, 3, 12, bs);
+  R(15, 17, 2, 1, bs);
+  R(11, 16, 10, 1, pShade(beard, 0.2));
+  if (P) {
+    R(7, 10, 18, 1, pal.n);
+    R(5, 22, 2, 2, pal.n);
+    R(25, 22, 2, 2, pal.n);
+  }
+}
+/* part of drawPortrait */
+function drawPortraitSummoner(P, R, D, pal, body, neck, face, shut) {
+  const hair = pal.h,
+    hd = pShade(hair, -0.3),
+    hl = pShade(hair, 0.35),
+    robe = pal.b,
+    gold = pal.g;
+  R(6, 10, 4, 16, hd);
+  R(22, 10, 4, 16, hd);
+  R(5, 18, 3, 9, hd);
+  R(24, 18, 3, 9, hd); /* long hair behind */
+  body(robe, pal.d || pShade(robe, -0.3), pShade(robe, 0.25));
+  R(11, 23, 10, 2, gold);
+  R(15, 25, 2, 3, gold);
+  D(15, 27, pShade(gold, 0.4));
+  if (P) {
+    R(11, 23, 10, 1, pal.c);
+    R(6, 26, 4, 6, pal.c);
+    R(22, 26, 4, 6, pal.c);
+  }
+  neck();
+  face({ iris: '#3a2418', closed: shut, brow: '#2a1a20', blush: true });
+  R(8, 4, 16, 5, hair);
+  R(10, 3, 12, 1, hair);
+  R(7, 7, 3, 8, hair);
+  R(22, 7, 3, 9, hd);
+  R(9, 8, 4, 2, hair);
+  R(19, 8, 3, 3, hd);
+  R(13, 8, 2, 1, hair);
+  R(10, 3, 8, 1, hl);
+  R(8, 5, 5, 1, hl);
+  R(7, 8, 1, 6, hl);
+  R(8, 6, 16, 1, gold);
+  D(16, 6, '#e85a8a');
+  R(8, 6, 3, 1, pShade(gold, 0.35)); /* circlet */
+  const horn = pal.o || '#e8d6a0',
+    hs = pShade(horn, -0.25);
+  R(8, 1, 2, 4, horn);
+  R(7, 0, 2, 2, horn);
+  R(22, 1, 2, 4, hs);
+  R(23, 0, 2, 2, hs);
+}
+/* part of drawPortrait */
+function drawPortraitOutlineFrame(h, ck, c, x) {
   x.fillStyle = '#14182a';
   x.fillRect(0, 0, 32, 1);
   x.fillRect(0, 31, 32, 1);

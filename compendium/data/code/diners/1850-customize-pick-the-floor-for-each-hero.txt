@@ -63,15 +63,11 @@ function dinerFloorTile(tx, ty, f) {
   const D = IM && IM.dinerTown && dinerOf(IM.dinerTown);
   return !!(D && D.floor && D.floor !== 'wood' && dFloorPaint(D.floor, tx, ty, f));
 }
-hook(
-  'drawExtraTile',
-  'v3.150: v3.154: Customize: pick the floor for each…',
-  deF =>
-    function (t, tx, ty, f, ch) {
-      if (t === 'u' && IM && IM.dinerTown && dinerFloorTile(tx, ty, f)) return;
-      return deF(t, tx, ty, f, ch);
-    }
-);
+/* (v3.150: v3.154) each diner's chosen floor — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function dinerFloorTiles(t, tx, ty, f, ch) {
+  if (t === 'u' && IM && IM.dinerTown && dinerFloorTile(tx, ty, f)) return;
+  return PASS;
+}
 const dFloorPrev = {};
 function dFloorImg(k) {
   if (dFloorPrev[k]) return dFloorPrev[k];
@@ -151,4 +147,3 @@ dOv.addEventListener('click', e => {
   drawDiner();
   renderMenu();
 });
-

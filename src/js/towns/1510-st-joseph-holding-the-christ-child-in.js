@@ -109,15 +109,6 @@ function lilyGardenArt(c) {
   /* Joseph's arm cradling him */ f('#8a6a3a', jx + 4, jy + 9, 4, 2);
   f('#eac8a8', jx + 7, jy + 9, 1, 1);
 }
-hook(
-  'drawOverlays',
-  'v3.120: v3.113: St. Joseph holding the Christ Child, in…',
-  dov7 =>
-    function (c) {
-      dov7(c);
-      if (IM && IM.id === 'coralhaven') lilyGardenArt(c);
-    }
-);
 MAPS.coralhaven.npcs.push({
   x: JOSEPH_AT[0],
   y: JOSEPH_AT[1],

@@ -14,6 +14,8 @@ The cache key combines the hero, whether they're promoted (`P`, a new look after
 
 Otherwise a 32 × 32 canvas is made. `R(X, Y, W, H, col)` fills a rectangle and `D(X, Y, col)` one pixel. The skin colour comes from the hero's sprite palette, with three shades made from it: `sk2` and `sk3` darker, `skL` lighter.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `drawPortrait` is split into named parts, each a function of its own just below it: `drawPortraitCanvas`; `drawPortraitBust`; `drawPortraitFighter`; `drawPortraitThief`; `drawPortraitWhite`; `drawPortraitBlack`; `drawPortraitSummoner`; `drawPortraitOutlineFrame` (outline the frame). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* backdrop"
 **The backdrop**: four nested squares, each a little lighter blue than the one around it: a soft vignette that makes the bust stand out from the menu.
 

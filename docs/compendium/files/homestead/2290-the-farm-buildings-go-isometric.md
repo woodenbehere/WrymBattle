@@ -44,5 +44,3 @@ shots: map_coop map_barn map_rabbitry map_aviary map_greenhouse
 @@ "layer('castleRender', 'isoBig@12521'"
 **Drawing** (a [[hooks-and-layers|layer]] on `castleRender`): the doorways in the front wall are found once by scanning for exit tiles, then `bigRender` draws the building (except in cutscenes).
 
-@@ "'castleUpdate',"
-**Steering** by screen direction ([[towns/2180-isometric-inns.js]]) applies while moving, by marking the map isometric (`IM.iso`) just for the movement step and unmarking it in `finally`. Big rooms can't be zoomed, count as 3× scenes, and bumping into their fixtures does something.

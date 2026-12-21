@@ -21,7 +21,10 @@ Changing the mode, or starting or stopping auto battle, saves them.
 **`logWhen(t)`**: a change log date in the player's own local format (`toLocaleString`), or the raw text if that fails.
 
 @@ drawOptions
-**`drawOptions()`**, by tab:
+**`drawOptions()`**: the Options sheet (`drawOptionsCard`, below), then the rows later features add to its tabs, in the order they were added (v3.262; each was a hook): the save backup rows, "Watch the opening", "Watch the ending", the Controller tab, the fishing difficulty, the error log (closed again whenever you leave the About tab), the coffee bar difficulty and the look of the menus. Each of those functions checks which tab is open (`oTab`) and adds its rows only there.
+
+@@ drawOptionsCard
+**`drawOptionsCard()`**, by tab:
 
 - **Battle**: Manual or Auto (saying who's on auto), the **strategies** as big buttons with their descriptions, **heroes on auto and habits** (opening the auto-battle screen), and Wait or Active mode, explained.
 - **Gameplay**: random encounters on or off (bosses and set battles still happen), the mini map.

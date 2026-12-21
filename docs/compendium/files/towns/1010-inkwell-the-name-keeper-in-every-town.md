@@ -18,5 +18,6 @@ BFS finds the *walking* distance rather than a straight-line one, so he isn't pl
 @@ "const INK_LINES = ["
 A few things he says before you ask about names.
 
-@@ "ei2 =>"
-**Placing him**: on entering one of the towns, if he isn't already there, Inkwell is added at his spot, free to **wander** a 10 × 6 area around it. Like the other townsfolk he goes home at dusk (`homeTime`), so he's shown only by day or while walking home (`_leaving`). Talking to him gives a line; a **double tap** opens the book ([[towns/1020-only-a-double-tap-on-inkwell-opens.js]]).
+@@ inkwellArrives
+**Placing him** (`inkwellArrives`, called by `enterInterior`): on entering one of the towns, if he isn't already there, Inkwell is added at his spot, free to **wander** a 10 × 6 area around it. Like the other townsfolk he goes home at dusk (`homeTime`), so he's shown only by day or while walking home (`_leaving`). Talking to him gives a line; a **double tap** opens the book ([[towns/1020-only-a-double-tap-on-inkwell-opens.js]]).
+

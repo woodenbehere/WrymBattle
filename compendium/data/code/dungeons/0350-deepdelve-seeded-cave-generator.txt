@@ -1,5 +1,12 @@
 /* ---------- Deepdelve: seeded cave generator ---------- */
 function caveGen(seed, w, h, o) {
+  const { rand, g, isF, sx, sy, dist } = caveGenCarve(seed, w, h, o);
+  const { tiles, nb4, ring, far, back, used } = caveGenReach(w, h, o, g, isF, sx, sy, dist);
+  const { chests, saves, tablets, spots } = caveGenChests(w, h, o, rand, g, isF, dist, tiles, nb4, ring, far, used);
+  return caveGenResult(g, sx, sy, far, back, chests, saves, tablets, spots);
+}
+/* part of caveGen */
+function caveGenCarve(seed, w, h, o) {
   let a = seed >>> 0;
   const rand = () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -110,6 +117,10 @@ function caveGen(seed, w, h, o) {
     }
     return d;
   };
+  return { rand, g, isF, sx, sy, dist };
+}
+/* part of caveGen */
+function caveGenReach(w, h, o, g, isF, sx, sy, dist) {
   let D = dist();
   // drop unreachable pockets
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g[y][x] === 'm' && !D.has(x + ',' + y)) g[y][x] = 'R';
@@ -150,6 +161,10 @@ function caveGen(seed, w, h, o) {
     }
   }
   const used = new Set([sx + ',' + sy, far.x + ',' + far.y, back.x + ',' + back.y]);
+  return { tiles, nb4, ring, far, back, used };
+}
+/* part of caveGen */
+function caveGenChests(w, h, o, rand, g, isF, dist, tiles, nb4, ring, far, used) {
   const near = (x, y, r) =>
     [...used].some(k => {
       const [a2, b2] = k.split(',').map(Number);
@@ -221,6 +236,10 @@ function caveGen(seed, w, h, o) {
   const spots = tiles
     .filter(t => g[t.y][t.x] === 'm' && ring(t.x, t.y) && !near(t.x, t.y, 1))
     .sort((p, q) => p.d - q.d);
+  return { chests, saves, tablets, spots };
+}
+/* part of caveGen */
+function caveGenResult(g, sx, sy, far, back, chests, saves, tablets, spots) {
   return {
     grid: g,
     spots,

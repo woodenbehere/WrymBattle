@@ -34,32 +34,28 @@ function porchChair(f, tx) {
   f('#7a4a26', 0, 12, 1, 1);
   f('#7a4a26', 15, 12, 1, 1);
 }
-hook(
-  'drawExtraTile',
-  'v3.170: the front porch and sitting a spell with',
-  de12 =>
-    function (t, tx, ty, f, ch) {
-      if (!(IM && IM.id === 'farm') || (t !== 'ɧ' && t !== 'ɥ')) return de12(t, tx, ty, f, ch);
-      f('#9a6a3e', 0, 0, 16, 16);
-      for (const y of [4, 9, 14]) f('#7a4e2a', 0, y, 16, 1);
-      f('#b07a46', (tx * 5) % 13, 0, 1, 16);
-      f('rgba(20,12,8,.45)', 0, 0, 16, 3); /* shade from the porch roof */
-      if (tx === PORCH_X0) {
-        f('#5a3a1e', 0, 0, 3, 16);
-        f('#7a4a26', 0, 0, 1, 16);
-      }
-      if (tx === PORCH_X1) {
-        f('#5a3a1e', 13, 0, 3, 16);
-        f('#7a4a26', 15, 0, 1, 16);
-      }
-      f('#6a4426', 0, 15, 16, 1);
-      if (tx !== 19) {
-        for (let x = 1; x < 16; x += 3) f('#5a3a1e', x, 11, 1, 4);
-        f('#6a4426', 0, 11, 16, 1);
-      } /* railing, open at the steps */
-      if (t === 'ɥ') porchChair(f, tx);
-    }
-);
+/* (v3.170) the front porch — one of the extra tiles (EXTRA_TILES); PASS if the tile isn't one of these */
+function porchTiles(t, tx, ty, f, ch) {
+  if (!(IM && IM.id === 'farm') || (t !== 'ɧ' && t !== 'ɥ')) return PASS;
+  f('#9a6a3e', 0, 0, 16, 16);
+  for (const y of [4, 9, 14]) f('#7a4e2a', 0, y, 16, 1);
+  f('#b07a46', (tx * 5) % 13, 0, 1, 16);
+  f('rgba(20,12,8,.45)', 0, 0, 16, 3); /* shade from the porch roof */
+  if (tx === PORCH_X0) {
+    f('#5a3a1e', 0, 0, 3, 16);
+    f('#7a4a26', 0, 0, 1, 16);
+  }
+  if (tx === PORCH_X1) {
+    f('#5a3a1e', 13, 0, 3, 16);
+    f('#7a4a26', 15, 0, 1, 16);
+  }
+  f('#6a4426', 0, 15, 16, 1);
+  if (tx !== 19) {
+    for (let x = 1; x < 16; x += 3) f('#5a3a1e', x, 11, 1, 4);
+    f('#6a4426', 0, 11, 16, 1);
+  } /* railing, open at the steps */
+  if (t === 'ɥ') porchChair(f, tx);
+}
 // #region draw someone sitting in a rocking chair (Bobby during the day, you while you…
 /* draw someone sitting in a rocking chair (Bobby during the day, you while you chat) */
 function drawRocker(c, sx, sy, spr, flip) {
@@ -86,35 +82,29 @@ function drawRocker(c, sx, sy, spr, flip) {
 // #endregion
 // #region Bobby's home spot is now his porch chair
 /* Bobby's home spot is now his porch chair */
-hook(
-  'farmNpcs',
-  'v3.170: Bobby’s home spot is now his porch chair',
-  fn4 =>
-    function () {
-      const L = fn4();
-      for (const n of L)
-        if (n.spr === 'bobby') {
-          if (!BOB_WALK) {
-            n.x = BOB_CHAIR[0];
-            n.y = BOB_CHAIR[1];
-            n.ox = n.oy = 0;
-            n.sit = true;
-          }
-          if (!n._chat) {
-            n._chat = 1;
-            n.talk = () => {
-              if (pkDay() && !bobbyIn() && Math.random() < 0.15)
-                return ['Bobby: Poker night tonight! The boys come by at sundown. Buy-in’s a thousand gold.'];
-              bobbyChat();
-              return null;
-            };
-          }
-        }
-      for (const n of L)
-        if (n.spr !== 'bobby' && n.y === PORCH_Y && n.x >= PORCH_X0 && n.x <= PORCH_X1) n.y = PORCH_Y + 1;
-      return S.porchSit ? [...L, { x: YOU_CHAIR[0], y: YOU_CHAIR[1], sit: true, heroSit: true, talk: () => null }] : L;
+/* (v3.170) Bobby's home spot is his porch chair; nobody else stands on the porch; your chair if you sat down */
+function bobbyOnPorch(L) {
+  for (const n of L)
+    if (n.spr === 'bobby') {
+      if (!BOB_WALK) {
+        n.x = BOB_CHAIR[0];
+        n.y = BOB_CHAIR[1];
+        n.ox = n.oy = 0;
+        n.sit = true;
+      }
+      if (!n._chat) {
+        n._chat = 1;
+        n.talk = () => {
+          if (pkDay() && !bobbyIn() && Math.random() < 0.15)
+            return ['Bobby: Poker night tonight! The boys come by at sundown. Buy-in’s a thousand gold.'];
+          bobbyChat();
+          return null;
+        };
+      }
     }
-);
+  for (const n of L) if (n.spr !== 'bobby' && n.y === PORCH_Y && n.x >= PORCH_X0 && n.x <= PORCH_X1) n.y = PORCH_Y + 1;
+  return S.porchSit ? [...L, { x: YOU_CHAIR[0], y: YOU_CHAIR[1], sit: true, heroSit: true, talk: () => null }] : L;
+}
 hook(
   'bobbyWalk',
   'v3.170: Bobby’s home spot is now his porch chair',

@@ -47,6 +47,8 @@ The first isometric dungeons ([[dungeons/2300-every-dungeon-in-isometric.js]]) w
 - **Fog:** every tile not yet explored (the fog of war from [[dungeons/0710-fog-of-war-on-dungeon-minimaps-and-a-clo.js]]) is covered with a black diamond.
 - Everything standing up is collected into a list of `items`, each with a **depth** `z` = x + y (tiles further back have smaller x + y) and a function to draw it. At the end the list is **sorted by depth** and drawn back to front, so nearer things cover further ones: the **painter's algorithm**, how isometric games handle overlap without a depth buffer.
 
+**In parts (v3.262).** So that no function runs past 150 lines, `dunRender` is split into named parts, each a function of its own just below it: `dunRenderView`; `dunRenderWallsFullHeight`; `dunRenderRat` (7. a rat now and then, scuttling across the floor and into a crack in the wall); `dunRenderHero`; `dunRenderDrips` (7. drips from the ceiling); `dunRenderDarkness`; `dunRenderGlow`; `dunRenderHeroOutline` (a hero behind a wall shows through it as a faint ghost); `dunRenderStairs` (stairs are never lost behind a wall: a see-through copy where a wall covers them, and a bobbing gold arrow above). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+
 @@ "/* hallways sit in shadow even before the lights go down */"
 Then:
 

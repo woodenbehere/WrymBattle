@@ -173,3 +173,21 @@ The same actions (buy animals within capacity, sell back at 60%, change breeders
 
 ## [low] [Bug] The waiting horse hides the screen height
 `drawParkedHorse` in [[homestead/animals/2390-the-horse-hand-drawn-at-the-heroes-detai.js]] starts with `const H = horse()`, which **shadows** the global `H` (the screen height, 144). Its off-screen test `sy > H + 40` therefore compares a number with `horse + 40` (the string "[object Object]40"), which is always false, so a horse far below the screen is still drawn (harmlessly, off the canvas). Naming the local `hz` or `horseState` fixes it; the same function also has a leftover `sy - (fr ? 0 : 0)`.
+
+## [medium] [Bug] Volleyball runs faster on faster screens
+The volleyball game in [[homestead/bobby/1880-bobby-keeps-a-schedule-has-his-own-room.js]] moves everything a fixed amount per `requestAnimationFrame` call, with no time step. On a 120 Hz phone or monitor the whole game (ball, gravity, Bobby, pauses) runs **twice as fast** as on a 60 Hz one. Accumulating real time and running `vbStep` at a fixed 60 steps a second would make it the same everywhere.
+
+## [low] [Performance] Bobby's two timers never stop
+The `setInterval` that moves Bobby in and out at dusk and dawn (1880), and the one that sends him to his next job every 0.7 seconds ([[homestead/bobby/2680-bobby-s-working-day.js]]), both run for the whole session, even in battles or on the world map (they return early, but still wake up). Checking at the game's own clock tick, or only while on the farm, would do.
+
+## [low] [Dead code] Empty "Bobby will also offer a game" region
+1880 has a region headed "Bobby will also offer a game when you talk to him by the court" with nothing in it; the feature was never written (or was removed).
+
+## [low] [Performance] Each chat with Bobby adds a resize listener
+`bobbyChat` in [[homestead/bobby/1980-the-front-porch-and-sitting-a-spell-with.js]] calls `addEventListener('resize', place)` every time it opens, and `bcClose` never removes it. The function returns early once the chat is closed, so nothing goes wrong, but every conversation leaves one more listener behind for the rest of the session. `removeEventListener('resize', B.place)` in `bcClose` fixes it.
+
+## [low] [Correctness] Bobby's greeting re-sorts the saved chess log
+`BOB_GREET` sorts `g.took` with `.sort()`, which sorts the saved array **in place**, so the captures in `S.flags.chessLog` lose their move order (it's then saved that way). `bobChessTalk` does it right, filtering first (which makes a copy). `[...g.took].sort(…)` fixes it.
+
+## [low] [Structure] Bobby's walk replaces drawSprite directly
+[[homestead/bobby/2790-bobby-hand-drawn-from-scratch-like-the-h.js]] saves `drawSprite` and assigns a new function, instead of using `hook('drawSprite', …)` like the rest of the game. It works, but it doesn't show up in the hook list (so the Code Map's "what wraps drawSprite" is incomplete), and its `NPCS.find` for Bobby runs for every Bobby drawing. Using `hook` would put it with the others.

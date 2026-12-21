@@ -254,3 +254,12 @@ The journal's "fled" count ([[ui/0520-the-journal-and-save-slots.js]]) goes up w
 
 ## [low] [Structure] A local function named `hook`
 The same file defines `const hook = (el, fn) => …` for its two buttons, inside a block. That hides the game's own `hook` function there; it works, but anyone adding a real hook in that block would get the wrong one. A name like `pressBtn` would avoid the trap.
+
+## [low] [Correctness] The help screen and page description are out of date
+The How to play sheet in [[src/index.template.html]] still says "Walk into people to talk to them" (since version 3.244 you use the Use button, [[ui/2970-jump-and-use-buttons.js]]), and the page's `<meta name="description">` still calls the game "a turn battle: five heroes against a two-phase dragon", from when it was one battle. The manifest's description is current; the page's could match it.
+
+## [low] [Correctness] False entries in the editor's type declarations
+[[src/types/game.d.ts]] lists `add`, `wall2`, `SS` and `SssssssssS` among the game state's properties. They come from other variables that happen to be called `S` (a `Set` in the coffee minigames' palette code, a room style in the isometric inns). Harmless, since the types are only for autocomplete, but they suggest names that don't exist on the game state. Renaming those local variables would also make the code easier to read.
+
+## [low] [Duplication] Repeated rules in the stylesheet
+[[src/styles.css]] declares `[hidden]{display:none!important}` twice and `:root` twice near the top. Merging them would make the base rules easier to find.

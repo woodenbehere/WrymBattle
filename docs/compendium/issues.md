@@ -236,3 +236,6 @@ Buying a floor in [[diners/1850-customize-pick-the-floor-for-each-hero.js]] take
 
 ## [low] [Bug] Herringbone boards can overhang the right wall
 In [[diners/2660-the-diner-floors-you-buy-show-in-the-iso.js]] the herringbone boards are clamped to the room's width with `.map(p => [Math.min(W, …)])`, but because of how the `? :` is written, the clamp only applies to the boards leaning one way. The other boards in the last column can poke a quarter unit past the right edge of the floor. Wrapping the whole ternary in brackets before `.map` fixes it. The `catch` in the same file uses `console.error` instead of the game's `errNote`, so its errors don't reach the error log.
+
+## [low] [Duplication] Two copies of the story's sprite drawing
+`iSpr` in [[story/1340-the-ending-the-last-chapter-of-orren-vae.js]] repeats `iHero` from [[story/1190-the-opening-the-chronicle-of-orren-vael.js]] with one difference (it takes a sprite, not a hero key). `iHero` could simply call `iSpr(SPR[k], …)`.

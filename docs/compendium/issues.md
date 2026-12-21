@@ -209,3 +209,9 @@ The strike step in [[homestead/sugar/2830-making-sugar-by-hand.js]] teaches the 
 
 ## [medium] [Duplication] Two copies of the minigame step runner
 The sugar minigame ([[homestead/sugar/2830-making-sugar-by-hand.js]]: `smStart`, `smNext`, `smBtns`, `smTick`, `smDraw`, `smFinish`, `smDrawSummary`, `smEnd`) and the general runner made for coffee a version later ([[homestead/coffee/2850-processing-coffee-by-hand.js]]: `prRun` and friends) are the same code, about 250 lines each, sharing the `#smOv` element and the `S.smOn` flag. The sugar game could be rewritten as a `prRun` configuration (steps, defs, a finish that calls `millYield`), leaving one runner to maintain.
+
+## [medium] [Performance] The minigames process every pixel of every frame in JavaScript
+The finishing pass in [[homestead/coffee/2980-the-coffee-and-sugar-minigames-finished.js]] reads back the whole 768 × 432 frame (`getImageData`), looks up every pixel, runs the outline test on every pixel, and writes it back, about a third of a million pixels, 60 times a second. The lookup table makes it workable, but it's the heaviest thing in the game and drains phone batteries. Ideas: only redo the pass when the scene changed (many steps are still between presses); snap static backgrounds once; or do the snap and outline in a WebGL shader, where it would be nearly free.
+
+## [low] [Performance] Watching fillStyle on the context
+`hdmgCtx` redefines `fillStyle` and `strokeStyle` on the context object so it can track colours. Every colour change then runs a JavaScript setter, a colour parse cache lookup and palette checks, and changing the shape of a built-in object can slow down the browser's fast paths for it. Collecting the palette once per scene (or only when `HDMG.ver` changes) rather than on every set would cut this.

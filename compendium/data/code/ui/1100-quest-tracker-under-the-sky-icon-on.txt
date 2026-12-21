@@ -60,7 +60,7 @@ qTrk.addEventListener('click', e => {
 let qKey = '',
   qT = 0;
 function qSync(force) {
-  const sheetOpen = [...document.querySelectorAll('.sheet')].some(x => !x.hidden);
+  const sheetOpen = FRAME.sheet;
   const inDungeon =
     S &&
     S.scene === 'castle' &&
@@ -72,8 +72,8 @@ function qSync(force) {
   const on = !!(S && (S.scene === 'map' || inDungeon) && !S.over && !sheetOpen && !S.world.camping);
   qTrk.classList.toggle('on', on);
   if (!on) return;
-  const r = cv.getBoundingClientRect(),
-    sr = stage.getBoundingClientRect(),
+  const r = FRAME.cv,
+    sr = FRAME.stage,
     k = r.width / W;
   qTrk.style.left = Math.round(r.left - sr.left + 4 * k) + 'px';
   qTrk.style.top = Math.round(r.top - sr.top + (SKY_Y + 21) * k) + 'px';
@@ -99,11 +99,4 @@ function qSync(force) {
         `<li class="${kind === 'Main' ? 'main' : 'bounty'}${cls === 'ready' ? ' ready' : ''}"><span class="qk">${kind}</span><span class="qd">${esc(txt)}</span>${st ? `<span class="qs">${esc(st)}</span>` : ''}</li>`
     ).join('');
 }
-(function qLoop() {
-  try {
-    qSync();
-  } catch (e) {
-    errNote(e, 41);
-  }
-  requestAnimationFrame(qLoop);
-})();
+onFrame(() => qSync(), 'quest tracker');

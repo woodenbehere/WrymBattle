@@ -104,16 +104,20 @@ BUMP_EXTRA.add('θ');
 /* the night they arrive, and Bobby's reminder during the day */
 {
   let was = null;
-  setInterval(() => {
-    if (!S || !S.flags || !IM || S.scene !== 'castle') return;
-    const k = pokerNight();
-    if (k === was) return;
-    const first = was === null;
-    was = k;
-    if (IM.id === 'farmhouse' && !BOB_WALK) NPCS = MAPS.farmhouse.npcs;
-    if (k && !first && (IM.id === 'farm' || IM.id === 'farmhouse'))
-      say('Wagon wheels on the lane: Bobby’s poker buddies have arrived! They’re at the kitchen table.');
-  }, 1000);
+  every(
+    1000,
+    () => {
+      if (!S || !S.flags || !IM || S.scene !== 'castle') return;
+      const k = pokerNight();
+      if (k === was) return;
+      const first = was === null;
+      was = k;
+      if (IM.id === 'farmhouse' && !BOB_WALK) NPCS = MAPS.farmhouse.npcs;
+      if (k && !first && (IM.id === 'farm' || IM.id === 'farmhouse'))
+        say('Wagon wheels on the lane: Bobby’s poker buddies have arrived! They’re at the kitchen table.');
+    },
+    'poker night'
+  );
 }
 hook(
   'farmNpcs',

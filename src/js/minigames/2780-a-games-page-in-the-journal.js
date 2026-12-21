@@ -26,21 +26,25 @@ hook(
 );
 {
   let vb = null;
-  setInterval(() => {
-    const R = S && S.flags && S.flags.vball;
-    if (!R) return;
-    const k = R.w + '|' + R.l;
-    if (vb === null) {
-      vb = k;
-      return;
-    }
-    if (k !== vb) {
-      const [w0] = vb.split('|').map(Number);
-      vb = k;
-      const sc = typeof VB !== 'undefined' && VB && VB.sc ? VB.sc.slice() : [0, 0];
-      gLog('vb', { r: R.w > w0 ? 'w' : 'l', me: sc[0], bob: sc[1] });
-    }
-  }, 400);
+  every(
+    400,
+    () => {
+      const R = S && S.flags && S.flags.vball;
+      if (!R) return;
+      const k = R.w + '|' + R.l;
+      if (vb === null) {
+        vb = k;
+        return;
+      }
+      if (k !== vb) {
+        const [w0] = vb.split('|').map(Number);
+        vb = k;
+        const sc = typeof VB !== 'undefined' && VB && VB.sc ? VB.sc.slice() : [0, 0];
+        gLog('vb', { r: R.w > w0 ? 'w' : 'l', me: sc[0], bob: sc[1] });
+      }
+    },
+    'volleyball log'
+  );
 }
 hook(
   'pkLeave',

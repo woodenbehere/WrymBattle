@@ -13,8 +13,8 @@ The touch counterpart of holding the controller's confirm button ([[battle/1370-
 
 The listeners use the **capture** phase on the whole document, so they see the touch before anything else can stop it.
 
-@@ "setInterval(() => {"
-**Every 80 ms** while a finger is down:
+@@ "every("
+**Every 80 ms** (a timer on the main loop's clock, `every`) while a finger is down:
 
 - **Waiting to count as a hold:** nothing happens for the first 280 ms, so an ordinary tap stays a tap.
 - **Who to attack:** the enemy under the finger right now.

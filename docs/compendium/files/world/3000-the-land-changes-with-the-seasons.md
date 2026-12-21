@@ -16,12 +16,12 @@ The textures are painted once in summer colours. Rather than paint every tile fo
 | Summer | Nothing to change. |
 
 @@ "const SN = { grid: null, G: 0 };"
-**`snNoise(W, H)`: noise for drifts.** Snow shouldn't fall evenly: it lies in **drifts**. This makes a value for every pixel of a picture:
+**`snNoise(W, H)`** and **`snAt(N, x, y)`: noise for drifts.** Snow shouldn't fall evenly: it lies in **drifts**. `snAt` gives a value for any pixel of a picture:
 
 - **Smooth blobs:** value noise on a grid with cells 14 pixels apart, with smoothstep blending (like the world generator's [[genWorld]]). The grid's random values come from a **linear congruential generator** (`a × 1103515245 + 12345`, the classic C library formula), seeded with a fixed number so it's the same every time.
 - **Grain:** 90% blob plus 10% per-pixel hash noise.
 
-Snow then covers a pixel when its noise is **below** the cover amount, so as `snow` rises, patches appear in the low spots first and spread until they join up. One noise array is kept for each picture size (`SN[key]`).
+Snow then covers a pixel when its noise is **below** the cover amount, so as `snow` rises, patches appear in the low spots first and spread until they join up. Only the coarse grid is kept for each picture size (`SN[key]`, about 13,000 numbers for the world map), and each pixel's value is worked out from it when the picture is recoloured. Keeping a value for every pixel of the world would take about 10 MB for the whole session, exactly the kind of memory that gets canvases thrown away on phones; working the values out again costs a few milliseconds once a day of game time.
 
 @@ seasonPaint
 **`seasonPaint(src, dst, st, skip, bias)`** recolours a canvas. For every pixel that isn't transparent or skipped:
@@ -108,7 +108,7 @@ The range ([[minigames/archery|Archery]]) is drawn from code, not textures, so h
 @@ "// #region v3.247.4: getting up is foolproof"
 ### Fixes that came with it
 
-**Standing up is foolproof.** Finishing a chess game always leaves you standing. While seated, any push of a direction key or the stick stands you up, and the **Jump** button becomes **Stand** (its label, screen-reader label and icon, turned upside down, follow `S.sitting`, checked every frame in yet another animation loop).
+**Standing up is foolproof.** Finishing a chess game always leaves you standing. While seated, any push of a direction key or the stick stands you up, and the **Jump** button becomes **Stand** (its label, screen-reader label and icon, turned upside down, follow `S.sitting`, checked every frame by a frame job, `onFrame`).
 
 @@ unstick
 **Never wedged in furniture.** `unstick()`: if you're standing somewhere you can't walk (a save made mid-sit, a moved table), it searches **rings** of tiles at distance 1, 2, 3… up to 7, and in the first ring with a free tile moves you to the nearest one. It runs four times a second indoors.

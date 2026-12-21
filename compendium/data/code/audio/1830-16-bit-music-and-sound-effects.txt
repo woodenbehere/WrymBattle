@@ -1618,17 +1618,21 @@ const SND = (() => {
     if (document.hidden) ctx.suspend();
     else ctx.resume();
   });
-  setInterval(() => {
-    if (!bus) return;
-    const now = performance.now();
-    let w = override && now < overrideUntil ? override : want;
-    if (override && now >= overrideUntil) override = null;
-    if (O.mute || !O.music) w = null;
-    if ((cur && cur.name) !== w && !(cur && !w && cur.done)) {
-      startSong(w);
-    }
-    pump();
-  }, 60);
+  every(
+    60,
+    () => {
+      if (!bus) return;
+      const now = performance.now();
+      let w = override && now < overrideUntil ? override : want;
+      if (override && now >= overrideUntil) override = null;
+      if (O.mute || !O.music) w = null;
+      if ((cur && cur.name) !== w && !(cur && !w && cur.done)) {
+        startSong(w);
+      }
+      pump();
+    },
+    'music pump'
+  );
   return {
     fx,
     O,
@@ -1756,9 +1760,13 @@ function sndPick() {
     return null;
   }
 }
-setInterval(() => {
-  if (S && !(S.scene === 'battle' && S.over)) SND.music(sndPick());
-}, 400);
+every(
+  400,
+  () => {
+    if (S && !(S.scene === 'battle' && S.over)) SND.music(sndPick());
+  },
+  'music pick'
+);
 // #endregion
 // #region hooks into the game
 /* ---- hooks into the game ---- */
@@ -1900,15 +1908,19 @@ hook(
 );
 {
   let fs = null;
-  setInterval(() => {
-    const F = S && S.fishing,
-      st = F && F.state;
-    if (st !== fs) {
-      if (st === 'bite') SND.fx('bite');
-      if (st === 'land') SND.fx('catch');
-      fs = st;
-    }
-  }, 80);
+  every(
+    80,
+    () => {
+      const F = S && S.fishing,
+        st = F && F.state;
+      if (st !== fs) {
+        if (st === 'bite') SND.fx('bite');
+        if (st === 'land') SND.fx('catch');
+        fs = st;
+      }
+    },
+    'fishing sounds'
+  );
 }
 hook(
   'campScene',
@@ -1944,4 +1956,3 @@ document.addEventListener(
   true
 );
 // #endregion
-

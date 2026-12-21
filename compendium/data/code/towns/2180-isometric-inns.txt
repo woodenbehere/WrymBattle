@@ -73,6 +73,27 @@ function isoRoomGrid() {
 }
 // #region the painter's kit
 /* the painter's kit */
+/* the box of non-transparent pixels in a painted canvas: hdPaint notes it as it snaps the colours (cv._bb);
+   otherwise the pixels are read back and scanned */
+function paintBounds(cv) {
+  if (cv._bb !== undefined) return cv._bb;
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+    Wd = cv.width;
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1,
+    y1 = -1;
+  for (let i = 3, p = 0; i < d.length; i += 4, p++)
+    if (d[i]) {
+      const x = p % Wd,
+        y = (p / Wd) | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  return x1 < 0 ? null : [x0, y0, x1, y1];
+}
 function isoKit(v) {
   const P = (X, Y, Z) => isoP(v, X, Y, Z),
     sh = pShade,
@@ -153,23 +174,9 @@ function isoKit(v) {
   const pieces = [];
   const piece = (z, draw) => {
     const cv = hdPaint(256, 144, { draw }),
-      c = cv.getContext('2d'),
-      d = c.getImageData(0, 0, cv.width, cv.height).data,
-      Wd = cv.width;
-    let x0 = 1e9,
-      y0 = 1e9,
-      x1 = -1,
-      y1 = -1;
-    for (let i = 3, p = 0; i < d.length; i += 4, p++)
-      if (d[i]) {
-        const x = p % Wd,
-          y = (p / Wd) | 0;
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-    if (x1 < 0) return;
+      bb = paintBounds(cv);
+    if (!bb) return;
+    const [x0, y0, x1, y1] = bb;
     const o = document.createElement('canvas');
     o.width = x1 - x0 + 1;
     o.height = y1 - y0 + 1;
@@ -767,16 +774,14 @@ function isoPerson(c, v, spr, X, Y, Z, o) {
   c.save();
   c.translate(px, py);
   if (s !== 1) c.scale(s, s);
-  if (
-    !(
-      o &&
-      o.pose &&
-      spr.hrKey &&
-      HR.on &&
-      typeof hrDrawPose === 'function' &&
-      hrDrawPose(c, spr, 0, 0, o.pose.v, o.pose.st, o.flip)
-    )
-  )
+  if (!(
+    o &&
+    o.pose &&
+    spr.hrKey &&
+    HR.on &&
+    typeof hrDrawPose === 'function' &&
+    hrDrawPose(c, spr, 0, 0, o.pose.v, o.pose.st, o.flip)
+  ))
     drawSprite(c, spr, 0, 0, o || {});
   c.restore();
   return [px, py];

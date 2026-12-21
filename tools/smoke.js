@@ -35,7 +35,7 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   const T=JSON.parse(await ev(`JSON.stringify({maps:Object.keys(MAPS),st:Object.fromEntries(Object.entries(ST_SCENES).map(([k,v])=>[k,v.town])),stowns:Object.keys(STOWNS),towns:Object.keys(TOWNS),
     foes:[...new Set(Object.values(ENC).flat(2))]})`));
   add('world','overworld',`toMap('');1`);
-  /* towns are entered as maps now (the old enterTown screen is unused), so they're covered by the map stops below */
+  /* towns are walk-in maps, so they're covered by the map stops below */
   for(const m of T.maps){if(m.startsWith('tg_'))continue;add('map','map:'+m,`toMap('');enterInterior('${m}');1`,{blankOk:/^(dd|mt)\d/.test(m)});}
   for(const [sc,town] of Object.entries(T.st)){const town2=town||T.stowns.find(t=>sc.startsWith(t[0]+'_'))||'village';add('street','street:'+sc,`toMap('');enterInterior('${town2}');ST.on=true;ST.scene='${sc}';ST.x=128;ST.shown=null;1`);}
   for(const t of T.stowns)add('inn','inn:'+t,`toMap('');enterInterior('${t}');const M=MAPS['inn_${t}']||makeInn('${t}',MAPS['${t}'].entry);enterInterior(M.id);1`);

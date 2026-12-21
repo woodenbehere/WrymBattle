@@ -298,7 +298,7 @@ hook(
         for (const k in F.plots) {
           const p = F.plots[k];
           if (k.startsWith('g:') && p && p.c === 'sugarcane' && (p.st === 'planted' || p.st === 'ready')) {
-            hid.push([p, p.st]);
+            hid.push([p, p.st, k]);
             p.st = 'tilled';
           }
         }
@@ -307,9 +307,8 @@ hook(
       } finally {
         for (const [p, st] of hid) p.st = st;
       }
-      for (const [p] of hid) {
-        const key = Object.keys(F.plots).find(k => F.plots[k] === p),
-          [x, y] = key.slice(2).split(',').map(Number),
+      for (const [p, , key] of hid) {
+        const [x, y] = key.slice(2).split(',').map(Number),
           X = x - R.x,
           Z = y - R.z,
           z = X + Z + 1;

@@ -100,11 +100,23 @@ function hdPaint(wl, hl, o) {
       d = im.data,
       Wd = cv.width,
       Hd = cv.height;
+    /* note the box the picture covers while we're visiting every pixel anyway, so the isometric pieces
+       don't have to read the canvas back a second time to find it */
+    let bx0 = 1e9,
+      by0 = 1e9,
+      bx1 = -1,
+      by1 = -1;
     for (let i = 0; i < d.length; i += 4) {
       if (d[i + 3] < (o.cut || 110)) {
         d[i + 3] = 0;
         continue;
       }
+      const px = (i >> 2) % Wd,
+        py = ((i >> 2) / Wd) | 0;
+      if (px < bx0) bx0 = px;
+      if (px > bx1) bx1 = px;
+      if (py < by0) by0 = py;
+      if (py > by1) by1 = py;
       let best = 0,
         bd = 1e9;
       for (let k = 0; k < cols.length; k++) {
@@ -123,6 +135,7 @@ function hdPaint(wl, hl, o) {
       d[i + 2] = cols[best][2];
       d[i + 3] = 255;
     }
+    if (!o.out) cv._bb = bx1 < 0 ? null : [bx0, by0, bx1, by1];
     if (o.out) {
       const on = new Uint8Array(Wd * Hd);
       for (let i = 0; i < Wd * Hd; i++) on[i] = d[i * 4 + 3] ? 1 : 0;

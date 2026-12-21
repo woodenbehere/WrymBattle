@@ -9,7 +9,13 @@ const HDMG = {
   lutVer: -1,
   col: new Map(),
   imgs: new WeakMap(),
+  seen: new Set() /* colour strings already added to this palette: setting one again costs a single lookup */,
+  fin: null /* the last finished frame, so the next only redoes what changed */,
 };
+function hdmgSeen(v) {
+  hdmgTrack(v);
+  HDMG.seen.add(v);
+}
 function hdmgParse(v) {
   if (typeof v !== 'string') return null;
   let c = HDMG.col.get(v);
@@ -125,7 +131,7 @@ function hdmgCtx(g) {
       return fd.get.call(this);
     },
     set(v) {
-      if (typeof v === 'string') hdmgTrack(v);
+      if (typeof v === 'string' && !HDMG.seen.has(v)) hdmgSeen(v);
       fd.set.call(this, v);
     },
     configurable: true,
@@ -135,7 +141,7 @@ function hdmgCtx(g) {
       return sd.get.call(this);
     },
     set(v) {
-      if (typeof v === 'string') hdmgTrack(v);
+      if (typeof v === 'string' && !HDMG.seen.has(v)) hdmgSeen(v);
       sd.set.call(this, v);
     },
     configurable: true,
@@ -200,92 +206,162 @@ function hdmgFinish(g, W, H) {
     }
     HDMG.lumN = n;
   }
-  const lut = HDMG.lut,
-    lutN = HDMG.lutN,
-    lutD = HDMG.lutD,
-    idx = new Int32Array(N);
-  for (let i = 0; i < N; i++) {
-    const p = i * 4;
-    if (d[p + 3] < 8) {
-      idx[i] = -1;
-      continue;
-    }
-    const r = d[p],
-      gg = d[p + 1],
-      b = d[p + 2],
-      q = ((r >> 3) << 10) | ((gg >> 3) << 5) | (b >> 3);
-    let k = lut[q];
-    if (k < 0 || lutN[q] < n) {
-      const R = (r & 248) + 4,
-        G2 = (gg & 248) + 4,
-        B = (b & 248) + 4;
-      let bd = k < 0 ? 1e9 : lutD[q];
-      for (let j = k < 0 ? 0 : lutN[q]; j < n; j++) {
-        const c = L[j],
-          dr = R - c[0],
-          dg = G2 - c[1],
-          db = B - c[2],
-          dd = dr * dr * 2 + dg * dg * 3 + db * db;
-        if (dd < bd) {
-          bd = dd;
-          k = j;
-        }
-      }
-      lut[q] = k;
-      lutN[q] = n;
-      lutD[q] = bd;
-    }
-    idx[i] = k;
+  /* Only the part of the frame that changed since the last one is worked out again. The colour lookup is
+     per pixel, and a pixel's outline depends only on pixels up to two away, so with the changed box R:
+     look up R again, then redo the outline for R grown by 2 (reading pixels up to 4 away), and copy that
+     patch into the finished picture. A new colour in the palette changes the lookup everywhere: then the
+     whole frame is redone. */
+  const raw = u32;
+  let F = HDMG.fin;
+  const full = !F || F.W !== W || F.H !== H || F.n !== n;
+  if (full) {
+    const cv = F && F.W === W && F.H === H ? F.cv : document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const out = new ImageData(W, H);
+    F = HDMG.fin = {
+      W,
+      H,
+      n,
+      raw: new Uint32Array(N),
+      idx: new Int32Array(N),
+      ink: new Uint8Array(N),
+      out,
+      o32: new Uint32Array(out.data.buffer),
+      cv,
+      g: cv.getContext('2d'),
+    };
   }
-  /* outline: wherever two areas of clearly different brightness meet, the darker side gets a two-pixel inked edge */
-  const lum = HDMG.lum,
-    ink = new Uint8Array(N),
-    T = 34;
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x,
-        a = idx[i];
-      if (a < 0) continue;
-      if (x + 1 < W) {
-        const b = idx[i + 1];
-        if (b >= 0 && b !== a) {
-          const dl = lum[a] - lum[b];
-          if (dl > T) {
-            ink[i + 1] = 1;
-            if (x + 2 < W) ink[i + 2] = 1;
-          } else if (dl < -T) {
-            ink[i] = 1;
-            if (x > 0) ink[i - 1] = 1;
+  let x0 = 0,
+    y0 = 0,
+    x1 = W - 1,
+    y1 = H - 1;
+  if (!full) {
+    const pr = F.raw;
+    x0 = W;
+    y0 = H;
+    x1 = -1;
+    y1 = -1;
+    for (let y = 0, i = 0; y < H; y++)
+      for (let x = 0; x < W; x++, i++)
+        if (raw[i] !== pr[i]) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+  }
+  if (x1 >= 0) {
+    F.raw.set(raw);
+    const lut = HDMG.lut,
+      lutN = HDMG.lutN,
+      lutD = HDMG.lutD,
+      idx = F.idx;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0, i = y * W + x0; x <= x1; x++, i++) {
+        const p = i * 4;
+        if (d[p + 3] < 8) {
+          idx[i] = -1;
+          continue;
+        }
+        const r = d[p],
+          gg = d[p + 1],
+          b = d[p + 2],
+          q = ((r >> 3) << 10) | ((gg >> 3) << 5) | (b >> 3);
+        let k = lut[q];
+        if (k < 0 || lutN[q] < n) {
+          const R = (r & 248) + 4,
+            G2 = (gg & 248) + 4,
+            B = (b & 248) + 4;
+          let bd = k < 0 ? 1e9 : lutD[q];
+          for (let j = k < 0 ? 0 : lutN[q]; j < n; j++) {
+            const c = L[j],
+              dr = R - c[0],
+              dg = G2 - c[1],
+              db = B - c[2],
+              dd = dr * dr * 2 + dg * dg * 3 + db * db;
+            if (dd < bd) {
+              bd = dd;
+              k = j;
+            }
+          }
+          lut[q] = k;
+          lutN[q] = n;
+          lutD[q] = bd;
+        }
+        idx[i] = k;
+      }
+    /* outline: wherever two areas of clearly different brightness meet, the darker side gets a two-pixel inked edge */
+    const ex0 = Math.max(0, x0 - 2),
+      ey0 = Math.max(0, y0 - 2),
+      ex1 = Math.min(W - 1, x1 + 2),
+      ey1 = Math.min(H - 1, y1 + 2),
+      sx0 = Math.max(0, x0 - 4),
+      sy0 = Math.max(0, y0 - 4),
+      sx1 = Math.min(W - 1, x1 + 4),
+      sy1 = Math.min(H - 1, y1 + 4),
+      lum = HDMG.lum,
+      ink = F.ink,
+      T = 34;
+    for (let y = ey0; y <= ey1; y++) ink.fill(0, y * W + ex0, y * W + ex1 + 1);
+    for (let y = sy0; y <= sy1; y++)
+      for (let x = sx0; x <= sx1; x++) {
+        const i = y * W + x,
+          a = idx[i];
+        if (a < 0) continue;
+        if (x + 1 < W) {
+          const b = idx[i + 1];
+          if (b >= 0 && b !== a) {
+            const dl = lum[a] - lum[b];
+            if (dl > T) {
+              ink[i + 1] = 1;
+              if (x + 2 < W) ink[i + 2] = 1;
+            } else if (dl < -T) {
+              ink[i] = 1;
+              if (x > 0) ink[i - 1] = 1;
+            }
+          }
+        }
+        if (y + 1 < H) {
+          const b = idx[i + W];
+          if (b >= 0 && b !== a) {
+            const dl = lum[a] - lum[b];
+            if (dl > T) {
+              ink[i + W] = 1;
+              if (y + 2 < H) ink[i + 2 * W] = 1;
+            } else if (dl < -T) {
+              ink[i] = 1;
+              if (y > 0) ink[i - W] = 1;
+            }
           }
         }
       }
-      if (y + 1 < H) {
-        const b = idx[i + W];
-        if (b >= 0 && b !== a) {
-          const dl = lum[a] - lum[b];
-          if (dl > T) {
-            ink[i + W] = 1;
-            if (y + 2 < H) ink[i + 2 * W] = 1;
-          } else if (dl < -T) {
-            ink[i] = 1;
-            if (y > 0) ink[i - W] = 1;
-          }
-        }
+    const px = HDMG.px,
+      dk = HDMG.dark,
+      o32 = F.o32;
+    for (let y = ey0; y <= ey1; y++)
+      for (let x = ex0, i = y * W + ex0; x <= ex1; x++, i++) {
+        const a = idx[i];
+        o32[i] = a < 0 ? raw[i] : ink[i] ? dk[a] : px[a];
       }
-    }
-  const px = HDMG.px,
-    dk = HDMG.dark;
-  for (let i = 0; i < N; i++) {
-    const a = idx[i];
-    if (a < 0) continue;
-    u32[i] = ink[i] ? dk[a] : px[a];
+    F.g.putImageData(F.out, 0, 0, ex0, ey0, ex1 - ex0 + 1, ey1 - ey0 + 1);
   }
-  g.putImageData(im, 0, 0);
+  const op = g.globalCompositeOperation;
+  g.globalCompositeOperation = 'copy';
+  CanvasRenderingContext2D.prototype.drawImage.call(
+    g,
+    F.cv,
+    0,
+    0
+  ); /* not the tracking drawImage: no colours to collect here */
+  g.globalCompositeOperation = op;
 }
 // #endregion
 // #region a new run of a minigame starts a new palette
 /* a new run of a minigame starts a new palette */
 function hdmgReset() {
+  HDMG.seen.clear();
+  HDMG.fin = null;
   HDMG.pal.clear();
   HDMG.list.length = 0;
   HDMG.alpha.length = 0;

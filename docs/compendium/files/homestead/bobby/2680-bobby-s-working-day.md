@@ -54,8 +54,8 @@ It returns `null` if the goal can't be reached.
 @@ "'farmNpcs',"
 **Arriving on the farm**: he's already at the current job, sitting if it's the porch. His `talk` is wrapped (once, marked by `_jt`): at a job, there's a 60% chance he says one of that job's lines instead of opening the chat.
 
-@@ "setInterval(() => {"
-**The day moving on**: every 0.7 seconds on the farm, if he's free and not already sliding, he checks his job. If he isn't at it, he stands up and walks there by `bobPath`; at the end he sits if it's the porch, and faces towards the middle of the farm.
+@@ "every("
+**The day moving on**: every 0.7 seconds on the farm (`every(700, …)`), if he's free and not already sliding, he checks his job. If he isn't at it, he stands up and walks there by `bobPath`; at the end he sits if it's the porch, and faces towards the middle of the farm.
 
 @@ "'wanderNPCs',"
 **Walking briskly**: on top of the usual slide between tiles, his offset shrinks by another 22 pixels a second while he's walking, so he gets to work faster than the other characters stroll.

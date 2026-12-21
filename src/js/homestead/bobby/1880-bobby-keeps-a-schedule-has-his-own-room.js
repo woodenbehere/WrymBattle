@@ -260,57 +260,61 @@ hook(
 /* when dusk or bedtime comes while you're standing there, Bobby leaves (or arrives) */
 {
   let st = '';
-  setInterval(() => {
-    if (!S || !IM || S.scene !== 'castle') return;
-    const k = (bobbyIn() ? 'in' : 'out') + (bobbyAsleep() ? 'z' : '');
-    if (k === st) return;
-    const was = st;
-    st = k;
-    if (IM.id === 'farm' && was && was[0] !== k[0]) {
-      if (k.startsWith('in')) {
-        const n = NPCS.find(o => o.spr === 'bobby' && !o.sleep);
-        if (n) {
-          say('Bobby dusts off his hands. “That’s me for the day.”');
-          bobbyWalk(n, bobbyRoute(n.x, n.y), () => {
-            NPCS = MAPS.farm.npcs;
+  every(
+    1000,
+    () => {
+      if (!S || !IM || S.scene !== 'castle') return;
+      const k = (bobbyIn() ? 'in' : 'out') + (bobbyAsleep() ? 'z' : '');
+      if (k === st) return;
+      const was = st;
+      st = k;
+      if (IM.id === 'farm' && was && was[0] !== k[0]) {
+        if (k.startsWith('in')) {
+          const n = NPCS.find(o => o.spr === 'bobby' && !o.sleep);
+          if (n) {
+            say('Bobby dusts off his hands. “That’s me for the day.”');
+            bobbyWalk(n, bobbyRoute(n.x, n.y), () => {
+              NPCS = MAPS.farm.npcs;
+              try {
+                SND.fx('door');
+              } catch (e) {
+                errNote(e, 87);
+              }
+            });
+            return;
+          }
+        } else {
+          NPCS = MAPS.farm.npcs;
+          const n = NPCS.find(o => o.spr === 'bobby');
+          if (n) {
+            const hx = n.x,
+              hy = n.y;
+            n.x = BOBBY_DOOR[0];
+            n.y = BOBBY_DOOR[1];
+            n.ox = n.oy = 0;
             try {
               SND.fx('door');
             } catch (e) {
-              errNote(e, 87);
+              errNote(e, 88);
             }
-          });
-          return;
-        }
-      } else {
-        NPCS = MAPS.farm.npcs;
-        const n = NPCS.find(o => o.spr === 'bobby');
-        if (n) {
-          const hx = n.x,
-            hy = n.y;
-          n.x = BOBBY_DOOR[0];
-          n.y = BOBBY_DOOR[1];
-          n.ox = n.oy = 0;
-          try {
-            SND.fx('door');
-          } catch (e) {
-            errNote(e, 88);
+            bobbyWalk(
+              n,
+              bobbyRoute(hx, hy)
+                .reverse()
+                .slice(1)
+                .concat([[hx, hy]]),
+              () => {}
+            );
+            return;
           }
-          bobbyWalk(
-            n,
-            bobbyRoute(hx, hy)
-              .reverse()
-              .slice(1)
-              .concat([[hx, hy]]),
-            () => {}
-          );
-          return;
         }
       }
-    }
-    if (IM.id === 'farm' || IM.id === 'farmhouse') {
-      if (!BOB_WALK) NPCS = MAPS[IM.id].npcs;
-    }
-  }, 1000);
+      if (IM.id === 'farm' || IM.id === 'farmhouse') {
+        if (!BOB_WALK) NPCS = MAPS[IM.id].npcs;
+      }
+    },
+    'Bobby in or out'
+  );
 }
 // #endregion
 // #region Bobby walks to the farmhouse door at dusk (and back out at dawn) instead of…

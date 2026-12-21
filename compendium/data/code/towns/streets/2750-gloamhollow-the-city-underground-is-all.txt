@@ -32,13 +32,17 @@ function bmKey(k) {
       errNote(e, 136);
     }
   };
-  setInterval(tick, 300);
-  const ei = enterInterior;
-  enterInterior = function () {
-    const r = ei.apply(this, arguments);
-    tick();
-    return r;
-  };
+  every(300, tick, 'black mages');
+  hook(
+    'enterInterior',
+    'v3.226.2: Gloamhollow is all black mages',
+    ei =>
+      function () {
+        const r = ei.apply(this, arguments);
+        tick();
+        return r;
+      }
+  );
 }
 hook(
   'folkSpr',

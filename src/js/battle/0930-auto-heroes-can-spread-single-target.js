@@ -275,17 +275,7 @@ function touchFrame() {
     }
   }
 }
-{
-  const tl = () => {
-    try {
-      touchFrame();
-    } catch (e) {
-      errNote(e, 20);
-    }
-    requestAnimationFrame(tl);
-  };
-  requestAnimationFrame(tl);
-}
+onFrame(touchFrame, 'touch ring');
 addEventListener('resize', () => {
   if (TUI.on && TUI.ring && TUI.ring.kind === 'hero') touchSync();
   else if (TUI.ring) closeRing();

@@ -119,8 +119,8 @@ For example `confirm` is a 990 Hz pulse blip and then, 45 ms later, a 1480 Hz on
 @@ "function wake()"
 **Waking up.** On the first tap, key or touch anywhere, the audio context and bus are created (or a suspended context resumed). The context is suspended whenever the app is hidden and resumed when it's shown, so nothing plays in the background.
 
-@@ "  setInterval(() => {"
-**The music loop**, every 60 ms: work out which song should play: a jingle (`override`) until its time runs out, otherwise the wanted song, or nothing when muted. If that's not what's playing, switch (unless the current song has simply finished and nothing new is wanted). Then `pump()`.
+@@ "  every("
+**The music loop**, every 60 ms (a timer on the main loop's clock, `every`; the audio is suspended anyway while the page is hidden, when the loop stops): work out which song should play: a jingle (`override`) until its time runs out, otherwise the wanted song, or nothing when muted. If that's not what's playing, switch (unless the current song has simply finished and nothing new is wanted). Then `pump()`.
 
 @@ "  return {"
 **What the rest of the game can use:**
@@ -139,7 +139,7 @@ For example `confirm` is a 990 Hz pulse blip and then, 45 ms later, a 1480 Hz on
 @@ sndPick
 **`sndPick()`: which song fits.** In order: the title screen; nothing during the first 1.6 s of a scene transition (so the encounter sound has the stage); the sneaking theme when Vesh is alone; in battle, the boss theme against a dragon, boss or big monster, otherwise this battle's rolled theme (`S.btSong`) or the standard battle theme; the airship theme when aboard the ship; night or overworld music on the map and while fishing; inside, the homestead theme on the farm and its buildings, dungeon music in dungeons, otherwise the town theme. If none applies, whatever is playing carries on.
 
-Every 400 ms the game asks for the song `sndPick` chooses (except after a battle has ended, while the fanfare plays).
+Every 400 ms (`every`) the game asks for the song `sndPick` chooses (except after a battle has ended, while the fanfare plays).
 
 @@ "'pop',"
 **Hooks that make the game audible.** These wrap existing functions to add sound, without changing what they do:
@@ -154,7 +154,7 @@ Every 400 ms the game asks for the song `sndPick` chooses (except after a battle
 @@ "let sndTrans = 0;"
 - `encounter` and `dungeonEncounter`: the whoosh into battle, remembered in `sndTrans`; `startBattle` plays the encounter sting only if no transition sound just played.
 - `gainExp` notes whether anyone levelled up; `showOver` plays the victory or defeat jingle and, after a win with a level-up, the level-up sound 1.9 s later.
-- `enterInterior`: a door sound. `fishCast`: a splash 0.45 s after casting. A small watcher plays the bite and catch sounds when the fishing state changes. `campScene`: the camp tune as a jingle for the length of the scene.
+- `enterInterior`: a door sound. `fishCast`: a splash 0.45 s after casting. A small watcher (every 80 ms) plays the bite and catch sounds when the fishing state changes. `campScene`: the camp tune as a jingle for the length of the scene.
 
 @@ "document.addEventListener("
 **Menu sounds.** One click listener for the whole page, in the capture phase so it hears every button. After the click has been handled (`setTimeout(…, 0)`), it checks whether gold went down (buy sound), up (sell sound), or neither: then a "back" blip for buttons that close or cancel (recognised by their text, id or class), otherwise a tick.

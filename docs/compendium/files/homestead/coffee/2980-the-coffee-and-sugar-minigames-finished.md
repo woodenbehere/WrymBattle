@@ -21,6 +21,8 @@ The trick is that the palette is **collected from the drawing itself**: every co
 - `alpha`: translucent colours seen (see below).
 - `col`: a cache of colour text already parsed; `imgs`: images already scanned (a `WeakMap`, so images can still be thrown away).
 - `lut`: the lookup table that makes the snapping fast (see `hdmgFinish`).
+- `seen`: colour strings already added to the palette, so setting one again costs a single lookup (`hdmgSeen` adds a new one).
+- `fin`: the last finished frame and its working arrays, so the next frame only redoes what changed.
 
 @@ hdmgParse
 **`hdmgParse(v)`**: turns any colour text (`'#c8864a'`, `'rgba(0,0,0,.3)'`, `'red'`) into `[r, g, b, alpha]`. Rather than parse every form itself, it lets the **browser** do it: it sets the text as a hidden canvas's `fillStyle` and reads it back, which always comes back as `#rrggbb` or `rgba(…)`. Results are cached.
@@ -41,7 +43,7 @@ The trick is that the palette is **collected from the drawing itself**: every co
 **`hdmgImg(src)`**: when a small image (up to 96 × 96, like a sprite or portrait) is drawn, its pixels are read once and its solid colours added, so they survive the snapping. Larger images aren't scanned (too slow, and they're backgrounds made of colours already seen).
 
 @@ hdmgCtx
-**`hdmgCtx(g)`**: makes a drawing context **report** its colours. On this one context object (not every canvas in the game), `fillStyle` and `strokeStyle` are redefined with `Object.defineProperty`: the new setter calls `hdmgTrack` and then the browser's own setter (taken from `CanvasRenderingContext2D.prototype`). `createLinearGradient`, `createRadialGradient` and `drawImage` are wrapped the same way. The drawing code doesn't change at all; it just gets watched.
+**`hdmgCtx(g)`**: makes a drawing context **report** its colours. On this one context object (not every canvas in the game), `fillStyle` and `strokeStyle` are redefined with `Object.defineProperty`: the new setter, for a colour string not yet `seen`, calls `hdmgSeen` (which tracks it); then the browser's own setter (taken from `CanvasRenderingContext2D.prototype`). `createLinearGradient`, `createRadialGradient` and `drawImage` are wrapped the same way. The drawing code doesn't change at all; it just gets watched.
 
 @@ hdmgFinish
 ### Snapping and inking a frame
@@ -61,10 +63,12 @@ Pixels are packed as one 32-bit number each (`Uint32Array` over the same bytes a
 
 **3. Outlines.** For each pixel and its right and lower neighbours: if they're different palette colours whose brightness differs by more than 34, the **darker** side gets **two pixels** of ink. At 3× scale, two pixels is about one game pixel, the thickness of the rest of the game's outlines.
 
-**4.** Every pixel is written as its palette colour or its ink colour, and the image put back.
+**4.** Every pixel is written as its palette colour or its ink colour (nearly transparent ones are kept as they were), into the finished picture `fin`, which is then copied over the frame.
+
+**Only what changed.** Most of a minigame's screen is still from one frame to the next: the background, the counter, the machine; only a hand, a needle or some steam moves. So the frame's raw pixels are compared with the last frame's, and the **box** `R` around every pixel that changed is found. Only `R` is looked up again (step 2). A pixel's ink depends only on pixels up to two away, so the outline is redone for `R` grown by 2 (reading pixels up to 4 away), and only that patch is written into `fin` (`putImageData` with a dirty rectangle). An unchanged frame does no per-pixel work at all beyond the comparison. When the palette grows (a new colour appears), every lookup may change, so the whole frame is redone; that happens in the first few frames of a scene and then rarely. The result is identical to redoing everything: the code was checked frame by frame against a full pass. The copy back uses the context's own `drawImage`, not the tracking one, so the finished picture isn't scanned for colours.
 
 @@ hdmgReset
-**`hdmgReset()`**: starts a new palette, so each run of a minigame collects its own colours.
+**`hdmgReset()`**: starts a new palette (and forgets the `seen` colours and the finished frame), so each run of a minigame collects its own colours.
 
 @@ hdmgTrim
 **`hdmgTrim()`**: as the light changes through a long session (dusk tinting everything), colours can pile up; past 2,400 the palette starts fresh.

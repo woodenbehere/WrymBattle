@@ -13,5 +13,5 @@ Version 3.44 added health bars under each enemy, so you can see who's nearly bea
 - **Placing them:** under each enemy, as **percentages** of the game screen (the enemy's position ÷ the screen's 256 × 144 size), so they stay in place however big the screen is. Each bar is about as wide as the monster (between 22 and 64 game pixels), kept just inside the bottom of the screen.
 - **Filling them:** HP and MP as fractions of the maximum. Dead enemies' bars hide.
 
-@@ "const ff = () => {"
-It runs in its own animation loop (one of several; see Optimizations & corrections).
+@@ "onFrame(foeBarsFrame"
+It runs once a frame as one of the main loop's frame jobs (`onFrame`, [[core/0080-helpers-timing-fx-particles.js]]).

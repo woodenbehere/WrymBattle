@@ -34,7 +34,7 @@ Walking into one shows its text (unless a person stands there).
 @@ "let st = '';"
 ### Leaving and arriving while you watch
 
-A **once-a-second timer** keeps a short label for where Bobby should be (`in`, `inz`, `out`). When it changes while you're on the farm:
+A **once-a-second timer** (`every(1000, …)`, on the main loop's clock, so it sleeps with the game) keeps a short label for where Bobby should be (`in`, `inz`, `out`). When it changes while you're on the farm:
 
 - **Dusk**: he says he's done for the day and walks to the door (below); when he gets there the yard's character list is rebuilt without him, with a door sound.
 - **Dawn**: the list is rebuilt with him, he's put at the farmhouse door, and walks the same route **backwards** to his spot.

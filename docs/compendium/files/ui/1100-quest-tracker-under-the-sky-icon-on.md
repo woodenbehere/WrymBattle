@@ -16,7 +16,7 @@ shots: overworld
 **The tracker**: a heading with a fold button and count, and a list. Whether it's folded is remembered. Taps on it don't reach the game; the fold button folds it, anything else opens the quest board.
 
 @@ qSync
-**`qSync(force)`**: shown on the world map and in dungeons when no menu is open and you're not camping, placed under the sky window by converting game pixels to page pixels (`k`, the canvas's displayed size ÷ its pixel width). The list is rebuilt at most every 0.4 seconds, and only if it's different (compared as JSON).
+**`qSync(force)`**: shown on the world map and in dungeons when no menu is open and you're not camping, placed under the sky window (using the positions in `FRAME`) by converting game pixels to page pixels (`k`, the canvas's displayed size ÷ its pixel width). The list is rebuilt at most every 0.4 seconds, and only if it's different (compared as JSON).
 
-@@ "(function qLoop() {"
-**`qLoop`**: a loop of its own on `requestAnimationFrame`, running `qSync` every frame for the whole session. It reads the canvas's position and searches for open sheets every frame even when nothing's changed; see Optimizations & corrections.
+@@ "onFrame(() => qSync()"
+**Every frame**, `qSync` runs as one of the main loop's frame jobs (`onFrame`, [[core/0080-helpers-timing-fx-particles.js]]). Whether a sheet is open and where the canvas and stage sit on the page come from `FRAME`, measured once at the start of the frame, so the tracker doesn't make the browser work out the layout again.

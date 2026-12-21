@@ -63,7 +63,7 @@ When built, the farm's `build` adds the mill east of the winery: a 5 × 3 buildi
 A cane plot is drawn as dark soil (darker when watered) and five stalks of different heights, growing from 3 to 15 pixels with the plot's progress `pr`. Each stalk is two shades with **joints** every 3 pixels (cane has nodes like bamboo), leaves once it's a third grown, a yellower colour when nearly ripe, and the lilac **tassel** (the flower) when it's ready.
 
 @@ "'bigPlots',"
-**In the greenhouse** (isometric, [[homestead/2290-the-farm-buildings-go-isometric.js]]): a trick so the ordinary crop drawing doesn't also draw the cane: its plots are **temporarily marked as tilled**, the ordinary drawing runs, and then (in `finally`, so it happens even if the drawing fails) they're put back. The cane is then drawn itself, as items added to the depth-sorted list: four stalks per bed as lines (two shades), swaying gently, with joints, two curved leaves (`quadraticCurveTo`) and the tassel.
+**In the greenhouse** (isometric, [[homestead/2290-the-farm-buildings-go-isometric.js]]): a trick so the ordinary crop drawing doesn't also draw the cane: its plots are **temporarily marked as tilled**, the ordinary drawing runs, and then (in `finally`, so it happens even if the drawing fails) they're put back. Each hidden plot is kept with its key (its tile position), so drawing the cane needs no search. The cane is then drawn itself, as items added to the depth-sorted list: four stalks per bed as lines (two shades), swaying gently, with joints, two curved leaves (`quadraticCurveTo`) and the tassel.
 
 @@ SM_ROOM
 ### Inside the mill

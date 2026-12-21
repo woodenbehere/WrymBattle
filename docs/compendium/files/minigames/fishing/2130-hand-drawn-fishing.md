@@ -36,6 +36,8 @@ The rules of fishing are in [[minigames/fishing/0420-fishing-at-sea.js]] and [[m
 
 Smooth curves and anti-aliased edges are thereby turned into a picture made only of the artist's chosen colours, which is exactly what hand-made pixel art is.
 
+While visiting every pixel it also notes the **box** the solid pixels cover (`cv._bb`, when there's no outline to add). The isometric furniture pieces use it to trim themselves without reading the canvas back a second time.
+
 @@ hdPaint / if (o.out) {
 **The outline** (with `o.out`): every empty pixel touching a solid one becomes the outline colour: with `ow: 2`, anything within two pixels (including diagonals), otherwise just the four neighbours. The result is protected against phones wiping it (`hrKeep`).
 

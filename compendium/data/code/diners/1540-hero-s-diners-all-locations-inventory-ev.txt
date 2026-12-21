@@ -82,7 +82,18 @@ const DUN_PLACE = id =>
 // #endregion
 // #region everything about where one food comes from
 /* everything about where one food comes from */
+/* where each food comes from depends only on the world map and the monster data, so it's worked out once per
+   world and kept (it scans every tile of the world) */
+const FOOD_SRC = { w: null, m: new Map() };
 function foodSources(id) {
+  if (FOOD_SRC.w !== WORLD) {
+    FOOD_SRC.w = WORLD;
+    FOOD_SRC.m.clear();
+  }
+  if (!FOOD_SRC.m.has(id)) FOOD_SRC.m.set(id, foodSourcesCalc(id));
+  return FOOD_SRC.m.get(id);
+}
+function foodSourcesCalc(id) {
   const S0 = { tiles: {}, marks: [], lines: [] };
   const mark = m => {
     if (!S0.marks.some(x => x.n === m.n)) S0.marks.push(m);
@@ -222,7 +233,17 @@ function specSources(spec) {
 // #endregion
 // #region what each diner needs
 /* what each diner needs */
+/* the table and the map both ask for this while one page is drawn: work it out once a frame */
+const NEEDS_MEMO = { k: '', v: null };
 function allNeeds(days) {
+  const k = days + '|' + FRAME.n;
+  if (NEEDS_MEMO.k !== k) {
+    NEEDS_MEMO.k = k;
+    NEEDS_MEMO.v = allNeedsCalc(days);
+  }
+  return NEEDS_MEMO.v;
+}
+function allNeedsCalc(days) {
   const out = [],
     day = S.flags.day || 1,
     Hm = homeStock(),

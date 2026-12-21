@@ -67,3 +67,14 @@ This is the standard pattern for game loops: fixed steps for the simulation, dra
 
 @@ shuffled
 **`shuffled(a)`**: a copy of a list in a random order, by the **Fisher–Yates shuffle**: from the last item to the first, swap each with a randomly chosen item at or before it. Every order is equally likely, unlike sorting with a random comparison, whose results depend on the browser's sort algorithm and favour some orders.
+
+@@ "const FRAME = {"
+### Frame jobs and timers
+
+Several parts of the page have to follow the game: the quest tracker, the Use and Jump pad, the enemy HP bars, the touch ring, the controller. Each used to run its own endless `requestAnimationFrame` loop, and fourteen checks ran on their own `setInterval` timers (is it poker night yet? has Bobby clocked off? play the bite sound). Now there's **one** of each, driven by the main loop ([[homestead/1700-the-bigger-farmhouse-bedroom-kitchen-liv.js]]):
+
+- **`onFrame(fn, label)`** adds a job run once a frame, after the game has updated and drawn, in the order the jobs were added.
+- **`every(ms, fn, label)`** adds a timer: `fn` runs on the first frame after each `ms` milliseconds. Timers sleep with the main loop: when the page is hidden the browser stops calling it, so nothing wakes the phone.
+- **`frameJobs(now)`** runs them, each inside `try`, so one failing job is written to the error log ([[core/0010-error-log-and-layers.js]]) with its label instead of stopping the rest.
+
+**`FRAME`** holds what several jobs need to know about the page: whether a **sheet** is open, and where the **canvas** and the **stage** sit on the page (`getBoundingClientRect`). **`frameMeasure()`** fills it at the very **start** of each frame, before anything writes to the page. This matters because reading a position after the page has been changed forces the browser to lay the page out again on the spot; with all the reads first and the writes after, the page is laid out at most once a frame. `FRAME.n` counts frames, which lets a function keep an answer for the rest of one frame (the diners' inventory does).

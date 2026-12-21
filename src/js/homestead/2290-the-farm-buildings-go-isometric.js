@@ -30,23 +30,9 @@ function bigKit(v) {
       bw = Math.ceil(Math.max(...pts.map(p => p[0]))) + 6 - bx,
       bh = Math.ceil(Math.max(...pts.map(p => p[1]))) + 6 - by;
     const cv = hdPaint(bw, bh, { tx: -bx, ty: -by, draw }),
-      g = cv.getContext('2d'),
-      d = g.getImageData(0, 0, cv.width, cv.height).data,
-      Wd = cv.width;
-    let a0 = 1e9,
-      b0 = 1e9,
-      a1 = -1,
-      b1 = -1;
-    for (let i = 3, p = 0; i < d.length; i += 4, p++)
-      if (d[i]) {
-        const x = p % Wd,
-          y = (p / Wd) | 0;
-        if (x < a0) a0 = x;
-        if (x > a1) a1 = x;
-        if (y < b0) b0 = y;
-        if (y > b1) b1 = y;
-      }
-    if (a1 < 0) return;
+      bb = paintBounds(cv);
+    if (!bb) return;
+    const [a0, b0, a1, b1] = bb;
     const o = document.createElement('canvas');
     o.width = a1 - a0 + 1;
     o.height = b1 - b0 + 1;

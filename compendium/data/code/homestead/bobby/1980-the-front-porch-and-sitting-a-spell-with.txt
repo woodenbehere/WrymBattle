@@ -713,6 +713,7 @@ function bcClose() {
   if (!BC) return;
   const B = BC;
   B.w.remove();
+  removeEventListener('resize', B.place);
   BC = null;
   S.bobChat = false;
   if (B.sitting) {

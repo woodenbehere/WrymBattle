@@ -22,6 +22,7 @@ The loop that drives everything is at the end of [[homestead/1700-the-bigger-far
 ```js
 let last = performance.now();
 (function frame(now) {
+  frameMeasure();
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   S.t += dt;
@@ -29,6 +30,7 @@ let last = performance.now();
   update(dt);
   render(dt);
   updateHud();
+  frameJobs(now);
   requestAnimationFrame(frame);
 })(last);
 ```
@@ -38,6 +40,7 @@ let last = performance.now();
 - **`update(dt)`** ([[core/0830-flow.js]]) moves the world on: the clock ticks on the map and indoors, the world map and walk-in maps update, fishing updates, and in battle every gauge fills, poison and regen tick, and queued actions start.
 - **`render(dt)`** ([[core/0110-render.js]]) draws the frame.
 - **`updateHud()`** refreshes the HTML around the canvas, like HP bars.
+- **`frameMeasure()`** and **`frameJobs(now)`** ([[core/0080-helpers-timing-fx-particles.js]]): the page is measured once at the start of the frame (is a sheet open, where is the canvas), then, after drawing, the **frame jobs** run (the quest tracker, the Use pad, the enemy HP bars, the controller… each added with `onFrame`), and any **timers** that are due (`every(ms, fn)`: is it poker night yet, has Bobby clocked off). Everything that follows the game runs from this one loop, in a known order, and sleeps when the tab is hidden; the only other loops are the minigames' own, which run just while one is open.
 
 ## What render draws, in order
 

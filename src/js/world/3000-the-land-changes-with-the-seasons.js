@@ -30,6 +30,9 @@ function seasonState() {
 // #region a stable noise: smooth blobs (so snow lies in drifts) plus a little…
 /* a stable noise: smooth blobs (so snow lies in drifts) plus a little per-pixel grain */
 const SN = { grid: null, G: 0 };
+/* Only the coarse grid of random values is kept (one per 14 × 14 pixels, about 13,000 numbers for the world
+   map); each pixel's value is worked out from it when needed. Keeping a value for every pixel of the world
+   would take about 10 MB. */
 function snNoise(W, H) {
   const C = 14,
     GW = Math.ceil(W / C) + 2,
@@ -40,25 +43,23 @@ function snNoise(W, H) {
     a = (a * 1103515245 + 12345) >>> 0;
     g[i] = (a >>> 8) / 16777216;
   }
-  const out = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    const gy = y / C,
-      y0 = gy | 0,
-      fy = gy - y0,
-      sy = fy * fy * (3 - 2 * fy);
-    for (let x = 0; x < W; x++) {
-      const gx = x / C,
-        x0 = gx | 0,
-        fx = gx - x0,
-        sx = fx * fx * (3 - 2 * fx),
-        i = y0 * GW + x0;
-      const v = (g[i] * (1 - sx) + g[i + 1] * sx) * (1 - sy) + (g[i + GW] * (1 - sx) + g[i + GW + 1] * sx) * sy;
-      let h = (x * 374761393 + y * 668265263) >>> 0;
-      h = ((h ^ (h >>> 13)) * 1274126177) >>> 0;
-      out[y * W + x] = v * 0.9 + ((h >>> 8) / 16777216) * 0.1;
-    }
-  }
-  return out;
+  return { g, GW, C };
+}
+function snAt(N, x, y) {
+  const { g, GW, C } = N,
+    gy = y / C,
+    y0 = gy | 0,
+    fy = gy - y0,
+    sy = fy * fy * (3 - 2 * fy),
+    gx = x / C,
+    x0 = gx | 0,
+    fx = gx - x0,
+    sx = fx * fx * (3 - 2 * fx),
+    i = y0 * GW + x0;
+  const v = (g[i] * (1 - sx) + g[i + 1] * sx) * (1 - sy) + (g[i + GW] * (1 - sx) + g[i + GW + 1] * sx) * sy;
+  let h = (x * 374761393 + y * 668265263) >>> 0;
+  h = ((h ^ (h >>> 13)) * 1274126177) >>> 0;
+  return v * 0.9 + ((h >>> 8) / 16777216) * 0.1;
 }
 // #endregion
 // #region recolour one canvas for the season. skip(x,y) keeps pixels (fields, special…
@@ -93,7 +94,7 @@ function seasonPaint(src, dst, st, skip, bias) {
         g = d[i + 1],
         b = d[i + 2];
       const lum = (r * 0.3 + g * 0.59 + b * 0.11) / 255,
-        n = N[y * W + x];
+        n = snAt(N, x, y);
       const water = b > r + 30 && b > g + 8,
         veg = !water && g > r + 10 && g >= b - 6;
       if (water) {
@@ -114,7 +115,7 @@ function seasonPaint(src, dst, st, skip, bias) {
       } else {
         if (veg) {
           const canopy = lum < 0.36,
-            clump = N[(y >> 2) * 4 * W + (x >> 2) * 4] || n;
+            clump = snAt(N, (x >> 2) * 4, (y >> 2) * 4) || n;
           if (fall > 0) {
             const A = AUT[Math.floor(clump * 997) % AUT.length],
               amt = Math.min(1, fall * (canopy ? 1.25 : 0.8)) * (clump > 0.12 ? 1 : 0.35),
@@ -900,21 +901,15 @@ heroJump = (f =>
   const B = document.getElementById('bjump'),
     lab = [...B.childNodes].find(n => n.nodeType === 3);
   let was = null;
-  const tick = () => {
-    try {
-      const sit = !!(S && S.sitting);
-      if (sit !== was) {
-        was = sit;
-        if (lab) lab.textContent = sit ? 'STAND' : 'JUMP';
-        B.setAttribute('aria-label', sit ? 'Stand up' : 'Jump');
-        B.classList.toggle('stand', sit);
-      }
-    } catch (e) {
-      errNote(e, 'stand-lab');
+  onFrame(() => {
+    const sit = !!(S && S.sitting);
+    if (sit !== was) {
+      was = sit;
+      if (lab) lab.textContent = sit ? 'STAND' : 'JUMP';
+      B.setAttribute('aria-label', sit ? 'Stand up' : 'Jump');
+      B.classList.toggle('stand', sit);
     }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  }, 'jump/stand label');
   const st = document.createElement('style');
   st.textContent = '#actpad #bjump.stand svg{transform:rotate(180deg)}';
   document.head.appendChild(st);

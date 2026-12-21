@@ -651,6 +651,11 @@ function mealScene(used) {
 }
 let last = performance.now();
 (function frame(now) {
+  try {
+    frameMeasure();
+  } catch (e) {
+    errNote(e, 'frame-measure');
+  }
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   S.t += dt;
@@ -661,6 +666,7 @@ let last = performance.now();
   update(dt);
   render(dt);
   updateHud();
+  frameJobs(now);
   requestAnimationFrame(frame);
 })(last);
 // #endregion

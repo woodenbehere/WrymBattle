@@ -37,36 +37,40 @@
   };
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, stop, { capture: true }));
   window.addEventListener('blur', () => stop());
-  setInterval(() => {
-    if (!HF.on) return;
-    if (S.scene !== 'battle' || S.over) {
-      HF.on = false;
-      return;
-    }
-    if (performance.now() - HF.t0 < 280) return;
-    const i = foeAt(HF.x, HF.y);
-    if (i < 0) return;
-    const foe = S.foes[i];
-    if (!foe || foe.dead) return;
-    HF.foe = foe;
-    const m = S.menu,
-      h = m && m.hero;
-    if (!h || h.ko || h.stone) return;
-    if (m.view !== 'root' && !(m.view === 'foe' && m.pending && m.pending.kind === 'fight')) return;
-    const fb = cmdEl.querySelector('button.opt[data-a="fight"]');
-    if (m.view === 'root' && (!fb || fb.disabled)) return;
-    if (!tRing.hidden) closeRing();
-    queueHero(h, 'fight', null, null, foe);
-    try {
-      navigator.vibrate && navigator.vibrate(12);
-    } catch (_) {
-      errNote(_, 86);
-    }
-    if (!HF.said) {
-      HF.said = true;
-      say(`Holding on the ${foe.label || 'enemy'}: everyone fights it.`);
-    }
-  }, 80);
+  every(
+    80,
+    () => {
+      if (!HF.on) return;
+      if (S.scene !== 'battle' || S.over) {
+        HF.on = false;
+        return;
+      }
+      if (performance.now() - HF.t0 < 280) return;
+      const i = foeAt(HF.x, HF.y);
+      if (i < 0) return;
+      const foe = S.foes[i];
+      if (!foe || foe.dead) return;
+      HF.foe = foe;
+      const m = S.menu,
+        h = m && m.hero;
+      if (!h || h.ko || h.stone) return;
+      if (m.view !== 'root' && !(m.view === 'foe' && m.pending && m.pending.kind === 'fight')) return;
+      const fb = cmdEl.querySelector('button.opt[data-a="fight"]');
+      if (m.view === 'root' && (!fb || fb.disabled)) return;
+      if (!tRing.hidden) closeRing();
+      queueHero(h, 'fight', null, null, foe);
+      try {
+        navigator.vibrate && navigator.vibrate(12);
+      } catch (_) {
+        errNote(_, 86);
+      }
+      if (!HF.said) {
+        HF.said = true;
+        say(`Holding on the ${foe.label || 'enemy'}: everyone fights it.`);
+      }
+    },
+    'hold on a foe'
+  );
   {
     const sb = startBattle;
     startBattle = function () {
@@ -76,4 +80,3 @@
     };
   }
 }
-

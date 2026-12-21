@@ -97,7 +97,7 @@ These double as the game's in-world **help**: the rules and strategy of each sys
 **`bcDraw()`**: marks the chosen tab (`aria-pressed`, for screen readers too), shows the current line without its "Bobby:" prefix (escaped with `esc`, since it goes in as HTML), "tap for more (2/5)" if there are more, and the topic's questions.
 
 @@ bcClose
-**`bcClose()`**: removes the overlay and, if you were sitting, stands you up in front of the chair, with a parting line.
+**`bcClose()`**: removes the overlay (and its window-resize listener, so conversations don't leave listeners behind) and, if you were sitting, stands you up in front of the chair, with a parting line.
 
 @@ "layer('tickClock', 'any@10183'"
 **The clock stops** while you chat. Keys: Escape closes, Space or Enter goes to the next line, and every key is kept from the rest of the game.

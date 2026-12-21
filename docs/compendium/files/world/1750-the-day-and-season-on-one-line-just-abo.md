@@ -16,5 +16,5 @@ The calendar has **45-day seasons** and a **180-day year**. Version 3.137.2 show
 
 `skyDayT` records when this last ran.
 
-@@ "setInterval(() => {"
-**Hiding it when the sky isn't drawn.** If the sky icon hasn't been drawn for 0.3 seconds (a battle, the title screen), the line hides, checked four times a second.
+@@ "every("
+**Hiding it when the sky isn't drawn.** If the sky icon hasn't been drawn for 0.3 seconds (a battle, the title screen), the line hides, checked four times a second (`every(250, …)`). The text's position uses the canvas and stage positions measured once a frame (`FRAME`).

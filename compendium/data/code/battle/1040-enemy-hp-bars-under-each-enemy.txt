@@ -27,14 +27,4 @@ function foeBarsFrame() {
     if (mp) mp.style.width = Math.max(0, ((f.mp || 0) / f.maxmp) * 100) + '%';
   });
 }
-{
-  const ff = () => {
-    try {
-      foeBarsFrame();
-    } catch (e) {
-      errNote(e, 37);
-    }
-    requestAnimationFrame(ff);
-  };
-  requestAnimationFrame(ff);
-}
+onFrame(foeBarsFrame, 'enemy HP bars');

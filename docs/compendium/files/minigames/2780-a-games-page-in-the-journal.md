@@ -16,7 +16,7 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 - **Chess** (`chFinish`): the result, the number of full moves (half-moves ÷ 2, rounded up) and Bobby's strength.
 
 @@ "let vb = null;"
-- **Volleyball** doesn't have a single finishing function, so a watcher checks `S.flags.vball` (its win and loss counts) every 0.4 s. The first check just remembers the counts; when they change, a game ended: a win if the win count went up, with the final score from the volleyball game's state.
+- **Volleyball** doesn't have a single finishing function, so a watcher checks `S.flags.vball` (its win and loss counts) every 0.4 s (`every(400, …)`). The first check just remembers the counts; when they change, a game ended: a win if the win count went up, with the final score from the volleyball game's state.
 
 @@ "'pkLeave',"
 - **Poker** (`pkLeave`): the night's gain or loss against the 1,000 buy-in, and hands played.

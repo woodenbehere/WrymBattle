@@ -13,6 +13,7 @@ The isometric dungeons used the flat map's 16-pixel tiles as their floor ([[dung
 1. **Which tiles get the theme.** The commonest floor letter on the map is the **plain** floor. Those, plus tiles that stand up (walls, chests…), are repainted; anything else keeps its existing art (special tiles like save circles).
 2. **The canvas.** It's three times the map's size. The old floor is copied in first, scaled up without smoothing, so untouched tiles look as before.
 3. **Randomness.** A seeded generator (`dbgRng`, seeded with the map's id) means every floor is the same every visit.
+4. **Kept, not repainted.** Since the floor depends only on the map, the last one painted is kept (`DFL_CACHE`, with its map id). Opening a chest rebuilds the dungeon's pieces, and coming back to the same floor rebuilds everything; both now reuse the floor, which at 48 pixels a tile can be 20 MB of pixels. The walls below draw from the same random sequence, so on a reuse the generator is wound forward by the number of values the floor used (`nR`), and the walls come out the same. The kept floor is let go on entering a map that isn't a dungeon.
 
 **Painting helpers**:
 

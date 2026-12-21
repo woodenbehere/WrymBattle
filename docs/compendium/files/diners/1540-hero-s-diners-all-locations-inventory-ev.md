@@ -25,7 +25,7 @@ summary: Version 3.111's inventory for the whole business: every ingredient each
 @@ foodSources
 ### Where one food comes from
 
-**`foodSources(id)`**: the tiles of the world map where a food can be got (each with its source kind), named places to mark, and lines of description:
+**`foodSources(id)`**: the tiles of the world map where a food can be got (each with its source kind), named places to mark, and lines of description. Working it out scans every tile of the world, and the answer depends only on the world and the monster data, so it's kept per food (`FOOD_SRC`) until a new world is made; the real work is `foodSourcesCalc`:
 
 - **Pond fish**: Willow Pond, marked.
 - **Sea fish**: every sea tile (deep and shallow), or for isle fish only those within 3 tiles of an isle.
@@ -39,7 +39,7 @@ summary: Version 3.111's inventory for the whole business: every ingredient each
 @@ allNeeds
 ### What each diner needs
 
-**`allNeeds(days)`**: for each diner, for each ingredient its menu needs (adding up what each dish uses): what's in the kitchen, the **daily use** over the past week (or, for a diner with no history yet, an estimate of four plates a day), and how much more is needed to **cover** the chosen number of days, plus how much is at home and in your pack.
+**`allNeeds(days)`**: the inventory table and the map both ask for this while one page is drawn, so the answer is kept for the rest of the frame (`NEEDS_MEMO`, keyed by the days and the frame number `FRAME.n`); `allNeedsCalc` does the work. For each diner, for each ingredient its menu needs (adding up what each dish uses): what's in the kitchen, the **daily use** over the past week (or, for a diner with no history yet, an estimate of four plates a day), and how much more is needed to **cover** the chosen number of days, plus how much is at home and in your pack.
 
 @@ dinerAllInv
 **`dinerAllInv()`**: controls to sort **by item** or **by diner** and to cover **3 or 7 days**; a summary of how many ingredients are short and how many home and your pack could cover; the **map** for the selected ingredient (by default the one most needed); and **tables**: grouped by item (most needed first) or by diner, each row with the town or item, kitchen stock, daily use (marked if estimated), and the **need**, coloured green (none), yellow (home or your pack can cover it) or red (it can't). Tapping a row selects it for the map.

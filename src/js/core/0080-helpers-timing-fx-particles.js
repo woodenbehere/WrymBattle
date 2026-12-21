@@ -245,3 +245,43 @@ function shuffled(a) {
   return r;
 }
 // #endregion
+// #region one frame list and one timer list, run by the main loop
+/* Jobs that keep a part of the page in step with the game (the quest tracker, the Use pad, the enemy HP bars…)
+   run once a frame from the main loop, in the order they were added, instead of each running its own
+   requestAnimationFrame loop. Checks that only need to happen now and then (is it poker night yet? has
+   Bobby clocked off?) are `every(ms, fn)` timers on the same clock instead of separate setIntervals.
+   FRAME holds what several jobs need to know about the page, measured once at the start of the frame,
+   before anything writes to the page, so the browser lays the page out at most once a frame. */
+const FRAME = { sheet: false, cv: null, stage: null, n: 0 };
+const FRAME_JOBS = [],
+  TIMERS = [];
+function onFrame(fn, label) {
+  FRAME_JOBS.push({ fn, label });
+}
+function every(ms, fn, label) {
+  TIMERS.push({ ms, fn, label, next: performance.now() + ms });
+}
+function frameMeasure() {
+  FRAME.n++;
+  FRAME.sheet = !!document.querySelector('.sheet:not([hidden])');
+  FRAME.cv = cv.getBoundingClientRect();
+  FRAME.stage = stage.getBoundingClientRect();
+}
+function frameJobs(now) {
+  for (const j of FRAME_JOBS)
+    try {
+      j.fn(now);
+    } catch (e) {
+      errNote(e, 'frame:' + j.label);
+    }
+  for (const t of TIMERS)
+    if (now >= t.next) {
+      t.next = now + t.ms;
+      try {
+        t.fn();
+      } catch (e) {
+        errNote(e, 'every:' + t.label);
+      }
+    }
+}
+// #endregion

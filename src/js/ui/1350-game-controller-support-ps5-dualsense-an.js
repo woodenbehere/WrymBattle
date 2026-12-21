@@ -391,7 +391,6 @@ function gpScroll(el, dy) {
   if (s) s.scrollTop += dy;
 }
 function gpTick(now) {
-  requestAnimationFrame(gpTick);
   const p = gpPad();
   if (!p || !S) return;
   const B = p.buttons.map(b => b.pressed || b.value > 0.5),
@@ -502,7 +501,7 @@ function gpTick(now) {
   if (fs === 'bite' && GP.fishSt !== 'bite') gpRumble(260, 0.7, 0.4);
   GP.fishSt = fs;
 }
-requestAnimationFrame(gpTick);
+onFrame(gpTick, 'gamepad');
 addEventListener('gamepadconnected', e => {
   GP.idx = e.gamepad.index;
   GP.name = gpNice(e.gamepad.id);

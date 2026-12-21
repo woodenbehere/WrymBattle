@@ -108,45 +108,49 @@ hook(
 /* while you're in the house: Bobby comes in the front door and heads for the living room, and at bedtime walks back through the house to bed */
 {
   let st = null;
-  setInterval(() => {
-    if (!S || !IM || S.scene !== 'castle' || IM.id !== 'farmhouse') {
-      st = null;
-      return;
-    }
-    const k = bobbyIn() ? (bobbyAsleep() ? 'z' : 'in') : 'out';
-    if (st === null || k === st) {
+  every(
+    500,
+    () => {
+      if (!S || !IM || S.scene !== 'castle' || IM.id !== 'farmhouse') {
+        st = null;
+        return;
+      }
+      const k = bobbyIn() ? (bobbyAsleep() ? 'z' : 'in') : 'out';
+      if (st === null || k === st) {
+        st = k;
+        return;
+      }
+      const was = st;
       st = k;
-      return;
-    }
-    const was = st;
-    st = k;
-    if (was === 'in' && k === 'z') {
-      if (
-        fhWalk(LR_BOB, [BOB_BED[0], BOB_BED[1] + 1], BOB_BED, () =>
-          say('Bobby kicks off his boots and climbs under the quilt.')
+      if (was === 'in' && k === 'z') {
+        if (
+          fhWalk(LR_BOB, [BOB_BED[0], BOB_BED[1] + 1], BOB_BED, () =>
+            say('Bobby kicks off his boots and climbs under the quilt.')
+          )
         )
-      )
-        say('Bobby stretches and yawns. “That’s me. Night, all.”');
-    } else if (was === 'out' && k === 'in') {
-      if (fhWalk(FH_DOOR, [6, 10], LR_BOB, () => {}))
-        try {
-          SND.fx('door');
-        } catch (e) {
-          errNote(e, 120);
-        }
-    } else if (was === 'z' && k === 'out') {
-      if (
-        fhWalk(BOB_BED, FH_DOOR, null, () => {
+          say('Bobby stretches and yawns. “That’s me. Night, all.”');
+      } else if (was === 'out' && k === 'in') {
+        if (fhWalk(FH_DOOR, [6, 10], LR_BOB, () => {}))
           try {
             SND.fx('door');
           } catch (e) {
-            errNote(e, 121);
+            errNote(e, 120);
           }
-          say('Bobby heads out to his chair on the porch.');
-        })
-      )
-        say('Bobby throws off the quilt and pulls on his boots. “Mornin’! Coffee on the porch.”');
-    }
-  }, 500);
+      } else if (was === 'z' && k === 'out') {
+        if (
+          fhWalk(BOB_BED, FH_DOOR, null, () => {
+            try {
+              SND.fx('door');
+            } catch (e) {
+              errNote(e, 121);
+            }
+            say('Bobby heads out to his chair on the porch.');
+          })
+        )
+          say('Bobby throws off the quilt and pulls on his boots. “Mornin’! Coffee on the porch.”');
+      }
+    },
+    'Bobby to bed (chess room)'
+  );
 }
 // #endregion

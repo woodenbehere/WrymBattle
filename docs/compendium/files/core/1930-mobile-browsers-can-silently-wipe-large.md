@@ -10,5 +10,5 @@ Version 3.166.1 found textures can also be wiped while the app is open, under me
 @@ "for (const c of [ctex, tex, tex2, worldMini])"
 **When a canvas is restored.** Browsers that throw away a canvas's memory can fire a `contextrestored` event when it's usable again (empty); each big texture listens for it.
 
-@@ "setInterval(() => {"
-**Every three seconds**, unless the app is hidden or a chess or volleyball game is running, the one-pixel check runs anyway. It costs very little: four one-pixel reads.
+@@ "every("
+**Every three seconds** (a timer on the main loop's clock, `every`), unless the app is hidden or a chess or volleyball game is running, the one-pixel check runs anyway. It costs very little: four one-pixel reads.

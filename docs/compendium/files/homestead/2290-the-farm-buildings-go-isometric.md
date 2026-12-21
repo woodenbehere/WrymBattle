@@ -7,7 +7,7 @@ shots: map_coop map_barn map_rabbitry map_aviary map_greenhouse
 **`BIG_S`** (0.8): the fixed scale for big rooms. **`bigView(R)`**: the view for a room drawn whole at that scale: the size of the canvas needed (`cw`, `ch`: the room's full width and height on screen plus margins) and where the origin sits on it, so the room's left corner is at the left edge.
 
 @@ bigKit
-**`bigKit(v)`**: the painter's kit ([[towns/2180-isometric-inns.js]]) with a better **`piece`** for big rooms. Instead of painting each piece on a full-screen canvas and scanning it, the caller gives the piece's **3D bounding box**; its eight corners are projected to the screen, and the piece is painted only on a canvas just covering them (plus a few pixels' margin). It's then trimmed to the pixels actually used and kept. This makes painting a big room's many pieces far cheaper (see Optimizations & corrections, where this approach is suggested for the inns too).
+**`bigKit(v)`**: the painter's kit ([[towns/2180-isometric-inns.js]]) with a better **`piece`** for big rooms. Instead of painting each piece on a full-screen canvas and scanning it, the caller gives the piece's **3D bounding box**; its eight corners are projected to the screen, and the piece is painted only on a canvas just covering them (plus a few pixels' margin). It's then trimmed to the pixels actually used and kept. This makes painting a big room's many pieces far cheaper. The trim uses `paintBounds`, which reads the box `hdPaint` noted while snapping the colours.
 
 @@ "const BIG_ST = {"
 **`BIG_ST`**: each building's look: wood and straw for the coop and barn, a flagstone floor for the aviary, glass walls for the greenhouse.

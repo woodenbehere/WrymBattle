@@ -47,7 +47,7 @@ function syncFishBtns() {
   const can = F && !['aim', 'fight', 'treasure', 'land'].includes(F.state);
   if ($('fishR').disabled === can) $('fishR').disabled = !can;
 }
-setInterval(syncFishBtns, 150);
+every(150, syncFishBtns, 'fishing buttons');
 addEventListener('resize', () => {
   fishPos = '';
   syncFishBtns();

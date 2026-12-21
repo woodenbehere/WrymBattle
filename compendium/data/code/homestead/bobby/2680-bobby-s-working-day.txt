@@ -275,28 +275,32 @@ hook(
 // #endregion
 // #region the day moves on: walk to the next job
 /* the day moves on: walk to the next job */
-setInterval(() => {
-  try {
-    if (!S || !IM || IM.id !== 'farm' || S.scene !== 'castle' || bobbyIn() || BOB_WALK || bobBusy()) return;
-    const n = NPCS.find(o => o.spr === 'bobby');
-    if (!n || n.ox || n.oy) return;
-    const J = bobJob();
-    n._job = J;
-    if (n.x === J.at[0] && n.y === J.at[1]) {
-      n.sit = !!J.sit;
-      return;
+every(
+  700,
+  () => {
+    try {
+      if (!S || !IM || IM.id !== 'farm' || S.scene !== 'castle' || bobbyIn() || BOB_WALK || bobBusy()) return;
+      const n = NPCS.find(o => o.spr === 'bobby');
+      if (!n || n.ox || n.oy) return;
+      const J = bobJob();
+      n._job = J;
+      if (n.x === J.at[0] && n.y === J.at[1]) {
+        n.sit = !!J.sit;
+        return;
+      }
+      const p = bobPath(n.x, n.y, J.at[0], J.at[1]);
+      if (!p || !p.length) return;
+      n.sit = false;
+      bobbyWalk(n, p, () => {
+        n.sit = !!J.sit;
+        n.face = J.at[0] > 15 ? -1 : 1;
+      });
+    } catch (e) {
+      errNote(e, 122);
     }
-    const p = bobPath(n.x, n.y, J.at[0], J.at[1]);
-    if (!p || !p.length) return;
-    n.sit = false;
-    bobbyWalk(n, p, () => {
-      n.sit = !!J.sit;
-      n.face = J.at[0] > 15 ? -1 : 1;
-    });
-  } catch (e) {
-    errNote(e, 122);
-  }
-}, 700);
+  },
+  'Bobby next job'
+);
 // #endregion
 // #region Bobby walks briskly between jobs
 /* Bobby walks briskly between jobs */

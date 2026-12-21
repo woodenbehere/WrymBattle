@@ -13,8 +13,8 @@ hook(
       dsh();
       skyDayT = performance.now();
       try {
-        const r = cv.getBoundingClientRect(),
-          sr = stage.getBoundingClientRect(),
+        const r = FRAME.cv || cv.getBoundingClientRect(),
+          sr = FRAME.stage || stage.getBoundingClientRect(),
           k = r.width / W,
           d = S.flags.day || 1,
           sw = snowWord(seasonState()),
@@ -28,12 +28,16 @@ hook(
           skyDay.style.height = Math.round(8.5 * k) + 'px';
           skyDay.style.fontSize = Math.max(9, Math.round(5.2 * k)) + 'px';
         }
-        skyDay.classList.toggle('on', ![...document.querySelectorAll('.sheet')].some(x => !x.hidden) && !S.over);
+        skyDay.classList.toggle('on', !FRAME.sheet && !S.over);
       } catch (e) {
         errNote(e, 74);
       }
     }
 );
-setInterval(() => {
-  if (performance.now() - skyDayT > 300) skyDay.classList.remove('on');
-}, 250);
+every(
+  250,
+  () => {
+    if (performance.now() - skyDayT > 300) skyDay.classList.remove('on');
+  },
+  'sky day line'
+);

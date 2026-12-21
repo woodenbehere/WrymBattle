@@ -37,9 +37,9 @@ Moving one tile in X goes 10 pixels right and 5 down; one tile in Z, 10 left and
 - **`wz`** and **`wx`**: rectangles on the back walls (the wall at Z = 0 and the wall at X = 0), for shelves, windows and pictures.
 
 @@ "const pieces = [];"
-**`piece(z, draw)`**: furniture painted as a separate **piece** with a depth `z`, so people can walk in front of and behind it. Each is painted onto a full-screen transparent canvas, then **cropped** to the pixels actually used: every pixel's alpha value (`d[i]`, every fourth byte from the 3rd) is scanned for the smallest box containing them, and only that box is kept. The piece remembers its position and depth.
+**`piece(z, draw)`**: furniture painted as a separate **piece** with a depth `z`, so people can walk in front of and behind it. Each is painted onto a full-screen transparent canvas, then **cropped** to the pixels actually used, and only that box is kept. The piece remembers its position and depth.
 
-This is done once per visit, but each piece paints and scans a whole 768 × 432 canvas; see Optimizations & corrections.
+**`paintBounds(cv)`** gives that box. `hdPaint` has already visited every pixel to snap the colours and noted the box as it went (`cv._bb`), so usually nothing more is read. Only for a picture painted without snapping are the pixels read back and every alpha value (every fourth byte) scanned for the smallest box containing them. Reading pixels back from a canvas is slow (it can force the browser to move the canvas off the graphics card), so skipping the second read makes entering a room quicker.
 
 @@ isoShell
 ### The room's shell

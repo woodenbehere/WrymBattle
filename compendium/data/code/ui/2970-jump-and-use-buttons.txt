@@ -240,29 +240,21 @@ const USEB = {};
 // #endregion
 // #region shown whenever you're walking around a place on foot
 /* shown whenever you're walking around a place on foot */
-{
-  const tick = () => {
-    try {
-      const on = !!(
-        S &&
-        S.scene === 'castle' &&
-        !S.cut &&
-        !S.lock &&
-        !document.querySelector('.sheet:not([hidden])') &&
-        !(typeof PZG !== 'undefined' && PZG.on) &&
-        !(typeof SMG !== 'undefined' && SMG) &&
-        !(typeof PRG !== 'undefined' && PRG) &&
-        !(typeof BA !== 'undefined' && BA) &&
-        !(typeof CHG !== 'undefined' && CHG)
-      );
-      USEB.pad.classList.toggle('show', on);
-    } catch (e) {
-      errNote(e, 'actpad-vis');
-    }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
+onFrame(() => {
+  const on = !!(
+    S &&
+    S.scene === 'castle' &&
+    !S.cut &&
+    !S.lock &&
+    !FRAME.sheet &&
+    !(typeof PZG !== 'undefined' && PZG.on) &&
+    !(typeof SMG !== 'undefined' && SMG) &&
+    !(typeof PRG !== 'undefined' && PRG) &&
+    !(typeof BA !== 'undefined' && BA) &&
+    !(typeof CHG !== 'undefined' && CHG)
+  );
+  if (USEB.pad.classList.contains('show') !== on) USEB.pad.classList.toggle('show', on);
+}, 'use pad');
 // #endregion
 // #region keyboard: Space/E/Enter already use what you face; J or Shift jumps
 /* keyboard: Space/E/Enter already use what you face; J or Shift jumps */

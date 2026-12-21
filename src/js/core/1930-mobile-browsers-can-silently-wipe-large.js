@@ -28,7 +28,10 @@ for (const c of [ctex, tex, tex2, worldMini])
   } catch (e) {
     errNote(e, 92);
   }
-setInterval(() => {
-  if (!document.hidden && !CHG && !VB) repaintLost();
-}, 3000);
-
+every(
+  3000,
+  () => {
+    if (!document.hidden && !CHG && !VB) repaintLost();
+  },
+  'repaint lost canvases'
+);

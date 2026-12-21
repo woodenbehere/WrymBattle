@@ -100,13 +100,17 @@ function wizify(L) {
     }
     busy = false;
   };
-  setInterval(tick, 300);
-  const ei = enterInterior;
-  enterInterior = function () {
-    const r = ei.apply(this, arguments);
-    tick();
-    return r;
-  };
+  every(300, tick, 'wizards');
+  hook(
+    'enterInterior',
+    'v3.226.1: Highmere is a city of wizards',
+    ei =>
+      function () {
+        const r = ei.apply(this, arguments);
+        tick();
+        return r;
+      }
+  );
 }
 hook(
   'folkSpr',

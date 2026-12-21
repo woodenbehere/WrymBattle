@@ -242,3 +242,9 @@ In [[diners/2660-the-diner-floors-you-buy-show-in-the-iso.js]] the herringbone b
 
 ## [low] [Performance] The quest tracker runs its own frame loop
 [[ui/1100-quest-tracker-under-the-sky-icon-on.js]] starts a separate `requestAnimationFrame` loop that, every frame, searches the page for open sheets and reads the canvas's and stage's positions (`getBoundingClientRect`, which makes the browser work out the layout). Running it from the game's own frame, and only measuring when the window size changes, would save that work.
+
+## [low] [Duplication] Optimum equipment is written twice
+The "best gear for each slot" loop exists in the old party screen's Optimize button ([[ui/0260-party-screen.js]]) and again in the Equip screen's Optimum tab ([[ui/0680-item-magic-equip-and-status-screens-in-t.js]]), identically. Since the new menu replaced the old screen, a single `optimizeGear(h)` would do.
+
+## [low] [Robustness] Escapes are counted by their message text
+The journal's "fled" count ([[ui/0520-the-journal-and-save-slots.js]]) goes up when `toMap` is called with exactly the text "The party got away safely.". If that message is ever reworded (or translated), escapes silently stop being counted. Passing a flag (`toMap(msg, { fled: true })`) or counting in the run code itself would be sturdier.

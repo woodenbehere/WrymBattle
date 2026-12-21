@@ -206,3 +206,6 @@ The strike step in [[homestead/sugar/2830-making-sugar-by-hand.js]] teaches the 
 
 ## [low] [Robustness] Empty catch blocks in the sugar minigame
 `SND.fx('hit')` in the cutting step (2830) is wrapped in `try { … } catch (e) {}`, which hides errors completely; everywhere else the game uses `errNote(e, …)` so they show up in the error log.
+
+## [medium] [Duplication] Two copies of the minigame step runner
+The sugar minigame ([[homestead/sugar/2830-making-sugar-by-hand.js]]: `smStart`, `smNext`, `smBtns`, `smTick`, `smDraw`, `smFinish`, `smDrawSummary`, `smEnd`) and the general runner made for coffee a version later ([[homestead/coffee/2850-processing-coffee-by-hand.js]]: `prRun` and friends) are the same code, about 250 lines each, sharing the `#smOv` element and the `S.smOn` flag. The sugar game could be rewritten as a `prRun` configuration (steps, defs, a finish that calls `millYield`), leaving one runner to maintain.

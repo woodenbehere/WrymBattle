@@ -239,3 +239,6 @@ In [[diners/2660-the-diner-floors-you-buy-show-in-the-iso.js]] the herringbone b
 
 ## [low] [Duplication] Two copies of the story's sprite drawing
 `iSpr` in [[story/1340-the-ending-the-last-chapter-of-orren-vae.js]] repeats `iHero` from [[story/1190-the-opening-the-chronicle-of-orren-vael.js]] with one difference (it takes a sprite, not a hero key). `iHero` could simply call `iSpr(SPR[k], …)`.
+
+## [low] [Performance] The quest tracker runs its own frame loop
+[[ui/1100-quest-tracker-under-the-sky-icon-on.js]] starts a separate `requestAnimationFrame` loop that, every frame, searches the page for open sheets and reads the canvas's and stage's positions (`getBoundingClientRect`, which makes the browser work out the layout). Running it from the game's own frame, and only measuring when the window size changes, would save that work.

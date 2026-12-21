@@ -1,0 +1,22 @@
+---
+title: The quest tracker
+summary: Version 3.55: under the sky window on the world map (and in dungeons), a list of what you're doing: the next step of the main story and each tracked bounty with its progress. It folds up, and tapping it opens the quest board.
+shots: overworld
+---
+@@ trackBtn
+**`trackBtn(id)`**: the Tracked / Track button used in the quest menus.
+
+@@ storyGoal
+**`storyGoal()`**: the **next main goal**, found by checking the story flags in order: the Ember Dragon, the Hill Ogre, Frostfang Peak, Gravemaw, waking the Aurora, Castle Arcanum, the ship at the Eastern Port, Maelstrom, Zephyrion, and finally "All five dragons are gone". A chain of checks like this is the simplest kind of quest system: the story's state **is** the flags, and the goal is the first one not yet set.
+
+@@ trackedQuests
+**`trackedQuests()`**: the main goal (unless untracked) and every active bounty you haven't untracked, with its progress ("3/5") or "Turn in" once it's done.
+
+@@ "const qTrk = document.createElement('div');"
+**The tracker**: a heading with a fold button and count, and a list. Whether it's folded is remembered. Taps on it don't reach the game; the fold button folds it, anything else opens the quest board.
+
+@@ qSync
+**`qSync(force)`**: shown on the world map and in dungeons when no menu is open and you're not camping, placed under the sky window by converting game pixels to page pixels (`k`, the canvas's displayed size ÷ its pixel width). The list is rebuilt at most every 0.4 seconds, and only if it's different (compared as JSON).
+
+@@ "(function qLoop() {"
+**`qLoop`**: a loop of its own on `requestAnimationFrame`, running `qSync` every frame for the whole session. It reads the canvas's position and searches for open sheets every frame even when nothing's changed; see Optimizations & corrections.

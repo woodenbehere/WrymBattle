@@ -63,7 +63,7 @@ The best control ahead is the one with the smallest `along + 2.2 × perp`, so a 
 @@ gpTick
 ### Every frame
 
-**`gpTick(now)`**, one of the main loop's frame jobs (`onFrame`): reads the controller (a button counts as pressed if it reports `pressed` or more than half its analog value), works out which were just **pressed** (`hit`: down now, up last frame) and just **released**, and:
+**`gpTick(now)`**, one of the main loop's frame jobs (`onFrame`, called through its name as `now => gpTick(now)` so hooks would be honoured): reads the controller (a button counts as pressed if it reports `pressed` or more than half its analog value), works out which were just **pressed** (`hit`: down now, up last frame) and just **released**, and:
 
 - The first time anything is used, the page switches to controller mode (`gp` class), showing the focus ring.
 - While **remapping**, presses go to the remapper instead.

@@ -362,7 +362,7 @@ body.bigmap .stage{position:fixed;z-index:31;left:50%;top:50%;transform:translat
 #titleOv .tbtns button.armed{border-color:var(--hp-crit);color:var(--hp-crit)}
 #titleOv .tver{font-family:var(--f-display);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);background:none;border:0;border-bottom:1px dotted var(--dim);padding:4px 2px;cursor:pointer;margin-top:-4px}#titleOv .tver.armed{color:var(--gold);border-bottom-color:var(--gold)}#titleOv .tver:disabled{opacity:.6}
 #titleOv .tfoot{font-family:var(--f-display);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-#tbtl{position:absolute;top:6px;right:6px;z-index:6;display:none;flex-direction:column;align-items:stretch;gap:6px}
+#tbtl{position:absolute;top:6px;right:50px;/* v3.262: left of the pause button, not over it, side by side */z-index:6;display:none;flex-direction:row;align-items:stretch;gap:6px}
 body.touchui #tbtl.on{display:flex}
 #tbtl button{font-family:var(--f-display);font-size:calc(11px * var(--t-cmd,1));letter-spacing:.08em;text-transform:uppercase;color:#e8e8f0;background:rgba(14,11,16,.78);border:2px solid #e8e8f0;box-shadow:0 0 0 2px #000;padding:6px 10px;min-height:34px;min-width:7.5em;cursor:pointer;-webkit-touch-callout:none;user-select:none;touch-action:manipulation;transition:transform .15s}
 #tbtl #tbAuto.press{transform:scale(.94)}

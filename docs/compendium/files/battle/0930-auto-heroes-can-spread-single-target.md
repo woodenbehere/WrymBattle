@@ -64,8 +64,8 @@ In the classic interface, taps on the game go to enemies, then heroes (`tapHero`
 - **The active hero steps forward.** The hero whose menu is open glides to a spot (`SPOT`) beside the command ring, and back when done. Each frame they move a fraction of the way (`dt × 12`, at most all of it), which is **exponential smoothing**: fast at first, slowing as they arrive, then snapped exactly into place under 0.3 pixels. `mx`/`my` are offsets, so the hero's real position (used by the battle) never changes. `dt` is capped at 0.05 s so a stalled frame doesn't make them jump.
 - The hero ring follows its hero.
 
-@@ "onFrame(touchFrame"
-**Every frame.** `touchFrame` is one of the main loop's frame jobs (`onFrame`, [[core/0080-helpers-timing-fx-particles.js]]). If the window is resized, the hero ring is redrawn or closed.
+@@ "onFrame(() => touchFrame()"
+**Every frame.** `touchFrame` is one of the main loop's frame jobs (`onFrame`, [[core/0080-helpers-timing-fx-particles.js]]). It is called **through its name**, `() => touchFrame()`, not handed over as `onFrame(touchFrame)`: later files hook `touchFrame` (the Manual/Wait buttons in [[battle/0990-wait-active-and-auto-in-the-battle-s-top.js]], the magnifier in [[ui/0970-the-zoom-magnifier-under-the-mini-map.js]]), and a hook replaces the name. Handing over the function itself would keep the old, unhooked version, which is what hid those buttons in v3.258–v3.261. If the window is resized, the hero ring is redrawn or closed.
 
 @@ "let ui = null;"
 **The touch interface is the default.** Unless the player chose the classic interface (`ew-ui` = `classic`), it's turned on at start-up.

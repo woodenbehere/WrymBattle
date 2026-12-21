@@ -49,6 +49,8 @@ It's also a **size container** (`container-type: size`), which lets everything i
 
 The **title screen** (the two dragons' canvas, the title in large gold letters with a layered shadow, the buttons), the **opening** (the book-like frame, the text lines fading in and out with their `in` and `out` classes, portrait and short-landscape layouts), and every **sheet**: the card in the middle of a dimmed screen, shop rows, chips, the classic party menu and hero screens (`.ffm`, `.ffs`, `.ffj`) with their grids folding to one column on narrow screens, the options rows, the journal, the diners' reports and charts.
 
+The battle's **Manual/Auto and Wait/Active** pair (`#tbtl`) sits in a row at the top right, 50 pixels in from the edge so the pause button (`#tpause`, [[core/2240-a-pause-button-beside-the-magnifier.js]]) stays visible beside it (v3.262; before that the pair covered it).
+
 @@ "/* v3.144.2: homestead buttons stack"
 On narrow screens the homestead's buttons stack in a column.
 

@@ -275,7 +275,7 @@ function touchFrame() {
     }
   }
 }
-onFrame(touchFrame, 'touch ring');
+onFrame(() => touchFrame(), 'touch ring'); /* through the name, so later hooks on touchFrame run too */
 addEventListener('resize', () => {
   if (TUI.on && TUI.ring && TUI.ring.kind === 'hero') touchSync();
   else if (TUI.ring) closeRing();

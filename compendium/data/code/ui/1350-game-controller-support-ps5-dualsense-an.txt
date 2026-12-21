@@ -501,7 +501,7 @@ function gpTick(now) {
   if (fs === 'bite' && GP.fishSt !== 'bite') gpRumble(260, 0.7, 0.4);
   GP.fishSt = fs;
 }
-onFrame(gpTick, 'gamepad');
+onFrame(now => gpTick(now), 'gamepad');
 addEventListener('gamepadconnected', e => {
   GP.idx = e.gamepad.index;
   GP.name = gpNice(e.gamepad.id);

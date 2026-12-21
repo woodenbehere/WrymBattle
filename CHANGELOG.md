@@ -1974,3 +1974,8 @@ The last of the compendium's hand-found list: code that existed in several copie
 
 ## Big switches into tables (v3.261)
 The start of the compendium's automatic list of very long functions. Seven functions that were one long `switch` are now short dispatchers over a table of named functions: the dungeon battle backdrops (one painter per dungeon, 1,600 lines that were one function), every battle skill and spell (two tables), the mountain and airship tile painters, the fishing states and the auto-battle choices. Backdrops and tiles were checked pixel for pixel, and every command was run in battles against each dragon. Nothing should look or play differently.
+
+## Battle buttons fixed (v3.262)
+- The **Manual/Auto** and **Wait/Active** buttons in a battle's top corner are back. The v3.258 speed-up had stopped them from showing, and the magnifier stopped updating for the same reason.
+- Those two buttons now sit side by side, to the left of the pause button, instead of covering it.
+- On a tall phone, a hero's commands (Fight, Magic, Item, Defend and the rest) now sit in two columns in the empty space under the battle. They no longer cover the waiting heroes and their health bars. Short screens and landscape keep the column beside the hero; a wide screen puts it in the dark band to the right of the battle.

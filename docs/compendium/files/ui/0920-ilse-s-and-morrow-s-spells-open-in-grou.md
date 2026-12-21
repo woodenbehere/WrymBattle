@@ -17,6 +17,9 @@ shots: battle_goblin_slime_wolf
 - How many rows fit is worked out from the screen's height and the text size, 3 to 6. If the list is longer it's **paged**: each page has one fewer choice plus **More › 2/3**, and pages after the first get **‹ Back** to the previous page. The page is reset whenever the list changes (a key of the menu view, hero, length and group).
 - The column **bows** slightly: the middle choices are furthest right, the ends pulled in by up to 22 pixels (`t` runs from −1 at the top to 1 at the bottom, and `|t|` sets the pull), so it follows the curve of the thumb.
 - Each button is kept on screen, clear of the hero, after measuring its real width.
+- **Under the battle (v3.262).** In a battle, the canvas's on-screen box (`cr`) says how much empty space is below it. If at least three rows fit (`gridRows`, at most 4) and the screen is 280 pixels or wider, the list is laid out as a **grid** in that space instead: two columns (three from 600 pixels up), each up to 180 wide, filled left to right, with Back as the last cell. A page then holds `gridRows × gridCols − 1` choices, so More and Back always have room. This keeps the commands off the waiting heroes and their bars on a tall phone.
+- **Beside the battle.** If there's no room below but at least 96 pixels of black band to the right of the canvas (a wide screen), the column goes there instead, centred in the band.
+- Otherwise (short phones, most landscape screens) the old column beside the hero is used.
 
 @@ "'renderMenu',"
 Whenever the menu is drawn, the touch view is brought in step (`touchSync`).

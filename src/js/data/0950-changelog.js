@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.261","t":"2026-12-21T03:03:36-06:00","d":"Big switches into tables: battle backdrops, skills and spells, tiles, fishing and auto-battle"},
+  {"v":"3.262","t":"2026-12-21T11:39:19-06:00","d":"Battle buttons fixed: Manual/Wait return, commands move under the battle on tall phones"},
+  {"v":"3.261","t":"2026-12-21T03:07:08-06:00","d":"Long switch functions split into tables (wave 5, part 1)"},
   {"v":"3.260","t":"2026-12-21T02:52:57-06:00","d":"Remove duplicated code found by the compendium (wave 4b)"},
   {"v":"3.259","t":"2026-12-21T02:26:38-06:00","d":"Structure and repetition fixes from the compendium (wave 4a)"},
   {"v":"3.258","t":"2026-12-21T02:07:29-06:00","d":"Performance fixes from the compendium (wave 3): one frame loop, shared timers, incremental minigame finishing"},

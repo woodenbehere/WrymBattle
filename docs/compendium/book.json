@@ -68,6 +68,9 @@
      "chapter": "maps-and-isometric"
     },
     {
+     "chapter": "light-weather-seasons"
+    },
+    {
      "folder": "art"
     },
     {
@@ -194,6 +197,9 @@
    "blurb": "The farm, animals, Bobby, coffee and sugar, the farmhouse, ledgers and the diners.",
    "items": [
     {
+     "chapter": "homestead-overview"
+    },
+    {
      "folder": "homestead"
     },
     {
@@ -219,6 +225,9 @@
    "icon": "📜",
    "blurb": "The opening and ending, menus, the touch interface, controllers, options and odds and ends.",
    "items": [
+    {
+     "chapter": "menus-and-input"
+    },
     {
      "folder": "story"
     },
@@ -257,10 +266,5 @@
    "title": "What's explained so far",
    "icon": "✅"
   }
- ],
- "_planned": [
-  "light-weather-seasons",
-  "homestead-overview",
-  "menus-and-input"
  ]
 }

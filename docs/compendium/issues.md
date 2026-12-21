@@ -161,3 +161,6 @@ In [[homestead/2200-the-isometric-farmhouse.js]]:
 
 ## [low] [Correctness] Furniture effects run at a fixed 1/60 second per frame
 The hearts, notes and sparkles drawn by the `sit-fx` layer in [[homestead/2920-sitting-and-furniture.js]] advance by `dt = 1 / 60` every frame instead of the real frame time, so on a 120 Hz display they rise and fade twice as fast, and on a slow phone more slowly. The layer could use `S.t` (as most effects do) to time them.
+
+## [low] [Dead code] Two lines in the aviary file do nothing
+In [[homestead/animals/0630-like-the-rabbitry-you-choose-how-many-h.js]]: the aviary's `build` has `if (g[y][11] === 'ʙ') g[y][11] = 'ʙ';`, which replaces a tile with itself; and `'0789'.split('').forEach(c => {});` loops over four characters with an empty body. Both are leftovers of removed code and can go.

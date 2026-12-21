@@ -215,3 +215,15 @@ The finishing pass in [[homestead/coffee/2980-the-coffee-and-sugar-minigames-fin
 
 ## [low] [Performance] Watching fillStyle on the context
 `hdmgCtx` redefines `fillStyle` and `strokeStyle` on the context object so it can track colours. Every colour change then runs a JavaScript setter, a colour parse cache lookup and palette checks, and changing the shape of a built-in object can slow down the browser's fast paths for it. Collecting the palette once per scene (or only when `HDMG.ver` changes) rather than on every set would cut this.
+
+## [low] [Correctness] canCook can say no when a dish could be made
+`canCook` and `cookFrom` in [[diners/1230-bookkeeping-for-each-diner.js]] fill each ingredient from the largest stock that fits, in order. If a recipe has an `any:` ingredient listed before a specific one that wants the same food, the `any:` can take it and the specific ingredient then comes up short, even though using a different food for the `any:` would have worked. Filling specific ingredients before `any:` ones would fix nearly every case.
+
+## [low] [Dead code] Unused variables in the diner code
+`mx` in `dinerReport` (left from the old profit bars, before the line chart) and `n` in `makeCandidates` ([[diners/1220-hero-s-diners.js]]) are worked out and never used.
+
+## [low] [Duplication] Stock levels are worked out in two places
+`dinerStockLevel` ([[diners/1250-status-icons-on-each-diner-line-in.js]]) repeats the OK / LOW / OUT rules of `dinerInv` ([[diners/1590-diner-inventory-tab-for-the-dishes-on-t.js]]) line for line. If one changes (say, the two-day threshold), the journal icon and the inventory tab will disagree. One function returning each dish's and ingredient's level, used by both, would keep them in step.
+
+## [low] [Robustness] Folded inventory sections count badges by their style
+[[diners/1410-report-sections-fold-up-tap-the-heading.js]] counts OUT, LOW and OK items in a folded section by searching for `span[style*="font-weight:bold"]` and reading their text. Any change to how badges are styled or worded breaks the counts silently. Giving the badges a class (`class="badge out"`) and counting those would be sturdier.

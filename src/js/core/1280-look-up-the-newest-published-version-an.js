@@ -37,7 +37,10 @@ async function checkLatest() {
     const m = t.match(/id="verBtn"[^>]*>\s*v?([\d.]+)/);
     if (!m) throw new Error('no version found');
     LATEST.v = m[1];
-    const c = t.match(/\/\*CHANGELOG\*\/(\[[\s\S]*?\])\/\*\/CHANGELOG\*\//);
+    /* the build puts the change log in the page as plain JSON (the script itself is minified, so it can't be read) */
+    const c =
+      t.match(/<script type="application\/json" id="changelog">([\s\S]*?)<\/script>/) ||
+      t.match(/\/\*CHANGELOG\*\/(\[[\s\S]*?\])\/\*\/CHANGELOG\*\//);
     let log = [];
     try {
       log = c ? JSON.parse(c[1]) : [];

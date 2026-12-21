@@ -181,14 +181,14 @@ function isoKit(v) {
 // #endregion
 // #region floor slab, plank floor, the two back walls with stripes, wainscot and a…
 /* floor slab, plank floor, the two back walls with stripes, wainscot and a pale cut edge, a rug */
-function isoShell(a, K, v, S, o) {
+function isoShell(a, K, v, st, o) {
   const { P, q, wz, wx } = K,
     sh = pShade,
     W = v.W,
     D = v.D,
     RH = v.RH,
-    wc = o.wall || S.wall,
-    wc2 = o.wall2 || S.wall2,
+    wc = o.wall || st.wall,
+    wc2 = o.wall2 || st.wall2,
     cap = '#efe6d6',
     T = 0.28;
   a.R(0, 0, 256, 144, '#28324a');
@@ -201,7 +201,7 @@ function isoShell(a, K, v, S, o) {
       [W, -0.75, D],
       [0, -0.75, D],
     ],
-    sh(S.trim, -0.15)
+    sh(st.trim, -0.15)
   );
   q(
     a,
@@ -211,7 +211,7 @@ function isoShell(a, K, v, S, o) {
       [W, -0.75, D],
       [W, -0.75, -T],
     ],
-    sh(S.trim, -0.32)
+    sh(st.trim, -0.32)
   );
   if (o.checker) {
     for (let z = 0, i = 0; z < D; z += 0.5, i++)
@@ -236,13 +236,13 @@ function isoShell(a, K, v, S, o) {
           [W, 0, z + 0.5],
           [0, 0, z + 0.5],
         ],
-        [S.floor, sh(S.floor, 0.07), sh(S.floor, -0.05)][i % 3]
+        [st.floor, sh(st.floor, 0.07), sh(st.floor, -0.05)][i % 3]
       );
-      a.L([P(0, 0, z), P(W, 0, z)], 0.45, sh(S.floor, -0.28));
-      for (let x = (i * 1.7) % 3; x < W; x += 3) a.L([P(x, 0, z), P(x, 0, z + 0.5)], 0.45, sh(S.floor, -0.28));
+      a.L([P(0, 0, z), P(W, 0, z)], 0.45, sh(st.floor, -0.28));
+      for (let x = (i * 1.7) % 3; x < W; x += 3) a.L([P(x, 0, z), P(x, 0, z + 0.5)], 0.45, sh(st.floor, -0.28));
     }
-  a.L([P(0, 0, D), P(W, 0, D)], 0.6, sh(S.floor, 0.2));
-  a.L([P(W, 0, 0), P(W, 0, D)], 0.6, sh(S.floor, 0.1));
+  a.L([P(0, 0, D), P(W, 0, D)], 0.6, sh(st.floor, 0.2));
+  a.L([P(W, 0, 0), P(W, 0, D)], 0.6, sh(st.floor, 0.1));
   if (o.rug) {
     const [r0, r1, z0, z1] = o.rug,
       rq = (i, c) =>
@@ -256,10 +256,10 @@ function isoShell(a, K, v, S, o) {
           ],
           c
         );
-    rq(0, S.rugB);
-    rq(0.2, S.rug);
-    rq(0.55, sh(S.rug, -0.15));
-    rq(0.7, S.rug);
+    rq(0, st.rugB);
+    rq(0.2, st.rug);
+    rq(0.55, sh(st.rug, -0.15));
+    rq(0.7, st.rug);
     const cx = (r0 + r1) / 2,
       cz = (z0 + z1) / 2,
       rr = Math.min(r1 - r0, z1 - z0) * 0.3,
@@ -269,28 +269,28 @@ function isoShell(a, K, v, S, o) {
         [cx + rr * f, 0, cz],
         [cx, 0, cz + rr * f],
       ];
-    q(a, dia(1), S.rugB);
-    q(a, dia(0.72), sh(S.rug, -0.2));
-    q(a, dia(0.32), S.rugB);
-    for (let x = r0 + 0.15; x < r1; x += 0.35) a.L([P(x, 0, z1), P(x, 0, z1 + 0.2)], 0.5, S.rugB);
-    for (let z = z0 + 0.15; z < z1; z += 0.35) a.L([P(r1, 0, z), P(r1 + 0.2, 0, z)], 0.5, S.rugB);
+    q(a, dia(1), st.rugB);
+    q(a, dia(0.72), sh(st.rug, -0.2));
+    q(a, dia(0.32), st.rugB);
+    for (let x = r0 + 0.15; x < r1; x += 0.35) a.L([P(x, 0, z1), P(x, 0, z1 + 0.2)], 0.5, st.rugB);
+    for (let z = z0 + 0.15; z < z1; z += 0.35) a.L([P(r1, 0, z), P(r1 + 0.2, 0, z)], 0.5, st.rugB);
   }
   /* walls */
   wz(a, 0, W, 0, RH, wc);
   wx(a, 0, D, 0, RH, sh(wc, -0.1));
   for (let x = 0.25; x < W; x += 1) wz(a, x, x + 0.5, 1.1, RH, wc2);
   for (let z = 0.25; z < D; z += 1) wx(a, z, z + 0.5, 1.1, RH, sh(wc2, -0.1));
-  wz(a, 0, W, 0, 1.1, S.trim);
-  wx(a, 0, D, 0, 1.1, sh(S.trim, -0.1));
-  for (let x = 0.15; x < W - 0.5; x += 1) wz(a, x, x + 0.8, 0.18, 0.92, sh(S.trim, 0.14));
-  for (let z = 0.15; z < D - 0.5; z += 1) wx(a, z, z + 0.8, 0.18, 0.92, sh(S.trim, 0.04));
-  wz(a, 0, W, 1.1, 1.24, sh(S.rugB, -0.1));
-  wx(a, 0, D, 1.1, 1.24, sh(S.rugB, -0.2));
-  wz(a, 0, W, RH - 0.22, RH, sh(S.trim, 0.12));
-  wx(a, 0, D, RH - 0.22, RH, sh(S.trim, 0.02));
+  wz(a, 0, W, 0, 1.1, st.trim);
+  wx(a, 0, D, 0, 1.1, sh(st.trim, -0.1));
+  for (let x = 0.15; x < W - 0.5; x += 1) wz(a, x, x + 0.8, 0.18, 0.92, sh(st.trim, 0.14));
+  for (let z = 0.15; z < D - 0.5; z += 1) wx(a, z, z + 0.8, 0.18, 0.92, sh(st.trim, 0.04));
+  wz(a, 0, W, 1.1, 1.24, sh(st.rugB, -0.1));
+  wx(a, 0, D, 1.1, 1.24, sh(st.rugB, -0.2));
+  wz(a, 0, W, RH - 0.22, RH, sh(st.trim, 0.12));
+  wx(a, 0, D, RH - 0.22, RH, sh(st.trim, 0.02));
   a.L([P(0, 0, 0), P(0, RH, 0)], 0.7, sh(wc, -0.35));
-  wz(a, 0, W, 0, 0.12, sh(S.trim, -0.35));
-  wx(a, 0, D, 0, 0.12, sh(S.trim, -0.4));
+  wz(a, 0, W, 0, 0.12, sh(st.trim, -0.35));
+  wx(a, 0, D, 0, 0.12, sh(st.trim, -0.4));
   q(
     a,
     [

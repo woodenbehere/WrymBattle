@@ -103,9 +103,9 @@ function hdmgImg(src) {
         const g = cv.getContext('2d');
         g.drawImage(src, 0, 0);
         const d = g.getImageData(0, 0, w, h).data,
-          S = new Set();
-        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) S.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
-        L = [...S];
+          seen = new Set();
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+        L = [...seen];
       }
     } catch (e) {
       errNote(e, 'hdmg-img');

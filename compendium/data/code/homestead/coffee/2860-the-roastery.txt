@@ -97,13 +97,12 @@ hook(
           );
           R.batch = null;
         }
-        if (R.hand) {
+        /* the roaster is only paid on days there's coffee to roast */
+        if (R.hand && !R.batch && greenHave() >= 3) {
           if (S.gil >= ROASTER_WAGE) {
             S.gil -= ROASTER_WAGE;
-            if (!R.batch && greenHave() >= 3) {
-              const b = roastStart(R.lv || 'm', ROAST_BATCH, 0.55);
-              if (b) news.push(`Your roaster roasted ${b.n} lbs of green coffee ${ROAST_LV[b.lv].n.toLowerCase()}.`);
-            }
+            const b = roastStart(R.lv || 'm', ROAST_BATCH, 0.55);
+            if (b) news.push(`Your roaster roasted ${b.n} lbs of green coffee ${ROAST_LV[b.lv].n.toLowerCase()}.`);
           } else news.push('The roaster couldn’t be paid, so the drum stayed cold.');
         }
         if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
@@ -608,7 +607,9 @@ function roastMenu() {
   return askChoice(`Roastery · ${st} ${have}`, [
     R.batch ? '(busy) Roast a batch' : `Roast a batch (up to ${ROAST_BATCH} lbs)`,
     'Roast by hand',
-    R.hand ? `Let the roaster go (paid ${ROASTER_WAGE} G a day)` : `Hire a roaster (${ROASTER_WAGE} G a day)`,
+    R.hand
+      ? `Let the roaster go (paid ${ROASTER_WAGE} G a working day)`
+      : `Hire a roaster (${ROASTER_WAGE} G a working day)`,
     `House roast for the roaster: ${ROAST_LV[R.lv || 'm'].n}`,
     'How does roasting work?',
     'Done',

@@ -37,7 +37,7 @@ The first isometric dungeons ([[dungeons/2300-every-dungeon-in-isometric.js]]) w
 `D.stairs` records the stairs for the markers, `Wn` is a stamp for the stairs down, and timers schedule the first rat and drip.
 
 @@ dunPlink
-**7. A drip in the dark.** `dunPlink(vol)` **synthesises** the sound of a water drop with the Web Audio API (see [[audio-basics|Audio basics]]): three short **sine** tones at about 1,400–1,900 Hz, each falling in pitch quickly (an exponential ramp to 45% over 90 ms, the "plink"), with a sharp start and a fast fade. The second and third are quieter and come 0.19 and 0.38 seconds later: an **echo**. It respects the game's sound settings. (It creates its own `AudioContext` rather than using the game's; see Optimizations & corrections.)
+**7. A drip in the dark.** `dunPlink(vol)` **synthesises** the sound of a water drop with the Web Audio API (see [[audio-basics|Audio basics]]): three short **sine** tones at about 1,400–1,900 Hz, each falling in pitch quickly (an exponential ramp to 45% over 90 ms, the "plink"), with a sharp start and a fast fade. The second and third are quieter and come 0.19 and 0.38 seconds later: an **echo**. It plays through the game's own audio, into its sound-effects channel (`SND.sfxOut()`, [[audio/1830-16-bit-music-and-sound-effects.js]]), so it follows the volume, mute and pause, and the page keeps a single `AudioContext`.
 
 @@ "dunRender = function () {"
 **The new `dunRender`.** It starts the same way as the old one:

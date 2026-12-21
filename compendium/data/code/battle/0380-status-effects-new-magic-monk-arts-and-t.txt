@@ -266,7 +266,12 @@ async function confusedAct(h) {
     await tween(160, p => (h.dx = -8 * p));
     slashFx(t.x - 2, t.y - 8, '#ee7ad6');
     await sleep(100);
-    hurt(t, h.str * 4.1 * rnd(0.9, 1.1), 'phys');
+    S.allyHit = true; /* an ally's blow: night encounters don't multiply it */
+    try {
+      hurt(t, h.str * 4.1 * rnd(0.9, 1.1), 'phys');
+    } finally {
+      S.allyHit = false;
+    }
     await tween(160, p => (h.dx = -8 * (1 - p)));
   } else {
     say(`${h.name} lashes out wildly!`);

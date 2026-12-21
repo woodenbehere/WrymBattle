@@ -281,9 +281,11 @@ function priceGuess(D, R, t) {
     like = R.tags.some(x => DINER_TOWNS[t].taste.includes(x));
   return Math.round((cost * 1.4 + R.price * 0.5) * pm * (like ? 1.2 : 1));
 }
+/* specific ingredients are taken before "any meat"-style ones, so an any: can't use up a food a specific one needs */
+const ingOrder = R => R.ing.slice().sort((a, b) => a[0].startsWith('any:') - b[0].startsWith('any:'));
 function canCook(st, R) {
   const tmp = { ...st };
-  for (const [spec, q] of R.ing) {
+  for (const [spec, q] of ingOrder(R)) {
     let need = q;
     for (const k of Object.keys(tmp)
       .filter(k => fits(spec, k) && tmp[k] > 0)
@@ -299,7 +301,7 @@ function canCook(st, R) {
 }
 function cookFrom(st, R, use) {
   let cost = 0;
-  for (const [spec, q] of R.ing) {
+  for (const [spec, q] of ingOrder(R)) {
     let need = q;
     for (const k of Object.keys(st)
       .filter(k => fits(spec, k) && st[k] > 0)

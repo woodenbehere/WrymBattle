@@ -534,13 +534,12 @@ function vbStart() {
   ][Math.floor(Math.random() * 3)];
   VB.msg = VB.say;
   VB.msgT = 160;
-  const loop = () => {
-    if (!VB) return;
-    vbStep();
-    vbDraw();
-    VB.raf = requestAnimationFrame(loop);
-  };
-  loop();
+  fixedLoop(
+    () => !!VB,
+    vbStep,
+    vbDraw,
+    id => VB && (VB.raf = id)
+  );
 }
 function vbServe(side) {
   const B = VB.b;

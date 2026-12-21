@@ -23,7 +23,7 @@ shots: map_farm
 **`roastStart(lv, n, q)`**: roasted coffee weighs about **84%** of the green beans (adjusted a little by quality), since real roasting drives off about a sixth of the weight as water and smoke. Ready next morning, after **resting**.
 
 @@ "'farmDay',"
-**Each morning**: a rested batch goes into the crates; a hired roaster is paid and, with 3 lbs or more of green coffee and no batch on, roasts a batch at the house roast.
+**Each morning**: a rested batch goes into the crates; a hired roaster, with 3 lbs or more of green coffee and no batch on, is paid and roasts a batch at the house roast. They're only paid on days there's coffee to roast.
 
 @@ "const M = MAPS.farm,"
 ### On the farm

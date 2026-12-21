@@ -246,9 +246,7 @@ async function thiefSign() {
   const f = S.flags;
   await sleep(250);
   if (!f.tsign) {
-    const a = SIGNS.slice()
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+    const a = shuffled(SIGNS).slice(0, 3);
     f.tsign = a;
     saveGame();
     showDialog([
@@ -260,9 +258,7 @@ async function thiefSign() {
     return;
   }
   for (let i = 0; i < 3; i++) {
-    const opts = SIGNS.slice()
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 4);
+    const opts = shuffled(SIGNS).slice(0, 4);
     if (!opts.includes(f.tsign[i])) opts[Math.floor(Math.random() * 4)] = f.tsign[i];
     const c = await askChoice(
       i === 0

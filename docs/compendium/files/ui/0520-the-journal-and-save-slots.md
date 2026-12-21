@@ -20,7 +20,7 @@ Each proxy answers `__p` with `true`, so the game can tell it's already wrapped 
 A new game and loading a save both install the tracking afterwards (and switch it on once the loading is over, so loaded amounts don't count as earned).
 
 @@ "'simRestore',"
-**Battles**, after the first dragon (the tutorial doesn't count): battles fought, won and lost. A successful escape is counted by recognising its message, "The party got away safely."
+**Battles**, after the first dragon (the tutorial doesn't count): battles fought, won and lost. An **escape** is counted by a flag: the flee code sets `S.fled` just before leaving the battle ([[core/0830-flow.js]]), and whichever of `toMap` or `toCastle` runs next counts it and clears it. (Older versions recognised the escape message's text, which would have broken if the message were ever reworded.)
 
 @@ "const jOv = document.createElement('div');"
 ### The journal

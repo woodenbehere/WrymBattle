@@ -136,8 +136,23 @@ hook(
   'v3.5: the journal and save slots',
   tm0 =>
     function (msg) {
-      if (msg === 'The party got away safely.' && S.wyrmDone) stObj().run++;
+      if (S.fled) {
+        S.fled = false;
+        if (S.wyrmDone) stObj().run++;
+      }
       return tm0(msg);
+    }
+);
+hook(
+  'toCastle',
+  'v3.256: falling back from a dungeon battle counts as fleeing too',
+  tc0 =>
+    function () {
+      if (S.fled) {
+        S.fled = false;
+        if (S.wyrmDone) stObj().run++;
+      }
+      return tc0.apply(this, arguments);
     }
 );
 

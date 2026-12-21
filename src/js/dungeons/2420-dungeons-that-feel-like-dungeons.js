@@ -344,15 +344,14 @@ hook(
 );
 // #region 7. a drip in the dark: a soft plink with its echo
 /* 7. a drip in the dark: a soft plink with its echo */
-let dunAC = null;
 function dunPlink(vol) {
   try {
-    const O = SND.O;
-    if (!O || O.mute || !O.sfx) return;
-    if (!dunAC) dunAC = new (window.AudioContext || window.webkitAudioContext)();
-    const ac = dunAC;
-    if (ac.state === 'suspended') ac.resume();
-    const v = (O.sfx / 100) * 0.09 * (vol || 1),
+    const O = SND.O,
+      B = SND.sfxOut();
+    if (!O || O.mute || !O.sfx || !B) return;
+    const ac = B.c;
+    if (ac.state !== 'running') return;
+    const v = 0.13 * (vol || 1),
       f0 = 1400 + Math.random() * 500;
     for (const [dt, gv] of [
       [0, 1],
@@ -369,7 +368,7 @@ function dunPlink(vol) {
       gn.gain.linearRampToValueAtTime(v * gv, t0 + 0.005);
       gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
       o.connect(gn);
-      gn.connect(ac.destination);
+      gn.connect(B.out);
       o.start(t0);
       o.stop(t0 + 0.16);
     }

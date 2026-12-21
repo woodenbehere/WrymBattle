@@ -611,7 +611,7 @@ const BOB_GREET = () => {
   ];
   const g = (S.flags.chessLog || [])[0];
   if (g) {
-    const t = (g.took || []).sort((a, b) => (PCE_V[b.pc] || 0) - (PCE_V[a.pc] || 0))[0];
+    const t = [...(g.took || [])].sort((a, b) => (PCE_V[b.pc] || 0) - (PCE_V[a.pc] || 0))[0];
     if (t && PCE_V[t.pc] >= 3)
       L.push(`Bobby: Still thinking about that ${t.san} of yours. Took my ${CH_PN[t.pc]} clean off the board.`);
     if (g.open && g.open[0]) L.push(`Bobby: You and your ${g.open[0]} opening. I’m ready for it next time.`);

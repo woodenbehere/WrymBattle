@@ -70,4 +70,4 @@ Status attacks go to `statusAtk`; single-target attacks to `single`. An attack o
 **`monDeath(d)`**: the defeat message, ten blinks with violet and pink sparks, then a fade over 0.4 s. `fading` stops the battle flow treating it as freshly dead twice.
 
 @@ rollDrops
-**`rollDrops(f)`** rolls each of the monster's possible drops against its chance and adds the winners to the items. Note `S.items[dr.id]++` assumes the item already has a count; every drop today is a potion, a greater potion or an ether, which every save has, but a drop of any other item would become `NaN` (listed under Optimizations & corrections).
+**`rollDrops(f)`** rolls each of the monster's possible drops against its chance and adds the winners to the items, counting from 0 if the item has no count yet (`(S.items[id] || 0) + 1`), so any item can be a drop.

@@ -205,7 +205,6 @@ function plotStats(gh) {
   const keys = gh
     ? Object.keys(F.plots).filter(k => k.startsWith('g:'))
     : Object.keys(F.plots).filter(k => !k.startsWith('g:'));
-  const total = gh ? plotsWhere.length : 0;
   for (const k of keys) {
     const p = F.plots[k];
     if (!p) continue;

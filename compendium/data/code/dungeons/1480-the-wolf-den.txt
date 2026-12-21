@@ -249,12 +249,12 @@ function makeDenFloor(n) {
         const top = Math.min(15, Math.floor((S.flags.denMax || 1) / 5) * 5);
         if (top < 5)
           return [
-            'Hunter Brannoc: Twenty levels of den, and the pack gets meaner the deeper you go. They hunt in sixes down here.',
+            'Hunter Rowan: Twenty levels of den, and the pack gets meaner the deeper you go. They hunt in sixes down here.',
             'Make it to the fifth level and I can lead you back down by the hunters’ trail.',
           ];
         showDialog(
           [
-            `Hunter Brannoc: You’ve been as deep as level ${S.flags.denMax}. Stay close; I’ll take you down to level ${top}.`,
+            `Hunter Rowan: You’ve been as deep as level ${S.flags.denMax}. Stay close; I’ll take you down to level ${top}.`,
           ],
           () => {
             const g = wdGen(top);

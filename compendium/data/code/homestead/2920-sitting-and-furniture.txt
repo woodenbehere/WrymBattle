@@ -16,7 +16,9 @@ function sitDown(tx, ty, spec, what) {
   w.moving = false;
   try {
     SND.fx('step');
-  } catch (e) {}
+  } catch (e) {
+    errNote(e, 'f2920');
+  }
 }
 function sitStand() {
   const Q = S.sitting;
@@ -204,14 +206,18 @@ const FURN_DO = {
     sitFx('note', 6);
     try {
       [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => setTimeout(() => SND.note('harp', m, 0.6), i * 110));
-    } catch (e) {}
+    } catch (e) {
+      errNote(e, 'f2920');
+    }
     return ['You run your fingers down the strings. A shimmering cascade of notes.'];
   },
   birdcage: () => {
     sitFx('note', 4);
     try {
       [84, 88, 86, 91].forEach((m, i) => setTimeout(() => SND.note('flute', m, 0.15), i * 130));
-    } catch (e) {}
+    } catch (e) {
+      errNote(e, 'f2920');
+    }
     return [
       pick(['You whistle, and the songbird whistles back!', 'Tweet-tweet! The songbird sings you a little tune.']),
     ];
@@ -225,8 +231,8 @@ const FURN_DO = {
     h.teaAt = { d, c };
     for (const x of S.heroes) {
       if (x.ko) continue;
-      x.hp = Math.min(x.mhp || x.hp, x.hp + Math.round((x.mhp || 0) * 0.1));
-      if (x.mmp) x.mp = Math.min(x.mmp, (x.mp || 0) + Math.round(x.mmp * 0.15));
+      x.hp = Math.min(x.maxhp, x.hp + Math.round(x.maxhp * 0.1));
+      if (x.maxmp) x.mp = Math.min(x.maxmp, (x.mp || 0) + Math.round(x.maxmp * 0.15));
     }
     renderMenu();
     sitFx('spark', 3);
@@ -282,12 +288,15 @@ function sitFx(k, n) {
       del: i * 0.12,
     });
 }
+let sitFxT = 0;
 layer('castleRender', 'sit-fx', function (next) {
   const r = next();
   try {
+    const now = performance.now(),
+      dt = Math.min(0.1, Math.max(0, (now - (sitFxT || now)) / 1000));
+    sitFxT = now;
     if (!SIT_FX.length) return r;
-    const c = ctx,
-      dt = 1 / 60;
+    const c = ctx;
     for (const f of SIT_FX) {
       f.t += dt;
       if (f.t < f.del) continue;

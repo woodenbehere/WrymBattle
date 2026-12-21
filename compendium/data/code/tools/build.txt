@@ -13,7 +13,9 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),SRC=p
 const args=process.argv.slice(2),dev=args.includes('--dev'),check=args.includes('--check'),outArg=(args.find(a=>a.startsWith('--out='))||'').slice(6);
 export function jsFiles(){const out=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/^\d{4}-.*\.js$/.test(e.name))out.push(p);}};walk(path.join(SRC,'js'));
   out.sort((a,b)=>parseInt(path.basename(a))-parseInt(path.basename(b)));const seen=new Map();for(const f of out){const n=parseInt(path.basename(f));if(seen.has(n))throw new Error(`two files share number ${n}: ${seen.get(n)} and ${f}`);seen.set(n,f);}return out;}
-export function sources(){return{tpl:fs.readFileSync(path.join(SRC,'index.template.html'),'utf8'),css:fs.readFileSync(path.join(SRC,'styles.css'),'utf8'),js:jsFiles().map(f=>fs.readFileSync(f,'utf8')).join('')};}
+/* the change log as plain JSON, so the published page can be read by an older copy of the game (Options › About › Latest version) even though the script itself is minified */
+function logJson(){const f=fs.readdirSync(path.join(SRC,'js','data')).find(n=>/-changelog\.js$/.test(n));if(!f)return'[]';const m=fs.readFileSync(path.join(SRC,'js','data',f),'utf8').match(/\/\*CHANGELOG\*\/\s*(\[[\s\S]*?\])\s*\/\*\/CHANGELOG\*\//);return m?JSON.stringify(JSON.parse(m[1])).replace(/</g,'\\u003c'):'[]';}
+export function sources(){return{tpl:fs.readFileSync(path.join(SRC,'index.template.html'),'utf8').replace('/*@@LOG@@*/',()=>logJson()),css:fs.readFileSync(path.join(SRC,'styles.css'),'utf8'),js:jsFiles().map(f=>fs.readFileSync(f,'utf8')).join('')};}
 async function minify(js){let esb=null;for(const p of[process.env.ESBUILD,'esbuild','/opt/npm-tools/node_modules/esbuild/lib/main.js'])if(p)try{esb=await import(p);break;}catch(e){}
   if(!esb){console.warn('esbuild not found: writing unminified');return js;}const mod=esb.default||esb;
   /* whitespace and syntax only: names are kept so the debug console and the smoke test can reach the game's functions */

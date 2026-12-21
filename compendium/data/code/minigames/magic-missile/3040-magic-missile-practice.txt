@@ -106,13 +106,12 @@ function mmStart(where) {
   w.querySelector('.vbx').onclick = () => mmEnd(true);
   MM.msg = `${MM_DIST[0].n}. Hold to channel, let go in the gold.`;
   MM.msgT = 260;
-  const loop = () => {
-    if (!MM) return;
-    mmStep();
-    mmDraw();
-    MM.raf = requestAnimationFrame(loop);
-  };
-  loop();
+  fixedLoop(
+    () => !!MM,
+    mmStep,
+    mmDraw,
+    id => MM && (MM.raf = id)
+  );
 }
 const mmTX = () => {
   const D = MM_DIST[MM.round];
@@ -288,7 +287,7 @@ function mmFinish() {
   G.state = 'over';
   const prize = [];
   const give = (id, n) => {
-    S.bag[id] = (S.bag[id] || 0) + n;
+    S.items[id] = (S.items[id] || 0) + n;
     prize.push(
       `${n} ${ITEMS[id] ? ITEMS[id].name : id}${n > 1 && !/s$/.test(ITEMS[id] ? ITEMS[id].name : '') ? 's' : ''}`
     );
@@ -818,4 +817,26 @@ function mmDraw() {
     e.hidden = !m;
   }
 }
+// #endregion
+// #region prizes won before the fix went into the gear bag: move them to the item bag once
+/* prizes won before the fix went into the gear bag: move them to the item bag once */
+hook(
+  'loadGame',
+  'v3.256: Magic Missile prizes won earlier move to the item bag',
+  lg =>
+    function () {
+      const r = lg.apply(this, arguments);
+      try {
+        if (r && S.bag)
+          for (const id of ['ether', 'hiether', 'elixir'])
+            if (S.bag[id] > 0 && !GEAR[id]) {
+              S.items[id] = (S.items[id] || 0) + S.bag[id];
+              delete S.bag[id];
+            }
+      } catch (e) {
+        errNote(e, 'mm-move');
+      }
+      return r;
+    }
+);
 // #endregion

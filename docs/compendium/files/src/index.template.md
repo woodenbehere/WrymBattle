@@ -27,7 +27,7 @@ summary: The HTML page the game is built into: its head (viewport, app and icon 
 
 Each is a **dialog** (`role="dialog"`, `aria-modal="true"` and a label, so assistive technology treats it as a window that has to be dealt with), hidden until opened:
 
-- **How to play**: the rules and controls in paragraphs, with a button to start a new game. Some of it describes older behaviour; see Optimizations & corrections.
+- **How to play**: the rules and controls in paragraphs (including the **Use** and **Jump** buttons that replaced walking into people), with a button to start a new game.
 - **Shop**: title, gold, tabs, the list, a message, Leave.
 - **Party**: tabs per hero, field actions, stats and equipment side by side, the gear choice, Optimize ([[ui/0260-party-screen.js]]).
 - **Choice**: a question and buttons, used by `askChoice` all through the game.
@@ -39,6 +39,8 @@ The many other sheets (the journal, diners, saves, the party menu…) are made b
 ### The script
 
 **`/*@@JS@@*/`**: the build puts the joined game script here, inside `(() => { … })()`. Running the whole game inside one **immediately invoked function** keeps its thousands of names private to it, rather than on the page's global object.
+
+**The change log as data**: `<script type="application/json" id="changelog">` holds the change log as plain JSON (filled in by the build's `logJson`, [[tools/build.mjs]]). A script of that type isn't run; it's just text the page can read. Minifying the game script strips comments, so this is how the version check ([[core/1280-look-up-the-newest-published-version-an.js]]) reads what's new from the published page.
 
 @@ "if('serviceWorker' in navigator)"
 **Registering the service worker** ([[sw.js]]): only if the browser supports them, and only after the page has finished loading (`load`), so installing it doesn't compete with the game starting. Errors are ignored: the game works without it, just not offline.

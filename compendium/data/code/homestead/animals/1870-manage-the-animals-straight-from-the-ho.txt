@@ -109,6 +109,7 @@ lOv.addEventListener(
         q = Math.min(n, room);
       if (q > 0 && S.gil >= a.cost * q) {
         S.gil -= a.cost * q;
+        finRec('ani', a.cost * q);
         F.animals[k] = (F.animals[k] || 0) + q;
         lmNote = `Bought ${q} ${a.n.toLowerCase()}${q > 1 && k !== 'sheep' ? 's' : ''}.`;
       }
@@ -119,6 +120,7 @@ lOv.addEventListener(
         F.animals[k] -= q;
         const g = Math.round(a.cost * 0.6) * q;
         S.gil += g;
+        finRec('aniSell', g);
         F.earned = (F.earned || 0) + g;
         lmNote = `Sold ${q} ${a.n.toLowerCase()}${q > 1 && k !== 'sheep' ? 's' : ''} to Bobby for ${fmtG(g)}.`;
       }
@@ -136,6 +138,7 @@ lOv.addEventListener(
       const R = rabbits();
       if (S.gil >= RAB_PAIR && R.n < RAB_CAP - 1) {
         S.gil -= RAB_PAIR;
+        finRec('ani', RAB_PAIR);
         R.n = Math.min(RAB_CAP, R.n + 2);
         lmNote = 'A pair of rabbits hops into the rabbitry.';
       }

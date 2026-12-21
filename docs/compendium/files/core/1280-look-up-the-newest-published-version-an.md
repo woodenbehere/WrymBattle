@@ -16,7 +16,7 @@ Version 3.72 added a Check button in Options › About: it fetches the published
 - the **latest version**, from the version button in the HTML;
 - **what changed**, by finding the change log between its `/*CHANGELOG*/` markers, parsing it and keeping the entries newer than what's installed.
 
-Since v3.254 minified the built game, the markers no longer survive the build, so the list of changes always comes back empty; this is listed under Optimizations & corrections.
+Since v3.254 the built script is minified, which strips those markers, so the build ([[tools/build.mjs]]) also writes the change log into the page as plain JSON, in `<script type="application/json" id="changelog">`. `checkLatest` reads that block (falling back to the old markers for pages built before it), so the list of what's new comes through again.
 
 @@ redrawAbout
 `redrawAbout()` updates the About row while Options is open (the text, and the button showing "Checking…"). A click on the Check button starts a check, unless one is already running.

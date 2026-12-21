@@ -116,8 +116,8 @@ Otherwise its name decides: icy names get the icy ledges, towers the tower, anyt
 @@ "'startBattle',"
 **When it's used.** For a battle in a dungeon (not one returning to the world map, not a practice simulation), except against a dragon (each has its own lair), the backdrop is painted and kept in `S.dunBg`. The mine's own glows are switched off (this replaces them), and snow falls in the mountain scenes.
 
-@@ "'battleRender',"
-**Drawing it.** The battle draws its backdrop with `ctx.drawImage(bg, 0, 0)`. To show the painted one instead, `drawImage` is **swapped for one call**: the first time it's asked to draw `bg` at its natural size, it draws the painted canvas scaled to 256 × 144 instead, and puts itself back. (The same trick as the dragon's; see Optimizations & corrections.)
+@@ "'battleBackdrop',"
+**Drawing it.** The battle draws its backdrop with `battleBackdrop()` ([[core/0110-render.js]]); this hooks it to draw the painted canvas, scaled to 256 × 144, while a dungeon battle is on. The glows are drawn after the battle, in the `battleRender` hook.
 
 **Live effects on top:**
 

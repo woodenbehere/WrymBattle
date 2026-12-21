@@ -28,6 +28,8 @@ const HOOK_REF = {
   baStart: [() => baStart, v => (baStart = v)],
   baText: [() => baText, v => (baText = v)],
   barnNpcs: [() => barnNpcs, v => (barnNpcs = v)],
+  battleBackdrop: [() => battleBackdrop, v => (battleBackdrop = v)],
+  battleDragon: [() => battleDragon, v => (battleDragon = v)],
   battleRender: [() => battleRender, v => (battleRender = v)],
   belowDeco: [() => belowDeco, v => (belowDeco = v)],
   bigPaint: [() => bigPaint, v => (bigPaint = v)],

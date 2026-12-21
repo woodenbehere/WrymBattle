@@ -51,7 +51,7 @@ The flight starts at Morrow's hand at the lower right. Each flight gets a random
 @@ mmFinish
 **`mmFinish()`**: counts the round and best, gives the prizes (Mana Tonics, a Greater Tonic, an Elixir), and, if Morrow cast, adds one of his dry remarks ("Interesting. I want to see the error bars."). Fanfare and save.
 
-Note that the prizes are added to `S.bag`, but potions and tonics are kept in `S.items`, which is what the item menu lists, so these prizes never show up. It's listed under Optimizations & corrections.
+The prizes go into `S.items`, where potions and tonics are kept and which the item menu lists. (Before v3.256 they went into the gear bag by mistake; a hook at the end of the file moves any such prizes across when a save loads.)
 
 @@ mmEnd
 **`mmEnd(quit)`** closes the game. The keyboard listeners match the other games: aim with arrows or WASD, channel with Space or Enter, release to cast, Escape to quit.
@@ -76,3 +76,6 @@ Note that the prizes are added to `S.bag`, but potions and tonics are kept in `S
 
 @@ mmDraw
 **`mmDraw()`**: draws the hall or the yard, the ward, the sparks and smoke, the missile, the **sight** (a ring with four orbiting dots, turning gold while the channel is in the gold window), and the hand. Then the **mana meter** on the left: red at the top (overload), the gold window below it, and the level rising in violet, gold or pink. Finally the frame is finished with `hdmgFinish`, and the score line and message are updated when they change.
+
+@@ "'loadGame',"
+**Moving old prizes.** Before v3.256 prizes went into the gear bag `S.bag`, where nothing could use them. When a save loads, any ethers, greater ethers or elixirs found there (and not real gear, `GEAR[id]`) are moved into `S.items`. On a save that has already been fixed it finds nothing and does nothing.

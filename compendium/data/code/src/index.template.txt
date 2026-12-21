@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Drakes of Dusk and Dawn</title>
-<meta name="description" content="A 16-bit style turn battle: five heroes against a two-phase dragon.">
+<meta name="description" content="A 16-bit style RPG: five heroes, five dragons, a world that changes from dusk to dawn, and a homestead to come home to.">
 <meta name="theme-color" content="#0e0b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,7 +52,7 @@
     <div class="panel cmd" id="cmd" aria-live="polite"></div>
     <div class="panel party" id="party"></div>
   </section>
-  <footer class="credits"><span>Drakes of Dusk and Dawn <button class="ver" id="verBtn" type="button" title="Tap twice to update to the latest version">v3.255</button></span><span class="sep" aria-hidden="true">&ndash;</span><span>Parden Web Apps 2026</span>
+  <footer class="credits"><span>Drakes of Dusk and Dawn <button class="ver" id="verBtn" type="button" title="Tap twice to update to the latest version">v3.256</button></span><span class="sep" aria-hidden="true">&ndash;</span><span>Parden Web Apps 2026</span>
     <a href="mailto:jdparden@gmail.com?subject=Drakes%20of%20Dusk%20and%20Dawn" title="Email jdparden@gmail.com" aria-label="Email jdparden@gmail.com"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" fill="none" stroke="currentColor"/><path d="M1.5 3.5 8 9l6.5-5.5" fill="none" stroke="currentColor"/></svg></a>
     <a class="donate" href="https://venmo.com/u/James-Parden" target="_blank" rel="noopener" title="Donate with Venmo (@James-Parden)"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V8H2V4h1z"/></svg>Donate</a></footer>
 </main>
@@ -71,10 +71,10 @@
 <p><b>Fishing</b>: while sailing, schools of fish ripple on the water. Sail up to one and choose <b>Fish</b>. Tap the water to cast, hold <b>Reel</b> to work the lure, keep still while a fish nibbles, then tap <b>HOOK!</b> the moment it bites. While landing it, watch the line: ease off when the fish thrashes or the line snaps. Snag chests on the seabed for treasure, including magic armor found nowhere else. Old Gill at the Adventurers’ Guild buys your catch, and the <b>Fish Book</b> logs every kind with its largest size and date.</p>
 <p><b>Status ailments</b>: some monsters poison (HP drains over time, even while walking), petrify (the hero is out of the fight until cured) or confuse (the hero attacks at random). Cure them with Antidotes, Stonebalm, Remedies, or the <b>Heal</b> spell. Confusion wears off when a battle ends; poison and stone last until cured, or until you rest at an inn or camp. Open <b>Party</b> outside battle to cast healing magic (Mend, Heal, Revive, Exit and more) and use items. A <b>Warding Sash</b> blocks them all. <b>Exit</b> warps the party out of any dungeon, castle or town to the world map. In Ironhold, the <b>Rune Hall</b> sells Firestorm, Blight and the summons Pyralis, Gaian and Drakonis, and the <b>Training Hall</b> teaches the Fighter monk arts and the Thief new tricks.</p>
 <p><b>Deepdelve Mine</b>: on the northern cape, sealed until you finish King Aldous’s Hill Ogre quest and defeat Frostfang. Then a mine shaft drops five levels to Ironhold, the dwarf city. Each level has a lift near its entrance that runs to any level you’ve already reached. Read the old tablets on the Sky Road, slay Gravemaw the Earth Dragon to free the trapped dwarves, and their King and Queen can blast free the airship <b>Aurora</b>. Walk aboard to fly anywhere on the world map with no random battles; choose <b>Land</b> to set down on open ground.</p>
-<p><b>Castle Valemont</b>: walk in to meet the King and Queen, rest in the guest rooms, raid the armory, and earn your way into the royal vault. Walk into people to talk to them.</p>
+<p><b>Castle Valemont</b>: walk in to meet the King and Queen, rest in the guest rooms, raid the armory, and earn your way into the royal vault. Face someone and press <b>Use</b> (the red button, or Space, E or Enter) to talk to them.</p>
 <p><b>Auto</b> hands chosen heroes to the AI with a strategy you pick.</p>
     <p>Keyboard: arrows to move, Enter to choose, Esc to go back.</p>
-    <p><b>Towns</b>: walk into Valemont Village (inside the castle walls, on both sides of the road) or Thornwick. Walk around, talk to townsfolk, and walk into shop doors to shop or rest at the inn. The <b>Adventurers&rsquo; Guild</b> in Valemont Village posts bounties for gold, EXP and gear. Monsters give EXP and Gold, and heroes level up as they fight. Progress saves automatically once the dragon falls.</p>
+    <p><b>Towns</b>: walk into Valemont Village (inside the castle walls, on both sides of the road) or Thornwick. Walk around, talk to townsfolk with <b>Use</b>, and walk through shop doors to shop or rest at the inn. <b>Jump</b> (the green button, or J or Shift) hops. The <b>Adventurers&rsquo; Guild</b> in Valemont Village posts bounties for gold, EXP and gear. Monsters give EXP and Gold, and heroes level up as they fight. Progress saves automatically once the dragon falls.</p>
 <div class="arow"><button class="btn ghost" id="newGameBtn" type="button">Start a new game</button><button class="btn" id="helpClose" type="button">Back to the game</button></div>
   </div>
 </div>
@@ -146,6 +146,7 @@
 })();
 </script>
 
+<script type="application/json" id="changelog">/*@@LOG@@*/</script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>

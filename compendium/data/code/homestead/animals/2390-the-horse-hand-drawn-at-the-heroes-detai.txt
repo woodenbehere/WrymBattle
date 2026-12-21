@@ -689,24 +689,23 @@ hpDraw = function () {
 // #region v3.205.2: a horse left on the world map waits where you got off; walk into…
 /* v3.205.2: a horse left on the world map waits where you got off; walk into it to ride again, or call it from the action ring */
 function drawParkedHorse() {
-  const H = horse();
-  if (!H || !H.map || H.riding || S.scene !== 'map') return;
+  const hz = horse();
+  if (!hz || !hz.map || hz.riding || S.scene !== 'map') return;
   const w = S.world,
-    sx = Math.round(H.map.x - w.x + W / 2),
-    sy = Math.round(H.map.y - w.y + PY);
+    sx = Math.round(hz.map.x - w.x + W / 2),
+    sy = Math.round(hz.map.y - w.y + PY);
   if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 40) return;
-  const t = tileAt(H.map.x, H.map.y),
-    fr = Math.floor(S.t * 0.7) % 6 === 0 ? 1 : 0;
+  const t = tileAt(hz.map.x, hz.map.y);
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   ell(ctx, sx, sy, 9, 2);
-  const k = horseKey(H.coat, 's', 0);
+  const k = horseKey(hz.coat, 's', 0);
   ctx.save();
   if (t === T_FOREST || t === T_SWAMP) {
     ctx.beginPath();
     ctx.rect(sx - 20, sy - 40, 40, 40 - (t === T_FOREST ? 7 : 4));
     ctx.clip();
   }
-  drawSprite(ctx, NPCSPR[k], sx, sy - (fr ? 0 : 0), { flip: H.map.flip });
+  drawSprite(ctx, NPCSPR[k], sx, sy, { flip: hz.map.flip });
   ctx.restore();
 }
 hook(
@@ -760,4 +759,3 @@ hook(
     }
 );
 // #endregion
-

@@ -50,8 +50,16 @@ function render(dt) {
   });
   ctx.globalAlpha = 1;
 }
-function battleRender(dt) {
+/* the battle's backdrop and the dragon, each its own function so later files can replace them with an ordinary hook */
+function battleBackdrop() {
   ctx.drawImage(bg, 0, 0);
+}
+function battleDragon(d) {
+  drawDragon(S.t);
+  ctx.drawImage(dc, Math.round(d.dx), 0);
+}
+function battleRender(dt) {
+  battleBackdrop();
   const wy = S.foes[0].kind === 'wyrm';
   if (S.rain)
     for (let k = 0; k < 3; k++)
@@ -87,9 +95,8 @@ function battleRender(dt) {
   if (!d.gone && wy) {
     ctx.fillStyle = 'rgba(0,0,0,.4)';
     ell(ctx, 68 + d.dx, 131, 54, 4);
-    drawDragon(S.t);
     ctx.globalAlpha = d.alpha;
-    ctx.drawImage(dc, Math.round(d.dx), 0);
+    battleDragon(d);
     ctx.globalAlpha = 1;
   } else {
     for (const f of S.foes.slice().sort((a, b) => a.by - b.by)) {

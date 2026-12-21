@@ -54,3 +54,16 @@ Battle animations in this game are written as short scripts: "slash, show the da
 
 @@ stealFx
 `stealFx(h)`: a gold coin flies from the enemy (`DX, DY`) to the thief in an arc. The straight-line part moves with `p`; `Math.sin(p * Math.PI) * 22` lifts it up to 22 pixels in the middle of the flight.
+
+@@ fixedLoop
+**`fixedLoop(alive, step, draw, keep)`**: the loop the action minigames run on (archery, daggers, Magic Missile, volleyball). Their `step` functions move things by fixed amounts, written for 60 steps a second. Calling `step` once per screen frame, as they used to, made them run twice as fast on a 120 Hz screen and slower on a struggling phone. This runs them on a **fixed time step** instead:
+
+- Each frame, the real time since the last one is added to an **accumulator** `acc` (capped at a tenth of a second, so coming back to a sleeping tab doesn't run a burst of steps).
+- While a whole step's worth (1/60 s) has built up, `step` runs and that much is taken off. At 120 Hz it runs every other frame; at 30 Hz twice a frame.
+- At most six steps a frame; if it's still behind after that, it drops the rest rather than falling further behind (a "spiral of death" guard).
+- Then `draw`, once. `alive()` is checked between steps, since a step can end the game. `keep` stores the frame id so the game can cancel it.
+
+This is the standard pattern for game loops: fixed steps for the simulation, drawing at whatever rate the screen allows.
+
+@@ shuffled
+**`shuffled(a)`**: a copy of a list in a random order, by the **Fisher–Yates shuffle**: from the last item to the first, swap each with a randomly chosen item at or before it. Every order is equally likely, unlike sorting with a random comparison, whose results depend on the browser's sort algorithm and favour some orders.

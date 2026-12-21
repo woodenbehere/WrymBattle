@@ -36,14 +36,14 @@ The heroes' sprites only stand, so sitting is **assembled**:
 - **Teddy bear** and **unicorn**: a hug, with hearts (and sparkles).
 - **Harp**: a rising arpeggio, the notes of a C major chord played one after another (MIDI notes 60, 64, 67, 72…, every 110 milliseconds) on the game's synthesiser ([[audio]]), with floating notes.
 - **Songbird cage**: a four-note whistle on the flute voice.
-- **Tea party table**: pour rose tea for everyone, at most once every two game hours, which is meant to restore 10% HP and 15% MP. It reads `mhp` and `mmp`, though, which heroes don't have (their maximums are `maxhp` and `maxmp`), so it restores nothing. See Optimizations & corrections.
+- **Tea party table**: pour rose tea for everyone, at most once every two game hours, restoring 10% of each standing hero's HP and 15% of their MP (up to their `maxhp` and `maxmp`).
 - **Vanity**, **dollhouse**, **fairy lights**, **roses**, **tulips**, **clock**, **fish tank**, **lamp**: a line each, some with sparkles, hearts or bubbles.
 
 @@ sitFx
 **`sitFx(k, n)`**: adds `n` little effects above the hero: hearts, notes, bubbles or sparkles, each slightly offset and starting a fraction of a second after the last.
 
 @@ "layer('castleRender', 'sit-fx'"
-They float up 18 pixels, swaying, and fade, drawn after everything else: a heart is two circles and a triangle, a note a stem, a head and a flag, a bubble a ring, a sparkle a small cross. They advance by a fixed 1/60 of a second per frame rather than the real frame time, so on a 120 Hz screen they rise twice as fast.
+They float up 18 pixels, swaying, and fade, drawn after everything else: a heart is two circles and a triangle, a note a stem, a head and a flag, a bubble a ring, a sparkle a small cross. They advance by the real time since the last frame (`sitFxT`, capped at a tenth of a second), so they rise at the same speed on any screen.
 
 @@ "layer('interact', 'sit'"
 ### Tapping and bumping

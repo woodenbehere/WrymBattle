@@ -453,13 +453,12 @@ function arStart() {
   w.querySelector('.vbx').onclick = () => arEnd(true);
   AG.msg = `${AR_DIST[0].n}. Hold to draw, drag to aim, let go to loose.`;
   AG.msgT = 260;
-  const loop = () => {
-    if (!AG) return;
-    arStep();
-    arDraw();
-    AG.raf = requestAnimationFrame(loop);
-  };
-  loop();
+  fixedLoop(
+    () => !!AG,
+    arStep,
+    arDraw,
+    id => AG && (AG.raf = id)
+  );
 }
 function arNewArrow() {
   AG.wind = (Math.random() * 2 - 1) * AR_DIST[AG.round].wind;

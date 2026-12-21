@@ -818,7 +818,7 @@ hook(
         if (!promoted('black')) promote('black');
         else
           showDialog([
-            'King Nocturne: …Hah. Already a Archmage, and still you came all this way to beat me.',
+            'King Nocturne: …Hah. Already an Archmage, and still you came all this way to beat me.',
             'King Nocturne: Take my hat. It is the only thing I own that I have not burned.',
             'Received the Night King’s Hat and 40,000 gold!',
           ]);

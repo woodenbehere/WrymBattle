@@ -33,4 +33,4 @@ Every plain floor tile in a diner is painted with it.
 The **Customize** tab shows it.
 
 @@ "dOv.addEventListener('click', e => {"
-**Buying or installing**: pay if it isn't owned yet, set the floor, and if you're standing in that diner, **rebuild** its map and redraw its tile picture so the new floor appears at once. The purchase isn't recorded in the diner's books: the code checks for `finRec` and then does nothing; see Optimizations & corrections.
+**Buying or installing**: pay if it isn't owned yet (and add the cost to the diner's investment, with its upgrades, so the balance sheet counts it), set the floor, and if you're standing in that diner, **rebuild** its map and redraw its tile picture so the new floor appears at once.

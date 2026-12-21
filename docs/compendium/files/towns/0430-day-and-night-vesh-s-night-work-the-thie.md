@@ -122,7 +122,7 @@ Each refuses you until you've earned the previous rank, and upgrades your picks.
 
 **`doHero4`**:
 
-- **Backstab**: Vesh leaps behind the enemy (an arc) and strikes at 2.6×, always a critical hit. The critical is forced in an unusual way: `Math.random` is **temporarily replaced** with a function returning 0, so `strike`'s "random below 10%" check always passes (and its damage roll comes out at the lowest). See Optimizations & corrections.
+- **Backstab**: Vesh leaps behind the enemy (an arc) and strikes at 2.6×, always a critical hit, by passing `{ crit: true }` to `strike` ([[battle/0120-combat-math.js]]); the damage roll stays random.
 - **Pickpocket**: a light hit, a sure steal, and a purse of gold that grows with rank.
 - **Shuriken**: a star flies to every enemy, then a strike on each.
 - **Shadowbind**: the enemy's shadow is pinned (a dark ellipse closing in), a strike, and its turn gauge is reset.

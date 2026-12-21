@@ -270,7 +270,7 @@ const STAFF_NAMES = [
   'Fenn',
   'Lark',
   'Ottie',
-  'Brannoc',
+  'Tamsin',
   'Sable',
   'Juniper',
   'Moss',

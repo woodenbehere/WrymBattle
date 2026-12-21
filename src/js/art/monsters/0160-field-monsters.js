@@ -565,7 +565,7 @@ function rollDrops(f) {
     m = MON[f.kind];
   for (const dr of m.drop)
     if (Math.random() < dr.ch) {
-      S.items[dr.id]++;
+      S.items[dr.id] = (S.items[dr.id] || 0) + 1;
       got.push(ITEMS[dr.id].name);
     }
   return got;

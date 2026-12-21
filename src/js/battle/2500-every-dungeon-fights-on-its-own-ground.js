@@ -1631,9 +1631,19 @@ hook(
         }
       } catch (e) {
         S.dunBg = null;
-        console.error('dunBg', e);
+        errNote(e, 'dunBg');
       }
       return r;
+    }
+);
+hook(
+  'battleBackdrop',
+  'v3.213: every dungeon fights on its own ground',
+  bb0 =>
+    function () {
+      const D = S.dunBg;
+      if (D && S.scene === 'battle') return ctx.drawImage(D.cv, 0, 0, W, H);
+      return bb0.apply(this, arguments);
     }
 );
 hook(
@@ -1643,19 +1653,7 @@ hook(
     function (dt) {
       const D = S.dunBg;
       if (!D || S.scene !== 'battle') return brD.apply(this, arguments);
-      const di = ctx.drawImage;
-      ctx.drawImage = function (img) {
-        if (img === bg && arguments.length === 3) {
-          ctx.drawImage = di;
-          return di.call(ctx, D.cv, 0, 0, W, H);
-        }
-        return di.apply(ctx, arguments);
-      };
-      try {
-        brD.apply(this, arguments);
-      } finally {
-        ctx.drawImage = di;
-      }
+      brD.apply(this, arguments);
       const t = S.t;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';

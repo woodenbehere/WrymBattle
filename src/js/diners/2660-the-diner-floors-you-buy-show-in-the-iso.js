@@ -41,7 +41,7 @@ function isoDinerFloor(a, K, W, D, k) {
           up = i % 2 === 0;
         q(
           a,
-          up
+          (up
             ? [
                 [x, 0, z + 0.5],
                 [x + 0.25, 0, z + 0.5],
@@ -53,7 +53,8 @@ function isoDinerFloor(a, K, W, D, k) {
                 [x + 0.25, 0, z],
                 [x + 0.5, 0, z + 0.5],
                 [x + 0.25, 0, z + 0.5],
-              ].map(p => [Math.min(W, p[0]), p[1], p[2]]),
+              ]
+          ).map(p => [Math.min(W, p[0]), p[1], p[2]]),
           c
         );
       }
@@ -121,7 +122,7 @@ hook(
           k = Dn && Dn.floor;
         if (k && k !== 'wood' && ISO_PR && /^diner_/.test(ISO_PR.n)) isoDinerFloor(a, K, v.W, v.D, k);
       } catch (e) {
-        console.error(e);
+        errNote(e, 'iso-floor');
       }
       return r;
     }

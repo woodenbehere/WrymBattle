@@ -48,11 +48,8 @@ hook(
         /* on the Inventory tab, a folded section still shows how many items are out or low */
         if (DUI.tab === 'inv') {
           const st = { out: 0, low: 0, ok: 0 };
-          d.querySelectorAll('span[style*="font-weight:bold"]').forEach(x => {
-            const t = x.textContent.trim();
-            if (/^(OUT|NONE)/.test(t)) st.out++;
-            else if (t === 'LOW') st.low++;
-            else if (t === 'OK') st.ok++;
+          d.querySelectorAll('.dbadge').forEach(x => {
+            for (const k of ['out', 'low', 'ok']) if (x.classList.contains(k)) st[k]++;
           });
           const bits = [
             st.out ? `<span style="color:#ff6a5a">${st.out} out</span>` : '',

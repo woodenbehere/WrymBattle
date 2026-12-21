@@ -28,7 +28,7 @@ The moment dusk falls in a town (not during Vesh's night), a line says so.
 @@ "const SIGNS = ["
 ### The doorman's sign
 
-**`SIGNS`**: hand gestures. **`thiefSign()`**: the first time you enter a thieves' guild, the doorman shows you three, chosen at random and saved. Every later visit, you must repeat them: for each, four gestures are offered (the right one is put in if the random four don't include it), and one wrong answer gets you thrown out through the trapdoor. The random choice uses a biased shuffle; see Optimizations & corrections.
+**`SIGNS`**: hand gestures. **`thiefSign()`**: the first time you enter a thieves' guild, the doorman shows you three, chosen at random (`shuffled`, a fair Fisher–Yates shuffle, [[core/0080-helpers-timing-fx-particles.js]]) and saved. Every later visit, you must repeat them: for each, four gestures are offered (the right one is put in if the random four don't include it), and one wrong answer gets you thrown out through the trapdoor.
 
 @@ "pb0 =>"
 ### The boat at the pier

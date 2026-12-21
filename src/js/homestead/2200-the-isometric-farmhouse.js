@@ -787,20 +787,13 @@ function homePaint(R) {
           a,
           [
             [W - 0.55, 0, z0 + 0.22],
-            [W - 0.14, 0, z1 - 0.22 > z0 + 0.22 ? z0 + 0.22 : z0 + 0.22],
+            [W - 0.14, 0, z0 + 0.22],
             [W - 0.14, 0, z1 - 0.22],
             [W - 0.55, 0, z1 - 0.22],
           ],
           '#8a6a3a'
         );
       }
-      for (const [x, z] of R.n === 'Kitchen'
-        ? [
-            [0.6, 0],
-            [3.4, 0],
-          ]
-        : [])
-        0;
     },
   });
   for (let z = 0; z < R.D; z++)
@@ -864,7 +857,7 @@ function homeRender() {
     R0 = homeRoomAt(tx, ty, RL);
   if (R0) HOME_CUR = R0;
   if (HOME_CUR && !RL.includes(HOME_CUR)) HOME_CUR = R0;
-  const R = HOME_CUR || RL[IM.isoRooms ? 2 : 2];
+  const R = HOME_CUR || RL[Math.min(2, RL.length - 1)];
   const A = HOMEART[R.n] || (HOMEART[R.n] = homePaint(R)),
     v = A.v,
     c = ctx,

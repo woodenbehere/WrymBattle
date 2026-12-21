@@ -683,7 +683,7 @@ function promote(k) {
       'King Nocturne falls to one knee. His great hat tumbles from his head.',
       'King Nocturne: Two hundred years… and my own spells, thrown back in my face. Well played.',
       'King Nocturne: Take my hat. It is the only thing I own that I have not burned. And take the title: Archmage.',
-      `${h.name} became a Archmage! Learned Oblivion.`,
+      `${h.name} became an Archmage! Learned Oblivion.`,
       'Received the Night King’s Hat and 40,000 gold!',
       '(Magic and MP rise.)',
     ],

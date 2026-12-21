@@ -208,3 +208,40 @@ function stealFx(h) {
     c.fillRect(x, y, 1, 1);
   });
 }
+// #region a fixed-rate loop for the minigames: the same speed on every screen
+/* a fixed-rate loop for the minigames: steps run 60 times a game-second whatever the screen's refresh rate (30, 60, 120 Hz),
+   and drawing happens once per screen frame. alive() stops it; keep(id) stores the frame id so the game can cancel it. */
+function fixedLoop(alive, step, draw, keep) {
+  let last = performance.now(),
+    acc = 0;
+  const loop = now => {
+    if (!alive()) return;
+    acc += Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    let n = 0;
+    while (acc >= 1 / 60 && n < 6 && alive()) {
+      step();
+      acc -= 1 / 60;
+      n++;
+    }
+    if (n === 6) acc = 0;
+    if (!alive()) return;
+    draw();
+    keep(requestAnimationFrame(loop));
+  };
+  step();
+  draw();
+  keep(requestAnimationFrame(loop));
+}
+// #endregion
+// #region a fair shuffle
+/* a fair shuffle (Fisher–Yates): a new array in random order, every order equally likely */
+function shuffled(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+// #endregion

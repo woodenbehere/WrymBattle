@@ -37,7 +37,7 @@ hook(
   'v3.180: v3.182: random encounters at night are 20×…',
   huN =>
     function (h, n, type, elem) {
-      if (S && S.scene === 'battle' && (S.battleNM || 1) > 1 && typeof n === 'number') n *= S.battleNM;
+      if (S && S.scene === 'battle' && !S.allyHit && (S.battleNM || 1) > 1 && typeof n === 'number') n *= S.battleNM;
       return huN.call(this, h, n, type, elem);
     }
 );

@@ -261,7 +261,9 @@ const SMG_STEPS = {
           s.swish = { x: q.x, t: 0.25 };
           try {
             SND.fx('hit');
-          } catch (e) {}
+          } catch (e) {
+            errNote(e, 'f2830');
+          }
           return;
         }
     },
@@ -802,7 +804,7 @@ const SMG_STEPS = {
   strike: {
     title: 'The strike',
     teach:
-      'Old sugar makers tested the syrup by dropping a little into cold water. A runny thread: not ready. A soft ball you can squish: the strike! A hard, glassy crack: gone too far. Real candy makers still use these same stages today.',
+      'Old sugar makers tested the syrup by dropping a little into cold water. A runny thread: not ready. A soft ball you can squish: the strike! A hard ball, or brittle threads that crack: gone too far. Real candy makers still use these same stages today (soft ball is 235–245°F; the crack stages start near 270°F).',
     init(s) {
       s.temp = 218;
       s.test = null;
@@ -834,7 +836,7 @@ const SMG_STEPS = {
       if (!s.done) s.temp += dt * (s.temp < 230 ? 2.6 : 1.6);
       if (s.temp > 290 && !s.done) {
         s.score = 0.15;
-        s.end = 'The syrup scorched. Strike sooner next time.';
+        s.end = 'Past soft crack and on toward hard crack: the syrup scorched. Strike sooner next time.';
         s.done = 1.6;
       }
       if (s.test) s.test.t += dt;
@@ -944,7 +946,7 @@ const SMG_STEPS = {
               'A thin thread. Not yet.',
               'A soft ball! This is the strike.',
               'A hard ball. Getting late!',
-              'Hard and glassy: too far!',
+              'Brittle threads that snap: soft crack, too far!',
             ][T.stage],
             gx,
             gy + 34,
@@ -961,8 +963,8 @@ const SMG_STEPS = {
       for (const [v, l] of [
         [230, 'thread'],
         [238, 'soft ball'],
-        [250, 'hard ball'],
-        [270, 'hard crack'],
+        [255, 'hard ball'],
+        [275, 'soft crack'],
       ]) {
         const y = 100 - 80 * ((v - 210) / 80);
         c.fillStyle = '#3a2418';
@@ -1139,7 +1141,7 @@ const SMG_STEPS = {
   },
 };
 function smStage(T) {
-  return T < 228 ? 0 : T < 235 ? 1 : T < 246 ? 2 : T < 266 ? 3 : 4;
+  return T < 228 ? 0 : T < 235 ? 1 : T < 246 ? 2 : T < 268 ? 3 : 4;
 }
 function smStart() {
   if (SMG) return;

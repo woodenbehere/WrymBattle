@@ -773,10 +773,7 @@ async function doHero4(h, id, tg) {
       await sleep(80);
       slashFx(DX, DY + 6, '#ffffff');
       shake();
-      const keep = Math.random;
-      Math.random = () => 0;
-      strike(h, 2.6, true);
-      Math.random = keep;
+      strike(h, 2.6, true, { crit: true });
       await sleep(220);
       await tween(220, p => (h.dx = -(h.x - DX - 22) * (1 - p)));
       h.dy = 0;

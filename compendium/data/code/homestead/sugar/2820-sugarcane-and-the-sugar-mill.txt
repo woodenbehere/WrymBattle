@@ -125,17 +125,16 @@ hook(
           news.push(`The sugar mill finished a batch: ${millOutTxt(M.batch.out)}.`);
           M.batch = null;
         }
-        if (M.hand) {
+        /* the mill hand is only paid on days there's a batch to run */
+        if (M.hand && !M.batch && (C.sugarcane || 0) >= 3) {
           if (S.gil >= MILL_WAGE) {
             S.gil -= MILL_WAGE;
             M.paid = (M.paid || 0) + MILL_WAGE;
-            if (!M.batch && (C.sugarcane || 0) >= 3) {
-              const b = millStart(MILL_BATCH, 0.55);
-              if (b)
-                news.push(
-                  `Your mill hand fed ${b.cane} cane through the rollers${b.fresh ? '' : ' (a bit old, so less juice)'}.`
-                );
-            }
+            const b = millStart(MILL_BATCH, 0.55);
+            if (b)
+              news.push(
+                `Your mill hand fed ${b.cane} cane through the rollers${b.fresh ? '' : ' (a bit old, so less juice)'}.`
+              );
           } else news.push('The mill hand couldn’t be paid this morning, so the sugar mill sat idle.');
         }
         if (last && news.length) F.news = (F.news || []).concat(news).slice(-8);
@@ -1000,7 +999,9 @@ function millMenu() {
   const opts = [
     M.batch ? '(busy) Start a batch' : `Start a batch (up to ${MILL_BATCH} cane)`,
     'Walk through the process by hand',
-    M.hand ? `Let the mill hand go (paid ${MILL_WAGE} G a day)` : `Hire a mill hand (${MILL_WAGE} G a day)`,
+    M.hand
+      ? `Let the mill hand go (paid ${MILL_WAGE} G a working day)`
+      : `Hire a mill hand (${MILL_WAGE} G a working day)`,
     'How does it work?',
     'Done',
   ];
@@ -1026,7 +1027,7 @@ function millMenu() {
       saveGame();
       return showDialog([
         M.hand
-          ? `You hire a mill hand at ${MILL_WAGE} G a day. Each morning they feed the rollers with whatever cane is on the rack.`
+          ? `You hire a mill hand at ${MILL_WAGE} G a working day. Each morning there’s cane on the rack, they feed it through the rollers.`
           : 'You pay the mill hand off. The mill runs only when you start it.',
       ]);
     }

@@ -269,11 +269,7 @@ interface GameState {
   /** used 2× */ dgOn?: any;
   /** used 2× */ onDock?: any;
   /** used 1× */ face?: any;
-  /** used 1× */ add?: any;
-  /** used 1× */ wall2?: any;
-  /** used 1× */ SssssssssS?: any;
   /** used 1× */ turns?: any;
   /** used 1× */ stolen?: any;
-  /** used 1× */ SS?: any;
   [key: string]: any;
 }

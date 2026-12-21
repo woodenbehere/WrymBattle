@@ -49,7 +49,7 @@ If HP reaches 0 they're **knocked out**, and every other living hero's limit gau
 At 0 HP the enemy is marked `dead`; the battle code handles the rest.
 
 @@ strike
-**`strike(h, mult, noRow)`**: a hero's physical attack. Damage = strength × 8.2 × the attack's multiplier, × 0.5 from the back row (unless `noRow`, for attacks that ignore it), × a random 0.88–1.12 so hits vary, × 2 for a **critical hit** (10% chance).
+**`strike(h, mult, noRow, o)`**: a hero's physical attack. Damage = strength × 8.2 × the attack's multiplier, × 0.5 from the back row (unless `noRow`, for attacks that ignore it), × a random 0.88–1.12 so hits vary, × 2 for a **critical hit** (10% chance, or always with `o.crit`, which Vesh's Backstab uses).
 
 @@ stepIn
 **Stepping forward.** `stepIn` slides the hero forward (towards the enemy, which is left) over 150 ms, and `stepOut` back. They change `h.dx`, an offset from the hero's place, so the hero's real position never changes. `castPose(h, col, ms)` holds the casting pose (a coloured glow) for a moment.

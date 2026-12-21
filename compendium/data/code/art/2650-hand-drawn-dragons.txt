@@ -1201,36 +1201,16 @@ function dragonHD(c, d, t, x, y, s, o) {
 // #region battle: the dragon is now drawn from the hand-drawn frames
 /* battle: the dragon is now drawn from the hand-drawn frames */
 hook(
-  'battleRender',
+  'battleDragon',
   'v3.222: battle: the dragon is now drawn from the…',
-  br0 =>
-    function (dt) {
-      const d = S.foes && S.foes[0];
-      if (d && d.kind === 'wyrm' && !d.gone) {
-        const dd = drawDragon,
-          dr = ctx.drawImage;
-        let hit = false;
-        drawDragon = function () {};
-        ctx.drawImage = function (im) {
-          if (im === dc && !hit) {
-            hit = true;
-            try {
-              if (dragonHD(ctx, d, S.t, arguments[1], arguments[2], 1)) return;
-            } catch (e) {
-              console.error(e);
-            }
-            dd(S.t);
-          }
-          return dr.apply(this, arguments);
-        };
-        try {
-          return br0.apply(this, arguments);
-        } finally {
-          drawDragon = dd;
-          ctx.drawImage = dr;
-        }
+  bd0 =>
+    function (d) {
+      try {
+        if (dragonHD(ctx, d, S.t, Math.round(d.dx), 0, 1)) return;
+      } catch (e) {
+        errNote(e, 'dragonHD');
       }
-      return br0.apply(this, arguments);
+      return bd0.apply(this, arguments);
     }
 );
 // #endregion

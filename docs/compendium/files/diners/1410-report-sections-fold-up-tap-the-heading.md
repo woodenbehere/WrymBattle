@@ -10,6 +10,6 @@ summary: Version 3.136.6: each section of a diner report folds up when you tap i
 
 Sections are remembered by their heading with numbers and anything in brackets removed (`Delivered in the last 7 days` and `…last 3 days` count as the same section).
 
-On the **inventory** tab, a folded section still shows how many items are out, low or OK, counted from the badges inside. It finds them by their inline style and text, which is fragile; see Optimizations & corrections.
+On the **inventory** tab, a folded section still shows how many items are out, low or OK, counted from the badges inside by their class (`dbadge out`, `low` or `ok`, set by [[diners/1590-diner-inventory-tab-for-the-dishes-on-t.js]]).
 
 Opening or closing a section saves it.

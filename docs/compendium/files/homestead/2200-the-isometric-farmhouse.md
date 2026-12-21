@@ -61,7 +61,7 @@ The result is cached per room (`HOMEART`) until you leave the map.
 
 **`homeRender()`**:
 
-1. **Which room**: the one you're standing in; if you're on a threshold that belongs to no room, the last one shown. (The fallback `RL[IM.isoRooms ? 2 : 2]` picks the third room either way, which fails on maps with fewer rooms; single-room maps avoid it by setting the current room first. See Optimizations & corrections.)
+1. **Which room**: the one you're standing in; if you're on a threshold that belongs to no room, the last one shown; failing that, the third room, or the last one on maps with fewer.
 2. **The shell**, as one image.
 3. **People in doorways** (`inDoor`): someone standing in a back or left doorway is *behind* the wall's face, so they're drawn through a **clipping mask** that shows only the door opening. The mask is built with the `evenodd` rule: a big rectangle with the wall's shape and the opening cut out of it; the overlapping area (the wall) is excluded. A slight shadow is laid over them.
 4. **Rugs** stamped flat first, then a list of everything else to draw with a depth: furniture pieces, catalog furniture, townsfolk and animals (sleeping people lie down, on a bed if there's one), the hero (or, on the airship, the hero climbing the ladder), and a pulsing **marker** on the tile where the next piece of furniture would go (yellow if it fits, red if not).

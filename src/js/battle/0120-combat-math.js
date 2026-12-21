@@ -115,8 +115,8 @@ function hitDragon(v, elem, crit) {
   }
   if (d.hp === 0) d.dead = true;
 }
-function strike(h, mult, noRow) {
-  const crit = Math.random() < 0.1;
+function strike(h, mult, noRow, o) {
+  const crit = (o && o.crit) || Math.random() < 0.1;
   const rw = !noRow && h.row === 'back' ? 0.5 : 1;
   hitDragon(h.str * 8.2 * mult * rw * rnd(0.88, 1.12) * (crit ? 2 : 1), null, crit);
 }
@@ -157,7 +157,7 @@ function trySteal(h, chance) {
               ? 'feather'
               : 'elixir'
         : pick(MON[d.kind].steal);
-    S.items[id]++;
+    S.items[id] = (S.items[id] || 0) + 1;
     d.steals--;
     S.stolen++;
     stealFx(h);

@@ -48,7 +48,7 @@ shots: map_diner_village map_diner_ironhold
 @@ canCook
 ### Cooking
 
-**`canCook(st, R)`**: whether a stock has everything a recipe needs. For each ingredient, it takes from the **foods with the most stock first** among those that fit, on a copy. This is a **greedy** method, choosing the locally best option without looking ahead. It's fast and nearly always right, but in rare cases (an `any:` ingredient and a specific one wanting the same food) it can use up a food the other ingredient needed when a different choice would have worked.
+**`ingOrder(R)`** and **`canCook(st, R)`**: whether a stock has everything a recipe needs. The ingredients are taken in an order with the **specific** ones first and the `any:` ones last, so an "any meat" can't use up the one food a specific ingredient needs. For each, it takes from the **foods with the most stock first** among those that fit, on a copy. Taking the locally best choice each time is a **greedy** method; ordering the ingredients this way is what makes it right in practice.
 
 @@ cookFrom
 **`cookFrom(st, R, use)`**: the same, for real: takes the food, adds up its cost, and notes what was used.

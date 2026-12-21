@@ -41,7 +41,7 @@ Moving, it alternates trot frames eight times a second and bobs a pixel.
 @@ drawParkedHorse
 ### A horse waiting on the world map
 
-**`drawParkedHorse()`**: if you got off on the world map, the horse stands where you left it, drawn relative to the party (the party is always at the centre of the screen), skipped when far off screen, and its legs hidden in forest or swamp like the rider's ([[homestead/animals/2370-hand-drawn-rabbits-cows-and-sheep-at.js]]). Here `H` is the horse, which hides the global screen height `H`, so the "below the screen" part of that culling test compares with an object and never culls; see Optimizations & corrections.
+**`drawParkedHorse()`**: if you got off on the world map, the horse stands where you left it, drawn relative to the party (the party is always at the centre of the screen), skipped when far off screen, and its legs hidden in forest or swamp like the rider's ([[homestead/animals/2370-hand-drawn-rabbits-cows-and-sheep-at.js]]). The horse is kept in `hz`, not `H`, so the global screen height `H` is still visible for the off-screen test.
 
 @@ "'drawWalker',"
 It's drawn **before** the party if it's behind them (higher on the screen), otherwise after, a two-item depth sort.

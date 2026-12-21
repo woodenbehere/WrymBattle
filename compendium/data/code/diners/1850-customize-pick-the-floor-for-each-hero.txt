@@ -138,8 +138,7 @@ dOv.addEventListener('click', e => {
     if (S.gil < o.cost) return;
     S.gil -= o.cost;
     D.floors = [...(D.floors || []), k];
-    if (typeof finRec === 'function') {
-    }
+    dinerStats(D).inv.up += o.cost; /* the balance sheet counts it with the upgrades */
   }
   D.floor = k;
   DUI.note = `${o.n} installed in the ${MAPS[t].name} diner.`;

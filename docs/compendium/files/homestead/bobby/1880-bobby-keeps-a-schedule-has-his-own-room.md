@@ -68,7 +68,7 @@ Walking into the net offers a game, first to 7, with your record against him if 
 - Up to four other heroes as the **crowd** on the sideline.
 - `sc`: the score, `serve`: who serves.
 
-**Touch**: a finger down jumps, and dragging moves you towards it (the pointer position is converted to game pixels, `pt`). After the game, a tap finishes. A random opening line from Bobby. The loop runs on `requestAnimationFrame`, a step and a draw per screen refresh.
+**Touch**: a finger down jumps, and dragging moves you towards it (the pointer position is converted to game pixels, `pt`). After the game, a tap finishes. A random opening line from Bobby. The loop runs on `fixedLoop` ([[core/0080-helpers-timing-fx-particles.js]]): 60 steps a second whatever the screen's refresh rate, and a draw per frame.
 
 @@ vbServe
 **`vbServe(side)`**: the ball above the server's spot, drifting slightly towards the net; the game holds still for 40 steps before it drops.

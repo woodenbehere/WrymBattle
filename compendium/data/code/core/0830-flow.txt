@@ -5,6 +5,7 @@ function afterAction() {
   if (S.escaped) {
     S.over = true;
     S.menu = null;
+    S.fled = true; /* the journal counts escapes by this, not by the message */
     S.battleReturn === 'castle' ? toCastle('The party fell back.') : toMap('The party got away safely.');
     return;
   }
@@ -202,7 +203,7 @@ function showOver(win) {
     let extra = '';
     if (S.foes.some(f => f.kind === 'ogre') && !S.flags.ogre) {
       S.flags.ogre = true;
-      extra = ' The Hill Ogre is slain! King Aldous will want to hear of this.';
+      extra += ' The Hill Ogre is slain! King Aldous will want to hear of this.';
     }
     for (const f of S.foes) {
       const tm = MON[f.kind];
@@ -223,7 +224,7 @@ function showOver(win) {
     }
     if (S.foes.some(f => f.kind === 'sentinel') && !S.flags.sentinel) {
       S.flags.sentinel = true;
-      extra = ' The sentinel crumbles. The grand chest is unguarded.';
+      extra += ' The sentinel crumbles. The grand chest is unguarded.';
     }
     for (const n of questNotices()) extra += ' ' + n;
     t = 'Victory';

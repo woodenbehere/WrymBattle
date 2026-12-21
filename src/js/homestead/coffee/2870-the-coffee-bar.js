@@ -1573,7 +1573,9 @@ function baEnd(quit) {
     say(`You close up the coffee bar early. ${fmtG(B.tips)} in tips.`);
     try {
       gLog('barista', { tips: B.tips, n: B.served, q: 0, quit: 1 });
-    } catch (e) {}
+    } catch (e) {
+      errNote(e, 'f2870');
+    }
     saveGame();
   }
   renderMenu();
@@ -1628,7 +1630,9 @@ optOv.addEventListener(
     S.flags.baDiff = b.dataset.v;
     try {
       saveGame();
-    } catch (x) {}
+    } catch (x) {
+      errNote(x, 'f2870');
+    }
     drawOptions();
   },
   true

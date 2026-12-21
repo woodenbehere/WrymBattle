@@ -103,7 +103,9 @@ function vilPersona(key, sprId) {
     P = V[key] = { t: MBTI_TYPES[Math.floor(Math.random() * 16)], k: 0 };
     try {
       saveGame();
-    } catch (e) {}
+    } catch (e) {
+      errNote(e, 'f3150');
+    }
   }
   const pool =
     VIL_NAMES[job === 'dwarf' || job === 'miner' ? 'dwarf' : job === 'bwiz' ? 'bwiz' : job === 'mage' ? 'mage' : 'any'];
@@ -164,11 +166,14 @@ hook(
         const sc = ST.scene,
           town = ST_SCENES[sc] && ST_SCENES[sc].town;
         if (!town) return L;
+        /* the key is each person's place in the street's full list (ST.folk), which doesn't change when some go home */
+        const all = (ST.folk && ST.folk[sc]) || L;
         L.forEach((f, i) => {
           if (f.pty || f._vt) return;
           f._vt = 1;
-          const t0 = f.talk,
-            P = vilPersona(town + '|' + sc + '|' + i, f.sp && f.sp.id);
+          const k = all.indexOf(f),
+            t0 = f.talk,
+            P = vilPersona(town + '|' + sc + '|' + (k >= 0 ? k : i), f.sp && f.sp.id);
           f.persona = P;
           f.talk = () => {
             f._tc = (f._tc || 0) + 1;
@@ -220,7 +225,9 @@ for (const id of Object.keys(MAPS)) {
   let base = null;
   try {
     base = M.npcs;
-  } catch (e) {}
+  } catch (e) {
+    errNote(e, 'f3150');
+  }
   const keeper = (Array.isArray(base) ? base : []).find(n => n && !n.pty && typeof n.talk === 'function');
   if (!keeper || keeper._kt) continue;
   keeper._kt = 1;
@@ -260,7 +267,9 @@ hook(
       const r = ip.apply(this, arguments);
       try {
         if (spr && r) PTY_SCR.set(spr, { x: r[0], y: r[1] - 15 * (v.s || 1), t: S.t });
-      } catch (e) {}
+      } catch (e) {
+        errNote(e, 'f3150');
+      }
       return r;
     }
 );
@@ -272,7 +281,9 @@ hook(
       const r = ds.apply(this, arguments);
       try {
         if (spr && spr._pty && c === ctx) PTY_SCR.set(spr, { x, y: y - 17, t: S.t });
-      } catch (e) {}
+      } catch (e) {
+        errNote(e, 'f3150');
+      }
       return r;
     }
 );

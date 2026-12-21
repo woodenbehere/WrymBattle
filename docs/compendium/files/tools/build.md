@@ -11,7 +11,9 @@ summary: Builds the game's single index.html from its sources: the page template
 **`jsFiles()`**: every file under `src/js` named `NNNN-something.js`, from every folder, **sorted by its number** (`parseInt` of the file name reads the leading digits and stops at the dash). The folders only organise the files for people; the order comes entirely from the numbers, which is why each feature folder's files interleave. Two files with the **same number** would make the order ambiguous, so that's an error.
 
 @@ "export function sources()"
-**`sources()`**: the template, the stylesheet, and all the script files **joined end to end** into one script. Because the joined script runs as one (inside one function, below), every file shares one scope: a `const` in file 0100 is visible in file 3000. That's what lets later files wrap earlier functions with `hook`.
+**`logJson()`** finds the change-log data file (`data/…-changelog.js`), takes the list between its `/*CHANGELOG*/` markers and returns it as compact JSON, with `<` escaped as `\u003c` so no text in it can close the `<script>` tag it goes into.
+
+**`sources()`**: the template (with the change log put in place of `/*@@LOG@@*/`), the stylesheet, and all the script files **joined end to end** into one script. Because the joined script runs as one (inside one function, below), every file shares one scope: a `const` in file 0100 is visible in file 3000. That's what lets later files wrap earlier functions with `hook`.
 
 @@ "async function minify(js)"
 **`minify(js)`**: uses **esbuild** (found in any of three places, or skipped with a warning). It wraps the script in `(() => { … })()` (an **immediately invoked function**, which gives the whole game one private scope instead of putting everything on the page's global object), and minifies **whitespace and syntax only**: names are kept, so the browser's console and the smoke test can still reach the game's functions by name. Then the wrapper is taken back off, since the template adds its own.

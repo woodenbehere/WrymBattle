@@ -126,6 +126,7 @@ For example `confirm` is a 990 Hz pulse blip and then, 45 ms later, a 1480 Hz on
 **What the rest of the game can use:**
 
 - `fx(name)`: play an effect; `O` and `save()`: the options.
+- `sfxOut()`: the audio context and the sound-effects channel (`{ c, out }`), for other files that synthesise their own sounds (the dungeon drip, [[dungeons/2420-dungeons-that-feel-like-dungeons.js]]) so they share the one context and follow the effects volume.
 - `music(name)`: ask for a song (the loop switches to it).
 - `jingle(name, ms)`: play a song for a while, then go back.
 - `define`, `has`, `songDef`, `drumPat`, `defDrums`: add or read songs and drum patterns (the songwriter uses these).

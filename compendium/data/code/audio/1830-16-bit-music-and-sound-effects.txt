@@ -1671,6 +1671,10 @@ const SND = (() => {
       const b = (bus.c.currentTime - cur.start) / cur.s.spb;
       return { name: cur.name, beat: b < 0 ? -1 : b % cur.s.len };
     },
+    /* v3.256: other files play sound effects through the game's own audio (and its volume, mute and pause) */
+    sfxOut() {
+      return bus ? { c: bus.c, out: bus.sfx } : null;
+    },
     jingle(name, ms) {
       override = name;
       overrideUntil = performance.now() + (ms || 4000);

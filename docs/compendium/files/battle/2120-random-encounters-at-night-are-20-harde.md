@@ -11,4 +11,4 @@ Version 3.182 made night truly dangerous: a random encounter at night multiplies
 **Applying it.** The battle reads and clears the note, keeps the multiplier in `S.battleNM` for the rest of the fight, and multiplies each enemy's maximum HP (and fills it). `f._nm` marks an enemy as done, so it can't be multiplied twice.
 
 @@ "'hurt',"
-**Every hit on a hero** in such a battle is multiplied before the normal damage rules. That includes a **confused hero hitting an ally**, which wasn't intended (see Optimizations & corrections).
+**Every enemy hit on a hero** in such a battle is multiplied before the normal damage rules. A **confused hero hitting an ally** is marked with `S.allyHit` ([[battle/0380-status-effects-new-magic-monk-arts-and-t.js]]) and isn't multiplied.

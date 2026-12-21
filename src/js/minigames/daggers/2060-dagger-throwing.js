@@ -512,13 +512,12 @@ function dgStart(mode, town) {
       ? `${DG.mname} throws after you, dagger for dagger. ${DG_DIST[0].n}.`
       : `${DG_DIST[0].n}. Hold to wind up, let go in the gold.`;
   DG.msgT = 260;
-  const loop = () => {
-    if (!DG) return;
-    dgStep();
-    dgDraw();
-    DG.raf = requestAnimationFrame(loop);
-  };
-  loop();
+  fixedLoop(
+    () => !!DG,
+    dgStep,
+    dgDraw,
+    id => DG && (DG.raf = id)
+  );
 }
 const dgRate = () => DG_DIST[DG.round].rate * (1 + DG.lvl * 0.12);
 const dgSpin = () => {

@@ -32,7 +32,7 @@ The third of the twenty-floor dungeons (v3.120), built like the Sky Tree ([[dung
 - **Stairs** link to the levels above and below.
 - **The bottom:** Moonfang guards a Grand Elixir with five level-20 wolves.
 - **Chests**, plus loot.
-- **Hunter Brannoc** on level 1 leads you back down by the hunters' trail. (Not the same Brannoc as Ironhold's Forgemaster, despite the name.)
+- **Hunter Rowan** on level 1 leads you back down by the hunters' trail.
 - **Encounters:** every group is **six** of this level's wolves.
 - **Deepest level:** recorded as `denMax`.
 

@@ -76,7 +76,7 @@ Each status is a flag on the hero (`h.poison`, `h.stone`, `h.confuse`).
 **`statusAtk(a)`**: an enemy attack that inflicts status: on one hero (chosen by [[pickTarget]], so a guard can take it) or all. Sparkles in the attack's colour, damage if it has any, then `inflict`. The boss dragons use it too.
 
 @@ confusedAct
-**Confused heroes** have a 55% chance of attacking a **random ally** (at about half strength, × 4.1 instead of 8.2), otherwise they attack the enemy normally. Afterwards there's a 30% chance they come to their senses.
+**Confused heroes** have a 55% chance of attacking a **random ally** (at about half strength, × 4.1 instead of 8.2; the blow is marked with `S.allyHit` so night battles' damage multiplier, [[battle/2120-random-encounters-at-night-are-20-harde.js]], leaves it alone), otherwise they attack the enemy normally. Afterwards there's a 30% chance they come to their senses.
 
 @@ "const exitOk = () => {"
 ### The Exit spell

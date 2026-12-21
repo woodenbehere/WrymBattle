@@ -16,4 +16,4 @@ The types were **generated from how the code uses** each object (every `S.someth
 @@ "interface GameState {"
 **`GameState`** (`S`): the running game: the heroes and flags, then the rest, most used first: gold, the world map state, the position indoors, the open menu, the bag, the foes, the camera, items, auto battle, the dragon's pose, cutscenes, dialogue, the lockpick and so on.
 
-Because they were found by searching the text, a few entries near the end are false: names like `add` and `wall2` come from **other** variables also called `S` inside some functions (a `Set` called `S`, a room style called `S`), not the game state. See Optimizations & corrections.
+They were found by searching the text for `S.something`, so local variables that happen to be called `S` could add false entries; those locals have since been renamed (`seen`, `st`) and the false entries removed.

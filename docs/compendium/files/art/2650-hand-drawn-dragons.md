@@ -108,8 +108,8 @@ Until a frame is ready, the nearest painted frame stands in (searching outward f
 @@ dragonHD / if (L === 2) {
 **Glow and charge.** The Molten Dragon gets three pulsing orange glows on its belly, added with `'lighter'` so they brighten what's under them like light. A dragon **charging** a breath attack gets a white glint in its eye and a pulsing orange and pale-yellow fireball at its mouth.
 
-@@ "'battleRender',"
-**In battle.** The original battle code draws the dragon onto `dc` with `drawDragon` and copies `dc` to the screen. Rather than change that code, this hook, for one frame, makes `drawDragon` do nothing and replaces `ctx.drawImage` with a version that, the first time it's asked to copy `dc`, draws the hand-drawn dragon at that spot instead. Both are put back in `finally`, even if something fails. (It works, but it's an unusual trick; it's listed under Optimizations & corrections.)
+@@ "'battleDragon',"
+**In battle.** The battle draws the dragon through `battleDragon(d)` ([[core/0110-render.js]]). This hooks it: it draws the hand-drawn dragon at the same spot, and only if that fails does the original (painting `dc` and copying it) run.
 
 @@ "titleCv.width = 1140"
 **The title screen.** The title canvas is made 1140 × 432: two dragon sheets side by side at 3×. `drawTitleArt` draws the Ember Dragon on the left and the Molten Dragon on the right, mirrored to face it, each slowly opening and closing its jaw out of step (`ph`). If the hand-drawn version isn't ready, it falls back to the old pixel dragon. It runs every frame while the title is showing.

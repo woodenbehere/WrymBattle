@@ -44,7 +44,7 @@ Cutting a cane plot gives 3 stalks, sometimes 4 (35%), and records the day it wa
 **`millOutTxt`**: "8 White Cane Sugar, 3 Molasses", leaving out anything that's zero.
 
 @@ "'farmDay',"
-**Each morning** (`farmDay`): a finished batch goes into the crates, with a line in the farm news. If you've hired the **mill hand**, they're paid (150 G), and if there's no batch on and at least 3 stalks, they start one. If you can't pay, the mill sits idle and you're told.
+**Each morning** (`farmDay`): a finished batch goes into the crates, with a line in the farm news. If you've hired the **mill hand** and there's no batch on and at least 3 stalks of cane, they're paid (150 G) and start one. They're only paid on days there's work, so an empty winter costs nothing. If you can't pay, the mill sits idle and you're told.
 
 @@ "const M = MAPS.farm,"
 ### The building on the farm

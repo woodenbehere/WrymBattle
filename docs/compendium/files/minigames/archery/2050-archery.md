@@ -61,7 +61,7 @@ The farm's map is wrapped (in the older hook style): after the farm is built, th
 
 `pt(e)` turns a finger's screen position into canvas coordinates, allowing for the canvas being letterboxed in its box. **Press** starts drawing the bow (or closes the game when it's over); **dragging** moves the aim by 60% of the finger's movement, for fine control; **letting go** looses the arrow.
 
-The game loop updates (`arStep`) and draws (`arDraw`) every frame.
+The game loop (`fixedLoop`, [[core/0080-helpers-timing-fx-particles.js]]) updates (`arStep`) 60 times a second whatever the screen's refresh rate, and draws (`arDraw`) every frame.
 
 @@ arNewArrow
 **`arNewArrow()`**: a fresh arrow, with a new random wind up to this distance's strength, in either direction.

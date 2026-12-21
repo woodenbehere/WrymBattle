@@ -18,7 +18,7 @@ Inserted at the top of the ledger's body when one of those tabs is drawn.
 @@ "lOv.addEventListener("
 **The buttons**, handled by one listener on the ledger in the **capture** phase, with `stopPropagation` so the ledger's own handler doesn't also act on them. Each `data-lm` value is split on `:` into an action, a kind and a number. After any change the animals on screen are refreshed, the game saved, and the ledger redrawn **at the same scroll position** (saved before and restored after, so the page doesn't jump to the top).
 
-Buying and selling here doesn't pass through the Homestead sheet, so the homestead's books don't see it; see Optimizations & corrections.
+Purchases and sales here are written to the homestead's books (`finRec`, [[homestead/1740-homestead-books.js]]) as they happen.
 
 @@ "ol =>"
 Opening the ledger clears the last message.

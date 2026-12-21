@@ -14,7 +14,8 @@ function dinerInv(t, D) {
     U = {};
   for (const e of W) for (const [k, n] of Object.entries(e.used || {})) U[k] = (U[k] || 0) + n;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1),
-    tag = (txt, c) => `<span style="font-weight:bold;color:${c}">${txt}</span>`;
+    tag = (txt, c) =>
+      `<span class="dbadge ${c === '#ff6a5a' ? 'out' : c === '#ffd34a' ? 'low' : 'ok'}" style="font-weight:bold;color:${c}">${txt}</span>`;
   let h =
     '<p class="lab">Dishes on the menu</p>' +
     M.map(([id, R]) => {

@@ -227,3 +227,12 @@ The finishing pass in [[homestead/coffee/2980-the-coffee-and-sugar-minigames-fin
 
 ## [low] [Robustness] Folded inventory sections count badges by their style
 [[diners/1410-report-sections-fold-up-tap-the-heading.js]] counts OUT, LOW and OK items in a folded section by searching for `span[style*="font-weight:bold"]` and reading their text. Any change to how badges are styled or worded breaks the counts silently. Giving the badges a class (`class="badge out"`) and counting those would be sturdier.
+
+## [low] [Performance] The food map rescans the whole world on every redraw
+`foodSources` in [[diners/1540-hero-s-diners-all-locations-inventory-ev.js]] loops over every tile of the world for each monster and terrain, and `specSources` does that for every food that fits an `any:` ingredient. It runs each time the inventory is drawn, along with `allNeeds` twice (once for the table, once for the map). The world doesn't change during a session, so caching each food's sources (and each draw's needs) would make the page instant.
+
+## [low] [Bug] Diner floor purchases aren't recorded in the books
+Buying a floor in [[diners/1850-customize-pick-the-floor-for-each-hero.js]] takes the gold, then reaches `if (typeof finRec === 'function') { }`, an empty block. The spend never reaches the diner's investment (`D.inv`) or the homestead books, so the balance sheet understates what's been put in. Adding the cost to `dinerStats(D).inv.up` (as upgrades do) would fix it.
+
+## [low] [Bug] Herringbone boards can overhang the right wall
+In [[diners/2660-the-diner-floors-you-buy-show-in-the-iso.js]] the herringbone boards are clamped to the room's width with `.map(p => [Math.min(W, …)])`, but because of how the `? :` is written, the clamp only applies to the boards leaning one way. The other boards in the last column can poke a quarter unit past the right edge of the floor. Wrapping the whole ternary in brackets before `.map` fixes it. The `catch` in the same file uses `console.error` instead of the game's `errNote`, so its errors don't reach the error log.

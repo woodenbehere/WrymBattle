@@ -191,3 +191,18 @@ The `setInterval` that moves Bobby in and out at dusk and dawn (1880), and the o
 
 ## [low] [Structure] Bobby's walk replaces drawSprite directly
 [[homestead/bobby/2790-bobby-hand-drawn-from-scratch-like-the-h.js]] saves `drawSprite` and assigns a new function, instead of using `hook('drawSprite', …)` like the rest of the game. It works, but it doesn't show up in the hook list (so the Code Map's "what wraps drawSprite" is incomplete), and its `NPCS.find` for Bobby runs for every Bobby drawing. Using `hook` would put it with the others.
+
+## [low] [Design] The mill hand is paid on days with no cane
+In [[homestead/sugar/2820-sugarcane-and-the-sugar-mill.js]] the mill hand's 150 G is taken every morning, whether or not there's cane to crush. In winter with no greenhouse cane, that's 150 G a day for nothing. Paying only on days a batch starts (or warning in the menu) would be fairer.
+
+## [low] [Structure] The sugar mill replaces homeRender directly
+2820 saves `homeRender` and assigns a new function rather than using `hook`, like Bobby's walk does with `drawSprite`. The same goes for clearing the whole `HOMEART` cache when the mill's picture changes, which also throws away every other room's cached picture; clearing only the mill's entry would be enough.
+
+## [low] [Performance] Greenhouse cane looks up its own key every frame
+The greenhouse cane drawing (2820) finds each plot's key with `Object.keys(F.plots).find(k => F.plots[k] === p)`, a search of every plot for every cane bed, every frame. Keeping the key alongside the plot in the `hid` list (it's already known in the loop above) removes the search.
+
+## [low] [Accuracy] The sugar strike's hard crack comes too early
+The strike step in [[homestead/sugar/2830-making-sugar-by-hand.js]] teaches the real candy stages, but `smStage` and the thermometer put "hard crack" at 266–270°F and scorching at 290. In real sugar work, 250–265°F is hard ball, 270–290°F soft crack, and hard crack is 300–310°F. Since the step is meant to teach, renaming stage 4 "soft crack" (or moving the numbers) would make it right. The soft-ball window (235–245°F) is correct.
+
+## [low] [Robustness] Empty catch blocks in the sugar minigame
+`SND.fx('hit')` in the cutting step (2830) is wrapped in `try { … } catch (e) {}`, which hides errors completely; everywhere else the game uses `errNote(e, …)` so they show up in the error log.

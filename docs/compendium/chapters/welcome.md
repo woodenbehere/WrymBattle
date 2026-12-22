@@ -35,7 +35,7 @@ Many chapters have **live examples**: a piece of the game's real code in an edit
 - **Your edits are kept** on this device, example by example, even after you close the app. **Reset** (tap it twice) puts the game's version back. The **Examples** page in the appendices lists every example and marks the ones you've changed.
 - **Compare with the game's** runs your version and the game's side by side.
 - **Mistakes are safe.** Each run happens in a sealed-off worker that can't touch the game, the page or your saves, and is stopped after a few seconds, so a loop that never ends just stops. A mistake shows its message and the line it's on; tap the line number to jump there.
-- Some examples are **playable**: in the chess example you play Bobby on the board, and he answers with the code above it, including any changes you've made. **Take back** and **Start over** are beside Run, and the game in progress is kept with your edits.
+- Some examples are **playable**: you can play chess against Bobby, or poker with him and his four friends, and they answer with the code above the board, including any changes you've made. After a move, **Compare** shows how the game's own code would have answered it. **Take back** and **Start over** are beside Run, and the game in progress is kept with your edits.
 - On a phone, a row of keys for brackets and symbols appears above the keyboard while you type.
 - **Things to try** under each example suggests edits worth making.
 

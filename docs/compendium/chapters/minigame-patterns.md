@@ -146,6 +146,120 @@ else if (chBare(G)) print('Only kings (and a minor piece) left: a draw.');
 else print((note ? note + ' ' : '') + `Your move. chEval says ${chEval(G)} for White.` + (inCheck >= 0 ? ' You are in check!' : ''));
 ```
 
+Poker night works the same way. Each friend is one line in `PK_CAST`: how many hands they play (`loose`), how often they raise (`aggr`) and how often they bet with nothing (`bluff`). `pkAI` is how all five decide: it deals out random finishes to estimate the **chance to win** (`pkEquity`), compares that with the **price of calling** (what they must put in, as a share of the pot), and lets the personality tip the balance. Play a hand below, then change the numbers or the rule. An edit takes effect from their next decision.
+
+```try
+id: poker-play
+title: Play poker with the friends, and change how they bet
+kind: logic
+play: yes
+show: PK_CAST, pkAI
+cut: pkRender, pkBuildUI, SND, S
+inputs: Cards hidden = false | Cards face up = true
+time: 10
+ideas: Pick **Cards face up** to see every hand and each friend's reasoning while you play | Make Darin reckless: give him `loose: 0.95, aggr: 0.95, bluff: 0.6` in `PK_CAST` | Make everyone fold to any bet: put `if (toCall > 0) return pkAct(p, 'fold');` straight after the `const st = …` lines of `pkAI`, then bet | Make them fearless: change `eq >= need` to `true` and nobody folds | After an edit, make a move and press **Compare**: the game's own friends answer the same move with the same cards
+---
+// The game's own rules run the table: pkStart, pkDeal, pkStep, pkAct, pkShowdown. Only the screen and the pauses are replaced.
+const waiting = []; // the game pauses between turns with setTimeout; here the next step runs at once
+setTimeout = f => waiting.push(f);
+clearTimeout = () => {};
+function pkRender() {}
+function pkBuildUI() {}
+var SND = { fx() {}, jingle() {} };
+var S = { heroes: [{ name: 'Garrick', hp: 1 }], flags: {} };
+
+// write down each decision, and the chance of winning it was based on
+let chance = null, inAct = false, log = [];
+const equity = pkEquity, act = pkAct;
+pkEquity = (...a) => (chance = equity(...a));
+pkAct = (p, kind, to) => {
+  if (inAct) return act(p, kind, to); // a raise that turns into a call
+  const owed = Math.max(0, PK.bet - p.bet), pot = pkPot(), street = ['Deal', 'Flop', 'Turn', 'River'][PK.street];
+  inAct = true;
+  act(p, kind, to);
+  inAct = false;
+  log.push([street, p.name, p.act, p.you || chance == null ? '' : Math.round(chance * 100) + '%', owed ? Math.round((owed / (pot + owed)) * 100) + '%' : 'free']);
+  chance = null;
+};
+
+// state.moves holds the table after each of your moves, so an edit changes the friends' next decisions, not past ones
+const KEEP = ['cards', 'chips', 'folded', 'allin', 'bet', 'put', 'out', 'act', 'show', 'saw'];
+const TABLE = ['dealer', 'hand', 'sb', 'bb', 'board', 'deck', 'bet', 'minRaise', 'turn', 'state', 'msg', 'street'];
+const copy = (from, keys) => Object.fromEntries(keys.map(k => [k, from[k]]));
+const pack = n => ({ n, log, table: copy(PK, TABLE), need: [...PK.need].map(p => PK.players.indexOf(p)), players: PK.players.map(p => copy(p, KEEP)) });
+const unpack = t => {
+  Object.assign(PK, JSON.parse(JSON.stringify(t.table)));
+  PK.players.forEach((p, i) => Object.assign(p, JSON.parse(JSON.stringify(t.players[i]))));
+  PK.need = new Set(t.need.map(i => PK.players[i]));
+  log = t.log.slice();
+};
+state.seed = state.seed || 1 + Math.floor(Math.random() * 1e9); // the cards; "Start over" picks new ones
+seed(state.seed);
+pkStart(); // sits everyone down and deals the first hand
+const mv = state.moves, move = mv.length && mv[mv.length - 1].move ? mv.pop() : null;
+const from = mv.length ? mv[mv.length - 1] : move ? state.opening : null;
+if (from) { waiting.length = 0; unpack(from); }
+const n = mv.length ? mv[mv.length - 1].n : 0, you = PK.players[0];
+if (move) {
+  seed(state.seed + (n + 1) * 7919);
+  if (move.move === 'deal') { log = []; PK.msg = ''; pkDeal(); }
+  else { pkAct(you, move.move, move.to); waiting.push(pkStep); }
+}
+while (waiting.length) waiting.shift()(); // pkStep asks pkAI for each friend in turn, and stops when it's up to you
+if (move) mv.push(pack(n + 1));
+else if (!mv.length) state.opening = pack(0); // the first hand, once the friends before you have acted
+if (mv.length > 60) mv.splice(0, mv.length - 60);
+state.back = 1;
+
+// the table
+const over = PK.state !== 'bet', open = input || over;
+const W = 340, H = 226, c = picture(W, H, { zoom: 2, bg: '#1c140f' });
+const oval = (rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(W / 2, 112, rx, ry, 0, 0, 7); c.fill(); };
+oval(150, 86, '#6a4426'); oval(145, 81, '#1f6b3c'); oval(120, 60, '#237744');
+const text = (s, x, y, col, size = 9, al = 'center') => { c.font = `bold ${size}px sans-serif`; c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); };
+const card = (v, x, y, up) => {
+  c.fillStyle = '#0008'; c.fillRect(x + 1, y + 1, 19, 25);
+  c.fillStyle = v == null ? '#1a5a32' : up ? '#f8f4e8' : '#33509a'; c.fillRect(x, y, 19, 25);
+  if (v == null) return;
+  if (!up) { c.strokeStyle = '#9ab0e8'; c.strokeRect(x + 2.5, y + 2.5, 14, 20); return; }
+  const s = Math.floor(v / 13), col = s === 1 || s === 2 ? '#c02a2a' : '#1a1a22';
+  text(PK_R[v % 13].replace('T', '10'), x + 9.5, y + 11, col, 10);
+  text(PK_SU[s] + '\uFE0E', x + 9.5, y + 22, col, 11);
+};
+for (let i = 0; i < 5; i++) card(PK.board[i], 118 + i * 21, 88, true);
+text(`Pot ${pkPot().toLocaleString()}`, W / 2, 80, '#ffe08a', 11);
+const SEAT = [[170, 168], [38, 128], [38, 50], [122, 12], [218, 12], [302, 50]]; // you at the bottom, then clockwise
+PK.players.forEach((p, i) => {
+  const [x, y] = SEAT[i], turn = !over && PK.turn === i;
+  c.globalAlpha = p.out || (p.folded && !p.you) ? 0.45 : 1;
+  c.fillStyle = turn ? '#4a3a12' : '#0d0a10cc'; c.fillRect(x - 37, y, 74, 24);
+  c.strokeStyle = turn ? '#ffd34a' : '#6a5a48'; c.strokeRect(x - 36.5, y + 0.5, 73, 23);
+  drawSpritePixels(c, p.you ? SPR.fighter : NPCSPR[p.spr], x - 28, y + 20, {});
+  text(p.name + (PK.dealer === i ? ' (D)' : ''), x + 8, y + 10, '#ffffff');
+  text(p.out ? 'out' : p.chips.toLocaleString(), x + 8, y + 20, '#ffd88a');
+  p.cards.forEach((v, k) => card(v, x - 20 + k * 21, y + 26, p.you || input || p.show));
+  c.globalAlpha = 1;
+  if (p.act) text(p.act, i ? x : x + 28, i ? y + 61 : y + 42, '#cfe8ff', 9, i ? 'center' : 'left');
+});
+print(PK.msg);
+const owe = PK.bet - you.bet, max = you.chips + you.bet, min = Math.min(max, PK.bet + PK.minRaise);
+if (PK.state === 'over') print('Press Start over for a new night of poker.');
+else if (over) buttons([['Deal the next hand', { move: 'deal' }]]);
+else {
+  const B = [];
+  if (owe > 0) B.push(['Fold', { move: 'fold' }]);
+  B.push([owe <= 0 ? 'Check' : owe >= you.chips ? `Call all-in ${you.chips}` : `Call ${owe}`, { move: 'call' }]);
+  if (max > PK.bet && pkCanRaise(you)) {
+    const pot = pkPot() + owe, word = PK.bet ? 'Raise to' : 'Bet', sizes = [min, PK.bet + Math.round(pot / 2), PK.bet + pot];
+    for (const to of new Set(sizes)) if (to >= min && to < max) B.push([`${word} ${to}`, { move: 'raise', to }]);
+    B.push([`All-in ${max}`, { move: 'raise', to: max }]);
+  }
+  buttons(B);
+}
+// what happened this hand. Chance (to win) and Price (of calling) show once the hand is over, or with the cards face up
+if (log.length) table(log.map(r => (open ? r : r.slice(0, 3))), open ? ['When', 'Who', 'Did', 'Chance', 'Price'] : ['When', 'Who', 'Did']);
+```
+
 ## The three aiming games
 
 Archery ([[minigames/archery/2050-archery.js]]), dagger throwing ([[minigames/daggers/2060-dagger-throwing.js]]) and Magic Missile practice ([[minigames/magic-missile/3040-magic-missile-practice.js]]) are one design with three skins, and since v3.260 they share one shell for the overlay, the pointer, the keys, the loop, the sway and the scoring ([[minigames/2045-the-aiming-games-shell.js]]):

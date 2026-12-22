@@ -2010,3 +2010,10 @@ The Code Compendium can now run the game's own code. The game itself plays exact
 
 ## Play chess against Bobby in the code compendium (v3.265)
 The compendium's chess chapter has a board you can play on. Tap a piece, then where it goes, and Bobby answers. Above the board is the code he plays with: how he values the pieces (`CH_V`), how he scores a position (`chEval`) and how he picks his move at each difficulty (`chBobby`). Edit any of it and he plays your version from his next move. **Take back** and **Start over** sit beside Run, and the game in progress is kept on the device with your edits. Any example can now be made playable this way, and the release check plays a few moves of each one.
+
+## Play poker with the friends in the code compendium (v3.266)
+The compendium's mini-games chapter now has a poker table beside the chess board. You play no-limit hold 'em against Bobby, Josh, Billy, Darin and Jason, dealt, bet and settled by the game's own code, with buttons to fold, call, raise or go all-in.
+- **Change how they bet.** Above the table are their personalities (`PK_CAST`) and the rule they decide by (`pkAI`). An edit takes effect from their next decision.
+- **See what they were thinking.** After each hand, a table lists every decision with the chance to win and the price of calling behind it. **Cards face up** shows this while you play.
+- **Compare answers your last move twice.** In chess and poker, Compare now shows how the game's own code would have answered the same move from the same position.
+- **One finding** on the optimizations list: the poker table says "Garrick win" instead of "Garrick wins".

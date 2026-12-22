@@ -63,9 +63,11 @@ const server = http.createServer((q, r) => {
         /* a playable example: make a few moves (the first one offered each time) and check it answers each */
         let played = 0;
         for (let st = r.state, res = r; !res.err && played < 3; played++) {
-          const g = res.outs.find(o => o.t === 'grid');
-          if (!g || !g.moves.length) break;
-          st.moves = (st.moves || []).concat([g.moves[played % g.moves.length][2]]);
+          const g = res.outs.find(o => o.t === 'grid'),
+            b = res.outs.find(o => o.t === 'buttons');
+          const offers = g ? g.moves.map(m => m[2]) : b ? b.list.map(m => m[1]) : [];
+          if (!offers.length) break;
+          st.moves = (st.moves || []).concat([offers[played % offers.length]]);
           res = await runTry(T, T.code, inp, null, st);
           if (res.err) r = { ...r, err: { ...res.err, msg: `after ${played + 1} move(s): ${res.err.msg}` } };
           st = res.state;

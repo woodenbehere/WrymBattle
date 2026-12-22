@@ -45,6 +45,8 @@ self.picture = (w, h, o = {}) => {
 /* make the last picture playable: a grid of cells over it, and the moves a player may make, each [from cell, to cell,
    what to add to state.moves]. Tapping a from cell and then a to cell adds that move and runs the example again. */
 self.tapGrid = (g, moves) => send({ t: 'grid', i: PICS.length - 1, x0: g.x0 || 0, y0: g.y0 || 0, cell: g.cell, cols: g.cols, rows: g.rows, moves: JSON.parse(JSON.stringify(moves)) });
+/* moves as buttons: [label, what to add to state.moves] for each; pressing one runs the example again with it */
+self.buttons = list => send({ t: 'buttons', list: JSON.parse(JSON.stringify(list)) });
 self.notes = (ev, spb = 0.5, o = {}) => send({ t: 'notes', ev: Array.from(ev).slice(0, 4000).map(e => ({ b: +e.b, m: +e.m || 0, d: +e.d || 0.25, i: String(e.i || ''), v: +e.v || 0.5 })), spb, cap: o.caption || '' });
 let seedState = 0;
 self.seed = n => { seedState = n >>> 0 || 1; Math.random = () => { seedState = (seedState + 0x6d2b79f5) >>> 0; let t = seedState; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -555,6 +557,21 @@ function runAll({ phases, input, state }) {
         pics[o.i] = cv;
       } else if (o.t === 'grid') {
         grids.push(o);
+      } else if (o.t === 'buttons') {
+        const d = document.createElement('div');
+        d.className = 'btnrow try-moves';
+        for (const [label, move] of o.list) {
+          const b = document.createElement('button');
+          b.className = 'btn';
+          b.textContent = label;
+          b.disabled = !onTap;
+          b.onclick = () => {
+            d.querySelectorAll('button').forEach(x => (x.disabled = true));
+            onTap(move);
+          };
+          d.append(b);
+        }
+        box.append(d);
       } else if (o.t === 'notes') {
         const d = document.createElement('div');
         d.className = 'try-notes';
@@ -666,9 +683,11 @@ function runAll({ phases, input, state }) {
     paint();
     const playing = () => !!(state && state.moves && state.moves.length);
     const persist = () => (code === T.code && input === (T.inputs.length ? 0 : -1) && !playing() ? forget(id) : save(id, { code, base: T.hash, input, state }));
+    let asked = null; /* the game as it stood when you last moved, before the answer: Compare lets the game's own code answer it too */
     const tap = move => {
       state = state || { moves: [] };
       (state.moves = state.moves || []).push(move);
+      asked = JSON.parse(JSON.stringify(state));
       persist();
       go();
     };
@@ -690,7 +709,7 @@ function runAll({ phases, input, state }) {
       if (cmp) {
         orig = document.createElement('div');
         orig.className = 'try-out';
-        renderOuts(orig, await run(T, T.code, inp, null, state));
+        renderOuts(orig, await run(T, T.code, inp, null, asked || state));
         if (my !== seq) return;
       }
       outs.innerHTML = '';
@@ -801,11 +820,12 @@ function runAll({ phases, input, state }) {
         if (!playing()) return;
         state.moves.splice(-Math.max(1, Math.min(state.back || 1, state.moves.length)));
         state.back = 1;
+        asked = null;
         persist();
         go();
       };
       el.querySelector('.try-new').onclick = () => {
-        state = null;
+        state = asked = null;
         persist();
         go();
       };

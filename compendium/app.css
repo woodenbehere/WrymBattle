@@ -283,3 +283,7 @@ mark { background: color-mix(in srgb, var(--gold) 40%, transparent); color: inhe
 .try-marks .can { box-shadow: inset 0 0 0 2px rgba(127, 197, 143, .55); }
 .try-marks .sel { background: rgba(90, 170, 90, .45); box-shadow: inset 0 0 0 2px #7fc58f; }
 .try-marks .to::after { content: ''; position: absolute; left: 35%; top: 35%; width: 30%; height: 30%; border-radius: 50%; background: rgba(40, 110, 50, .8); }
+.try-moves .btn { min-height: 40px; }
+.try-moves .btn:disabled { opacity: .45; cursor: default; }
+.try-outs.two > div { min-width: 0; }
+@media (max-width: 480px) { .try-table th, .try-table td { padding: 4px 7px; } }

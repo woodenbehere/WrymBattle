@@ -2007,3 +2007,6 @@ The Code Compendium can now run the game's own code. The game itself plays exact
 - **Two findings** on the optimizations list:
   - The sky window lost its weather icons when it was redrawn.
   - The pulse waves have a pulse's harmonics but not its shape.
+
+## Play chess against Bobby in the code compendium (v3.265)
+The compendium's chess chapter has a board you can play on. Tap a piece, then where it goes, and Bobby answers. Above the board is the code he plays with: how he values the pieces (`CH_V`), how he scores a position (`chEval`) and how he picks his move at each difficulty (`chBobby`). Edit any of it and he plays your version from his next move. **Take back** and **Start over** sit beside Run, and the game in progress is kept on the device with your edits. Any example can now be made playable this way, and the release check plays a few moves of each one.

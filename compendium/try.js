@@ -42,6 +42,9 @@ self.picture = (w, h, o = {}) => {
   send({ t: 'pic', i: PICS.length - 1, w, h, zoom: o.zoom || 0, cap: o.caption || '' });
   return c;
 };
+/* make the last picture playable: a grid of cells over it, and the moves a player may make, each [from cell, to cell,
+   what to add to state.moves]. Tapping a from cell and then a to cell adds that move and runs the example again. */
+self.tapGrid = (g, moves) => send({ t: 'grid', i: PICS.length - 1, x0: g.x0 || 0, y0: g.y0 || 0, cell: g.cell, cols: g.cols, rows: g.rows, moves: JSON.parse(JSON.stringify(moves)) });
 self.notes = (ev, spb = 0.5, o = {}) => send({ t: 'notes', ev: Array.from(ev).slice(0, 4000).map(e => ({ b: +e.b, m: +e.m || 0, d: +e.d || 0.25, i: String(e.i || ''), v: +e.v || 0.5 })), spb, cap: o.caption || '' });
 let seedState = 0;
 self.seed = n => { seedState = n >>> 0 || 1; Math.random = () => { seedState = (seedState + 0x6d2b79f5) >>> 0; let t = seedState; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -146,7 +149,8 @@ onmessage = e => {
   try { runAll(e.data); }
   catch (x) { postMessage({ t: 'done', err: { msg: String((x && x.message) || x), line: null }, ms: 0, skips: SKIPS, pics: [], ops: null, bufs: [] }); }
 };
-function runAll({ phases, input }) {
+function runAll({ phases, input, state }) {
+  self.state = state || { moves: [] };
   const t0 = performance.now();
   let err = null;
   for (const ph of phases) {
@@ -172,7 +176,9 @@ function runAll({ phases, input }) {
   const ms = performance.now() - t0;
   const bitmaps = PICS.map(cv => cv.transferToImageBitmap());
   const bufs = BUFS.map(([id, d]) => [id, d]);
-  postMessage({ t: 'done', err, ms, skips: SKIPS, pics: bitmaps, ops: OPS, bufs, cutShort }, [...bitmaps, ...bufs.flatMap(([, d]) => d.map(a => a.buffer))]);
+  let st = null;
+  try { st = JSON.parse(JSON.stringify(self.state)); } catch (x) {}
+  postMessage({ t: 'done', err, ms, skips: SKIPS, pics: bitmaps, ops: OPS, bufs, cutShort, state: st }, [...bitmaps, ...bufs.flatMap(([, d]) => d.map(a => a.buffer))]);
 }
 `;
   let runnerURL = null;
@@ -191,7 +197,7 @@ function runAll({ phases, input }) {
     }
   }
   /* run one version of an example's code; resolves with what it showed */
-  function run(T, code, input, onOut) {
+  function run(T, code, input, onOut, state) {
     return new Promise(resolve =>
       (queue.push(
         () =>
@@ -241,6 +247,7 @@ function runAll({ phases, input }) {
             };
             w.postMessage({
               input,
+              state: state ? JSON.parse(JSON.stringify(state)) : null,
               phases: [
                 { name: 'game', code: T.early, user: false, off: 0 },
                 { name: 'yours', code: top, user: true, off: offTop },
@@ -459,8 +466,49 @@ function runAll({ phases, input }) {
     };
     playing.raf = requestAnimationFrame(tick);
   }
+  /* a picture you can play on: tap a piece, its moves are marked, tap where it goes */
+  function playable(cv, g, onTap) {
+    const wrap = document.createElement('div');
+    wrap.className = 'try-play-wrap';
+    cv.replaceWith(wrap);
+    wrap.append(cv);
+    const layer = document.createElement('div');
+    layer.className = 'try-marks';
+    wrap.append(layer);
+    const from = new Set(g.moves.map(m => m[0]));
+    let sel = -1,
+      moved = false; /* one move per board: the next board comes with the answer */
+    const box = (cell, cls) => {
+      const r = cv.getBoundingClientRect(),
+        k = r.width / cv.width,
+        x = g.x0 + (cell % g.cols) * g.cell,
+        y = g.y0 + Math.floor(cell / g.cols) * g.cell;
+      return `<i class="${cls}" style="left:${x * k}px;top:${y * k}px;width:${g.cell * k}px;height:${g.cell * k}px"></i>`;
+    };
+    const mark = () => (layer.innerHTML = sel < 0 ? [...from].map(c => box(c, 'can')).join('') : box(sel, 'sel') + g.moves.filter(m => m[0] === sel).map(m => box(m[1], 'to')).join(''));
+    cv.style.cursor = 'pointer';
+    cv.addEventListener('click', e => {
+      if (moved) return;
+      const r = cv.getBoundingClientRect(),
+        k = r.width / cv.width,
+        col = Math.floor(((e.clientX - r.left) / k - g.x0) / g.cell),
+        row = Math.floor(((e.clientY - r.top) / k - g.y0) / g.cell);
+      if (col < 0 || row < 0 || col >= g.cols || row >= g.rows) return;
+      const cell = row * g.cols + col,
+        m = sel >= 0 && g.moves.find(x => x[0] === sel && x[1] === cell);
+      if (m) {
+        moved = true;
+        layer.innerHTML = '';
+        return onTap(m[2]);
+      }
+      sel = from.has(cell) && cell !== sel ? cell : -1;
+      mark();
+    });
+    requestAnimationFrame(mark);
+  }
   /* one run's results into a box */
-  function renderOuts(box, res) {
+  function renderOuts(box, res, onTap) {
+    const grids = [];
     box.innerHTML = '';
     const pics = [];
     let roll = null;
@@ -505,6 +553,8 @@ function runAll({ phases, input }) {
         }
         row.append(f);
         pics[o.i] = cv;
+      } else if (o.t === 'grid') {
+        grids.push(o);
       } else if (o.t === 'notes') {
         const d = document.createElement('div');
         d.className = 'try-notes';
@@ -516,6 +566,7 @@ function runAll({ phases, input }) {
         roll = inner._roll;
       }
     }
+    for (const g of grids) if (pics[g.i] && onTap) playable(pics[g.i], g, onTap);
     (res.pics || []).forEach((bm, i) => {
       const cv = pics[i];
       if (cv && bm) cv.getContext('bitmaprenderer') ? cv.getContext('bitmaprenderer').transferFromImageBitmap(bm) : cv.getContext('2d').drawImage(bm, 0, 0);
@@ -567,6 +618,7 @@ function runAll({ phases, input }) {
     const K = KIND[T.kind] || KIND.logic;
     const mine = saved(id);
     let code = mine ? mine.code : T.code;
+    let state = (mine && mine.state) || null;
     let input = mine && mine.input !== undefined ? mine.input : T.inputs.length ? 0 : -1;
     if (input >= T.inputs.length) input = T.inputs.length ? 0 : -1;
     el.className = 'try kind-' + T.kind;
@@ -576,7 +628,7 @@ function runAll({ phases, input }) {
       ${T.inputs.length ? `<div class="chips try-inputs">${T.inputs.map(([l], i) => `<button data-i="${i}">${esc(l)}</button>`).join('')}</div>` : ''}
       <div class="try-ed"><div class="try-gut" aria-hidden="true"></div><div class="try-area"><pre class="try-hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code for ${esc(T.title)}"></textarea></div></div>
       <div class="try-keys" aria-hidden="true">${KEYS.map(k => `<button tabindex="-1">${esc(k)}</button>`).join('')}</div>
-      <div class="try-bar"><button class="btn primary try-run">▶ Run</button><button class="btn try-reset">Reset</button><button class="btn try-cmp">Compare with the game's</button><span class="try-status"></span></div>
+      <div class="try-bar"><button class="btn primary try-run">▶ Run</button><button class="btn try-reset">Reset</button><button class="btn try-cmp">Compare with the game's</button>${T.play ? '<button class="btn try-back">Take back</button><button class="btn try-new">Start over</button>' : ''}<span class="try-status"></span></div>
       <div class="try-err" hidden></div>
       <div class="try-outs"><div class="try-out"></div></div>
       ${T.ideas.length ? `<details class="try-ideas"${mine ? '' : ' open'}><summary>Things to try</summary><ul>${T.ideas.map(s => `<li>${inlineMd(s)}</li>`).join('')}</ul></details>` : ''}`;
@@ -612,21 +664,33 @@ function runAll({ phases, input }) {
     };
     setInput(input);
     paint();
-    const persist = () => (code === T.code && input === (T.inputs.length ? 0 : -1) ? forget(id) : save(id, { code, base: T.hash, input }));
+    const playing = () => !!(state && state.moves && state.moves.length);
+    const persist = () => (code === T.code && input === (T.inputs.length ? 0 : -1) && !playing() ? forget(id) : save(id, { code, base: T.hash, input, state }));
+    const tap = move => {
+      state = state || { moves: [] };
+      (state.moves = state.moves || []).push(move);
+      persist();
+      go();
+    };
     const go = async () => {
       const my = ++seq;
       st.textContent = 'Running…';
       const inp = input >= 0 ? T.inputs[input][1] : undefined;
       const fresh = document.createElement('div');
       fresh.className = 'try-out';
-      const res = await run(T, code, inp);
+      const res = await run(T, code, inp, null, state);
       if (my !== seq) return;
-      renderOuts(fresh, res);
+      /* only the newest run's game counts: an older one finishing late mustn't put its moves back */
+      if (!res.err && res.state) {
+        state = res.state;
+        persist();
+      }
+      renderOuts(fresh, res, tap);
       let orig = null;
       if (cmp) {
         orig = document.createElement('div');
         orig.className = 'try-out';
-        renderOuts(orig, await run(T, T.code, inp));
+        renderOuts(orig, await run(T, T.code, inp, null, state));
         if (my !== seq) return;
       }
       outs.innerHTML = '';
@@ -731,6 +795,21 @@ function runAll({ phases, input }) {
       paint();
       go();
     };
+    /* a playable example: take back the last move (the example says how many entries that is, state.back), or start over */
+    if (T.play) {
+      el.querySelector('.try-back').onclick = () => {
+        if (!playing()) return;
+        state.moves.splice(-Math.max(1, Math.min(state.back || 1, state.moves.length)));
+        state.back = 1;
+        persist();
+        go();
+      };
+      el.querySelector('.try-new').onclick = () => {
+        state = null;
+        persist();
+        go();
+      };
+    }
     const cb = el.querySelector('.try-cmp');
     cb.onclick = () => {
       cmp = !cmp;

@@ -276,3 +276,10 @@ mark { background: color-mix(in srgb, var(--gold) 40%, transparent); color: inhe
 .shot-inline { margin: 14px 0 18px; cursor: zoom-in; max-width: 760px; }
 .shot-inline img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--line); image-rendering: pixelated; }
 .shot-inline figcaption { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+/* a playable picture (tapGrid): the cells you can move from, the one picked, and where it can go */
+.try-play-wrap { position: relative; display: inline-block; max-width: 100%; }
+.try-marks { position: absolute; inset: 0; pointer-events: none; }
+.try-marks i { position: absolute; box-sizing: border-box; }
+.try-marks .can { box-shadow: inset 0 0 0 2px rgba(127, 197, 143, .55); }
+.try-marks .sel { background: rgba(90, 170, 90, .45); box-shadow: inset 0 0 0 2px #7fc58f; }
+.try-marks .to::after { content: ''; position: absolute; left: 35%; top: 35%; width: 30%; height: 30%; border-radius: 50%; background: rgba(40, 110, 50, .8); }

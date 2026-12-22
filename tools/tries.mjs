@@ -384,6 +384,7 @@ export function buildTry(idx, src, acorn) {
       src: shownDecls.map(d => [d.ns ? d.ns + '.' + d.name : d.name, d.p, d.l]),
       hooked,
       time: +meta.time || undefined,
+      play: meta.play === 'yes' || undefined,
       size: early.length + lateCode.length,
     },
   };

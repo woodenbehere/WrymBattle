@@ -60,7 +60,17 @@ const server = http.createServer((q, r) => {
           for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
           return n / (bm.width * bm.height);
         });
-        out.push({ inp, err: r.err, outs: r.outs.length, kinds: [...new Set(r.outs.map(o => o.t))], fill, ops: r.ops ? r.ops.length : 0, ms: Math.round(r.ms || 0), skips: r.skips || [] });
+        /* a playable example: make a few moves (the first one offered each time) and check it answers each */
+        let played = 0;
+        for (let st = r.state, res = r; !res.err && played < 3; played++) {
+          const g = res.outs.find(o => o.t === 'grid');
+          if (!g || !g.moves.length) break;
+          st.moves = (st.moves || []).concat([g.moves[played % g.moves.length][2]]);
+          res = await runTry(T, T.code, inp, null, st);
+          if (res.err) r = { ...r, err: { ...res.err, msg: `after ${played + 1} move(s): ${res.err.msg}` } };
+          st = res.state;
+        }
+        out.push({ inp, err: r.err, outs: r.outs.length, played, kinds: [...new Set(r.outs.map(o => o.t))], fill, ops: r.ops ? r.ops.length : 0, ms: Math.round(r.ms || 0), skips: r.skips || [] });
       }
       return { size: T.size, out };
     }, id);
@@ -76,7 +86,7 @@ const server = http.createServer((q, r) => {
       bad++;
       console.log(`✗ ${id} (${title})`);
       for (const f of fails) console.log('    ' + f.trim());
-    } else console.log(`✓ ${id}: ${o0.kinds.join('+') || 'sound'}${o0.ops ? ` (${o0.ops} sound steps)` : ''}, ${o0.ms} ms, ${Math.round(res.size / 1000)} KB of game code`);
+    } else console.log(`✓ ${id}: ${o0.kinds.join('+') || 'sound'}${o0.played ? `, played ${o0.played} moves` : ''}${o0.ops ? ` (${o0.ops} sound steps)` : ''}, ${o0.ms} ms, ${Math.round(res.size / 1000)} KB of game code`);
   }
   if (arg('shots')) {
     /* each example as a reader sees it, for screenshots */

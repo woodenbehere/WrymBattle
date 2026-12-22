@@ -101,6 +101,51 @@ for (let n = 0; n < 500; n++) { const s = aimSway(Math.random() * 60, D.sway, [1
 print(`${D.n}: six seconds of the aim's path. Released at a random moment, an arrow scores ${(total / 500).toFixed(1)} on average.`);
 ```
 
+Bobby's chess is three functions you can play against right here. `chEval` scores a position: the pieces' values in `CH_V` plus small bonuses (pawns further up the board, knights and bishops near the centre, a castled king). `chBobby` chooses his move for the difficulty you picked: on **Playing to win** he searches three half-moves deep (his, yours, his) with `chBest`, then follows any captures; below that he looks one move ahead, sometimes misses a capture or your best reply, and adds a little randomness, so he plays like a person. Change any of it and he plays your version from his next move on.
+
+```try
+id: chess-play
+title: Play chess against Bobby, and change how he thinks
+kind: logic
+play: yes
+show: CH_V, chEval, chBobby
+inputs: Easy = 0 | Friendly = 1 | Playing to win = 2
+time: 10
+ideas: Tap one of your pieces (the green squares), then where it goes; Bobby answers with the code above | Make Bobby love his knights: `n: 600` in `CH_V`, and watch him refuse to trade them | Make him play the first legal move he finds: put `return chLegal(G)[0];` as the first line of `chBobby` | Make Easy Bobby blunder more: change `loose = level === 0 ? 0.3` to `0.8` | Teach him to push pawns: change `rr * rr * 2` to `rr * rr * 10` in `chEval`
+---
+// You are White. Each tap of a move adds it to state.moves; the game is replayed from the start with chMake,
+// and if it's Black's turn, Bobby picks a move with chBobby (the code above), exactly as at the table in his room.
+seed(7 + state.moves.length); // his "human" randomness, repeatable for this position
+let G = chInit();
+for (const m of state.moves) G = chMake(G, m);
+let note = '';
+state.back = 1;
+if (G.turn === 'b' && chLegal(G).length) {
+  const t = performance.now(), m = chBobby(G, input);
+  state.moves.push(m);
+  state.back = 2; // "Take back" undoes his move and yours
+  G = chMake(G, m);
+  note = `Bobby plays ${'abcdefgh'[m.f & 7]}${8 - (m.f >> 3)}–${'abcdefgh'[m.t & 7]}${8 - (m.t >> 3)} (thought for ${Math.round(performance.now() - t)} ms).`;
+}
+// the board, drawn the way chDraw draws it at the table, with the game's own pieces (chPiece)
+const c = picture(136, 136, { zoom: 3, bg: '#8a5a2e' });
+const last = state.moves[state.moves.length - 1];
+const inCheck = chCheck(G) ? G.B.indexOf(G.turn === 'w' ? 'K' : 'k') : -1;
+for (let s = 0; s < 64; s++) {
+  const x = 4 + (s & 7) * 16, y = 4 + (s >> 3) * 16;
+  c.fillStyle = ((s >> 3) + (s & 7)) % 2 ? '#a8784a' : '#e8d0a0'; c.fillRect(x, y, 16, 16);
+  if (last && (s === last.f || s === last.t)) { c.fillStyle = 'rgba(240,200,60,.45)'; c.fillRect(x, y, 16, 16); }
+  if (s === inCheck) { c.fillStyle = 'rgba(220,60,50,.6)'; c.fillRect(x, y, 16, 16); }
+  if (G.B[s]) chPiece(c, G.B[s], x + 3, y + 2);
+}
+const mine = G.turn === 'w' ? chLegal(G) : [];
+tapGrid({ x0: 4, y0: 4, cell: 16, cols: 8, rows: 8 }, mine.map(m => [m.f, m.t, m]));
+const ms = chLegal(G);
+if (!ms.length) print(chCheck(G) ? (G.turn === 'w' ? 'Checkmate. Bobby wins: "Good game. Again?"' : 'Checkmate! You beat Bobby.') : 'Stalemate: a draw.');
+else if (chBare(G)) print('Only kings (and a minor piece) left: a draw.');
+else print((note ? note + ' ' : '') + `Your move. chEval says ${chEval(G)} for White.` + (inCheck >= 0 ? ' You are in check!' : ''));
+```
+
 ## The three aiming games
 
 Archery ([[minigames/archery/2050-archery.js]]), dagger throwing ([[minigames/daggers/2060-dagger-throwing.js]]) and Magic Missile practice ([[minigames/magic-missile/3040-magic-missile-practice.js]]) are one design with three skins, and since v3.260 they share one shell for the overlay, the pointer, the keys, the loop, the sway and the scoring ([[minigames/2045-the-aiming-games-shell.js]]):

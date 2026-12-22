@@ -521,7 +521,7 @@ function pkFinish(winners, won, score) {
   const w = top[0];
   const what = score && score.get(w) != null ? ` with ${PK_CAT[pkCatOf(score.get(w))].toLowerCase()}` : '';
   PK.msg =
-    `${w.name} win${w.you ? '' : 's'} ${top[1].toLocaleString()}${what}!` +
+    `${w.name} wins ${top[1].toLocaleString()}${what}!` +
     (w.cast && Math.random() < 0.6 ? '  ' + pick(w.cast.win) : '');
   if (w.you) {
     SND.fx('catch');

@@ -101,14 +101,14 @@ Each instrument in the game is a small recipe of these parts. A few examples fro
 
 Try the example below to see how the two pulse waves are made, and hear them.
 
-Square waves are 50% on, 50% off. Changing that ratio (the **duty cycle**) gives the thinner, nasal pulse waves of old consoles. The game builds 25% and 12.5% pulses with `createPeriodicWave`, which describes a wave by its harmonics: a pulse of duty `d` has harmonic `k` at strength `2 / (kπ) × sin(kπd)`. Menu ticks and confirm blips use these.
+Square waves are 50% on, 50% off. Changing that ratio (the **duty cycle**) gives the thinner, nasal pulse waves of old consoles. The game builds 25% and 12.5% pulses with `createPeriodicWave`, which describes a wave by its harmonics: a pulse of duty `d` has harmonic `k` at strength `2 / (kπ) × sin(kπd)`, given as **cosines** so that they all peak together and add up to a flat-topped pulse. Menu ticks and confirm blips use these.
 
 ```try
 id: pulse-waves
 title: Pulse waves: the 8-bit sound
 kind: music
 show: SND.makeBus
-ideas: In `pw`, put the numbers in `re[k]` instead of `im[k]` and the drawing becomes a true pulse (the sound barely changes) | Add a 50% pulse (a square wave): copy `pulse25: pw(0.25)` as `pulse50: pw(0.5)` and draw it | Use fewer harmonics: change `n = 32` to `n = 6` and watch the shape soften
+ideas: In `pw`, put the numbers in `im[k]` (sines) instead of `re[k]`: the pulse turns into spikes, yet sounds almost the same, because the ear mostly hears how strong each harmonic is | Add a 50% pulse (a square wave): copy `pulse25: pw(0.25, 0.716)` as `pulse50: pw(0.5, 0.7)` and draw it | Use fewer harmonics: change `n = 32` to `n = 6` and watch the corners soften
 ---
 const B = makeBus(soundDesk());
 const shape = w => {
@@ -133,7 +133,7 @@ chart({ labels: Array.from({ length: 120 }, (_, k) => (k % 30 ? '' : (k / 120).t
   o.start(t);
   o.stop(t + 0.7);
 });
-print("pw() gives each harmonic the strength a pulse wave has, which is what the ear hears. It puts them in the sine list (im), so drawn out the wave is spiky rather than square; a true pulse has the same numbers in the cosine list (re). It sounds almost the same either way.");
+print('High for a quarter (or an eighth) of the cycle, low for the rest. The ripples are there because only 31 harmonics are added up; a perfect pulse needs infinitely many.');
 ```
 
 ```try

@@ -1,6 +1,6 @@
 ---
-title: Weather, the moon, and the sky icon
-summary: The weather changes by a Markov chain (clear, cloudy, rain, storm); the moon has a 15-day cycle drawn pixel by pixel; the sky icon in the corner shows both; clouds drift over the map with rain and lightning; and different monsters come out at night and in the wet.
+title: Weather, the moon, and the sky window
+summary: The weather changes by a Markov chain (clear, cloudy, rain, storm); the moon has a 15-day cycle drawn pixel by pixel; the sky window in the corner shows both, with the sun or moon on its arc; clouds drift over the map with rain and lightning; and different monsters come out at night and in the wet.
 shots: overworld night-farm
 ---
 Version 3.1 gave the world a sky. Weather and the moon change what you see and which monsters you meet.
@@ -23,26 +23,25 @@ Where the weather goes next depends only on what it is now: that's a **Markov ch
 **`wxAdvance(dm)`**: as game time passes (`dm` minutes), the weather's time left runs down. When it's out, the next weather is chosen by the **roulette-wheel** method: take a random number from 0 to 1 and subtract each option's probability in turn until it drops to 0. It lasts 2 to 6 game hours. If it changed and you're outdoors, you're told, with winter wording (snow and blizzards instead of rain and storms).
 
 @@ "const moonIx = () =>"
-**The moon** runs on a **15-day cycle**: `moonIx()` is the day's place in it, 0 being the new moon and 7 the full moon. `moonName` names the phase. `skyText()` is the line shown when you tap the icon: time, weather, the moon at night, and the day.
+**The moon** runs on a **15-day cycle**: `moonIx()` is the day's place in it, 0 being the new moon and 7 the full moon. `moonName` names the phase. `skyText()` is the line shown when you tap the sky window: time, weather, the moon at night, and the day.
 
 @@ drawSkyHud
-**The sky icon** in the top-left corner, a small dark box:
+### The sky window
 
-- **By day, a sun**: a yellow disc with a pale centre and eight rays slowly turning (their angle includes `S.t × 0.4`).
-- **By night, the moon, drawn pixel by pixel** in the correct phase. For each pixel in a circle of radius 6:
-  - `hw` is half the circle's width on that row;
-  - the **terminator** (the line between light and dark) sits at `cos(p × 2π) × hw` across the row, `p` being the fraction of the cycle;
-  - while waxing (first half) the pixels **right** of it are lit, while waning those **left** of it.
+**`drawSkyHud()`**: the little window in the top-left corner showing the time of day and the weather. (It's the version 3.4 redesign; since v3.267 it lives here, in place of the plain box it replaced.)
 
-  As `p` goes from 0 to 1, the terminator sweeps across, giving crescent, half, gibbous and full in turn. A few pixels in a pattern (`(x + y) % 5`) are darker, for craters. During a **Blood Moon** it's red.
-- **The weather**:
-  - clear: a blue sky (or stars at night);
-  - otherwise: a cloud (pale for cloudy, dark otherwise);
-  - rain: falling drops, or falling flakes in winter;
-  - storm: a lightning bolt flickering on every third beat.
+- **The sky's colours** by time: night blues, a dawn blending from night to day between 5 and 7 AM, a dusk blending back between 6 and 8 PM (`tintHex` mixes two colours by a fraction), and day blue.
+- **Stars** at night, each twinkling off now and then (`(floor(t × 1.3) + a) % 7` is zero for one step in seven, a different one for each star).
+- **The sun or moon on an arc**: its progress `t` across the window (day: from 5 AM over 15 hours; night: from 8 PM over 9 hours), with its height from `sin(t × π)`, which rises and falls in a smooth arch.
+- **The sun**: a glow, a disc and a highlight.
+- **The moon, with its real phase**, drawn pixel by pixel: for each row of the disc, its half-width `hw` (from the circle, `√(r² − y²)`) and the **terminator** (the line between lit and dark) at `cos(phase × 2π) × hw`. Before full moon the right side of the line is lit, after it the left, so the moon waxes and wanes correctly through the 15 phases. A few darker pixels make craters. Under a **Blood Moon** it's red.
+- **The weather** in front of them (`drawSkyWeather`), then a strip of ground and a frame.
+
+@@ drawSkyWeather
+**`drawSkyWeather(cx, cy)`**: nothing on a clear day; otherwise a **cloud** of three circles, pale when it's only cloudy and dark when it's wet. Under a wet cloud fall three blue drops, wobbling by a pixel eight times a second, or in winter three white flakes drifting down. In a storm a yellow **lightning bolt** shows for one beat in three. The sun and moon pass behind the cloud as they cross.
 
 @@ "stage.addEventListener("
-**Tapping the icon** shows `skyText()`.
+**Tapping the window** shows `skyText()`.
 
 @@ "const WX_SPAN = { x: 640, y: 420 },"
 **Clouds over the map.** Sixteen clouds are spread over a 640 × 420 area. Their positions are made from multiples of prime-ish numbers (`i × 173 % 640`) so they look scattered without random numbers.

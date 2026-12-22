@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.266","t":"2026-12-21T19:12:38-06:00","d":"Play poker with the friends in the code compendium"},
+  {"v":"3.267","t":"2026-12-21T19:31:33-06:00","d":"Weather back in the sky window, true pulse waves, and a poker message fixed"},
+  {"v":"3.266","t":"2026-12-21T19:17:14-06:00","d":"Play poker with the friends in the code compendium"},
   {"v":"3.265","t":"2026-12-21T18:42:47-06:00","d":"Play chess against Bobby in the code compendium"},
   {"v":"3.264","t":"2026-12-21T18:20:24-06:00","d":"Live examples and close-up screenshots in the code compendium"},
   {"v":"3.263","t":"2026-12-21T13:05:24-06:00","d":"Every function readable in one place — hook chains folded, long functions split"},

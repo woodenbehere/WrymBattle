@@ -19,7 +19,7 @@ How a `try` block is written (the settings, `---`, then the try-it code) and the
 
 Every game file is parsed once, with its comments. For each top-level declaration it records the key (`name`, or `SND.name` inside a module), the source text, the text to **show** (with the comment lines just above it and a comment at the end of its last line, moved left if it sat inside a module, `shownOf`), the names it reads (`free`), its order, file and line.
 
-Statements that aren't declarations are kept too (`STMTS`), with what they read and what they change. Two kinds of statement can also be **shown**: `MON_ART.slime = …` (one entry in a table) under the key `MON_ART.slime`, and a whole replacement like `drawSkyHud = function () {…}` under `drawSkyHud@0480` (the name and the file's number).
+Statements that aren't declarations are kept too (`STMTS`), with what they read and what they change. Two kinds of statement can also be **shown**: `MON_ART.slime = …` (one entry in a table) under the key `MON_ART.slime`, and a whole replacement like `openParty = function () {…}` under `openParty@0670` (the name and the file's number).
 
 @@ "const parseSpec ="
 **`parseSpec`** splits a block into its settings (`id:`, `title:`, `show:`…) and its try-it code. **`SPLIT`** is the line the editor puts between the game's code and the try-it code.

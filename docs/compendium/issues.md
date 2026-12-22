@@ -1,9 +1,0 @@
-
-## [low] [Correctness] The pulse waves are spiky, not square
-`pw(duty)` inside `makeBus` in [[audio/1830-16-bit-music-and-sound-effects.js]] works out the harmonic strengths of a pulse wave, `2 / (kπ) × sin(kπ × duty)`, and puts them in the **imaginary** (sine) list of `createPeriodicWave`. Those are the coefficients of the pulse's **cosine** series, so the wave the browser builds has a pulse's harmonics with the wrong phases: drawn out it is a pair of spikes, not a flat-topped pulse (the live example **Pulse waves: the 8-bit sound** in [[audio-basics]] draws it). The ear mostly hears the strengths, so it sounds close to a pulse; moving the numbers to the real list (`re[k]`) would make it the real thing, and may sound a touch cleaner on the lead and bass.
-
-## [medium] [Correctness] The sky window lost its weather icons
-`drawSkyHud` in [[world/0440-sky-icon-moon-phases-weather-and-what-co.js]] drew the sun or moon **with a cloud, rain, snow or a lightning flash** for the weather. A newer sky window in [[misc/0480-batch-of-fixes-and-small-features.js]] replaces it whole (`drawSkyHud = function () {…}`) without calling the old one: the sun and moon now travel along an arc, but no weather is drawn in the window any more (the weather only shows as a word after the clock). So about 100 lines of 0440 never run. Either move the weather part of the old function (from `const wx2 = x0 + 27` down) into the new window and delete the rest, or delete the old function outright.
-
-## [low] [Correctness] "Garrick win 120!" at the poker table
-When you win a hand, `pkFinish` in [[minigames/poker/1960-poker-night-at-the-homestead.js]] leaves the "s" off (`win${w.you ? '' : 's'}`), as if your seat were called "You". The seat carries the leading hero's name (`pkStart`), so the message reads "Garrick win 120!". Always writing `wins` puts it right.

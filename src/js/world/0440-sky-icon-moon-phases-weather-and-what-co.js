@@ -82,42 +82,77 @@ function skyText() {
   return `${clockText()} · ${WX_NAME[wxType()]}${n ? ' · ' + moonName() : ''} · Day ${S.flags.day || 1}`;
 }
 
-// #region the icon in the top-left corner
-/* the icon in the top-left corner */
+// #region the sky window in the top-left corner
 const SKY_Y = 13;
+/* the sky window: the sun rises and sets along an arc; at night the moon crosses it, showing its phase; the weather
+   passes in front */
 function drawSkyHud() {
   const x0 = 4,
     y0 = SKY_Y,
-    n = nightAmt() > 0.5;
-  ctx.fillStyle = 'rgba(10,8,14,.72)';
-  ctx.fillRect(x0, y0, 36, 18);
-  ctx.strokeStyle = 'rgba(232,232,240,.35)';
-  ctx.strokeRect(x0 + 0.5, y0 + 0.5, 35, 17);
-  const cx = x0 + 9,
-    cy = y0 + 9;
-  if (!n) {
+    w = 36,
+    h = 18,
+    m = clockMin(),
+    night = isNight();
+  let top, bot;
+  if (night) {
+    top = '#0a0e2a';
+    bot = '#1e2450';
+  } else if (m < 7 * 60) {
+    const k = (m - 5 * 60) / 120;
+    top = tintHex('#1e2450', '#4a7ad0', k);
+    bot = tintHex('#5a3a6a', '#ffb070', k);
+  } else if (m >= 18 * 60) {
+    const k = (m - 18 * 60) / 120;
+    top = tintHex('#4a7ad0', '#1e2450', k);
+    bot = tintHex('#ffb070', '#5a3a6a', k);
+  } else {
+    top = '#4a8ae0';
+    bot = '#a8d8f8';
+  }
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + h);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bot);
+  ctx.fillStyle = g;
+  ctx.fillRect(x0, y0, w, h);
+  if (night) {
+    ctx.fillStyle = '#ffffff';
+    for (const [a, b] of [
+      [3, 3],
+      [11, 6],
+      [20, 2],
+      [29, 5],
+      [33, 10],
+      [7, 11],
+      [25, 12],
+    ])
+      if ((Math.floor(S.t * 1.3) + a) % 7) ctx.fillRect(x0 + a, y0 + b, 1, 1);
+  }
+  const t = night ? ((m - 20 * 60 + 1440) % 1440) / (9 * 60) : (m - 5 * 60) / (15 * 60),
+    cx = Math.round(x0 + 3 + t * (w - 6)),
+    cy = Math.round(y0 + h - 3 - Math.sin(t * Math.PI) * (h - 7));
+  if (!night) {
+    ctx.fillStyle = 'rgba(255,211,74,.35)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, 7);
+    ctx.fill();
     ctx.fillStyle = '#ffd34a';
     ctx.beginPath();
-    ctx.arc(cx, cy, 4, 0, 7);
+    ctx.arc(cx, cy, 3, 0, 7);
     ctx.fill();
     ctx.fillStyle = '#fff3c4';
-    ctx.fillRect(cx - 1, cy - 2, 2, 2);
-    ctx.fillStyle = '#ffb03a';
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * 6.283 + S.t * 0.4;
-      ctx.fillRect(Math.round(cx + Math.cos(a) * 6.5) - 1, Math.round(cy + Math.sin(a) * 6.5) - 1, 2, 2);
-    }
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
   } else {
     const p = (moonIx() + 0.5) / 15,
-      r = 6;
+      r = 4,
+      bl = bloodTonight();
     for (let y = -r; y <= r; y++) {
       const hw = Math.sqrt(Math.max(0, r * r - y * y));
       for (let x = -r; x <= r; x++) {
-        if (x * x + y * y > r * r) continue;
+        if (x * x + y * y > r * r + 1) continue;
         const c = Math.cos(p * 6.283) * hw,
           lit = p < 0.5 ? x > c : x < -c;
         ctx.fillStyle = lit
-          ? bloodTonight()
+          ? bl
             ? (x + y) % 5 === 0
               ? '#b81c24'
               : '#e8403a'
@@ -129,51 +164,36 @@ function drawSkyHud() {
       }
     }
   }
-  const wx2 = x0 + 27,
-    wy = y0 + 9,
-    t = wxType();
-  const cloud = (col, dx = 0, dy = 0) => {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(wx2 - 3 + dx, wy + 1 + dy, 3, 0, 7);
-    ctx.arc(wx2 + 1 + dx, wy - 1 + dy, 4, 0, 7);
-    ctx.arc(wx2 + 4 + dx, wy + 2 + dy, 2.5, 0, 7);
-    ctx.fill();
-  };
-  if (t === 'clear') {
-    if (!n) {
-      ctx.fillStyle = '#86e0ff';
-      ctx.fillRect(wx2 - 3, wy - 1, 7, 2);
-      ctx.fillRect(wx2 - 1, wy - 3, 2, 7);
-    } else {
-      ctx.fillStyle = '#ffffff';
-      for (const [a, b] of [
-        [-3, -3],
-        [2, -1],
-        [-1, 3],
-        [4, 3],
-      ])
-        ctx.fillRect(wx2 + a, wy + b, 1, 1);
-    }
-  } else {
-    cloud(t === 'cloudy' ? '#c8ccd8' : '#7a7e92', 0, t === 'cloudy' ? 0 : -2);
-    if (t === 'rain' || t === 'storm') {
-      if (season() === 'Winter') {
-        ctx.fillStyle = '#ffffff';
-        for (const a of [-3, 0, 3]) {
-          const yy = wy + 5 + (((S.t * 3 + a) % 3) | 0);
-          ctx.fillRect(wx2 + a, yy, 1, 1);
-        }
-      } else {
-        ctx.fillStyle = '#86b4f2';
-        for (const a of [-3, 0, 3]) ctx.fillRect(wx2 + a + (((S.t * 8) | 0) % 2), wy + 5, 1, 2);
-      }
-    }
-    if (t === 'storm' && Math.floor(S.t * 3) % 3 === 0) {
-      ctx.fillStyle = '#ffe14a';
-      ctx.fillRect(wx2, wy + 3, 2, 2);
-      ctx.fillRect(wx2 - 1, wy + 5, 2, 2);
-    }
+  drawSkyWeather(x0 + 27, y0 + 9);
+  ctx.fillStyle = night ? '#141826' : '#2a5a2a';
+  ctx.fillRect(x0, y0 + h - 2, w, 2);
+  ctx.strokeStyle = 'rgba(232,232,240,.45)';
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+}
+/* the weather in the sky window: nothing on a clear day, otherwise a cloud in front of the sun or moon, with rain,
+   snow in winter, or lightning. (v3.267: these icons went missing when the window was redrawn in v3.4.) */
+function drawSkyWeather(cx, cy) {
+  const t = wxType();
+  if (t === 'clear') return;
+  const wet = t !== 'cloudy',
+    y = wet ? cy - 2 : cy;
+  ctx.fillStyle = wet ? '#7a7e92' : '#c8ccd8';
+  ctx.beginPath();
+  ctx.arc(cx - 3, y + 1, 3, 0, 7);
+  ctx.arc(cx + 1, y - 1, 4, 0, 7);
+  ctx.arc(cx + 4, y + 2, 2.5, 0, 7);
+  ctx.fill();
+  if (wet && season() === 'Winter') {
+    ctx.fillStyle = '#ffffff';
+    for (const a of [-3, 0, 3]) ctx.fillRect(cx + a, cy + 4 + (((S.t * 3 + a + 3) % 3) | 0), 1, 1);
+  } else if (wet) {
+    ctx.fillStyle = isNight() ? '#86b4f2' : '#2f5cb8'; /* dark enough to show against a day sky */
+    for (const a of [-3, 0, 3]) ctx.fillRect(cx + a + (((S.t * 8) | 0) % 2), cy + 4, 1, 2);
+  }
+  if (t === 'storm' && Math.floor(S.t * 3) % 3 === 0) {
+    ctx.fillStyle = '#ffe14a';
+    ctx.fillRect(cx, cy + 2, 2, 2);
+    ctx.fillRect(cx - 1, cy + 4, 2, 2);
   }
 }
 stage.addEventListener(

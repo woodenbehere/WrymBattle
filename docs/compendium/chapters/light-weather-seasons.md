@@ -47,7 +47,7 @@ The weather ([[world/0440-sky-icon-moon-phases-weather-and-what-co.js]]) has fou
 
 What you see:
 
-- The **sky window** in the corner: the sun, or the moon in its phase, travelling along an arc across a sky that changes colour through the day. (It once also showed a cloud, rain or lightning for the weather; that part was lost when the window was redrawn, see the optimizations list. The weather now shows as a word after the clock.)
+- The **sky window** in the corner: the sun, or the moon in its phase, travelling along an arc across a sky that changes colour through the day. The weather passes in front: a cloud, with rain, snow in winter, or a flash of lightning. The word after the clock says the same.
 - **Cloud shadows** drifting across the world map: sixteen clouds spread over an area bigger than the screen, positioned by multiplying their number by large numbers and wrapping (`i × 173 % 640`), which scatters them without random numbers. They **wrap** round as they drift, so there's always weather overhead.
 - **Rain** streaks and **lightning** flashes, and the whole screen a little darker in rain and more in a storm.
 - Weather changes **what you meet**: some monsters only come out in rain, storms or cloud. And it changes **what people do**: Bobby works in the barn when it rains ([[homestead/bobby/2680-bobby-s-working-day.js]]), and rain waters the crops.
@@ -77,11 +77,32 @@ const c = picture(120, 6, { zoom: 5, caption: '120 spells in a row: storms come 
 strip.forEach((t, i) => { c.fillStyle = col[t]; c.fillRect(i, 0, 1, 6); });
 ```
 
+The sky window is `drawSkyHud` ([[world/0440-sky-icon-moon-phases-weather-and-what-co.js]]); a later file wraps it only to write the day and season above it.
+
+```try
+id: sky-weather
+title: The weather in the sky window
+kind: art
+show: drawSkyWeather
+inputs: Morning = 9 * 60 | Afternoon = 16 * 60 | Night = 22 * 60
+ideas: Give the storm three clouds: call the cloud drawing again a few pixels to the left | Turn the rain pink | Make the lightning flash more often: change `% 3 === 0` to `% 2 === 0`
+---
+const sky = (type, day, t) => {
+  S = { t, flags: { clock: input, day, weather: { type, left: 100 } } };
+  ctx = picture(40, 20, { zoom: 4, caption: type === 'clear' ? 'clear' : day === 60 ? type + ' in winter' : type });
+  ctx.translate(-2, 1 - SKY_Y); // the window sits SKY_Y pixels down the game screen
+  drawSkyHud(); // draws the sky, then calls drawSkyWeather
+};
+for (const type of ['clear', 'cloudy', 'rain', 'storm']) sky(type, 140, 3); // a summer day
+for (const type of ['rain', 'storm']) sky(type, 60, 3); // a winter one
+```
+
 ```try
 id: moon-phases
 title: The sky window and the moon's fifteen phases
 kind: art
-show: drawSkyHud@0480
+show: drawSkyHud
+hooked: drawSkyHud
 inputs: Night = 23 * 60 | Dawn = 6 * 60 | Noon = 12 * 60 | Dusk = 19 * 60
 ideas: Change the moon's radius `r = 4` to `r = 6` | Swap `x > c` and `x < -c` and the moon waxes from the other side | Remove the craters: replace `(x + y) % 5 === 0 ? '#d8d4b8' : '#f0ecd0'` with `'#f0ecd0'`
 ---

@@ -2017,3 +2017,10 @@ The compendium's mini-games chapter now has a poker table beside the chess board
 - **See what they were thinking.** After each hand, a table lists every decision with the chance to win and the price of calling behind it. **Cards face up** shows this while you play.
 - **Compare answers your last move twice.** In chess and poker, Compare now shows how the game's own code would have answered the same move from the same position.
 - **One finding** on the optimizations list: the poker table says "Garrick win" instead of "Garrick wins".
+
+## Weather back in the sky window (v3.267)
+The three findings on the compendium's optimizations list are fixed, and the list is empty again.
+- **The sky window shows the weather again.** A cloud passes in front of the sun or moon, with rain, snow in winter, or a flash of lightning. These icons went missing when the window was redrawn in v3.4. The old, unused version of the window is gone.
+- **True pulse waves.** The 8-bit lead and menu sounds had a pulse wave's harmonics but not its flat-topped shape. They have both now, at the same loudness as before.
+- **"Garrick wins"**, not "Garrick win", when you take a pot at the poker table.
+- In the compendium: a new live example of the weather icons, and examples are no longer flagged for re-reading when their code has only moved to another line.

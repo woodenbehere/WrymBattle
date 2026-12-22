@@ -21,7 +21,7 @@ Everything inside `SND` is private to it (it's built by a function that runs onc
 - A **master** gain into it, and separate **music** and **sfx** gains into the master: the two volume sliders.
 - **The echo**: `echoIn` → a 240 ms **delay** → a 2400 Hz **low-pass** filter → back into the delay at 34% (`fb`, the feedback), and out to the music at 32% (`wet`). Each repeat is quieter and duller than the last: the classic SNES echo. Effects can send a little into it (`sfxEcho`, 18%).
 - **Noise**: one second of random values, shared by every drum and hiss.
-- **Pulse waves**: `pw(duty)` builds a custom wave from its first 31 harmonics, each `2 / (kπ) × sin(kπ × duty)` strong: the formula for a pulse wave. 25% and 12.5% pulses give the thin, nasal sound of 8-bit consoles.
+- **Pulse waves**: `pw(duty, level)` builds a custom wave from its first 31 harmonics, each `2 / (kπ) × sin(kπ × duty)` strong: the formula for a pulse wave. They go in the **cosine** list (`re`), which lines them up into a flat-topped pulse (until v3.267 they were in the sine list, which gave a pair of spikes with the same harmonics). The browser's habit of rescaling every wave to its own peak is turned off (`disableNormalization`), and `level` sets the loudness. 25% and 12.5% pulses give the thin, nasal sound of 8-bit consoles.
 
 @@ "function applyVol()"
 **`applyVol()`** sets the music and effects levels from the sliders. Each is **squared** (50% becomes 25%) because hearing is roughly logarithmic, so a squared slider feels even. Music is scaled down a further 40% so it sits under the effects. `setTargetAtTime` glides to the new level over ~50 ms, so moving a slider doesn't click.

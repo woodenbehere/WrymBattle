@@ -163,7 +163,7 @@ export function indexGame(GAME, acorn) {
           STMTS.push(S);
           /* MON_ART.slime = (a, C, sh) => {…}: can be shown in the editor like a declaration */
           const x = st.type === 'ExpressionStatement' && st.expression;
-          /* drawSkyHud = function () {…} in misc/0480: a whole replacement, shown as drawSkyHud@0480 */
+          /* openParty = function () {…} in ui/0670: a whole replacement, shown as openParty@0670 */
           if (x && x.type === 'AssignmentExpression' && x.operator === '=' && x.left.type === 'Identifier' && /Function/.test(x.right.type)) {
             const key = x.left.name + '@' + path.basename(F.p).slice(0, 4);
             if (!D.has(key)) D.set(key, { key, name: key, ns: null, fn: false, assign: S, text: S.text, shown: shownOf(lead(st), st.end), names: [], free: S.free, order: at, p: F.p, l: st.loc.start.line });

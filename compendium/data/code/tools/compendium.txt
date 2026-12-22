@@ -302,7 +302,7 @@ const md = (text, where) => {
     /* like an explanation, an example is written against the game's code it shows: when that changes, its text and
        ideas need re-reading (--accept=try:<id>, or the chapter's file name) */
     const key = `try::${T.id}`,
-      h = sha(T.out.code.split('// ── Try it ──')[0]);
+      h = sha(T.out.code.split('// ── Try it ──')[0].replace(/^\/\/ From .*$/gm, '')); /* not the "line N" labels, which move whenever anything above does */
     if (ACCEPT && (ACCEPT === 'all' || ACCEPT === 'try:' + T.id || where.includes(ACCEPT))) review[key] = h;
     if (!(key in review)) review[key] = h;
     if (review[key] !== h) STALE.push(`${where}: live example "${T.id}" shows game code that has changed (--accept=try:${T.id} once its text is re-read)`);

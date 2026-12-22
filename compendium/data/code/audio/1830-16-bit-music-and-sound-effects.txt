@@ -65,16 +65,19 @@ const SND = (() => {
     const noise = c.createBuffer(1, c.sampleRate * 1, c.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const pw = duty => {
+    /* a pulse wave from its harmonics. They go in the cosine list (re), which gives the flat-topped pulse. The browser
+       would rescale each wave to its own peak, so that's turned off and level sets the loudness (v3.267: chosen to
+       match how loud these two played before, so the songs' balance is unchanged). */
+    const pw = (duty, level) => {
       const n = 32,
         re = new Float32Array(n),
         im = new Float32Array(n);
       for (let k = 1; k < n; k++) {
-        im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+        re[k] = level * (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
       }
-      return c.createPeriodicWave(re, im);
+      return c.createPeriodicWave(re, im, { disableNormalization: true });
     };
-    return { c, master, music, sfx, echoIn, sfxEcho, noise, pulse25: pw(0.25), pulse12: pw(0.125) };
+    return { c, master, music, sfx, echoIn, sfxEcho, noise, pulse25: pw(0.25, 0.716), pulse12: pw(0.125, 0.832) };
   }
   function applyVol() {
     if (!bus) return;

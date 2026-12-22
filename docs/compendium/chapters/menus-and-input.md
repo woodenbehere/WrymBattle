@@ -18,6 +18,8 @@ Writing a menu once and presenting it several ways is why every new feature work
 
 ## Sheets are dialogs
 
+!shot options | The Options sheet: one of the game's menus, written once as HTML buttons so touch, mouse, keyboard and controller all work
+
 The bigger screens (party, journal, options, shops, diners) are **sheets**: elements marked as dialogs (`role="dialog"`, `aria-modal="true"`, a label), opened with `openSheet` and closed with `closeSheet`. Screen readers treat them as windows. Every sheet gets a ✕ that closes everything at once ([[ui/1320-every-menu-sheet-gets-a-small-in-its.js]]), clicking each sheet's own close button so its tidying-up runs. Sheets opened from the party menu return to it when they close ([[ui/0670-the-party-menu-in-the-classic-style.js]]), so the menus behave like a tree.
 
 Pressed states, chosen tabs and segmented controls all use **`aria-pressed`**: the same attribute tells screen readers which is chosen, the stylesheet how to draw it, and the controller and swipe code which tab is current. One fact, used three ways.
@@ -42,3 +44,27 @@ The interface is full of small decisions that matter more than they look:
 ## Spatial navigation
 
 A controller has no pointer, so the focus ring has to move between buttons laid out anywhere on screen. **`gpMove`** works it out with two numbers for each candidate: how far it is **in** the pressed direction (a dot product) and how far **to the side** (a cross product). The best is the one ahead with the least sideways drift; if nothing is ahead, it wraps round to the far side. That's how one function navigates every menu in the game, whatever its layout.
+
+```try
+id: controller-nav
+title: Moving the focus with a controller
+kind: logic
+show: gpMove
+cut: gpItems, gpCur, gpFocus, gpRumble, gpDefault
+inputs: Right, right, down = [[1, 0], [1, 0], [0, 1]] | Down, down, left = [[0, 1], [0, 1], [-1, 0]] | Up from the top (wraps) = [[0, -1]]
+ideas: Make sideways drift cost more: change `perp * 2.2` to `perp * 6` | Remove the wrap-round (`else if (along < -4 …)`) | Move a button and see the path change
+---
+// buttons laid out anywhere, as a menu might have them: [x, y, w, h]
+const B = [[10, 8, 30, 12], [50, 8, 30, 12], [90, 10, 30, 12], [12, 30, 40, 12], [70, 34, 30, 12], [30, 54, 50, 12]];
+const els = B.map(([x, y, w, h], i) => ({ i, tagName: 'BUTTON', matches: () => false, getBoundingClientRect: () => ({ left: x, top: y, width: w, height: h }) }));
+let cur = els[0];
+const gpItems = () => els, gpCur = () => cur, gpFocus = e => (cur = e), gpRumble = () => {}, gpDefault = L => L[0];
+const path = [cur.i];
+for (const [dx, dy] of input) { gpMove(null, dx, dy); path.push(cur.i); }
+const c = picture(130, 72, { zoom: 4, bg: '#1f1c28' });
+B.forEach(([x, y, w, h], i) => { c.fillStyle = path.includes(i) ? (i === cur.i ? '#e2b25a' : '#6a5a8a') : '#3a3448'; c.fillRect(x, y, w, h); });
+c.strokeStyle = '#8cc4ff'; c.beginPath();
+path.forEach((i, k) => { const [x, y, w, h] = B[i]; k ? c.lineTo(x + w / 2, y + h / 2) : c.moveTo(x + w / 2, y + h / 2); });
+c.stroke();
+print('Focus went: ' + path.map(i => 'button ' + (i + 1)).join(' → '));
+```

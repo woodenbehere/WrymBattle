@@ -26,7 +26,38 @@ The book follows the game, not the folders on disk, though the two mostly line u
 
 Each part opens with **concept chapters** that explain how that area works overall, followed by its **folders**. Each folder lists its files in the order they run, and every file has its own page.
 
+
+## Live examples
+
+Many chapters have **live examples**: a piece of the game's real code in an editor, with what it does drawn underneath. Change a number, a colour or a step, and the result updates as you type.
+
+- **The top part** is the game's own code, copied from its file on every release (the names link to it). **Below `Try it`** is a little code that uses it and shows the result: a picture, a chart, a table, a piano roll you can **Play**, or text. You can change either part.
+- **Your edits are kept** on this device, example by example, even after you close the app. **Reset** (tap it twice) puts the game's version back. The **Examples** page in the appendices lists every example and marks the ones you've changed.
+- **Compare with the game's** runs your version and the game's side by side.
+- **Mistakes are safe.** Each run happens in a sealed-off worker that can't touch the game, the page or your saves, and is stopped after a few seconds, so a loop that never ends just stops. A mistake shows its message and the line it's on; tap the line number to jump there.
+- On a phone, a row of keys for brackets and symbols appears above the keyboard while you type.
+- **Things to try** under each example suggests edits worth making.
+
+!shot cc_example_compare | An edited example (Garrick's tunic made red) beside the game's own version
+!shot cc_example_error | A mistake: the message and the line it's on
+
+!shot cc_example_phone | On a phone: the tune's piano roll and its Play button, under the code
+
+```try
+id: first-edit
+title: Your first edit
+kind: logic
+show: fmtG
+ideas: Change `' G'` to `' gold'` and the results update as you type | Show two decimal places: `Number(n).toFixed(2)` | Break something on purpose (delete a bracket) to see how errors point to the line
+---
+// This box runs the game's real code. Change anything above or below, and the result updates as you type.
+// Your changes are kept on this device; Reset puts the game's version back.
+for (const n of [300, 5000, 1234567]) print(`fmtG(${n}) → ${fmtG(n)}`);
+```
+
 ## A file's page
+
+!shot cc_file_explained | A file's Explained tab: the code, block by block, each followed by what it does
 
 Every file page has three tabs:
 
@@ -37,6 +68,8 @@ Every file page has three tabs:
 The **☰ Outline** button lists every section, function and hook in the file, so you can jump straight to one.
 
 ## Finding things
+
+!shot cc_search | Search: chapters, files, functions and explanations at once
 
 - **Search** (⌕, top right) looks through chapter text, file names, every function, every hook and every explanation. Choose **In the code** to search every line of every file, like VS Code's *Find in Files*.
 - **Index of every function** lists every top-level name the game defines, A to Z.

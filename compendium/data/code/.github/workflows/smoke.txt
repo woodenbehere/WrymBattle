@@ -21,6 +21,8 @@ jobs:
         run: npx eslint src/js
       - name: Visit every map, street, inn, shop, minigame and battle
         run: node tools/smoke.js --out=smoke-out
+      - name: Run every live example in the code compendium
+        run: node tools/try-check.js
       - name: Keep the screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

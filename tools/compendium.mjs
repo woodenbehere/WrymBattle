@@ -9,7 +9,7 @@
      docs/compendium/folders/*.md     the introduction to each folder ("chapter" of code)
      docs/compendium/files/<path>.md  the line-by-line explanation of one file (see "Explanation files" below)
      docs/compendium/issues.md        hand-found optimizations and corrections
-     docs/compendium/shots.json       which screenshot goes with which files
+     docs/compendium/shots.json       which screenshot goes with which files (and the close-ups cut from them)
      docs/compendium/review.json      fingerprints of the code each explanation was written against
 
    What it writes
@@ -40,6 +40,9 @@
        @@ pkEval5 / let st      …from the first line after pkEval5's start that contains "let st"…
        @@ "BUMP_EXTRA.add"      …from the first line of the file containing that text.
 
+     Chapters and explanations can also hold a live example (a ```try block, see tools/tries.mjs), which becomes
+     data/try/<id>.json, and a screenshot on a line of its own:  !shot name | caption
+
      Each block explains the code from its anchor to the next anchor. Anchors follow the code when lines move, and
      each block remembers a fingerprint of its code: when the code changes, the block is marked "needs review" until
      it is re-read and accepted with --accept. In any explanation, [[name]] links to a function or file. */
@@ -49,6 +52,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { jsFiles } from './build.mjs';
+import { indexGame, buildTry } from './tries.mjs';
 
 const require = createRequire(import.meta.url);
 const need = name => {
@@ -91,6 +95,9 @@ const OTHER = [
   ['tools/build.mjs', 'js', 'Builds index.html from src/'],
   ['tools/codemap.mjs', 'js', 'Writes CODEMAP.md and the list of global names'],
   ['tools/compendium.mjs', 'js', 'Builds this compendium'],
+  ['tools/tries.mjs', 'js', "Finds the game code each live example needs"],
+  ['tools/try-check.js', 'js', 'Runs every live example in a real browser'],
+  ['tools/compendium-shots.py', 'py', "Copies the smoke test's screenshots into the compendium"],
   ['tools/regions.mjs', 'js', 'Adds #region markers around commented sections'],
   ['tools/changelog.py', 'py', 'Adds a release to the in-game change log'],
   ['tools/smoke.js', 'js', 'The smoke test: visits every scene in a real browser'],
@@ -279,8 +286,34 @@ const SYMLINK = name => {
   if (fs.existsSync(path.join(DOCS, 'folders', name.replace(/\//g, '__') + '.md')) || FILES.some(F => F.game && path.dirname(F.p) === 'src/js/' + name)) return `#/folder/${name}`;
   return null;
 };
+/* live examples: ```try blocks become a placeholder the app fills in (see tools/tries.mjs) */
+const TIDX = indexGame(GAME, acorn);
+TIDX.hooked = new Set(HOOKS.keys());
+const TRIES = new Map();
+const SHOT_META = JSON.parse(read(path.join(DOCS, 'shots.json')) || '{}');
 const md = (text, where) => {
   if (!text) return '';
+  text = text.replace(/^```try\n([\s\S]*?)\n```[ \t]*$/gm, (m, body) => {
+    const T = buildTry(TIDX, body, acorn);
+    for (const p of T.problems) PROBLEMS.push(`${where}: ${p}`);
+    if (!T.out) return '';
+    if (TRIES.has(T.id)) PROBLEMS.push(`${where}: try id ${T.id} is used twice`);
+    TRIES.set(T.id, { ...T.out, where });
+    /* like an explanation, an example is written against the game's code it shows: when that changes, its text and
+       ideas need re-reading (--accept=try:<id>, or the chapter's file name) */
+    const key = `try::${T.id}`,
+      h = sha(T.out.code.split('// ── Try it ──')[0]);
+    if (ACCEPT && (ACCEPT === 'all' || ACCEPT === 'try:' + T.id || where.includes(ACCEPT))) review[key] = h;
+    if (!(key in review)) review[key] = h;
+    if (review[key] !== h) STALE.push(`${where}: live example "${T.id}" shows game code that has changed (--accept=try:${T.id} once its text is re-read)`);
+    return `\n<div class="try" data-try="${T.id}"><p class="try-wait">${T.out.title} (live example: loading…)</p></div>\n`;
+  });
+  /* a screenshot in the text:  !shot name | what it shows  (the caption defaults to the one in shots.json) */
+  text = text.replace(/^!shot ([\w-]+)(?:\s*\|\s*(.*))?$/gm, (m, name, cap) => {
+    if (!fs.existsSync(path.join(ROOT, 'compendium/img', name + '.webp'))) PROBLEMS.push(`${where}: no screenshot compendium/img/${name}.webp`);
+    const c = (cap || (SHOT_META[name] || {}).caption || name).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+    return `\n<figure class="shot-inline" data-img="img/${name}.webp" data-cap="${c}"><img loading="lazy" src="img/${name}.webp" alt="${c}"><figcaption>${c}</figcaption></figure>\n`;
+  });
   text = text.replace(/\[\[([^\]|#]+)(?:#L(\d+))?(?:\|([^\]]+))?\]\]/g, (m, name, line, label) => {
     const link = SYMLINK(name.trim());
     if (!link) {
@@ -367,7 +400,7 @@ for (const F of FILES) {
   const src = read(path.join(DOCS, 'files', fileId(F.p) + '.md'));
   if (src) for (const m of src.matchAll(/^@@ (.*)$/gm)) liveKeys.add(`${F.p}::${m[1].trim()}`);
 }
-for (const k of Object.keys(review)) if (!liveKeys.has(k)) delete review[k];
+for (const k of Object.keys(review)) if (!liveKeys.has(k) && !k.startsWith('try::')) delete review[k];
 
 /* ---------- 4. chapters, folders, issues, screenshots ---------- */
 const chapters = {};
@@ -545,6 +578,11 @@ put('status.json', {
 });
 for (const F of FILES) outFiles.set('code/' + fileId(F.p) + '.txt', F.code);
 put('shots.json', shots);
+for (const k of Object.keys(review)) if (k.startsWith('try::') && !TRIES.has(k.slice(5))) delete review[k];
+/* the live examples, and a list of them for the Examples page */
+const tryRoute = w => (w.startsWith('chapters/') ? '#/chapter/' + w.slice(9).replace(/\.md$/, '') : w.startsWith('folders/') ? '#/folder/' + w.slice(8) : '#/file/' + fileId(w));
+for (const [id, T] of TRIES) put('try/' + id + '.json', { ...T, r: tryRoute(T.where), hash: sha(T.code) });
+put('tries.json', [...TRIES.values()].map(T => [T.id, T.title, T.kind, tryRoute(T.where)]));
 /* search: files, functions, hooks, chapters and the words of every explanation */
 const strip = h => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
 const S = [];
@@ -613,7 +651,7 @@ for (const [name, s] of outFiles) {
 }
 fs.writeFileSync(path.join(DOCS, 'review.json'), JSON.stringify(Object.fromEntries(Object.entries(review).sort()), null, 1) + '\n');
 /* the app's offline list: bump its cache whenever the data changes */
-const dataHash = sha([...outFiles.values()].join('\n'));
+const dataHash = sha([...outFiles.values(), ...['index.html', 'app.js', 'try.js', 'app.css'].map(f => read(path.join(ROOT, 'compendium', f)) || '')].join('\n'));
 const swPath = path.join(ROOT, 'compendium', 'sw.js');
 const sw = read(swPath);
 if (sw) fs.writeFileSync(swPath, sw.replace(/const BUILD = '[^']*'/, `const BUILD = '${version}-${dataHash}'`));

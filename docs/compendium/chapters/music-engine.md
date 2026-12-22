@@ -35,6 +35,37 @@ overworld: {
 
 So a whole song's accompaniment comes from a dozen chord names. Only the melody is written note by note. Some songs add `tracks`: extra written parts such as a harmony line or a hand-written bass. Others set `swing` (off-beat eighths are pushed late, to two thirds of the beat, for a shuffle feel) or `vol` (the balance of lead, harmony, bass and drums).
 
+```try
+id: music-write-a-tune
+title: Write a tune for the game's band
+kind: music
+show: SND.CHT, SND.CH
+ideas: Change `chords` to `'Am F C G'` for a sadder tune | Swap `lead: 'flute'` for `'brass'` or `'harp'` | Change `bpm` to 160 | Set `harm: ['pad']` for held chords, or `['stab']` for short ones | Add `m7` to a chord name: `'Dm7 G7 CM7 C'`
+---
+// A new song in the same shape as the game's own (SONGS in the same file).
+SONGS.mine = {
+  bpm: 112,
+  lead: 'flute',
+  harm: ['arp'],
+  bass: 'walk',
+  drums: 'light',
+  chords: 'C G Am F',
+  mel: [
+    'E5 - D5 C5 D5 - G4 -',
+    'B4 - - A4 B4 - D5 -',
+    'C5 - B4 A4 E5 - - -',
+    'F5 - E5 D5 C5 - . .',
+  ],
+};
+const song = build('mine'); // the game's own builder: chart and melody in, a list of notes out
+notes(song.ev, song.spb);
+
+// Record the game's instruments playing it, so Play can play it back.
+const B = makeBus(soundDesk());
+for (const e of song.ev) playEv(B, e, 0.1 + e.b * song.spb, song.spb, B.music, B.echoIn);
+print(`${song.ev.length} notes, ${song.len} beats, ${Math.round(song.len * song.spb)} seconds`);
+```
+
 ## Building: from chart to notes
 
 `build(name)` turns a song into a flat list of **events**, each `{ b, i, m, d, v }`: the beat it starts on, the instrument, the MIDI note, the length in beats, and the volume. For each bar:
@@ -48,6 +79,38 @@ So a whole song's accompaniment comes from a dozen chord names. Only the melody 
 
 Then string pads are re-voiced so every chord tone sits between G3 and F♯4 (so chords don't jump around the keyboard), per-part volumes and swing are applied, and the events are sorted by time. The result is cached in `BUILT`, so a song is only built once.
 
+```try
+id: build-a-song
+title: The game's own songs, built note by note
+kind: music
+show: SND.build
+inputs: Title = 'title' | Overworld = 'overworld' | Town = 'town' | Battle = 'battle' | Sneaking = 'sneak' | Victory = 'victory'
+time: 6
+ideas: In `build`, change the arpeggio so it only goes up | Make every bass note an octave higher: `r2 = 48 + c.r` | Play twice as fast: `spb: 30 / S0.bpm`
+---
+const s = build(input);
+const bars = Math.min(8, s.len / 4), ev = s.ev.filter(e => e.b < bars * 4);
+notes(ev, s.spb, { caption: `${input}: the first ${bars} bars at ${SONGS[input].bpm} bpm` });
+const B = makeBus(soundDesk());
+for (const e of ev) playEv(B, e, 0.1 + e.b * s.spb, s.spb, B.music, B.echoIn);
+table(Object.entries(ev.reduce((n, e) => ((n[e.i] = (n[e.i] || 0) + 1), n), {})), ['Instrument', 'Notes']);
+```
+
+```try
+id: drum-patterns
+title: Drum patterns on sixteen steps
+kind: music
+show: SND.DRUMS
+inputs: Light = 'light' | Brush = 'brush' | Shuffle = 'shuffle' | March = 'march' | Battle = 'battle' | Heartbeat = 'heart' | Sneak = 'sneak'
+ideas: Add a snare on every off-beat in `light`: `[2, 0.3], [6, 0.3], [10, 0.3], [14, 0.3]` | Make a pattern of your own and add it to the inputs by name | Change a step's second number (its accent) from 0.6 to 1
+---
+SONGS.beat = { bpm: 110, lead: 'flute', harm: [], bass: 'long', drums: input, chords: 'C C F G', mel: ['. . . . . . . .'] };
+const s = build('beat');
+notes(s.ev, s.spb, { caption: 'Four bars of "' + input + '" (each bar is 16 steps)' });
+const B = makeBus(soundDesk());
+for (const e of s.ev) playEv(B, e, 0.1 + e.b * s.spb, s.spb, B.music, B.echoIn);
+```
+
 ## Playing: schedule a little ahead
 
 Playing is done in small steps so it never depends on JavaScript being on time:
@@ -55,6 +118,21 @@ Playing is done in small steps so it never depends on JavaScript being on time:
 - Every **60 ms**, a timer decides which song *should* be playing (`want`, or a short **jingle** that temporarily overrides it), switches if needed, and calls `pump()`.
 - `pump()` looks at the next events and schedules every one that starts within the next **0.25 s**, at its exact time on the audio clock. When it reaches the end of the list it starts again from the top with the loop count increased, so songs loop seamlessly.
 - **Switching songs** fades the old song's gain down over about a quarter second (and disconnects it 1.5 s later) while the new one fades in: a cross-fade.
+
+```try
+id: swing
+title: Swing: pushing the off-beats late
+kind: music
+pull: SND.build, SND.makeBus, SND.playEv
+inputs: Straight = false | Swung = true
+ideas: Raise the tempo to 140 | Write a melody with more eighth notes | Compare the piano roll of the two inputs
+---
+SONGS.walk = { bpm: 120, lead: 'flute', harm: ['stab'], bass: 'walk', drums: 'shuffle', swing: input, chords: 'C A7 Dm G7', mel: ['E5 D5 C5 D5 E5 E5 E5 -', 'E5 D5 C#5 D5 E5 G5 A5 -', 'F5 E5 D5 E5 F5 F5 F5 -', 'G5 F5 E5 D5 C5 - . .'] };
+const s = build('walk');
+notes(s.ev, s.spb, { caption: input ? 'Swung: each off-beat eighth starts two thirds of the way through the beat' : 'Straight: off-beats exactly half way' });
+const B = makeBus(soundDesk());
+for (const e of s.ev) playEv(B, e, 0.1 + e.b * s.spb, s.spb, B.music, B.echoIn);
+```
 
 ## Choosing the song
 
@@ -75,5 +153,7 @@ Everything goes through one **bus** made by `makeBus`:
 Sound effects (`FX`) are short recipes made from two helpers: `tone(type, f0, f1, dur, vol, when, echo)` (a tone that sweeps from `f0` to `f1`) and `noise(dur, filter, f0, f1, vol)` (filtered noise with a sweeping filter). A menu tick is one 35 ms pulse blip at 1320 Hz; "confirm" is two rising blips; "back" is two falling ones; buying is a two-note coin chime with echo; a hit is a burst of low-passed noise with a dropping square tone. `SND.fx(name)` plays one, but ignores the same effect again within 45 ms so a burst of hits doesn't become a roar.
 
 ## The songwriter
+
+!shot songwriter | The songwriter's piano: a song you write is turned into the same chord chart and melody strings as the game's own, then built and played by the same engine
 
 The same engine plays songs you write at a piano: `SND.define(key, song)` adds a song in exactly the format above, and `SND.defDrums` adds a drum pattern. See the songwriter's piano files in this part.

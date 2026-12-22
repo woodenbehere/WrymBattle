@@ -242,6 +242,11 @@
  ],
  "appendix": [
   {
+   "route": "examples",
+   "title": "Live examples",
+   "icon": "🧪"
+  },
+  {
    "route": "issues",
    "title": "Optimizations & corrections",
    "icon": "🛠️"

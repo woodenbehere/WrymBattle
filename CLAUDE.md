@@ -12,6 +12,7 @@ The game's source is `src/` (see CODEMAP.md). `index.html` is built from it; nev
    - Rewrite the affected blocks in `docs/compendium/files/<path>.md`, then `node tools/compendium.mjs --accept=<path>`.
    - New files get a new explanation file; new optimizations or bugs found go in `docs/compendium/issues.md`.
    - `node tools/compendium.mjs` to rebuild; `--check` must pass (CI runs it).
-   - New screenshots: `node tools/smoke.js --out=/tmp/smk` then `python3 tools/compendium-shots.py /tmp/smk`.
-5. `node tools/smoke.js --out=/tmp/smk` (all checks must pass).
-6. Commit and push; CI runs the build check, the compendium check, lint and the smoke test.
+   - Live examples (```try blocks in chapters, see tools/tries.mjs) take their code from src/js on every build: if a shown function changed, re-read the example's text and "Things to try". New features get an example where one would help.
+   - Screenshots (every release): `node tools/smoke.js --out=/tmp/smk`, `node tools/try-check.js --pages=/tmp/smk`, then `python3 tools/compendium-shots.py /tmp/smk` (also re-cuts the close-ups listed in shots.json), and rebuild.
+5. `node tools/smoke.js --out=/tmp/smk` and `node tools/try-check.js` (all checks and every live example must pass).
+6. Commit and push; CI runs the build check, the compendium check, lint, the smoke test and the live examples.

@@ -32,13 +32,56 @@ let S = null;
 
 Alongside `S`, a few other top-level values describe the current scene. The most important is **`IM`**, the walk-in map you're on (its tiles, people, doors and exits), set by `enterInterior()`. Mini-games keep their own state in their own object (`PK` for poker, `CH` for chess, `AG` for archery…), which is `null` when the game isn't running.
 
+```try
+id: one-clock
+title: One number for the day, the season and the moon
+kind: rules
+show: SEASONS, seasonAt, moonIx
+ideas: Make seasons 30 days long: change `45` | Make the moon's cycle 30 days | Start the year in Spring by reordering `SEASONS`
+---
+const rows = [];
+for (const day of [1, 15, 45, 46, 90, 91, 135, 136, 180, 181]) {
+  S = { flags: { day } };
+  rows.push([day, seasonAt(day), ((day - 1) % 45) + 1, moonIx(), Math.floor((day - 1) / 180) + 1]);
+}
+table(rows, ['Day', 'Season', 'Day of season', 'Moon (0–14)', 'Year']);
+print('Nothing stores the season or the moon: each is worked out from S.flags.day whenever it is needed.');
+```
+
 ## Saving and loading
+
+!shot journal | The journal: what it shows (quests, the day, the homestead, records) is read straight out of S
 
 `saveGame()` in [[core/0280-saving.js]] picks out what needs remembering (heroes' levels, equipment and HP; items; gold; position; quests; kills; flags; options) and writes it to the browser's `localStorage` as JSON, under a key for the current save slot. It refuses to save mid-battle or mid-transition, so a save always restores to a calm moment.
 
 `loadGame()` does the reverse. It starts a fresh game without the opening battle, copies the saved values back over it, recalculates each hero's stats from their level and equipment (so stats are never stored, only worked out), and puts the party back where it was: on the world map, or inside the map it was saved in. If the saved spot on the world map is no longer walkable (the map may have changed between versions), it searches outward in eight directions for the nearest spot that is.
 
 Later files add save slots, backups and export ([[core/1180-save-backup-export-every-save-slot-and-s.js]]), and protection against phones wiping large saves ([[core/1930-mobile-browsers-can-silently-wipe-large.js]]).
+
+```try
+id: save-file
+title: What goes into a save
+kind: logic
+show: saveGame
+hooked: saveGame
+ideas: Delete `S.wyrmDone = true` below and the save is refused (the first battle has to be won first) | Remove `flags: S.flags` from the save and see how much smaller it gets | Add `party: S.heroes.length` to what's saved
+---
+S = { wyrmDone: true, scene: 'map', heroes: [], items: { potion: 4, ether: 2 }, bag: {}, gil: 1250, world: { x: 812, y: 540, enc: true }, quests: {}, kills: { slime: 12, wolf: 7 }, flags: { day: 3, clock: 600, chests: {} }, auto: {}, mode: 'wait' };
+for (const key of ORDER) {
+  const h = { key, name: CL[key].name, hp: 0, mp: 0, limit: 0, row: 'front' };
+  initHero(h);
+  S.heroes.push(h);
+}
+saveGame();
+const saved = localStorage.getItem(SAVE_KEY);
+if (!saved) print('Nothing was saved.');
+else {
+  const d = JSON.parse(saved);
+  print(`Saved ${saved.length.toLocaleString()} characters under "${SAVE_KEY}".`);
+  table(d.heroes.map(h => [h.key, h.lv, h.hp, h.mp, Object.values(h.eq).filter(Boolean).length + ' items']), ['Hero', 'Level', 'HP', 'MP', 'Equipped']);
+  print('Not saved: maxhp, str, mag… They are worked out again from level and gear when the game loads (recalc).');
+}
+```
 
 ## Why one big object?
 

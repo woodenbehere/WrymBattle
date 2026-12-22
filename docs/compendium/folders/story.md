@@ -1,6 +1,7 @@
 ---
 title: The story scenes
 summary: The opening chronicle, the ending, and the cut scene of the Isle of Aether rising, all drawn live in code at the game's own 256 × 144 resolution.
+shots: battle_wyrm
 ---
 - [[story/1190-the-opening-the-chronicle-of-orren-vael.js]]: the chronicle of Orren Vael, the true story behind the Dawn Ballad, in eleven scenes, and the little player that runs scenes and lines.
 - [[story/1340-the-ending-the-last-chapter-of-orren-vae.js]]: the last chapter, after the Sky Dragon falls, using the same player.

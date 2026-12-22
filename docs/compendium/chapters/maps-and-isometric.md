@@ -15,7 +15,52 @@ Files that add furniture extend the per-tile drawing (`drawExtraTile`) or paint 
 
 ## 2. The world map
 
+!shot closeup_world_tiles | World-map tiles, close up: grass, hills and the path up Ember Peak, all painted once into the map's texture
+
 The overworld is 96 × 64 tiles and is painted once too, by `buildWorld` ([[world/0190-world-map.js]]), into a texture with a margin of sea round it (`PAD`, 160 pixels), so the camera can look past the edge without special cases. It's painted **twice**: `tex` is the whole world in one animation frame, and `tex2` a copy with only the animated tiles (water, ash, the peak, the mine, the swamp) repainted in the other. The two alternate 1.6 times a second, animating the whole map for the cost of one copy per frame. Features added later, like Gloamhollow's chasm or Coralhaven's boardwalk, are painted into both.
+
+```try
+id: world-from-seed
+title: A world from one number
+kind: art
+show: genLandNoise
+inputs: The game's world = WSEED | Seed 7 = 7 | Seed 99 = 99 | Seed 2024 = 2024
+time: 6
+ideas: Make more sea: change `h < 0.3` to `h < 0.42` | Shrink the continent: change `d * 1.25` to `d * 1.8` | Grow more forest: lower `m > 0.58` to `m > 0.48`
+---
+const R = genLand(input, {});
+// the mini-map's own colours (from drawWorld)
+const MC = { [T_DEEP]: '#1a3a9a', [T_SHAL]: '#3068d8', [T_SAND]: '#e8d090', [T_GRASS]: '#48a838', [T_FOREST]: '#1d5a24', [T_HILLS]: '#7ab04a', [T_MTN]: '#8a6a48', [T_DESERT]: '#e0bc68', [T_ASH]: '#5a4640', [T_PEAK]: '#ff7a2a', [T_TOWN]: '#ff6a4a', [T_CASTLE]: '#ffffff', [T_WALL]: '#d0d0d8', [T_ROAD]: '#c8a870', [T_HOUSE]: '#c84a2a', [T_CAVE]: '#e8f0ff', [T_DELVE]: '#ffd34a', [T_TOWER]: '#ffffff', [T_ARC]: '#b48cff', [T_PORT]: '#a07a48', [T_SWAMP]: '#5a7a3a', [T_LAWN]: '#5ab848' };
+const c = picture(WT, HT, { zoom: 5 });
+for (let y = 0; y < HT; y++) for (let x = 0; x < WT; x++) { c.fillStyle = MC[R.at(x, y)] || '#ff00ff'; c.fillRect(x, y, 1, 1); }
+print(`${WT} × ${HT} tiles. Seed ${input}: the castle at (${R.castle.x}, ${R.castle.y}), the village at (${R.village.x}, ${R.village.y}).`);
+```
+
+```try
+id: iso-room
+title: The isometric projection and the painter's algorithm
+kind: art
+show: isoP
+ideas: Change `ISO_B` from 5 to 7 for a steeper view | Change the room to 8 × 4 tiles | Turn off the depth sort (delete `.sort(…)`) and watch boxes draw over the wrong things
+---
+const v = { x0: 64, y0: 18, s: 1 }, W = 6, D = 5;
+const c = picture(128, 88, { zoom: 4, bg: '#1c1a24' });
+const quad = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+// the floor: one diamond per tile
+for (let X = 0; X < W; X++) for (let Z = 0; Z < D; Z++) quad([isoP(v, X, 0, Z), isoP(v, X + 1, 0, Z), isoP(v, X + 1, 0, Z + 1), isoP(v, X, 0, Z + 1)], (X + Z) % 2 ? '#a07a50' : '#8a6642');
+// the two back walls
+quad([isoP(v, 0, 0, 0), isoP(v, W, 0, 0), isoP(v, W, 3, 0), isoP(v, 0, 3, 0)], '#6a5a7a');
+quad([isoP(v, 0, 0, 0), isoP(v, 0, 0, D), isoP(v, 0, 3, D), isoP(v, 0, 3, 0)], '#57496a');
+// boxes: only the three faces you can see, each in its own shade
+const box = (X, Z, w, d, h, col) => {
+  quad([isoP(v, X, h, Z), isoP(v, X + w, h, Z), isoP(v, X + w, h, Z + d), isoP(v, X, h, Z + d)], pShade(col, 0.25));
+  quad([isoP(v, X, 0, Z + d), isoP(v, X + w, 0, Z + d), isoP(v, X + w, h, Z + d), isoP(v, X, h, Z + d)], col);
+  quad([isoP(v, X + w, 0, Z), isoP(v, X + w, 0, Z + d), isoP(v, X + w, h, Z + d), isoP(v, X + w, h, Z)], pShade(col, -0.25));
+};
+const things = [[1, 1, 1, 1, 1.2, '#c84a3a'], [3, 2, 2, 1, 0.8, '#3a6ab0'], [2, 3, 1, 1, 1.8, '#5aa04a'], [4, 0.5, 1, 1, 0.6, '#c99a3c']];
+things.sort((a, b) => a[0] + a[1] - (b[0] + b[1])) // depth = X + Z: draw the far ones first
+  .forEach(t => box(...t));
+```
 
 ## 3. The isometric dioramas
 
@@ -47,6 +92,10 @@ One tile along X moves 10 pixels right and 5 down; along Z, 10 left and 5 down; 
 
 ## 4. Street scenes
 
+!shot closeup_inn_iso | The village inn, close up: tables and chairs are boxes and cylinders, drawn as their visible faces in three shades and sorted back to front with the people
+
+!shot closeup_farmhouse_iso | The farmhouse, built tile by tile: two sofa tiles side by side became one long sofa, because each painter looks at its neighbours
+
 From version 3.217, towns themselves are shown as **side-on streets**, painted like the backgrounds of old point-and-click adventure games ([[towns/streets/2540-coralhaven-at-street-level.js]], [[towns/streets/2610-every-town-at-street-level.js]]). Each town is a few scenes joined left to right; each scene lists the doors it shows and where they are along the street.
 
 - **Perspective** comes from two formulas. The street's cobble rows are placed at `t²` down the screen, which bunches far rows together near the horizon; and people are scaled by `stScale(y)`, from 1.35 at the horizon to 2.25 at the bottom of the screen.
@@ -55,7 +104,30 @@ From version 3.217, towns themselves are shown as **side-on streets**, painted l
 - **The background is painted once per scene** with seeded randomness, so every crack and cobble is the same on every visit; moving parts (smoke, fountains, propellers) are listed separately and drawn each frame ([[towns/streets/2630-street-animations-fountain-spray-smoke.js]]).
 - **Props painted into the background** can't be known to the movement code, so they're listed as obstacles by hand ([[towns/streets/3010-tidy-streets.js]]).
 
+```try
+id: street-perspective
+title: Street perspective: rows at t² and people by stScale
+kind: rules
+show: stScale
+ideas: Make far people smaller: change `1.35` to `1` | Use `t * t * t` for the cobble rows and see them crowd even more towards the horizon
+---
+const ys = [], sizes = [];
+for (let y = ST_FLOOR; y <= H; y += 4) { ys.push(y); sizes.push(stScale(y)); }
+chart({ labels: ys, series: [{ name: 'stScale(y): how big a person is drawn', values: sizes }], x: 'y on screen (the horizon is ST_FLOOR = ' + ST_FLOOR + ')', y: 'scale' });
+const c = picture(W, H - ST_FLOOR + 1, { zoom: 3, bg: '#8a7a6a' });
+for (let k = 0; k <= 12; k++) { const t = k / 12, y = Math.round(t * t * (H - ST_FLOOR)); c.fillStyle = '#5a4a3a'; c.fillRect(0, y, W, 1); }
+// three people at three depths: the same figure, drawn at stScale(y) of its size
+[[60, ST_FLOOR + 8, '#a83a3a'], [128, ST_FLOOR + 24, '#3a6ab0'], [196, H - 4, '#5a8a3a']].forEach(([x, y, col]) => {
+  const s = stScale(y), top = y - ST_FLOOR;
+  c.fillStyle = '#3a3a58'; c.fillRect(x - 2 * s, top - 6 * s, 4 * s, 6 * s);   // legs
+  c.fillStyle = col; c.fillRect(x - 2.5 * s, top - 13 * s, 5 * s, 7 * s);     // tunic
+  c.fillStyle = '#eabf98'; c.beginPath(); c.arc(x, top - 15.5 * s, 2.5 * s, 0, 7); c.fill(); // head
+});
+```
+
 ## Which view is used when
+
+!shot closeup_street_people | A street scene, close up: people further up the street are drawn smaller (stScale) and behind those nearer
 
 - **`S.scene === 'map'`**: the world map.
 - **`S.scene === 'castle'`**: a walk-in map. Rendering layers decide, newest first:

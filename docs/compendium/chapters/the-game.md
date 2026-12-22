@@ -7,6 +7,8 @@ shots: battle_wyrm overworld map_farm poker
 
 ## The party
 
+!shot closeup_hero_garrick | Garrick, close up: one of the five heroes as the battle screen draws him, 36 pixels wide, every pixel placed on purpose
+
 Five heroes travel together. Their keys in the code are on the left:
 
 | Key | Hero | Class | In short |
@@ -19,6 +21,32 @@ Five heroes travel together. Their keys in the code are on the left:
 
 Each also has a **Fury** (limit break) that fills as they take damage, and a personality that shapes what they say and where they go in town.
 
+```try
+id: hero-growth
+title: Five heroes, level by level
+kind: rules
+show: recalc
+hooked: recalc
+inputs: HP = 'maxhp' | MP = 'maxmp' | Strength = 'str' | Magic = 'mag' | Speed = 'spd'
+ideas: Make everyone tougher: change `g.hp * L` to `g.hp * L * 1.5` | Give Vesh the Ninja bonus by setting `S.flags.ninja = true` below | Start the chart at level 1 by changing `lv = 10`
+---
+S = { flags: {}, heroes: [] };
+const levels = [], series = [];
+for (const key of ORDER) {
+  const h = { key, name: CL[key].name, hp: 0, mp: 0 };
+  initHero(h); // level 10 and starting gear, then recalc
+  const values = [];
+  for (let lv = 10; lv <= 60; lv += 5) {
+    h.lv = lv;
+    recalc(h);
+    values.push(h[input]);
+  }
+  series.push({ name: CL[key].name, values });
+}
+for (let lv = 10; lv <= 60; lv += 5) levels.push(lv);
+chart({ labels: levels, series, x: 'Level', y: input });
+```
+
 ## The shape of the game
 
 1. **The Ember Dragon.** A new game opens straight into a two-phase battle with the Ember Dragon, which turns into the Molten Dragon halfway through.
@@ -28,6 +56,20 @@ Each also has a **Fury** (limit break) that fills as they take damage, and a per
 5. **Towns** such as Valemont, Thornwick, Coralhaven, Stormhaven, Highmere, Ironhold and Gloamhollow, with shops, inns, chapels, guilds and people who all have something to say.
 6. **The homestead**, a farm run with Bobby: crops, animals, an orchard, bees, brewing, coffee and sugar, a farmhouse to furnish, and diners to run.
 7. **Mini-games** everywhere: chess with Bobby, the diner regulars and Morrow; poker night every tenth day; fishing; archery; dagger throwing; magic missile practice; volleyball; and the coffee and sugar mini-games.
+
+```try
+id: monster-table
+title: The overworld's regulars, by the numbers
+kind: rules
+inputs: HP = 'hp' | Experience = 'exp' | Gold = 'gil' | Experience per 1,000 HP = 'ratio'
+ideas: Add `MON.ogre` and `MON.wyvern` to the list | Sort the table by speed (`spd`) | Show the weaknesses column: `m.weak ? m.weak.join(', ') : ''`
+---
+const keys = ['thornhare', 'slime', 'goblin', 'wolf', 'bat', 'imp', 'scorpion', 'mandrake', 'salamander', 'harpy', 'golem', 'yeti'];
+const rows = keys.filter(k => MON[k]).map(k => { const m = MON[k]; return { name: m.name, hp: m.hp, exp: m.exp, gil: m.gil, spd: m.spd, ratio: Math.round((m.exp / m.hp) * 1000) }; });
+rows.sort((a, b) => b[input] - a[input]);
+chart({ type: 'bar', labels: rows.map(r => r.name), series: [{ name: input, values: rows.map(r => r[input]) }] });
+table(rows, ['name', 'hp', 'exp', 'gil', 'spd', 'ratio']);
+```
 
 ## How that maps onto the code
 

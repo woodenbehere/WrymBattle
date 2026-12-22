@@ -53,6 +53,26 @@ Every walk-in map is an object in `MAPS`:
 
 The shared engine that walks, bumps, talks and opens chests is in the towns folder ([[towns/0320-towns-shared-interior-engine.js]]).
 
+What attacks you on the world map is drawn from a **pool** of monster groups for the tile you're on (`encPool`, [[world/0440-sky-icon-moon-phases-weather-and-what-co.js]]). The pool is the tile's everyday groups, plus night creatures (twice over) after dark, rain and storm creatures in bad weather, and more of the night ones at full moon. Four later files add to the pool by wrapping `encPool`: the dead under a Blood Moon, the far isles, the new night creatures and Croakmire Fen.
+
+```try
+id: encounter-pool
+title: What you meet, by time and weather
+kind: rules
+show: encPool
+hooked: encPool
+inputs: Grass by day = [T_GRASS, 12, 'clear'] | Grass at night = [T_GRASS, 23, 'clear'] | Grass in a storm = [T_GRASS, 12, 'storm'] | Forest in the rain = [T_FOREST, 12, 'rain']
+ideas: Make night creatures rarer: `add(ENC_NIGHT, 1)` | Let thornhares stay out at night (remove the filter) | Add a new monster to `ENC_RAIN`
+---
+const [tile, hour, weather] = input;
+S = { flags: { clock: hour * 60, day: 3, weather: { type: weather, left: 100 } } };
+const pool = encPool(tile), count = {};
+for (const group of pool) for (const m of group) count[m] = (count[m] || 0) + 1 / pool.length;
+const rows = Object.entries(count).sort((a, b) => b[1] - a[1]);
+chart({ type: 'bar', labels: rows.map(r => MON[r[0]] ? MON[r[0]].name : r[0]), series: [{ name: 'per encounter', values: rows.map(r => Math.round(r[1] * 100) / 100) }], y: 'average number' });
+print(`${pool.length} possible groups. Encounters come ${encRateMul().toFixed(2)}× as often as by a clear day.`);
+```
+
 ## Dungeons
 
 Dungeons come in two kinds:
@@ -71,7 +91,25 @@ Inside dungeons:
 - **Fog of war.** The minimap reveals only what you've seen ([[dungeons/0710-fog-of-war-on-dungeon-minimaps-and-a-clo.js]]).
 - **The isometric view.** Everything is drawn as a lit 3D diorama; see [[maps-and-isometric|Maps and the isometric view]].
 
+```try
+id: cave-from-seed
+title: Carving a cave from a seed
+kind: art
+show: caveGenCarve
+inputs: Deepdelve 1 = DD_SPEC[0] | Deepdelve 2 = DD_SPEC[1] | Deepdelve 3 = DD_SPEC[2] | A new one = { seed: 12345, w: 34, h: 24, o: { rooms: 9, chests: 3 } }
+ideas: Make bigger chambers: change the radii `rx`, `ry` where `room(…)` is called | Make tunnels straighter: lower the wander chance `0.22` to `0.05` | Change `o.rooms` in the last input to 3
+---
+const sp = input;
+const r = caveGen(sp.seed, sp.w, sp.h, sp.o);
+const col = { R: '#2a2230', m: '#8a7a6a', N: '#ffd34a', U: '#7fc58f', E: '#7fc58f', c: '#e0683c', '*': '#8cc4ff', G: '#b48cff', M: '#c8c0b0' };
+const c = picture(sp.w, sp.h, { zoom: 8 });
+r.grid.forEach((row, y) => row.forEach((t, x) => { c.fillStyle = col[t] || '#8a7a6a'; c.fillRect(x, y, 1, 1); }));
+print(`Seed ${sp.seed}: start (green) at the bottom, stairs down (gold) ${r.depth} steps away, ${r.chests.length} chests (orange), ${r.saves.length} save circles (blue).`);
+```
+
 ## Battles
+
+!shot closeup_mine_iso | Deepdelve Mine in isometric: the cave carved by caveGen, given walls and floors at an angle, with a lamp's glow
 
 Where a fight happens shapes it:
 

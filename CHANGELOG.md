@@ -1986,3 +1986,24 @@ The compendium's last two automatic lists are cleared: nothing is left on its Op
 - **Long functions split.** The 53 functions over 150 lines are now split into 273 named parts, so the longest function is under 150 lines. Each part is given only the values it reads and hands back the ones still needed.
 - **Nothing looks or plays differently.** A checker added for this compares every screen of the game tour, pixel for pixel, with v3.262 (with the dice and the clock held still), and 23 direct tests cover the art and logic that the tour doesn't reach. Every check matches.
 - Along the way, a few functions that captured an older version of another (the zoom test for the 3× towns, Morrow's sparkle and the street movement) now use exactly what the old chain did, written out.
+
+## Live examples in the code compendium (v3.264)
+The Code Compendium can now run the game's own code. The game itself plays exactly as before.
+- **64 live examples** across the chapters, in four kinds:
+  - **Art**: change a design and watch the picture redraw. Sprites, Scale3x, hand-drawn monsters step by step, a dragon's wingbeat, snow drifts, the seasons repainting a landscape.
+  - **Music**: a piano roll with **Play**. Write a tune, hear the game's songs and drum patterns, shape a note's envelope, sound effects.
+  - **Game rules**: tables and charts. Experience, damage, dragons' weaknesses, crops, animals, poker odds.
+  - **Logic**: buttons with inputs to try. Caves and worlds from a seed, hook chains, controller focus, how Bobby judges a chess position.
+- **How the examples work.**
+  - The top part of each example is the game's real code, copied from the source on every release.
+  - Edits are kept on the device until **Reset**.
+  - **Compare** shows your version beside the game's.
+  - A mistake points to its line.
+  - Each run is sealed off and stopped after a few seconds.
+  - On phones a row of bracket keys helps with typing.
+  - Settings can save every example for offline use.
+- **More screenshots.** Every chapter has pictures in the text, with what each shows. Close-ups enlarge sprites, tiles and furniture pixel by pixel. The chapters on reading the book show the book itself.
+- **Kept up to date.** Every example and every screenshot is rebuilt on each release. A check on GitHub runs every example. An example whose game code has changed is flagged for re-reading, like an explanation.
+- **Two findings** on the optimizations list:
+  - The sky window lost its weather icons when it was redrawn.
+  - The pulse waves have a pulse's harmonics but not its shape.

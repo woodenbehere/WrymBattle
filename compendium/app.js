@@ -532,6 +532,7 @@ function enhanceProse(root) {
     box.querySelectorAll('.g').forEach(g => (g.style.display = 'none'));
     c.parentNode.replaceWith(box);
   });
+  if (window.mountTries) mountTries(root);
 }
 
 V.search = async (_, q) => {

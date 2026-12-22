@@ -16,6 +16,10 @@ Most files are named after the release note that introduced them. That's why som
 
 ## One shared scope
 
+!shot cc_file_code | A file's Code tab: every name the game defines is tappable, to jump to where it's defined, see what changes it, or find its uses
+
+Because every file shares one scope, the compendium can link every name to its one definition. The Code tab above shows that: tap a name, and the box that opens says where it's defined and how many later files change it.
+
 The joined script is wrapped in a single function that runs at once (`(() => { â€¦ })()`). Everything inside shares **one scope**:
 
 - A `function` or `const` at the top of any file can be used by any other file. `drawSprite` in `art/0050` is used by hundreds of later files without being imported.
@@ -25,7 +29,30 @@ The joined script is wrapped in a single function that runs at once (`(() => { â
 
 There are no modules, imports or bundler. This keeps the game a single file you can open offline, at the cost of every name living in one big namespace. The index of every function lists all of them.
 
+```try
+id: world-gen-steps
+title: Steps that later files add to the world
+kind: art
+show: genWorld
+ideas: Run only the first three steps: `WORLD_GEN_STEPS.length = 3` before calling | Count which tiles each step changed | Try another seed
+---
+const before = genLand(WSEED, {});
+const after = genWorld(WSEED, {});
+let changed = 0;
+const c = picture(WT, HT, { zoom: 5, bg: '#123' });
+for (let y = 0; y < HT; y++)
+  for (let x = 0; x < WT; x++) {
+    const a = before.at(x, y), b = after.at(x, y);
+    if (a !== b) changed++;
+    c.fillStyle = a !== b ? '#ffd34a' : a <= 1 ? '#1a3a9a' : '#3d6a3a';
+    c.fillRect(x, y, 1, 1);
+  }
+print(`${WORLD_GEN_STEPS.length} steps were added to WORLD_GEN_STEPS by later files as they loaded. Together they changed ${changed} tiles (gold).`);
+```
+
 ## Later files change earlier ones
+
+!shot cc_file_links | A file's Connections tab: what it uses from earlier files, who uses what it defines, and the hook chains it's in
 
 A feature added later often needs to change something that already exists. Rather than editing the original function, the later file *wraps* it with a **hook** (see [[hooks-and-layers|Hooks and layers]]):
 

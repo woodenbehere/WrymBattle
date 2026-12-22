@@ -1,6 +1,7 @@
 ---
 title: Party
 summary: The heroes themselves: base stats, gear, levels and experience, using magic and items outside battle, promotions, and starting a new game.
+shots: journal closeup_hero_garrick
 ---
 Where the heroes come from and how they grow:
 

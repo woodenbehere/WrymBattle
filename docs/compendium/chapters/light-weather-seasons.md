@@ -11,9 +11,27 @@ Because the time is a single number, anything can ask "how dark is it?" or "what
 
 ## Night: one number from 0 to 1
 
+!shot night-farm | The farm at night: one dark-blue wash over the finished frame, with lamps and windows added back with 'lighter'
+
 **`nightAmt()`** turns the time into how dark it is: 0 by day, 1 at night, and a smooth ramp over dusk (6 to 8 PM) and dawn (5 to 7 AM). Every effect that cares about night multiplies by it, so they all fade in together.
 
 **`drawNight()`** draws a dark blue rectangle over the whole screen with an opacity set by `nightAmt()`: strongest outdoors, lighter in houses and castles. A single translucent layer over a finished frame is the cheapest possible night, and from a distance it's convincing. Under a Blood Moon the wash is red ([[world/0450-the-blood-moon.js]]).
+
+```try
+id: night-amount
+title: How dark is it? nightAmt over a day
+kind: rules
+show: nightAmt
+ideas: Make dusk last three hours: change `/ 120` to `/ 180` in both ramps | Make night start at 21:00 | Plot `nightAmt() * 0.55`, the strength of the darkness on the world map
+---
+const hours = [], dark = [];
+for (let m = 0; m < 24 * 60; m += 15) {
+  S = { flags: { clock: m } };
+  hours.push(m % 60 ? '' : String(m / 60).padStart(2, '0') + ':00');
+  dark.push(nightAmt());
+}
+chart({ labels: hours, series: [{ name: 'nightAmt()', values: dark }], x: 'Time of day', y: 'How dark (0 to 1)', min: 0, max: 1 });
+```
 
 ## Light that adds
 
@@ -29,12 +47,55 @@ The weather ([[world/0440-sky-icon-moon-phases-weather-and-what-co.js]]) has fou
 
 What you see:
 
-- The **sky icon** in the corner: a sun, or the moon in its phase, with a cloud, rain, snowflakes or a flash of lightning.
+- The **sky window** in the corner: the sun, or the moon in its phase, travelling along an arc across a sky that changes colour through the day. (It once also showed a cloud, rain or lightning for the weather; that part was lost when the window was redrawn, see the optimizations list. The weather now shows as a word after the clock.)
 - **Cloud shadows** drifting across the world map: sixteen clouds spread over an area bigger than the screen, positioned by multiplying their number by large numbers and wrapping (`i × 173 % 640`), which scatters them without random numbers. They **wrap** round as they drift, so there's always weather overhead.
 - **Rain** streaks and **lightning** flashes, and the whole screen a little darker in rain and more in a storm.
 - Weather changes **what you meet**: some monsters only come out in rain, storms or cloud. And it changes **what people do**: Bobby works in the barn when it rains ([[homestead/bobby/2680-bobby-s-working-day.js]]), and rain waters the crops.
 
+```try
+id: weather-chain
+title: The weather as a Markov chain
+kind: rules
+show: WX_NEXT, wxAdvance
+cut: say, season, IM, OUTDOOR
+ideas: Let a clear sky turn straight into a storm: add `['storm', 0.05]` to `clear` (and take 0.05 from another) | Make storms linger: give `storm` a `['storm', 0.5]` chance | Change the spell length `rnd(120, 360)` to `rnd(30, 60)`
+---
+seed(11);
+S = { flags: { weather: { type: 'clear', left: 0 } }, scene: 'none' };
+const hours = {}, strip = [];
+for (let n = 0; n < 4000; n++) {
+  const w = S.flags.weather;
+  hours[w.type] = (hours[w.type] || 0) + w.left / 60;
+  if (strip.length < 120) strip.push(w.type);
+  wxAdvance(w.left); // jump to the end of this spell: the chain picks the next state
+}
+const total = Object.values(hours).reduce((a, b) => a + b, 0);
+const kinds = ['clear', 'cloudy', 'rain', 'storm'];
+chart({ type: 'bar', labels: kinds, series: [{ name: 'Share of the time', values: kinds.map(k => Math.round((hours[k] / total) * 1000) / 10) }], y: '%' });
+const col = { clear: '#ffd34a', cloudy: '#9aa4b4', rain: '#3a6ac8', storm: '#5a2a8a' };
+const c = picture(120, 6, { zoom: 5, caption: '120 spells in a row: storms come and go through cloud and rain' });
+strip.forEach((t, i) => { c.fillStyle = col[t]; c.fillRect(i, 0, 1, 6); });
+```
+
+```try
+id: moon-phases
+title: The sky window and the moon's fifteen phases
+kind: art
+show: drawSkyHud@0480
+inputs: Night = 23 * 60 | Dawn = 6 * 60 | Noon = 12 * 60 | Dusk = 19 * 60
+ideas: Change the moon's radius `r = 4` to `r = 6` | Swap `x > c` and `x < -c` and the moon waxes from the other side | Remove the craters: replace `(x + y) % 5 === 0 ? '#d8d4b8' : '#f0ecd0'` with `'#f0ecd0'`
+---
+for (let day = 2; day <= 16; day++) {
+  S = { t: 0, flags: { clock: input, day, weather: { type: 'clear', left: 100 } } };
+  ctx = picture(44, 22, { zoom: 3, caption: 'day ' + day });
+  ctx.translate(0, 2 - SKY_Y); // the window sits SKY_Y pixels down the game screen
+  drawSkyHud();
+}
+```
+
 ## The moon, drawn pixel by pixel
+
+!shot closeup_sky_window | The sky window by day, close up: the sun travels along an arc, and the sky's two colours blend through dawn and dusk
 
 The moon has a 15-day cycle. Its phase is drawn with a little geometry: for each row of a small circle, the row's half-width comes from the circle (`√(r² − y²)`), and the **terminator** (the line between the lit and dark sides) is at `cos(phase × 2π)` of that half-width. As the phase goes round, the terminator sweeps across, giving crescent, half, gibbous and full; before full moon the right side is lit, after it the left. A few darker pixels make craters. The same drawing appears in the sky window ([[misc/0480-batch-of-fixes-and-small-features.js]]).
 
@@ -52,6 +113,54 @@ Painting every tile, tree and building four times would be enormous. Instead the
 Every change is driven by numbers that **grow gradually** through the season (`seasonState()`), so the land never flips overnight: autumn colour creeps in over three weeks, snow builds through winter, and it melts quickly at first in spring.
 
 On top, every frame, a light **tint** for the season and falling **snow**, **leaves** or **petals**, drifting slightly against your movement (a touch of parallax) ([[homestead/0550-seasons-and-the-homestead.js]]).
+
+```try
+id: snow-drifts
+title: Snow that settles in drifts
+kind: art
+show: snNoise, snAt
+inputs: First snow = 0.3 | Mid-winter = 0.5 | Deep winter = 0.7
+ideas: Change the grid size `C = 14` to 6 for small patches, or 30 for big drifts | Remove the smoothstep (`fx * fx * (3 - 2 * fx)` → `fx`) and see the blocky seams | Change the grain from `0.1` to `0.4`
+---
+const W = 160, H = 100, N = snNoise(W, H);
+const c = picture(W, H, { zoom: 3 });
+for (let y = 0; y < H; y++)
+  for (let x = 0; x < W; x++) {
+    const v = snAt(N, x, y);
+    c.fillStyle = v < input ? '#f4f6ff' : v < input + 0.04 ? '#cfe0c8' : (x + y) % 7 ? '#4a8a3a' : '#3f7a32';
+    c.fillRect(x, y, 1, 1);
+  }
+print('A pixel is snowy when its noise is below the cover. As the cover grows, the low spots fill first and the patches join up.');
+```
+
+```try
+id: season-repaint
+title: Repainting a finished picture for the season
+kind: art
+show: seasonState
+cut: drawSeason
+inputs: Summer = 160 | Early fall = 12 | Late fall = 38 | Midwinter = 70 | Early spring = 93 | Spring blossom = 115
+time: 6
+ideas: Make autumn come twice as fast: change `d / 22` to `d / 11` | Bury everything in snow: `snow = 1` for Winter | Keep a third of the trees green all year in your own way
+---
+// a little summer landscape, painted once: grass, a wood, a pond and a sandy path
+seed(4);
+const W = 160, H = 90;
+const src = new OffscreenCanvas(W, H), g = src.getContext('2d');
+g.fillStyle = '#4a9a3a'; g.fillRect(0, 0, W, H);
+for (let i = 0; i < 400; i++) { g.fillStyle = pick(['#3f8a32', '#56a844', '#4a9a3a']); g.fillRect(rnd(0, W) | 0, rnd(0, H) | 0, 2, 1); }
+for (let i = 0; i < 22; i++) { const x = rnd(4, 70), y = rnd(6, 50); g.fillStyle = '#5b3b24'; g.fillRect(x, y + 5, 2, 5); g.fillStyle = pick(['#1d5a24', '#256a2a', '#2e7a30']); g.beginPath(); g.arc(x + 1, y + 3, 5, 0, 7); g.fill(); }
+g.fillStyle = '#3068d8'; g.beginPath(); g.ellipse(118, 52, 28, 16, 0, 0, 7); g.fill();
+g.fillStyle = '#e8d090'; g.fillRect(0, 76, W, 6);
+const before = picture(W, H, { zoom: 3, caption: 'Painted once, in summer' });
+before.drawImage(src, 0, 0);
+S = { flags: { day: input } };
+const st = seasonState(), dst = new OffscreenCanvas(W, H);
+seasonPaint(src, dst, st);
+const after = picture(W, H, { zoom: 3, caption: `${st.se}, day ${st.d} of 45` });
+after.drawImage(dst, 0, 0);
+table([['autumn colour', st.fall], ['bare trees', st.bare], ['snow cover', st.snow], ['ice', st.ice], ['blossom', st.bloom]].map(([k, v]) => [k, v.toFixed(2)]), ['seasonState()', 'how far along']);
+```
 
 ## Why it's built this way
 

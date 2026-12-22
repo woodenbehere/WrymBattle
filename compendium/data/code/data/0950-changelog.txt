@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.263","t":"2026-12-21T12:59:00-06:00","d":"Every function readable in one place: hook chains folded, long functions split"},
+  {"v":"3.264","t":"2026-12-21T18:15:47-06:00","d":"Live examples and close-up screenshots in the code compendium"},
+  {"v":"3.263","t":"2026-12-21T13:05:24-06:00","d":"Every function readable in one place — hook chains folded, long functions split"},
   {"v":"3.262","t":"2026-12-21T11:43:23-06:00","d":"Battle buttons fixed — Manual/Wait return, commands move under the battle on tall phones"},
   {"v":"3.261","t":"2026-12-21T03:07:08-06:00","d":"Long switch functions split into tables (wave 5, part 1)"},
   {"v":"3.260","t":"2026-12-21T02:52:57-06:00","d":"Remove duplicated code found by the compendium (wave 4b)"},

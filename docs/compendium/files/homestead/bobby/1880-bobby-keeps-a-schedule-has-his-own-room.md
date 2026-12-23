@@ -42,7 +42,7 @@ A **once-a-second timer** (`every(1000, …)`, on the main loop's clock, so it s
 Otherwise, on the farm or in the farmhouse, it just refreshes the character list (unless he's mid-walk), so he appears or disappears at the right time.
 
 @@ BOBBY_DOOR
-**`bobbyRoute(x, y)`**: from his spot, up to the path in front of the house (row 12), along it to the door's column, then the door, as a list of tiles. **`bobbyWalk`** stores a walk and stops his usual wandering.
+**`BOBBY_DOOR`** is the farmhouse door he goes in by. **`bobbyWalk`** stores a walk, a list of tiles, and stops his usual wandering. The tiles come from `bobbyRoute` ([[homestead/bobby/2680-bobby-s-working-day.js]]).
 
 @@ bobbyWalkStep
 **Walking it** (`bobbyWalkStep`, one of the steps of `wanderNPCs`): each time he has finished sliding into his last tile (`ox`, `oy` back to 0), he takes the next one: his tile is set to it, and his offset set to minus one tile in the direction moved, which the usual movement code then slides back to zero, so he glides. He **waits** if you're standing on his next tile, and the walk is dropped if you leave the farm.
@@ -101,4 +101,3 @@ Walking into the net offers a game, first to 7, with your record against him if 
 
 @@ "window.addEventListener("
 **Keys** while playing: left/right or A/D to move, Space, Up, W, Enter or Z to jump, Escape to quit. They're caught **first** (the `true` means the capture phase) and stopped, so the rest of the game doesn't also react to them.
-

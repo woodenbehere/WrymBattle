@@ -77,7 +77,7 @@ Two new tile types: `T_TREE`, the doorway (an entrance), and `T_TREEB`, the trun
 `skyTreeXY()`: where the picture goes on the world texture. `skySprLost()`: has the phone wiped it? (One pixel of the trunk is checked.)
 
 @@ "'repaintLost',"
-If it's been wiped, the world is rebuilt (see [[core/1310-phones-can-throw-away-big-off-screen-ca.js]]).
+If it's been wiped, the world map is painted again (see [[core/1310-phones-can-throw-away-big-off-screen-ca.js]]).
 
 @@ drawSkyTreeOnWorld
 **Painting it into the world** (`drawSkyTreeOnWorld`, a step in `WORLD_DRAW_STEPS`). After the world is painted, the tree is drawn onto both world textures, and a little tree is drawn on the minimap (a green trunk, a white cloud, a gold door).
@@ -86,4 +86,4 @@ If it's been wiped, the world is rebuilt (see [[core/1310-phones-can-throw-away-
 **Walking behind it**, in the 16 rows above its base, the hero is drawn and then the tree is drawn **again** over them, clipped to the hero's box (the same trick as walking behind walls, [[world/1570-on-the-world-map-castle-walls-and-house.js]]).
 
 @@ "climbEntrance("
-**Stepping onto the doorway** enters floor 1, once (`treeLock` until you step off; `climbEntrance`). Because this file loads after the world was first built, it rebuilds the world once at the end so the tree appears.
+**Stepping onto the doorway** enters floor 1, once (`treeLock` until you step off; `climbEntrance`).

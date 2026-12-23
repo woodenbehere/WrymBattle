@@ -44,7 +44,8 @@ function frame(now) {
     loopStep('update', () => update(dt)) +
     loopStep('render', () => loopRender(dt)) +
     loopStep('hud', updateHud) +
-    loopStep('jobs', () => frameJobs(now));
+    loopStep('jobs', () => frameJobs(now)) +
+    loopStep('paint', () => paintAhead(titleOv.hidden ? 3 : 8)); /* the world map's picture, a few rows a frame */
   loopBad = bad ? loopBad + 1 : 0;
   if (loopBad === 120) loopStep('notice', () => say('Something keeps going wrong here. Close and reopen the game: it picks up from your last save.'));
 }

@@ -1,10 +1,10 @@
 /* ---------- v3.4: batch of fixes and small features ---------- */
 // #region screen shake inside the canvas (the old CSS shake moved the whole frame and…
 /* screen shake inside the canvas (the old CSS shake moved the whole frame and showed a black edge) */
-shake = function () {
+function shake() {
   if (reduce) return;
   S.shk = performance.now();
-};
+}
 function shakeBegin() {
   if (!S.shk) return false;
   const e = performance.now() - S.shk;
@@ -78,5 +78,4 @@ function villagersHome() {
     n.when = () => (!homeTime() || n._leaving) && (!w0 || w0());
   }
 }
-let duskSaid = -1;
 // #endregion

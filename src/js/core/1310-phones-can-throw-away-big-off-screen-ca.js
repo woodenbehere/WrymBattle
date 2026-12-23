@@ -13,7 +13,7 @@ function repaintLost() {
   try {
     let fixed = false;
     if (texLost(tex) || texLost(tex2) || texLost(worldMini)) {
-      buildWorld();
+      repaintWorld();
       fixed = true;
     }
     if (S.scene === 'castle' && IM && texLost(ctex)) {

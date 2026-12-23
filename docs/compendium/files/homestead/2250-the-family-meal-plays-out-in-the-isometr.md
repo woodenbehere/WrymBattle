@@ -4,7 +4,7 @@ summary: Version 3.193 redid the family meal cut scene inside the isometric farm
 shots: map_farmhouse
 ---
 @@ ^
-**`mealScene`** is replaced (the original is in [[homestead/1700-the-bigger-farmhouse-bedroom-kitchen-liv.js]]). Same length (10.4 seconds), same four phases and captions, but drawn with the farmhouse's real rooms:
+**`mealScene(used)`** plays after a family meal is cooked ([[homestead/1700-the-bigger-farmhouse-bedroom-kitchen-liv.js]]): a 10.4-second effect in four phases of equal length, each with a caption (cooking, serving, the toast, supper), drawn with the farmhouse's real rooms:
 
 - **The rooms**: the Kitchen for the first phase and the Dining Room for the rest, each painted by `homePaint` ([[homestead/2200-the-isometric-farmhouse.js]]) and cached like a normal visit.
 - **Who's there**: `spr(k)` is Bobby (`hob`) or the hero of that class if they're in the party (`campHero`). Three sit on the far side of the table facing us (Ilse, Bobby, Morrow) and three on the near side with their backs to us (Garrick, Vesh, Senna), each with a depth so the table and plates sort correctly between the rows.

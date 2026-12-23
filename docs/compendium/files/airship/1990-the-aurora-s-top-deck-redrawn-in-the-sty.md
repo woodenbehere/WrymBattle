@@ -10,6 +10,5 @@ Version 3.171 rebuilt the top deck in the style of classic 16-bit airships. **Si
 @@ "const L = MAPS.ship_below.links;"
 The ladder from below now arrives at the new hatch.
 
-@@ "enterShip = function () {"
-`enterShip` puts you at the new entry point. The rail, the funnel and the deck under the exhaust pipes (`ɸ ʉ ʈ ʎ`) are solid; `SHIP_T` marks the ship's own tiles.
-
+@@ enterShip
+**`enterShip()`** (from the map command "Deck") puts you on the top deck, at the entry point. The rail, the funnel and the deck under the exhaust pipes (`ɸ ʉ ʈ ʎ`) are solid; `SHIP_T` marks the ship's own tiles.

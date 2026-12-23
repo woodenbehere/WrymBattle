@@ -794,6 +794,7 @@ function shipPaintRails(Z, pieces, piece, YC, ZC, rAt, BY, BH) {
 // #region the ground far below, from the real world map, hazy; painted once at 1× and…
 /* the ground far below, from the real world map, hazy; painted once at 1× and slid with parallax */
 function shipGround() {
+  worldPicture();
   const wm = typeof worldMini !== 'undefined' ? worldMini : null,
     GK = 3,
     Wg = 520 * GK,

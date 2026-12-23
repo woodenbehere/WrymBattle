@@ -7,16 +7,10 @@ shots: map_stable map_farm overworld
 **`STABLE_COST`** (80,000 gold), and the stable joins the Build list.
 
 @@ "const HORSE_COATS = {"
-**`HORSE_COATS`**: six coats (chestnut, bay, black, white, grey, palomino), each with body, shadow, highlight, mane, muzzle, hoof and sock colours. **`HORSE_MAP`**: a 22 × 16 pixel horse facing left, and **`HORSE_MAP2`**, the second trot frame: the same top 11 rows (`slice(0, 11)`) with different legs.
-
-@@ horseSpr
-**`horseSpr(coat, fr)`**: the sprite for a coat and frame, made once and kept in `NPCSPR`. A **dappled** coat changes some body pixels to the dapple colour where `(i × 3 + j × 5) % 7 === 0`, a fixed scattered pattern. Each sprite also has a grey palette for being turned to stone.
+**`HORSE_COATS`**: six coats (chestnut, bay, black, white, grey, palomino), each with body, shadow, highlight, mane, muzzle, hoof and sock colours. The horse itself is painted in [[homestead/animals/2390-the-horse-hand-drawn-at-the-heroes-detai.js]].
 
 @@ "const horse = () =>"
 **`horse()`**: your horse (coat, name, bond, whether you're riding). **`horseRiding()`**: riding right now, on the world map or the homestead (anywhere else you're on foot). **`horseMul()`**: speed bonus from your **bond**: 2% per point, up to +20%. Riding is 1.7 times walking speed, multiplied by this ([[world/0190-world-map.js]] for the map, [[towns/0300-castle-valemont-interior.js]] on the farm). No random battles happen while you ride.
-
-@@ drawRider
-**`drawRider(c, x, y, moving, flip, lead)`**: horse and rider where the hero would stand: a shadow, the horse (alternating frames while moving, bobbing a pixel), a red saddle blanket with a gold edge, the leading hero sitting on it, and the reins.
 
 @@ "'drawWalker',"
 On the world map the rider is drawn instead of the walking party (not while camping, sailing or aboard the airship), using the detailed version from [[homestead/animals/2390-the-horse-hand-drawn-at-the-heroes-detai.js]].
@@ -61,7 +55,7 @@ If the stable was bought from the Homestead sheet's Build tab instead, a check e
 @@ "const horsePickOv = document.createElement('div');"
 ### Choosing your horse
 
-**The picker**: a sheet with a button per coat, each showing the horse drawn on a small canvas scaled up three times with `image-rendering: pixelated` (so the pixels stay square), and a name box. **`hpDraw()`** draws the coats; **`horsePicker(rename)`** opens it.
+**The picker**: a sheet with a button per coat, each showing the horse drawn on a small canvas scaled up three times with `image-rendering: pixelated` (so the pixels stay square), and a name box. **`horsePicker(rename)`** opens it; `hpDraw`, which draws the coats, is with the painted horse ([[homestead/animals/2390-the-horse-hand-drawn-at-the-heroes-detai.js]]).
 
 @@ "$('hpOk').onclick = () => {"
 **Done**: the name is trimmed, stripped of `<` and `>` (so it can't break the page's HTML), and cut to 10 letters; with no name, each coat has a default (Ember, Duke, Midnight, Snowfall, Pebble, Sunny). Enter in the name box presses Done, and key presses there don't reach the game (`stopPropagation`).

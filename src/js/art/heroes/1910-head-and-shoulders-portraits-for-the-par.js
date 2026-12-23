@@ -346,6 +346,6 @@ function drawPortraitOutlineFrame(h, ck, c, x) {
   }
   return (PORT_CACHE[ck] = c.toDataURL());
 }
-ffmPortrait = function (h) {
+function ffmPortrait(h) {
   return drawPortrait(h);
-};
+}

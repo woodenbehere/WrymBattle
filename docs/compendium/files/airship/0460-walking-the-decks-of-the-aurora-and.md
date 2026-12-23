@@ -41,8 +41,7 @@ Once you have the airship, you can leave the helm and walk around it. The two de
 @@ shipRest
 **`shipRest()`**: lying in a bunk. Rest until morning or nightfall; the screen darkens (fading in over 30% of the time, out over the last 25%); everyone is fully restored and cured; time jumps; the game is saved.
 
-@@ enterShip
-**`enterShip()`** (from the map command "Deck") puts you on the top deck. **`leaveShip()`** returns to the helm on the world map, without leaving the ship.
+**`leaveShip()`** returns to the helm on the world map, without leaving the ship. Going the other way is `enterShip`, in [[airship/1990-the-aurora-s-top-deck-redrawn-in-the-sty.js]].
 
 @@ "'leaveCastle',"
 Leaving a ship map goes back to the helm, and using the tiles does what you'd expect: the helm takes you back to flying, the counter opens the store, the crystal opens the simulator, a bunk lets you rest.

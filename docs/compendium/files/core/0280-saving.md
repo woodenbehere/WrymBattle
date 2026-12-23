@@ -58,4 +58,4 @@ For each saved hero it finds the matching hero by key, copies the saved fields o
 @@ loadGame / S.world.enc =
 The rest of the state is restored: encounters on or off, the last save circle, quests, kills and flags. If the boat was left at the port, it's put back at the dock. Stats are recalculated once more now that flags are in place (some equipment depends on them), the party panel is rebuilt, and the game goes to the world map, then into the saved town or walk-in map if there was one.
 
-Any error during loading returns `false`. It's logged only when `loadSave` is doing the loading: the page also calls `loadGame` once while it starts, and that can fail harmlessly because later files haven't run yet.
+Any error during loading is written to the error log and returns `false`, and `loadSave` tries the next older copy.

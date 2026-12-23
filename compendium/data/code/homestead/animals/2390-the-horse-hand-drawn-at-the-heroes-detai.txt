@@ -587,11 +587,11 @@ function horseKey(coat, view, fr) {
     };
   return key;
 }
-horseSpr = function (coat, fr) {
+function horseSpr(coat, fr) {
   const k = horseKey(coat, 's', fr ? 1 : 0);
   NPCSPR['horse_' + coat + (fr ? '_b' : '')] = NPCSPR[k];
   return NPCSPR[k];
-};
+}
 /* (v3.205) a horse sprite draws its hand-painted picture */
 function drawHorseSprite(c, spr, x, y, o) {
   const h = spr && spr.hrHorse;
@@ -620,7 +620,7 @@ function riderPose(c, lead, x, y, view, flip) {
   const spr = heroSpr(lead);
   if (!(spr.hrKey && HR.on && hrDrawPose(c, spr, x, y, view, 0, flip))) drawSprite(c, spr, x, y, { flip });
 }
-drawRider = function (c, x, y, moving, flip, lead) {
+function drawRider(c, x, y, moving, flip, lead) {
   const H = horse(),
     v = S._hview || 's',
     fr = moving ? Math.floor(S.t * 8) % 2 : 0,
@@ -651,11 +651,11 @@ drawRider = function (c, x, y, moving, flip, lead) {
     riderPose(c, lead, x, y - 7.4 - bob, 'b', false);
   }
   c.restore();
-};
+}
 // #endregion
 // #region the picker shows the new art at full detail
 /* the picker shows the new art at full detail */
-hpDraw = function () {
+function hpDraw() {
   const box = $('hpCoats');
   box.innerHTML = '';
   for (const [k, C] of Object.entries(HORSE_COATS)) {
@@ -680,7 +680,7 @@ hpDraw = function () {
     };
     box.appendChild(b);
   }
-};
+}
 
 // #endregion
 // #region v3.205.2: a horse left on the world map waits where you got off; walk into…

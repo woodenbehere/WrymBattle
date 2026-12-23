@@ -110,7 +110,7 @@ print('Layers, newest first: ' + LAYERS.tick.list.map(l => l.label).reverse().jo
 
 - **Written in.** The function calls each feature's step by name, in the order the hooks ran: `castleUpdate`, `enterInterior`, `showOver`, `farmDay`, `farmNpcs`, `wanderNPCs`, `mapUpdate`, `drawOptions`, `homeRender`, `drawSprite`, `isoPerson`, `drawOverlays`, `mapCmd`, `sndPick`, `czZoomable` and `hrScene`. Each step is a named function that stays in its feature's file (for example `pondsDay` in the ponds' file), so the feature's code is still with the feature.
 - **A list of tile drawers.** `drawExtraTile` asks each drawer in `EXTRA_TILES` in turn; a drawer returns `PASS` for a tile that isn't its own.
-- **Steps added as files load.** `genWorld`, `buildWorld` and `startBattle` run while the game is still loading (the first world and the opening battle), before every file has been read. So their steps are kept in lists that each file adds to when it loads (`WORLD_GEN_STEPS`, `WORLD_DRAW_STEPS`, `BATTLE_START_BEFORE` and `BATTLE_START_AFTER`), which keeps exactly the behaviour the hooks had.
+- **Steps added as files load.** `genWorld`, `buildWorld` and `startBattle` run while the game is still loading (the first world and the opening battle), before every file has been read, and the world map's picture is painted a piece at a time. So their steps are kept in lists that each file adds to when it loads (`WORLD_GEN_STEPS`, `WORLD_READY_STEPS`, `WORLD_DRAW_STEPS`, `BATTLE_START_BEFORE` and `BATTLE_START_AFTER`), which keeps exactly the behaviour the hooks had.
 
 ## Reading code that's been hooked
 

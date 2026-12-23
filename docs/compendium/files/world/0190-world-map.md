@@ -105,7 +105,7 @@ This **height + moisture** method is a classic, and gives believable geography: 
 **`drawMini()`**: the minimap. It draws the pre-made minimap image (one pixel per tile), then:
 
 - **Indoors:** the fog of war if this map has one, and a blue dot for each person (only where explored).
-- **Outdoors:** a coloured 3 × 3 square for each landmark (orange for the volcano, white for castles, violet for Arcanum…), the storm ring around the isle while it rages, and the boat, ship and horse where they're parked.
+- **Outdoors:** first `worldPicture()` makes sure the image is finished; then a coloured 3 × 3 square for each landmark (orange for the volcano, white for castles, violet for Arcanum…), the storm ring around the isle while it rages, and the boat, ship and horse where they're parked.
 - **You:** a blinking dot (white and red, four times a second) for the party.
 
 @@ "const TILE_NAME = {"
@@ -114,17 +114,29 @@ This **height + moisture** method is a classic, and gives believable geography: 
 @@ "const ENC = {"
 **`ENC`**: which groups of monsters can be met on each kind of land: thornhares and goblins on grass, wolves, mandrakes and bats in forests, rays and scorpions in the desert, imps and the ogre in the hills, salamanders on the ash. **`RATE`**: how quickly the danger counter runs down on each (forests 1.4 ×: more fights in the woods).
 
-@@ buildWorld
-**`buildWorld()`**: the world map itself (`drawWorld`, below), then every step in **`WORLD_DRAW_STEPS`**: what later features paint onto the finished map texture and minimap (the homestead, the isles' harbours, the chasm, Coralhaven's boardwalk, the Sky Tree, the Wolf Den, and moving a boat left where the fen now is). As with `WORLD_GEN_STEPS`, each file adds its step as it loads (v3.262).
+@@ WORLD_DRAW_STEPS
+### Working out the land, and painting it
 
-@@ drawWorld
-**`drawWorld()`** generates the world (with the isle and port if the story has reached them) and paints it into `tex`: one big canvas the size of the whole map plus padding (96 + 20 tiles across × 16 = 1,856 pixels).
+**Two jobs, kept apart (v3.269).** Working out the land (which tile is what) is quick, and the game needs it at once. Painting the picture of it takes a second or more on a phone. They used to be one function, so the title screen waited for a picture nobody could see yet, and it was painted three times over as later files added their places. Now the picture is painted once, a little at a time, or finished the moment it's needed.
+
+**The steps.** Later features add to both jobs as they load, as they do to `WORLD_GEN_STEPS`: **`WORLD_DRAW_STEPS`** paint onto the finished map (the homestead, the isles' harbours, the chasm, Coralhaven's boardwalk, the Sky Tree, the Wolf Den), and **`WORLD_READY_STEPS`** put things right in the game after the land is worked out (moving a boat left where the fen now is).
+
+**`worldFor(flags)`**: the land for a set of story events, worked out the first time and kept in `WORLDS`. Only two events change it, the isle rising and the port opening, so those (and how many steps have been added) are its `key`.
+
+**`buildWorld()`** makes that the current `WORLD` and runs the ready steps.
+
+**`paintSome(ms, key, land)`** paints for up to `ms` milliseconds and says whether the picture is finished. `paintedKey` says which land the picture shows, so one that's already right is never painted again. It can also paint a land that isn't the current one, which is how the title screen gets ready for the save you're about to continue: the painters read `WORLD`, so it's swapped while they work and always put back (`finally`).
+
+**`worldPicture()`** finishes the picture now, whatever it takes; anything about to show it calls this first. **`repaintWorld()`** throws it away and paints it again, for when the phone has lost it.
+
+@@ paintWorld
+**`function* paintWorld()`** paints the land into `tex`: one big canvas the size of the whole map plus padding (96 + 20 tiles across × 16 = 1,856 pixels). It's a **generator**: it stops after every row of tiles (`yield`) and carries on from the same place next time, which is what lets `paintSome` spread it over many frames without the drawing code knowing.
 
 **`hsh`**: another hash, used to scatter details on each tile so every tile looks a little different but the same every time.
 
 **`TREE`**: a tiny 8 × 7 letter-map tree.
 
-**In parts (v3.262).** So that no function runs past 150 lines, `drawWorld` is split into named parts, each a function of its own just below it: `drawWorldSetup`; `drawWorldShal`; `drawWorldForest`; `drawWorldHills`; `drawWorldPond`; `drawWorldPondDock`; `drawWorldCave`; `drawWorldRabbitHole`; `drawWorldSwamp`; `drawWorldDesert`; `drawWorldDelve`; `drawWorldPort`; `drawWorldWall`; `drawWorldHouse`; `drawWorldPeak`; `drawWorldLandmarkHelpers`; `drawWorldVillages`; `drawWorldTexture`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
+**In parts (v3.262).** So that no function runs past 150 lines, it's split into named parts, each a function of its own just below it: `drawWorldSetup`; `drawWorldShal`; `drawWorldForest`; `drawWorldHills`; `drawWorldPond`; `drawWorldPondDock`; `drawWorldCave`; `drawWorldRabbitHole`; `drawWorldSwamp`; `drawWorldDesert`; `drawWorldDelve`; `drawWorldPort`; `drawWorldWall`; `drawWorldHouse`; `drawWorldPeak`; `drawWorldLandmarkHelpers`; `drawWorldVillages`; `drawWorldTexture`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ "function drawTile(c, tx, ty, fr) {"
 **`drawTile(c, tx, ty, fr)`** paints one tile, using `f(col, x, y, w, h)` to fill rectangles within it. `fr` is the **animation frame** (0 or 1).
@@ -136,10 +148,12 @@ This **height + moisture** method is a classic, and gives believable geography: 
 @@ "function drawLandmarks(c, fr) {"
 **`drawLandmarks(c, fr)`** paints the places on top of the tiles: the volcano, the towns' houses, the castle, the Frostfang trail (switchbacks with stone steps climbing to a notch, a signpost and a cairn), the villages.
 
-@@ "const c = tex.getContext('2d');"
+@@ drawWorldTexture
 **Two textures for animation.** `tex` is the whole world in frame 0. `tex2` is a **copy** with only the animated tiles (water, ash, the peak, the mine, the swamp) repainted in frame 1. The map then alternates between them 1.6 times a second. Painting the world once and swapping two images is far cheaper than redrawing every tile every frame.
 
 **The minimap** is one pixel per tile, in a representative colour for each type (`MC`).
+
+All three are painted on **new** canvases, which take the place of the old ones only at the end, so a half-painted map can never be seen. Each listens for the phone wiping it (`contextrestored`, [[core/1310-phones-can-throw-away-big-off-screen-ca.js]]).
 
 @@ "const tileAt = (x, y) =>"
 ### Moving around
@@ -238,4 +252,3 @@ The opening battle starts while the game is still loading, so it gets only the s
 
 @@ toMap
 **`toMap(msg)`**: back to the map after a battle: battle states cleared, the scene switched, the danger counter topped up to at least 8, the place name updated, and the game **saved**.
-

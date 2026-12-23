@@ -34,12 +34,6 @@ function flash(col, ms) {
     c.globalAlpha = 1;
   });
 }
-function shake() {
-  if (reduce) return;
-  stage.classList.remove('shake');
-  void stage.offsetWidth;
-  stage.classList.add('shake');
-}
 function pop(x, y, text, cls) {
   const el = document.createElement('div');
   el.className = 'pop ' + (cls || '');

@@ -6,6 +6,8 @@ shots: battle_wyrm battle_goblin_slime_wolf battle_frostwyrm
 `render(dt)` is called once per frame by the main loop and draws the whole picture. `battleRender(dt)` is the battle scene. Many later files hook both, so this is the starting point rather than the whole story. See [[main-loop|The main loop]] for the order things are drawn in.
 
 @@ render
+**Nothing behind the title (v3.269).** While the title screen is up it covers everything, so `render` returns at once. On the world map, `worldPicture()` makes sure the map's picture is finished before it's drawn ([[world/0190-world-map.js]]).
+
 **Choosing the scene.** `zWorld()` switches to world coordinates (scaled by any zoom) and `shakeBegin()` starts a screen shake if one is running. Then exactly one scene function draws, chosen by `S.scene`. During a transition (`'trans'`) into a walk-in map, the walk-in map is drawn so it can fade in.
 
 Whirlpools are drawn on top of the world map. If the big map view is still open on another scene, it's closed.

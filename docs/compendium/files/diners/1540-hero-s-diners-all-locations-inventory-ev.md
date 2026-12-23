@@ -45,7 +45,7 @@ summary: Version 3.111's inventory for the whole business: every ingredient each
 **`dinerAllInv()`**: controls to sort **by item** or **by diner** and to cover **3 or 7 days**; a summary of how many ingredients are short and how many home and your pack could cover; the **map** for the selected ingredient (by default the one most needed); and **tables**: grouped by item (most needed first) or by diner, each row with the town or item, kitchen stock, daily use (marked if estimated), and the **need**, coloured green (none), yellow (home or your pack can cover it) or red (it can't). Tapping a row selects it for the map.
 
 @@ drawInvMap
-**`drawInvMap()`**: a canvas 4 pixels per world tile:
+**`drawInvMap()`**: a canvas 4 pixels per world tile (after making sure the world map's picture is finished, `worldPicture()`):
 
 - The world's **mini map** (`worldMini`) scaled up crisply and darkened.
 - Each source tile as a 2 × 2 dot in its kind's colour, with an extra pixel offset on alternate tiles (`(tx + ty) % 2`), which makes large areas show as a texture rather than a solid block.

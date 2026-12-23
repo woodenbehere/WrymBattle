@@ -379,10 +379,6 @@ function shipRest() {
     saveGame();
   });
 }
-function enterShip() {
-  if (!(S.flags.ship && S.flags.ship.boarded)) return;
-  enterInterior('ship_top', { x: 12 * CT + 8, y: 11 * CT + 8 });
-}
 function leaveShip() {
   S.scene = 'map';
   stage.classList.remove('castle');

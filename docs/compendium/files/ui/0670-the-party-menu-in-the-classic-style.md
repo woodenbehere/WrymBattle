@@ -5,9 +5,6 @@ summary: Version 3.14's main menu, in the style of classic console role-playing 
 @@ ^
 **`mOv`**: the menu sheet, a dialog with the party, the commands, and a box for time, steps and gold.
 
-@@ ffmPortrait
-**`ffmPortrait(h)`**: a hero's sprite drawn on a little canvas (knocked out or stoned if they are) and turned into an image address, for the party list.
-
 @@ drawMain
 **`drawMain()`**:
 
@@ -29,5 +26,5 @@ summary: Version 3.14's main menu, in the style of classic console role-playing 
 - A hero: selects them.
 - A command: Order toggles order mode; Back closes; the others close this menu, open their screen, and mark that the menu should return afterwards. Item, Skills, Equip and Status open the hero screens for the selected hero ([[ui/0680-item-magic-equip-and-status-screens-in-t.js]]).
 
-@@ "const openPartyRaw = openParty;"
-**`openParty`** is replaced, so everything that opened the old party screen ([[ui/0260-party-screen.js]]) opens this menu instead. Closing the party, journal, saves or quest screens returns here; Escape closes it.
+@@ openParty
+**`openParty()`**: everything that asks for the party screen opens this menu. Closing the party, journal, saves or quest screens returns here; Escape closes it.

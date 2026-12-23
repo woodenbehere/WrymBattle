@@ -45,8 +45,8 @@ After 6:30 PM he goes in ([[homestead/bobby/1880-bobby-keeps-a-schedule-has-his-
 
 It returns `null` if the goal can't be reached.
 
-@@ "bobbyRoute = function (x, y) {"
-**`bobbyRoute`**, replaced: his evening walk to the door now follows a real path to the tile in front of it (the old version walked straight up and across, through anything).
+@@ bobbyRoute
+**`bobbyRoute(x, y)`**: his evening walk to the door, along a real path to the tile in front of it.
 
 @@ bobBusy
 **`bobBusy()`**: true while anything is happening that he shouldn't walk off during: a dialogue, a cutscene, sitting on the porch, chess, or any of the minigame overlays (volleyball, the chat, chess, poker and others, found by their element ids).

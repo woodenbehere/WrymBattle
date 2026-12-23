@@ -230,8 +230,7 @@ function loadGame() {
     else if (d.castle) enterInterior(d.castle.id || 'castle', d.castle);
     return true;
   } catch (e) {
-    /* the load while the page starts can fail only because later files haven't run yet; Continue loads it again */
-    if (saveHold) errNote(e, 'load');
+    errNote(e, 'load');
     return false;
   }
 }

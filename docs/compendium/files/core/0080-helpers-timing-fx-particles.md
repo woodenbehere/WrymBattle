@@ -20,9 +20,6 @@ Battle animations in this game are written as short scripts: "slash, show the da
 @@ flash
 **`flash(col, ms)`** washes the whole screen with a colour that fades out: an effect that fills the screen at 55% and drops to nothing.
 
-@@ shake
-**`shake()`** shakes the stage using a CSS animation. Removing the class, reading `offsetWidth` (which forces the browser to notice the removal) and adding it again restarts the animation even if it's already playing. Skipped when the phone asks for reduced motion.
-
 @@ pop
 **`pop(x, y, text, cls)`** shows a floating number or word, like damage or "Miss", as an HTML element over the canvas. Its position is given in game pixels and turned into percentages, so it lines up however big the screen is. It removes itself after 1.25 s.
 

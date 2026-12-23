@@ -22,12 +22,8 @@ hook(
       return r;
     }
 );
-for (const c of [ctex, tex, tex2, worldMini])
-  try {
-    c && c.addEventListener && c.addEventListener('contextrestored', () => setTimeout(repaintLost, 30));
-  } catch (e) {
-    errNote(e, 92);
-  }
+/* (the world map's pictures get the same when they're painted: drawWorldTexture) */
+ctex.addEventListener('contextrestored', () => setTimeout(repaintLost, 30));
 every(
   3000,
   () => {

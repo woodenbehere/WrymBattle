@@ -150,7 +150,6 @@ const FIELD_ROWS = () => {
   FIELD_X0 = 2,
   FIELD_X1 = 20;
 const inGH = () => !!(IM && IM.id === 'greenhouse');
-const FARM_YARD = { x0: 2, x1: 10, y0: 2, y1: 5 };
 const isPlot = (x, y) =>
   inGH() ? x >= 2 && x <= 25 && y >= 2 && y <= 13 : x >= FIELD_X0 && x <= FIELD_X1 && FIELD_ROWS().includes(y);
 const plotKey = (x, y) => (inGH() ? 'g:' : '') + x + ',' + y;

@@ -228,10 +228,10 @@ function bobPath(sx, sy, tx, ty) {
   }
   return null;
 }
-bobbyRoute = function (x, y) {
+function bobbyRoute(x, y) {
   const p = bobPath(x, y, BOBBY_DOOR[0], BOBBY_DOOR[1] + 1);
   return p ? p.concat([[BOBBY_DOOR[0], BOBBY_DOOR[1]]]) : [[BOBBY_DOOR[0], BOBBY_DOOR[1]]];
-};
+}
 const bobBusy = () =>
   !!(
     S.dlg ||

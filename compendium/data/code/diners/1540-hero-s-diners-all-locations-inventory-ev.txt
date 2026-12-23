@@ -352,6 +352,7 @@ function drawInvMap() {
   x.imageSmoothingEnabled = false;
   x.fillStyle = '#14203a';
   x.fillRect(0, 0, cvs.width, cvs.height);
+  worldPicture();
   if (worldMini) x.drawImage(worldMini, 0, 0, WT, HT, 0, 0, WT * K, HT * K);
   x.fillStyle = 'rgba(8,10,20,.45)';
   x.fillRect(0, 0, cvs.width, cvs.height);

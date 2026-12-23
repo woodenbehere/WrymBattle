@@ -66,9 +66,6 @@ They're inserted just after the walk-in menu's heading, on the farm and in the g
 
 **`sellOne(k, n)`**: sells up to `n` of one good from the crates. **`sellAll(keepFood)`**: sells everything (or everything except food, which you might want for the larder).
 
-@@ hobTalk
-`hobTalk()`: talking to Bobby opens the sheet.
-
 @@ "layer('interact', 'greenhouse@4530'"
 **Walking into things on the farm**:
 
@@ -106,4 +103,3 @@ The flood fill guarantees the homestead is never cut off by water or mountains.
 
 @@ drawHomesteadOnWorld
 **Drawing it** (`drawHomesteadOnWorld`, a step in `WORLD_DRAW_STEPS`): a little farmhouse and fence painted onto both world textures (`tex`, `tex2`).
-

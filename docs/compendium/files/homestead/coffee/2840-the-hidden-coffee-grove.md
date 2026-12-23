@@ -54,10 +54,10 @@ shots: overworld map_diner_village
 @@ gvTick
 **`gvTick()`**: runs `gvDay` once for each day since the last time (`lastDay`), so if you've been away a week, a week of picking happens, with news only for the last day. It's run when you enter, and by the clock hook below when a new day starts.
 
-@@ gvShade
+@@ "BIG_TILE"
 ### Drawing the grove
 
-`gvShade` is the shading helper. **`BIG_TILE`** pieces, in 3D with the outdoor kit (`K.P` for points, `K.box`, and the painting kit `a`):
+**`BIG_TILE`** pieces, in 3D with the outdoor kit (`K.P` for points, `K.box`, and the painting kit `a`):
 
 - **A coffee bush** (`ა`): a shadow on the ground, then **wild**: a tangled mound of 130 short strands in dark greens with climbing vines and stray branches sticking up, and only a few red berries; or **tame**: a short trunk, layered branches of **paired glossy leaves**, and cherries clustered along the branches, coloured by how close it is to ripe (`grow`): green, then yellow, then **red**. Just after picking, white **flowers** (coffee blossom smells like jasmine).
 - **A shade tree** (`ბ`): a rough trunk and a broad canopy of leaf clusters.

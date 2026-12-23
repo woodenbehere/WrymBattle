@@ -30,32 +30,6 @@ function latestSlot() {
   }
   return best;
 }
-function drawTitleArt(ms) {
-  if (titleOv.hidden) return;
-  const t = (ms / 1000) * 0.45,
-    sv = S.dragon;
-  tctx.clearRect(0, 0, 380, 144);
-  for (const [look, x, flip, ph] of [
-    [0, 0, false, 0],
-    [2, 190, true, 1.7],
-  ]) {
-    S.dragon = { look, jaw: Math.max(0, Math.sin(t * 0.9 + ph)) * 0.35, mouth: 0, charging: false, flash: 0 };
-    try {
-      drawDragon(t + ph);
-    } catch (e) {
-      errNote(e, 46);
-    }
-    tctx.save();
-    if (flip) {
-      tctx.translate(x + 190, 0);
-      tctx.scale(-1, 1);
-      tctx.drawImage(dc, 0, 0);
-    } else tctx.drawImage(dc, x, 0);
-    tctx.restore();
-  }
-  S.dragon = sv;
-  requestAnimationFrame(drawTitleArt);
-}
 function drawTitle() {
   const L = latestSlot(),
     c = $('tCont');
@@ -86,13 +60,30 @@ tVer.onclick = () => {
   };
   loop();
 };
+/* (v3.269) While the title is up, get the world map ready for the game that Continue would load: its picture, then the
+   season's colours for the day it was saved on. Once the title has gone, just finish the picture if it's still needed. */
+let ahead = null; /* what to get ready; worked out on the first frame of the title */
+function paintAhead(ms) {
+  if (titleOv.hidden) {
+    paintSome(ms);
+    return;
+  }
+  if (!ahead) {
+    const L = latestSlot(),
+      d = L && readSlot(slotKey(L.n)),
+      flags = (d && d.flags) || {};
+    ahead = { ...worldFor(flags), day: flags.day || 1 };
+  }
+  if (paintSome(ms, ahead.key, ahead.land)) seasonSome(ms, seasonState(ahead.day), ahead.land);
+}
 function openTitle() {
   tArm = 0;
+  ahead = null;
   syncTVer();
   closeRing && closeRing();
   drawTitle();
   openSheet(titleOv, $(latestSlot() ? 'tCont' : 'tStart'));
-  requestAnimationFrame(drawTitleArt);
+  setTimeout(() => requestAnimationFrame(drawTitleArt), 30); /* the words and buttons first, then the dragons */
 }
 function leaveTitle() {
   closeSheet(titleOv);

@@ -1,5 +1,5 @@
 /* ================= v3.193: the family meal plays out in the isometric farmhouse — cooking in the kitchen, then serving, a toast and supper in the dining room ================= */
-mealScene = function (used) {
+function mealScene(used) {
   const T0 = S.t,
     cols = used.map(k => (CROPS[k] ? CROPS[k].c : k === 'egg' ? '#fff3c4' : k === 'milk' ? '#f4f4f8' : '#e8d8b0'));
   let ph = -1;
@@ -218,4 +218,4 @@ mealScene = function (used) {
     c.globalAlpha = 1;
     c.restore();
   });
-};
+}

@@ -78,11 +78,17 @@ Pixels are packed as one 32-bit number each (`Uint32Array` over the same bytes a
 @@ "'prRun',"
 Each minigame (the step runner, which the sugar mill and the coffee steps use, and the coffee bar) starts with a fresh palette.
 
-@@ "pxmgOff = function (G) {"
-**`pxmgOff`**, replaced: one 768 × 432 working canvas, with `willReadFrequently` (telling the browser its pixels will be read back often, so it keeps them in ordinary memory), and its context made to report colours.
+@@ pxmgOff
+**`pxmgOff(G)`** gives each game (`G` is its state object) one hidden 768 × 432 working canvas the first time, with `willReadFrequently` (telling the browser its pixels will be read back often, so it keeps them in ordinary memory), and its context made to report colours.
 
-@@ "pxmgFrame = function (G, fn, self, args) {"
-**`pxmgFrame`**, replaced: the scene is drawn into the working canvas instead of the real one (the minigame's `G.c` is swapped while it draws, and swapped back in `finally`); then **snapped and inked**; then **portraits** are drawn on top (below); then the whole frame is copied to the screen crisply; then the **text**, queued while drawing ([[minigames/2930-minigames-drawn-as-pixel-art.js]]), is drawn last at full resolution so it stays sharp and isn't inked.
+@@ pxmgFrame
+**`pxmgFrame(G, fn, self, args)`: one frame of a minigame.**
+
+1. The game's drawing context `G.c` is **swapped** for the working canvas's, so the game's own drawing code (`fn`) draws there without knowing. `finally` swaps it back even if drawing fails.
+2. While it draws, any text goes into a queue instead ([[minigames/2930-minigames-drawn-as-pixel-art.js]]).
+3. The picture is **snapped and inked**, then **portraits** are drawn on top (below).
+4. The whole frame is copied to the screen crisply.
+5. The queued **text** is drawn last, at full resolution, so it stays sharp and isn't inked.
 
 @@ hdmgPost
 **`hdmgPost(img, …)`**: queues an image for **after** the pass, clipped above the counter (y 96 in game pixels, 288 at 3×) so customers stand behind it.
@@ -133,7 +139,7 @@ Each minigame (the step runner, which the sugar mill and the coffee steps use, a
 @@ "const G = (c, v, lo, hi, lab, row) =>"
 **Each step draws with the new kit**: the same controls and gauges, with the pictures replaced: the grinder, the pour-over, the tamper, the machine and cup for pulling a shot (the cup filling and crema appearing partway), serving, **steaming** (the jug under the wand, the milk at the rim with foam doming up as it stretches), the art cup (the old art drawing runs on the new cup), the add-ins, the chocolate and the cream.
 
-@@ "roDrum = function (c, t, beanCol, flame, dump) {"
-### The roaster, redrawn
+@@ roDrum
+### The roaster
 
-**`roDrum`**, replaced: a cast-iron drum roaster in **deep green enamel with brass trim**: legs and a burner box with flames showing through the grate (taller with more heat); the drum housing with brass bands and rivets; a round **sight window** with the beans tumbling inside in their current colour and the **vanes** turning; a thermometer dial and the trier port; a hand crank on the side; the hopper with a slide gate; the stack, smoking when the fire is up; and the drop door, with beans pouring into the cooling tray when dropped.
+**`roDrum(c, t, beanCol, flame, dump)`** draws the roaster for all three steps: a cast-iron drum in **deep green enamel with brass trim**. Legs and a burner box with flames showing through the grate (taller with more heat, `flame`); the drum housing with brass bands and rivets; a round **sight window** with the beans tumbling inside in their current colour (`beanCol`) and the **vanes** turning; a thermometer dial and the trier port; a hand crank on the side; the hopper with a slide gate; the stack, smoking when the fire is up; and the drop door, with beans pouring into the cooling tray when dropped (`dump` from 0 to 1).

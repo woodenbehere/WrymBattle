@@ -515,7 +515,7 @@ hook(
       try {
         if (S.scene !== 'castle' && skyTreeSpr && skySprLost()) {
           skyTreeSpr = null;
-          buildWorld();
+          repaintWorld();
         }
       } catch (e) {
         errNote(e, 65);
@@ -579,5 +579,4 @@ hook(
 // #region stepping into the doorway
 /* stepping into the doorway */
 climbEntrance('v3.115: stepping into the doorway', T_TREE, 'treeLock', 'sk1');
-if (WORLD) buildWorld();
 // #endregion

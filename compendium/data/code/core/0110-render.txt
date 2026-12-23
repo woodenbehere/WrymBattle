@@ -1,5 +1,7 @@
 /* ---------- render ---------- */
 function render(dt) {
+  if (!titleOv.hidden) return; /* the title screen covers everything (v3.269) */
+  if (S.scene === 'map') worldPicture();
   zWorld();
   const shk = shakeBegin();
   if (S.scene === 'battle') battleRender(dt);

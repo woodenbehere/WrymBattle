@@ -371,7 +371,6 @@ layer('tickClock', 'grove-day', function (next, dt) {
 // #endregion
 // #region drawing the grove
 /* ---------- drawing the grove ---------- */
-const gvShade = pShade;
 Object.assign(BIG_TILE, {
   'ა': (K, X, Z, tx, ty) => {
     const b = gvBush(tx, ty),

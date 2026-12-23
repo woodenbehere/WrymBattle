@@ -13,7 +13,7 @@ shots: map_stable overworld
 - **Back view**: the hind legs and broad rump, the tail down the middle, the front legs just visible between, and the saddle seen from behind.
 
 @@ horseKey
-**`horseKey(coat, view, fr)`**: a sprite entry for each coat, view and frame (`horse_chestnut_f_1`). It has an empty pixel map; it's only a marker (`hrHorse`) telling `drawSprite` to use the painting. **`horseSpr`** is **replaced** to return these, so the older code that asked for the old pixel horse now gets the painted one.
+**`horseKey(coat, view, fr)`**: a sprite entry for each coat, view and frame (`horse_chestnut_f_1`). It has an empty pixel map; it's only a marker (`hrHorse`) telling `drawSprite` to use the painting. **`horseSpr(coat, fr)`** returns the side view's entry, for anything that wants the horse as a sprite.
 
 @@ drawHorseSprite
 **Drawing** any horse sprite (`drawHorseSprite`, which `drawSprite` uses for horses): its painting at a third size, crisp, mirrored only for the side view.
@@ -26,8 +26,8 @@ shots: map_stable overworld
 @@ riderPose
 **`riderPose`**: the leading hero in the right pose (their detailed sprite if there is one).
 
-@@ "drawRider = function (c, x, y, moving, flip, lead) {"
-**`drawRider`**, replaced: a shadow (narrower when seen end-on), then:
+@@ drawRider
+**`drawRider(c, x, y, moving, flip, lead)`**: horse and rider, where the hero would stand. A shadow (narrower when seen end-on), then:
 
 - **Side**: the horse, then the rider sitting on it.
 - **Front**: the horse's **body**, then the rider, then the horse's **head** over the rider's legs. This **layering** is how the rider appears to sit *behind* the horse's neck without any masking.
@@ -35,8 +35,8 @@ shots: map_stable overworld
 
 Moving, it alternates trot frames eight times a second and bobs a pixel.
 
-@@ "hpDraw = function () {"
-**The horse picker** now shows the painted horses, copied onto small canvases and scaled up with crisp pixels.
+@@ hpDraw
+**`hpDraw()`** draws the horse picker's coats: each painted horse, copied onto a small canvas and scaled up with crisp pixels.
 
 @@ drawParkedHorse
 ### A horse waiting on the world map

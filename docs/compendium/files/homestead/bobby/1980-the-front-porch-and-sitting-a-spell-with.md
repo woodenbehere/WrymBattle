@@ -21,7 +21,7 @@ shots: map_farm
 **Bobby's day spot** (`bobbyOnPorch`, a step of `farmNpcs`) is now his chair (sitting), unless he's walking. Talking to him opens the chat, except that on a poker day there's a 15% chance he tells you about tonight instead. Anyone else who'd stand on the porch is moved down a row. While you're sitting, a stand-in character (`heroSit`) is added in your chair, so the hero is drawn rocking there.
 
 @@ "'bobbyWalk',"
-Getting up to walk ([[homestead/bobby/1880-bobby-keeps-a-schedule-has-his-own-room.js]]) he stops sitting, and he sits again if the walk ends at his chair. **`hobTalk`** (talking to him elsewhere) opens the chat too.
+Getting up to walk ([[homestead/bobby/1880-bobby-keeps-a-schedule-has-his-own-room.js]]) he stops sitting, and he sits again if the walk ends at his chair. **`hobTalk()`**, talking to him anywhere else, opens the chat too.
 
 @@ "const d = Object.getOwnPropertyDescriptor(MAPS.farmhouse, 'npcs');"
 Indoors in the evening (awake, and not a poker night), talking to him opens the chat as well.

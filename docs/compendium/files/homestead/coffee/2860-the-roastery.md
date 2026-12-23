@@ -103,9 +103,6 @@ The gauge shows the beans' temperature with the band for your target roast; a co
 @@ "cool: {"
 **Cool fast**: **hold** to stir; the beans cool fast while stirred (70°F a second) and slowly otherwise. Under 110°F scores full marks; taking longer than 14 seconds scores half. Drawn: the beans in the round tray, placed with the golden angle again (`i × 2.399`, at a radius that grows with the square root of `i`, which spreads them evenly over a disc) and swirling round as you stir, with the stirring arms.
 
-@@ roDrum
-**`roDrum(c, t, beanCol, flame, dump)`**: the roaster for all three steps: a stand, a row of flickering **burner flames** (taller with more heat), the drum **cut away** so you can see 70 beans tumbling inside in the current colour, the hopper and stack, and, when dropping (`dump` from 0 to 1), the beans pouring out into the tray.
-
 @@ roStart
 **`roStart()`**: first you choose the roast you're **aiming for**, then the three steps run in the general step runner ([[homestead/coffee/2850-processing-coffee-by-hand.js]]). At the end: the roast you actually got (a burnt or underdeveloped one is counted as medium, at a much lower yield), 84% of the weight adjusted by quality, into the crates. The roastery has now learned.
 

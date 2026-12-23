@@ -17,7 +17,9 @@ Files that add furniture extend the per-tile drawing (`drawExtraTile`) or paint 
 
 !shot closeup_world_tiles | World-map tiles, close up: grass, hills and the path up Ember Peak, all painted once into the map's texture
 
-The overworld is 96 × 64 tiles and is painted once too, by `buildWorld` ([[world/0190-world-map.js]]), into a texture with a margin of sea round it (`PAD`, 160 pixels), so the camera can look past the edge without special cases. It's painted **twice**: `tex` is the whole world in one animation frame, and `tex2` a copy with only the animated tiles (water, ash, the peak, the mine, the swamp) repainted in the other. The two alternate 1.6 times a second, animating the whole map for the cost of one copy per frame. Features added later, like Gloamhollow's chasm or Coralhaven's boardwalk, are painted into both.
+The overworld is 96 × 64 tiles and is painted once too, by `paintWorld` ([[world/0190-world-map.js]]), into a texture with a margin of sea round it (`PAD`, 160 pixels), so the camera can look past the edge without special cases. It's painted **twice**: `tex` is the whole world in one animation frame, and `tex2` a copy with only the animated tiles (water, ash, the peak, the mine, the swamp) repainted in the other. The two alternate 1.6 times a second, animating the whole map for the cost of one copy per frame. Features added later, like Gloamhollow's chasm or Coralhaven's boardwalk, are painted into both.
+
+**Painted while you look at the title (v3.269).** Those two pictures are about five million pixels, a second or more of work on a phone. So `paintWorld` is a **generator**: a function that can stop part way (`yield`) and carry on later. The main loop gives it 8 milliseconds a frame while the title screen is up, and the map is usually ready before you tap **Continue**. If it isn't, `worldPicture()` finishes it on the spot.
 
 ```try
 id: world-from-seed
@@ -29,7 +31,7 @@ time: 6
 ideas: Make more sea: change `h < 0.3` to `h < 0.42` | Shrink the continent: change `d * 1.25` to `d * 1.8` | Grow more forest: lower `m > 0.58` to `m > 0.48`
 ---
 const R = genLand(input, {});
-// the mini-map's own colours (from drawWorld)
+// the mini-map's own colours (from drawWorldTexture)
 const MC = { [T_DEEP]: '#1a3a9a', [T_SHAL]: '#3068d8', [T_SAND]: '#e8d090', [T_GRASS]: '#48a838', [T_FOREST]: '#1d5a24', [T_HILLS]: '#7ab04a', [T_MTN]: '#8a6a48', [T_DESERT]: '#e0bc68', [T_ASH]: '#5a4640', [T_PEAK]: '#ff7a2a', [T_TOWN]: '#ff6a4a', [T_CASTLE]: '#ffffff', [T_WALL]: '#d0d0d8', [T_ROAD]: '#c8a870', [T_HOUSE]: '#c84a2a', [T_CAVE]: '#e8f0ff', [T_DELVE]: '#ffd34a', [T_TOWER]: '#ffffff', [T_ARC]: '#b48cff', [T_PORT]: '#a07a48', [T_SWAMP]: '#5a7a3a', [T_LAWN]: '#5ab848' };
 const c = picture(WT, HT, { zoom: 5 });
 for (let y = 0; y < HT; y++) for (let x = 0; x < WT; x++) { c.fillStyle = MC[R.at(x, y)] || '#ff00ff'; c.fillRect(x, y, 1, 1); }

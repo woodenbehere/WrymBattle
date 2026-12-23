@@ -410,15 +410,15 @@ hook(
       return f.apply(this, arguments);
     }
 );
-pxmgOff = function (G) {
+function pxmgOff(G) {
   if (G._px) return G._px;
   const big = document.createElement('canvas');
   big.width = 768;
   big.height = 432;
   const g = hdmgCtx(big.getContext('2d', { willReadFrequently: true }));
   return (G._px = { big, g });
-};
-pxmgFrame = function (G, fn, self, args) {
+}
+function pxmgFrame(G, fn, self, args) {
   hdmgTrim();
   const real = G.c,
     P = pxmgOff(G);
@@ -477,7 +477,7 @@ pxmgFrame = function (G, fn, self, args) {
     real.restore();
   }
   return r;
-};
+}
 // #endregion
 // #region the coffee-bar portraits are queued for after the pass (counter top is at y…
 /* the coffee-bar portraits are queued for after the pass (counter top is at y 96 on the 256-wide scene) */
@@ -1486,7 +1486,7 @@ hook(
 // #endregion
 // #region v3.245: the roaster, redrawn by hand: a cast-iron drum roaster in deep green…
 /* ---- v3.245: the roaster, redrawn by hand: a cast-iron drum roaster in deep green enamel with brass trim ---- */
-roDrum = function (c, t, beanCol, flame, dump) {
+function roDrum(c, t, beanCol, flame, dump) {
   const cx = 110,
     cy = 58,
     GR = '#2e5a44',
@@ -1691,5 +1691,5 @@ roDrum = function (c, t, beanCol, flame, dump) {
       c.fillRect(cx + 56 + k * 1.4, 76 + ((t * 40 + k * 7) % 20), 1.6, 1.2);
     }
   }
-};
+}
 // #endregion

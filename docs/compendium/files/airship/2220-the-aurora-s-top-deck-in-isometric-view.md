@@ -55,7 +55,7 @@ This file draws the top deck (laid out in [[airship/1990-the-aurora-s-top-deck-r
 @@ shipGround
 ### The ground far below
 
-**`shipGround()`** paints what you see over the side. For every pixel of a large canvas, it works the isometric projection **backwards** (from screen position back to a point on the ground, `Xg = (uu + vv)/2`, `Zg = (vv − uu)/2`), scales by how high the ship is (`cs`), and reads the colour of the **minimap** at that world tile (the minimap is one pixel per tile). Each colour is blended 36% towards pale blue for haze. The result: the real world, seen from above at an angle, under the ship. It's repainted when the ship has moved more than 6 tiles.
+**`shipGround()`** paints what you see over the side. It first makes sure the world map's picture is finished (`worldPicture()`), because that's where the ground's colours come from. For every pixel of a large canvas, it works the isometric projection **backwards** (from screen position back to a point on the ground, `Xg = (uu + vv)/2`, `Zg = (vv − uu)/2`), scales by how high the ship is (`cs`), and reads the colour of the **minimap** at that world tile (the minimap is one pixel per tile). Each colour is blended 36% towards pale blue for haze. The result: the real world, seen from above at an angle, under the ship. It's repainted when the ship has moved more than 6 tiles.
 
 @@ shipRender
 **`shipRender()`**, every frame:

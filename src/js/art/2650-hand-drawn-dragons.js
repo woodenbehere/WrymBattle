@@ -1253,39 +1253,39 @@ hook(
 // #endregion
 // #region the title screen: both dragons at full detail
 /* the title screen: both dragons at full detail */
-{
-  titleCv.width = 1140;
-  titleCv.height = 432;
-  drawTitleArt = function (ms) {
-    if (titleOv.hidden) return;
-    const t = (ms / 1000) * 0.45;
-    tctx.setTransform(1, 0, 0, 1, 0, 0);
-    tctx.clearRect(0, 0, 1140, 432);
-    tctx.imageSmoothingEnabled = false;
-    for (const [look, x, flip, ph] of [
-      [0, 0, false, 0],
-      [2, 190, true, 1.7],
-    ]) {
-      const d = { look, jaw: Math.max(0, Math.sin(t * 0.9 + ph)) * 0.35, flash: 0 };
-      tctx.save();
-      tctx.scale(3, 3);
-      if (flip) {
-        tctx.translate(x + 190, 0);
-        tctx.scale(-1, 1);
-      } else tctx.translate(x, 0);
-      try {
-        if (!dragonHD(tctx, d, t + ph, 0, 0, 1)) {
-          S.dragon = Object.assign({ mouth: 0, charging: false }, d);
-          drawDragon(t + ph);
-          tctx.drawImage(dc, 0, 0);
-        }
-      } catch (e) {
-        errNote(e, 118);
+titleCv.width = 1140;
+titleCv.height = 432;
+let titleShown = 0; /* the first time, one dragon a frame: painting both at once would hold up the title */
+function drawTitleArt(ms) {
+  if (titleOv.hidden) return;
+  if (titleShown < 2) titleShown++;
+  const t = (ms / 1000) * 0.45;
+  tctx.setTransform(1, 0, 0, 1, 0, 0);
+  tctx.clearRect(0, 0, 1140, 432);
+  tctx.imageSmoothingEnabled = false;
+  for (const [look, x, flip, ph] of [
+    [0, 0, false, 0],
+    [2, 190, true, 1.7],
+  ].slice(0, titleShown)) {
+    const d = { look, jaw: Math.max(0, Math.sin(t * 0.9 + ph)) * 0.35, flash: 0 };
+    tctx.save();
+    tctx.scale(3, 3);
+    if (flip) {
+      tctx.translate(x + 190, 0);
+      tctx.scale(-1, 1);
+    } else tctx.translate(x, 0);
+    try {
+      if (!dragonHD(tctx, d, t + ph, 0, 0, 1)) {
+        S.dragon = Object.assign({ mouth: 0, charging: false }, d);
+        drawDragon(t + ph);
+        tctx.drawImage(dc, 0, 0);
       }
-      tctx.restore();
+    } catch (e) {
+      errNote(e, 118);
     }
-    requestAnimationFrame(drawTitleArt);
-  };
+    tctx.restore();
+  }
+  requestAnimationFrame(drawTitleArt);
 }
 // #endregion
 // #region the opening chronicle

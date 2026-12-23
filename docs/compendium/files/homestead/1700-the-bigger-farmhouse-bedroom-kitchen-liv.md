@@ -1,6 +1,6 @@
 ---
-title: The bigger farmhouse, family meals, and the main loop
-summary: Version 3.66 drew the farmhouse's four rooms in detail (icebox, stove, sink, beds, couches, the dining table), made its furniture do things, and added family meals that make everyone Well Fed for a week, with a ten-second cut scene of cooking, a toast and eating. The very end of this file is also where the game's main loop starts.
+title: The bigger farmhouse and family meals
+summary: Version 3.66 drew the farmhouse's four rooms in detail (icebox, stove, sink, beds, couches, the dining table), made its furniture do things, and added family meals that make everyone Well Fed for a week.
 shots: map_farmhouse
 ---
 @@ ^
@@ -36,27 +36,10 @@ When it runs out, every hero's stats are recalculated and you're told.
 @@ "const MEAL_COST = 500;"
 ### The family meal
 
-**`familyMeal()`**: cook with **6 farm goods** from the crates (taking from whichever there's most of, one at a time, round and round, so no one kind runs out), or if there aren't six, **buy groceries** for 500 gold. Then the cut scene, and everyone is Well Fed for 7 days and fully restored.
+**`familyMeal()`**: cook with **6 farm goods** from the crates (taking from whichever there's most of, one at a time, round and round, so no one kind runs out), or if there aren't six, **buy groceries** for 500 gold. Then the cut scene (`mealScene`, in [[homestead/2250-the-family-meal-plays-out-in-the-isometr.js]]), and everyone is Well Fed for 7 days and fully restored.
 
 @@ "hc2 =>"
 **Cook a family meal** is added to the farmhouse commands, showing the days left.
-
-@@ "const MEAL_SEATS = ["
-### The cut scene
-
-**`MEAL_SEATS`**: who sits where at the table (Bobby, `hob`, among the heroes).
-
-@@ mealScene
-**`mealScene(used)`**: a 10.4-second effect, fading in and out over its first and last 4%, in four phases of equal length (`q`, with `pp` the progress within the phase), each with a caption:
-
-1. **Cooking**: the kitchen, with the icebox, counters, stove and sink; Ilse at the stove stirring the pot (steam rising), Bobby chopping at the island, vegetables in the colours of the goods actually used.
-2. **Serving**: Bobby carries out the platters; Vesh reaches for a roll.
-3. **The toast**: the dining room, a lantern, the long table with everyone seated; mugs are raised and clinked, "Cheers!".
-4. **Eating**: second helpings, steam rising from the plates.
-
-`zOver()` makes sure the scene draws over the whole screen even when the view is zoomed.
-
-**In parts (v3.262).** So that no function runs past 150 lines, `mealScene` is split into named parts, each a function of its own just below it: `mealSceneKitchen` (kitchen: icebox, counters, stove, sink; Ilse at the stove, Bobby chopping at the island); `mealSceneDining` (dining room: lantern, long table, everyone seated in a row). Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
 @@ houseFurnitureTiles
 **`houseFurnitureTiles`**, in parts (v3.262). So that no function runs past 150 lines, `houseFurnitureTiles` is split into named parts, each a function of its own just below it: `houseIcebox` (icebox, kept cold by a frost rune); `houseCounterJars`; `houseStove` (iron stove with a pot on); `houseKitchenIsland` (kitchen island); `houseCouch`; `houseCardTable` (low table with a card game left out); `houseDiningTable` (dining table with a cloth, a runner and place settings); `houseChairBack`; `houseChairFront`; `houseBigBed`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.

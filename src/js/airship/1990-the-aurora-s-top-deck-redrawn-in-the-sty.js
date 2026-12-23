@@ -109,9 +109,9 @@
       L[k].y = 13;
     }
 }
-enterShip = function () {
+function enterShip() {
   if (!(S.flags.ship && S.flags.ship.boarded)) return;
   enterInterior('ship_top', { x: 21 * CT + 8, y: 14 * CT + 8 });
-};
+}
 for (const c of 'ɸʉʈʎ') C_BLOCK.add(c); /* ʎ: the deck under the exhaust pipes */
 for (const c of 'ɸʉʈɷ') SHIP_T.add(c);

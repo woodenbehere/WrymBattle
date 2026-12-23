@@ -313,21 +313,6 @@ function bobbyRoomTiles(t, tx, ty, f, ch) {
    The route: up to the path in front of the house, along it to the door, then in. */
 const BOBBY_DOOR = [19, 11];
 let BOB_WALK = null;
-function bobbyRoute(x, y) {
-  const R = [];
-  let cx = x,
-    cy = y;
-  while (cy > 12) {
-    cy--;
-    R.push([cx, cy]);
-  }
-  while (cx !== BOBBY_DOOR[0]) {
-    cx += Math.sign(BOBBY_DOOR[0] - cx);
-    R.push([cx, cy]);
-  }
-  R.push([BOBBY_DOOR[0], BOBBY_DOOR[1]]);
-  return R;
-}
 function bobbyWalk(n, path, done) {
   BOB_WALK = { n, path: path.slice(), done };
   n.wander = null;

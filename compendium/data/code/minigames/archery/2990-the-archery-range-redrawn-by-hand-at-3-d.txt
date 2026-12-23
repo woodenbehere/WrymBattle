@@ -395,7 +395,7 @@ function arFlag(c, G, dark, mix) {
 // #endregion
 // #region (v3.254: the hand-drawn range used to be patched into the old draw function…
 /* (v3.254: the hand-drawn range used to be patched into the old draw function at load time; this is the finished function) */
-arDraw = function arDraw() {
+function arDraw() {
   const G = AG,
     c = G.c,
     D = AR_DIST[G.round];
@@ -642,7 +642,7 @@ arDraw = function arDraw() {
     e.textContent = m;
     e.hidden = !m;
   }
-};
+}
 // #endregion
 // #region the range canvas at 3× detail, finished like the summons
 /* the range canvas at 3× detail, finished like the summons */

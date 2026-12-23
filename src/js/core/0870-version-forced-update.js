@@ -48,7 +48,7 @@ verBtn.onclick = async () => {
 };
 
 buildWorld();
-if (!loadGame()) newGame();
+newGame(); /* something to stand on until Start or Continue is tapped on the title screen */
 syncAuto();
 try {
   const u = new URL(location.href);

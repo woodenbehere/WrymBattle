@@ -11,15 +11,6 @@ mOv.innerHTML =
 $('shopOv').parentNode.appendChild(mOv);
 let ffmSel = null,
   ffmBack = false;
-function ffmPortrait(h) {
-  const c = document.createElement('canvas');
-  c.width = 16;
-  c.height = 17;
-  const x = c.getContext('2d');
-  x.imageSmoothingEnabled = false;
-  drawSprite(x, heroSpr(h), 8, 16, { flip: true, ko: h.ko, stone: h.stone });
-  return c.toDataURL();
-}
 function drawMain() {
   const st = stObj(),
     sec = Math.floor(st.play || 0);
@@ -173,10 +164,9 @@ mOv.addEventListener('click', e => {
   ffmBack = false;
   ffsOpen({ item: 'item', skills: 'magic', equip: 'equip', status: 'status' }[k]);
 });
-const openPartyRaw = openParty;
-openParty = function () {
+function openParty() {
   openMain();
-};
+}
 for (const id of ['partyClose', 'jClose', 'svClose', 'guildClose']) $(id).addEventListener('click', ffmReturn);
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && !mOv.hidden) {

@@ -6,7 +6,7 @@ shots: overworld map_farm archery
 The textures are painted once in summer colours. Rather than paint every tile four times, this file **recolours the finished pictures**: it reads every pixel, decides from its colour what it is (water, leaves, grass, rock), and shifts it towards the season. It's a good example of **image processing** in the browser, using `getImageData` and `putImageData`.
 
 @@ seasonState
-**`seasonState()`: how far into the season we are.** Seasons are 45 days; `d` is the day of the season. It returns several numbers from 0 to 1 that **change gradually**, so the land doesn't flip overnight:
+**`seasonState(day)`: how far into the season we are** (today, unless another day is given). Seasons are 45 days; `d` is the day of the season. It returns several numbers from 0 to 1 that **change gradually**, so the land doesn't flip overnight:
 
 | Season | What changes |
 |---|---|
@@ -24,7 +24,7 @@ The textures are painted once in summer colours. Rather than paint every tile fo
 Snow then covers a pixel when its noise is **below** the cover amount, so as `snow` rises, patches appear in the low spots first and spread until they join up. Only the coarse grid is kept for each picture size (`SN[key]`, about 13,000 numbers for the world map), and each pixel's value is worked out from it when the picture is recoloured. Keeping a value for every pixel of the world would take about 10 MB for the whole session, exactly the kind of memory that gets canvases thrown away on phones; working the values out again costs a few milliseconds once a day of game time.
 
 @@ seasonPaint
-**`seasonPaint(src, dst, st, skip, bias)`** recolours a canvas. For every pixel that isn't transparent or skipped:
+**`seasonPaint(src, dst, st, skip, bias)`** recolours a canvas. The work is in **`seasonRows`**, a **generator** (`function*`): it stops at every `yield`, after each 8 rows, and carries on from there when asked for the `next()`. `seasonPaint` keeps asking until it's done; the world map, which is big, asks a little each frame. For every pixel that isn't transparent or skipped:
 
 - **Brightness** `lum` is worked out.
 - **What it is:**
@@ -56,12 +56,16 @@ The colour shifts all use the same form, `r += (target − r) × amount`: **line
   The pixel is snow if its noise is below that. Snow keeps a hint of the shape underneath (brighter where the ground was brighter), so hills still read through it. Just beyond the edge of a drift, pixels are **partly** whitened, softening the edge. **Very dark pixels** (outlines, ridges) keep showing through, just frosted, so the map stays legible; as `depth` grows, fewer do.
 
 @@ volcHeat
-**`volcHeat(px, off)`: Ember Peak is too hot for snow.** It returns a `skip` (no snow at all on the volcano's ash and peak, or within 5.5 tiles of it) and a `bias` that **thins** the snow over 14 tiles as you approach (a negative cover amount that fades with distance). `px` and `off` let it work on both the world texture (16 pixels a tile, with padding) and the minimap (one pixel a tile).
+**`volcHeat(px, off)`: Ember Peak is too hot for snow.** It returns a `skip` (no snow at all on the volcano's ash and peak, or within 5.5 tiles of it) and a `bias` that **thins** the snow over 14 tiles as you approach (a negative cover amount that fades with distance). Most of the map is nowhere near the peak, so a tile more than 14 away in either direction skips the exact distance (`Math.hypot`), which is slow when done two and a half million times. `px` and `off` let it work on both the world texture (16 pixels a tile, with padding) and the minimap (one pixel a tile).
 
-@@ "const WSEA = { key: '', a: null, b: null };"
-**The world map.** Recolouring the whole world texture (about 1,856 × 1,344 pixels, two animation frames) takes noticeable time, so it's done **once per day** of the season. `seasonKey` ("Winter:12") identifies the state, and the result is kept in `WSEA` until the key, or the textures themselves, change.
+@@ WSEA
+**The world map.** Recolouring the whole world texture (1,856 × 1,344 pixels, two animation frames) takes a second or more on a phone, so it's done **once per day** of the season. `seasonKey` ("Winter:12") identifies the state, and the result is kept in `WSEA` until the key, or the textures themselves, change.
+
+**`seasonSome(ms, st, land)`** does it for up to `ms` milliseconds, on two new canvases, and remembers where it got to (`WSEA.job`). The copies being shown change only when both are finished.
 
 @@ "'mapRender',"
+**At dawn** (v3.269) yesterday's colours stay up while today's are prepared, 3 ms a frame. Before, the whole job was done in the first frame of the new day, and walking the map stuttered each morning. At any other time, such as after resting for days, it's finished before the map is shown.
+
 While the map is drawn, `tex` and `tex2` are **temporarily swapped** for the seasonal copies (and put back afterwards, even if drawing fails), so the map's own drawing code needs no changes.
 
 @@ "const SEA_KEEP = new Set(['1']),"

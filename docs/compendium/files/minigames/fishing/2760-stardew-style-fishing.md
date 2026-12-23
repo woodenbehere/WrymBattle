@@ -8,7 +8,7 @@ Version 3.227 replaced the original tug-of-war fight ([[minigames/fishing/0420-f
 The game is worked out on an imaginary vertical bar, 96 units tall (`MGH`), and then mapped onto the water.
 
 @@ ^
-`MGH`, `MGY` and `MGX` are the original side bar's height and position (the bar's height is still the scale everything is measured on).
+`MGH` is the height of the original side bar, 96 units: still the scale everything is measured on.
 
 @@ "const mgMotion ="
 **`mgMotion(sp)`: how each fish moves.** Some species are named: pike and trout **dart** (sudden jumps to the top or bottom), catfish and carp are **sinkers** (they stay deep), crappie are **floaters** (they stay high), koi and bluegill move **smoothly** (small wanders), perch and bass are **mixed**. Anything else is decided by its body: eels dart, flat fish sink, strong fish dart, weak fish move smoothly, the rest are mixed.

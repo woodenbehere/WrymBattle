@@ -41,13 +41,6 @@ function equipItem(h, slot, id) {
   recalc(h);
   updateHud();
 }
-function openParty() {
-  pickSlot = null;
-  fieldPend = null;
-  fieldNote = '';
-  drawParty();
-  openSheet(partyOv, $('partyClose'));
-}
 function drawParty() {
   const h = S.heroes.find(x => x.key === partyKey);
   $('partyGil').textContent = fmtG(S.gil);

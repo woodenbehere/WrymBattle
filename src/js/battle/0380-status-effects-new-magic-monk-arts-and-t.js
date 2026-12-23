@@ -44,7 +44,6 @@ Object.assign(SK, {
 for (const id of ['undine', 'glacia', 'raijin']) SK[id].all = true;
 Object.assign(POW, { firaga: 34, blizzaga: 34, thundaga: 34, bio: 22, ifrit: 36, titan: 34, bahamut: 52 });
 Object.assign(SK_EL, { firaga: 'fire', blizzaga: 'ice', thundaga: 'thunder', ifrit: 'fire', titan: 'earth' });
-const MONK = ['chakra', 'pummel', 'wavefist', 'earthslash', 'purify', 'phoenixpalm'];
 Object.assign(TOMES, {
   heal: { who: 'white', price: 1200 },
   exit: { who: 'white', price: 800 },

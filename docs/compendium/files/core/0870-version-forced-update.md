@@ -17,6 +17,8 @@ The version button at the bottom of the screen shows which version is running, a
 Errors are logged but don't stop the update.
 
 @@ "buildWorld();"
-**The game starts here.** `buildWorld()` generates the world map; then `loadGame()` restores the save, and if there isn't one, `newGame()` starts the opening battle. `syncAuto()` shows whether auto battle is on.
+**The game starts here.** `buildWorld()` works out the land; `newGame()` sets up a fresh game behind the title screen, so there's something to stand on; `syncAuto()` shows whether auto battle is on. **Continue** on the title loads the save.
+
+Until v3.269 this also tried to load the save here. Many of the game's files hadn't run yet, so it usually failed part way, and the title screen's Continue loaded it again anyway: slower to start, for nothing.
 
 If the page was opened with the `?u=` parameter from a forced update, it's removed from the address (`history.replaceState`, so it doesn't stay in the bookmark) and you're told which version is now running.

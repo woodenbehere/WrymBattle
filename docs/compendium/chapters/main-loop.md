@@ -31,6 +31,7 @@ function frame(now) {
   loopStep('render', () => loopRender(dt));
   loopStep('hud', updateHud);
   loopStep('jobs', () => frameJobs(now));
+  loopStep('paint', () => paintAhead(titleOv.hidden ? 3 : 8));
   …
 }
 requestAnimationFrame(frame);
@@ -43,6 +44,7 @@ requestAnimationFrame(frame);
 - **`render(dt)`** ([[core/0110-render.js]]) draws the frame.
 - **`updateHud()`** refreshes the HTML around the canvas, like HP bars.
 - **`frameMeasure()`** and **`frameJobs(now)`** ([[core/0080-helpers-timing-fx-particles.js]]): the page is measured once at the start of the frame (is a sheet open, where is the canvas), then, after drawing, the **frame jobs** run (the quest tracker, the Use pad, the enemy HP bars, the controller… each added with `onFrame`), and any **timers** that are due (`every(ms, fn)`: is it poker night yet, has Bobby clocked off). Everything that follows the game runs from this one loop, in a known order, and sleeps when the tab is hidden; the only other loops are the minigames' own, which run just while one is open.
+- **`paintAhead(ms)`** ([[ui/1170-the-title-screen.js]]) uses a few spare milliseconds at the end of the frame to paint the world map's picture behind the title screen, so the title can appear without waiting for it. Doing a long job in small pieces like this is called **time slicing**.
 
 ## What render draws, in order
 

@@ -56,5 +56,5 @@ Then the face (stern, brown eyes, eyes shut when down), and swept-back hair buil
 
 For a knocked-out or stoned hero, the finished pixels are read back (`getImageData`), each turned grey (darker when knocked out), and, for stone, given a faint warm tint; then written back. The portrait is turned into a data URL, cached and returned.
 
-@@ "ffmPortrait = function"
-The classic-style party menu calls `ffmPortrait`; this points it at `drawPortrait`.
+@@ ffmPortrait
+**`ffmPortrait(h)`** is what the party menu calls ([[ui/0670-the-party-menu-in-the-classic-style.js]]): the hero's `drawPortrait`, as an image address.

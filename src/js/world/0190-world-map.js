@@ -649,8 +649,9 @@ function drawMini() {
   if (miniX.hidden !== hide) miniX.hidden = hide;
   if (miniM.hidden !== (solo || !miniOff)) miniM.hidden = solo || !miniOff;
   if (hide) return;
-  const castle = S.scene === 'castle',
-    base = castle ? castleMini : worldMini;
+  const castle = S.scene === 'castle';
+  if (!castle) worldPicture();
+  const base = castle ? castleMini : worldMini;
   if (!base) return;
   if (miniEl.width !== base.width || miniEl.height !== base.height) {
     miniEl.width = base.width;
@@ -768,19 +769,68 @@ const ENC = {
   [T_ASH]: [['salamander'], ['salamander', 'imp'], ['imp', 'imp', 'imp'], ['salamander', 'salamander']],
 };
 const RATE = { [T_SWAMP]: 1.3, [T_FOREST]: 1.4, [T_DESERT]: 1.2, [T_HILLS]: 1.2, [T_ASH]: 1.1 };
-/* Later features draw their landmarks onto the world map texture after it's built. Each feature's file adds its step
+/* Later features draw their landmarks onto the world map texture after it's painted. Each feature's file adds its step
    here when it loads. The steps, in order: the homestead (v3.8), the isles' harbours (v3.9), the Storm Isles chasm
-   (v3.21), the boardwalk to Coralhaven's pier (v3.23), the Sky Tree (v3.115), the Wolf Den (v3.120) and moving a boat
-   left in the fen out to open water (v3.120). */
+   (v3.21), the boardwalk to Coralhaven's pier (v3.23), the Sky Tree (v3.115) and the Wolf Den (v3.120). */
 const WORLD_DRAW_STEPS = [];
-function buildWorld() {
-  /* the world map, then each drawing step that feature files have added so far (they add themselves as they load) */
-  drawWorld();
-  for (const step of WORLD_DRAW_STEPS) step();
+/* what has to be put right in the game whenever the land changes: moving a boat left in the fen out to open water (v3.120) */
+const WORLD_READY_STEPS = [];
+/* (v3.269) The land is worked out at once, because the game needs it straight away. The picture of it takes much longer,
+   so it's painted a few rows a frame (paintSome, from the main loop) while the title screen is up, or finished on the
+   spot when something is about to show it (worldPicture). It depends only on the seed and two story events, so a map
+   that's already right is never painted again. */
+let worldKey = '', /* which land WORLD is */
+  paintedKey = '', /* which land tex, tex2 and worldMini show */
+  painting = null; /* { key, land, g }: the painting under way */
+const WORLDS = new Map();
+/* the land for these story flags, worked out the first time it's asked for */
+function worldFor(flags) {
+  const isle = !!(flags && flags.islandUp),
+    port = !!(flags && flags.port),
+    key = [isle, port, WORLD_GEN_STEPS.length].join();
+  if (!WORLDS.has(key)) WORLDS.set(key, genWorld(WSEED, { isle, port }));
+  return { key, land: WORLDS.get(key) };
 }
-/* generate the world for the current story flags, then paint the whole map texture, the mini-map and the town markers */
-function drawWorld() {
-  const { P, isWater, hsh, TREE } = drawWorldSetup();
+function buildWorld() {
+  const w = worldFor(S && S.flags);
+  worldKey = w.key;
+  WORLD = w.land;
+  for (const step of WORLD_READY_STEPS) step();
+}
+/* paint for up to ms milliseconds, if the picture isn't of this land yet; says whether it's finished */
+function paintSome(ms, key = worldKey, land = WORLD) {
+  if (paintedKey === key || !land) return true;
+  if (!painting || painting.key !== key) painting = { key, land, g: paintWorld() };
+  const end = performance.now() + ms,
+    now = WORLD;
+  WORLD = land; /* the painters look at WORLD */
+  try {
+    do if (painting.g.next().done) {
+        paintedKey = key;
+        painting = null;
+        return true;
+      }
+    while (performance.now() < end);
+  } catch (e) {
+    painting = null;
+    throw e;
+  } finally {
+    WORLD = now;
+  }
+  return false;
+}
+/* call before showing the world map or the mini-map: finishes the picture if it isn't ready */
+const worldPicture = () => paintSome(Infinity);
+/* paint it all again: the phone threw the pictures away, or they're about to be compared */
+function repaintWorld() {
+  paintedKey = '';
+  painting = null;
+  worldPicture();
+}
+/* paint the whole map (two frames of it, for moving water and lava) and the mini-map, pausing after every row. The new
+   pictures replace the old ones only when they're finished. */
+function* paintWorld() {
+  const { P, tw, th, isWater, hsh, TREE } = drawWorldSetup();
   function drawTile(c, tx, ty, fr) {
     const t = WORLD.at(tx, ty),
       X = (tx + P) * TS,
@@ -887,17 +937,14 @@ function drawWorld() {
     const at = drawWorldLandmarkHelpers(P, c, fr);
     drawWorldVillages(P, fr, at);
   }
-  drawWorldTexture(P, isWater, drawTile, drawLandmarks);
+  yield* drawWorldTexture(P, tw, th, isWater, drawTile, drawLandmarks);
+  for (const step of WORLD_DRAW_STEPS) step();
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldSetup() {
-  WORLD = genWorld(WSEED, { isle: !!(S && S.flags && S.flags.islandUp), port: !!(S && S.flags && S.flags.port) });
   const P = PAD / TS,
     TW = WT + P * 2,
     TH = HT + P * 2;
-  tex = document.createElement('canvas');
-  tex.width = TW * TS;
-  tex.height = TH * TS;
   const isWater = t => t === T_DEEP || t === T_SHAL;
   const hsh = (x, y, k) => {
     let n = Math.imul(x + 999, 73856093) ^ Math.imul(y + 999, 19349663) ^ Math.imul(k, 83492791);
@@ -905,9 +952,9 @@ function drawWorldSetup() {
     return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
   };
   const TREE = ['..xxxx..', '.xhhxxx.', 'xhhxxxxx', 'xhxxxxxx', 'xxxxxxxd', '.xxxxxd.', '..dddd..'];
-  return { P, isWater, hsh, TREE };
+  return { P, tw: TW * TS, th: TH * TS, isWater, hsh, TREE };
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldShal(isWater, tx, ty, fr, t, r, f) {
   const deep = t === T_DEEP;
   f(deep ? '#2048b8' : '#3068d8', 0, 0, 16, 16);
@@ -945,7 +992,7 @@ function drawWorldShal(isWater, tx, ty, fr, t, r, f) {
     foam(15, 0, 1, 16, false);
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldForest(TREE, f) {
   f('#14421a', 0, 0, 16, 16);
   for (const [ox, oy] of [
@@ -964,7 +1011,7 @@ function drawWorldForest(TREE, f) {
         f(ch === 'h' ? '#4aa040' : ch === 'd' ? '#174d1e' : '#2a7a2e', x, y);
       }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldHills(f, grass) {
   grass();
   for (const [ox, oy, s] of [
@@ -979,7 +1026,7 @@ function drawWorldHills(f, grass) {
     }
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldPond(fr, r, f) {
   f('#3e7e86', 0, 0, 16, 16);
   f('#4a8e92', 0, 0, 16, 1);
@@ -996,7 +1043,7 @@ function drawWorldPond(fr, r, f) {
     if (r(89) < 0.4) f('#f0a0c0', x, y);
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldPondDock(f) {
   f('#48a838', 0, 0, 16, 16);
   f('#3e7e86', 0, 9, 16, 7);
@@ -1007,7 +1054,7 @@ function drawWorldPondDock(f) {
   f('#3a2410', 4, 14, 1, 2);
   f('#3a2410', 11, 14, 1, 2);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldCave(f) {
   f('#9a7448', 0, 0, 16, 16);
   for (const [ax, ay, hh] of [
@@ -1027,7 +1074,7 @@ function drawWorldCave(f) {
   f('#5a3c20', 4, 9, 1, 3);
   f('#5a3c20', 11, 11, 1, 2);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldRabbitHole(r, f) {
   f('#48a838', 0, 0, 16, 16);
   for (let k = 0; k < 4; k++) f('#5ab848', (r(k + 70) * 14) | 0, (r(k + 74) * 14) | 0, 2, 1);
@@ -1046,7 +1093,7 @@ function drawWorldRabbitHole(r, f) {
   f('#4aa040', 1, 9, 1, 2);
   f('#5ab848', 0, 10, 1, 1);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldSwamp(fr, r, f) {
   f('#4a5a2c', 0, 0, 16, 16);
   for (let k = 0; k < 3; k++) f('#3e4a22', (r(k + 40) * 13) | 0, (r(k + 43) * 14) | 0, 3 + ((r(k + 46) * 3) | 0), 2);
@@ -1080,7 +1127,7 @@ function drawWorldSwamp(fr, r, f) {
       }
     }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldDesert(r, f) {
   f('#e0bc68', 0, 0, 16, 16);
   for (let k = 0; k < 2; k++) {
@@ -1092,7 +1139,7 @@ function drawWorldDesert(r, f) {
     }
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldDelve(fr, f) {
   f('#e8d090', 0, 0, 16, 16);
   f('#d0b070', 2, 13, 3, 1);
@@ -1107,7 +1154,7 @@ function drawWorldDelve(fr, f) {
   f(fr ? '#fff3c4' : '#ffd34a', 7, 1, 2, 2);
   f('#5a3a24', 7, 3, 2, 1);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldPort(tx, ty, fr, r, f) {
   f('#3068d8', 0, 0, 16, 16);
   f('#68a0f0', (r(1) * 10) | 0, (r(2) * 14) | 0, 4, 1);
@@ -1138,7 +1185,7 @@ function drawWorldPort(tx, ty, fr, r, f) {
     f(fr ? '#fff3c4' : '#ffd34a', hz ? 12 : 11, hz ? 0 : 12, 4, 2);
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldWall(tx, ty, f) {
   f('#7a7a8a', 0, 0, 16, 16);
   for (let row = 0; row < 4; row++) {
@@ -1156,7 +1203,7 @@ function drawWorldWall(tx, ty, f) {
   }
   if (!W2(WORLD.at(tx, ty + 1))) f('#44444f', 0, 14, 16, 2);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldHouse(r, f, grass) {
   grass();
   const roof = ['#c83c28', '#3858c0', '#7a48b0', '#3e8a46'][(r(1) * 4) | 0];
@@ -1168,7 +1215,7 @@ function drawWorldHouse(r, f, grass) {
   f('#7ab0e0', 4, 8, 2, 2);
   f('#7ab0e0', 11, 8, 2, 2);
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldPeak(fr, r, f) {
   f('#5a4640', 0, 0, 16, 16);
   f('#6e5850', (r(1) * 14) | 0, (r(2) * 14) | 0, 2, 1);
@@ -1180,7 +1227,7 @@ function drawWorldPeak(fr, r, f) {
     f(fr ? '#ffb03a' : '#ff7a2a', x + 1, y);
   }
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldLandmarkHelpers(P, c, fr) {
   const at = (x, y, draw) => {
     const f = (col, a, b, w = 1, h = 1) => {
@@ -1288,7 +1335,7 @@ function drawWorldLandmarkHelpers(P, c, fr) {
     });
   return at;
 }
-/* part of drawWorld */
+/* part of paintWorld */
 function drawWorldVillages(P, fr, at) {
   for (const V of [WORLD.village, WORLD.village2].filter(Boolean))
     at((V.x + P) * TS, (V.y + P) * TS, f => {
@@ -1367,23 +1414,35 @@ function drawWorldVillages(P, fr, at) {
     at((I.cx + P) * TS, (I.cy + P) * TS - 44, f => towerArt(f, fr));
   }
 }
-/* part of drawWorld */
-function drawWorldTexture(P, isWater, drawTile, drawLandmarks) {
-  const c = tex.getContext('2d');
+/* part of paintWorld */
+function* drawWorldTexture(P, tw, th, isWater, drawTile, drawLandmarks) {
+  const canvas = (w, h) => {
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    cv.addEventListener('contextrestored', () => setTimeout(repaintLost, 30)); /* the phone wiped it: see core/1310 */
+    return cv;
+  };
+  const a = canvas(tw, th),
+    b = canvas(tw, th),
+    mini = canvas(WT, HT);
+  const c = a.getContext('2d');
   c.fillStyle = '#2048b8';
-  c.fillRect(0, 0, tex.width, tex.height);
-  for (let ty = -P; ty < HT + P; ty++) for (let tx = -P; tx < WT + P; tx++) drawTile(c, tx, ty, 0);
+  c.fillRect(0, 0, tw, th);
+  for (let ty = -P; ty < HT + P; ty++) {
+    for (let tx = -P; tx < WT + P; tx++) drawTile(c, tx, ty, 0);
+    yield;
+  }
   drawLandmarks(c, 0);
-  tex2 = document.createElement('canvas');
-  tex2.width = tex.width;
-  tex2.height = tex.height;
-  const c2 = tex2.getContext('2d');
-  c2.drawImage(tex, 0, 0);
-  for (let ty = -P; ty < HT + P; ty++)
+  const c2 = b.getContext('2d');
+  c2.drawImage(a, 0, 0);
+  for (let ty = -P; ty < HT + P; ty++) {
     for (let tx = -P; tx < WT + P; tx++) {
       const t = WORLD.at(tx, ty);
       if (isWater(t) || t === T_ASH || t === T_PEAK || t === T_DELVE || t === T_SWAMP) drawTile(c2, tx, ty, 1);
     }
+    yield;
+  }
   drawLandmarks(c2, 1);
   const MC = {
     [T_DEEP]: '#1a3a9a',
@@ -1415,15 +1474,15 @@ function drawWorldTexture(P, isWater, drawTile, drawLandmarks) {
     [T_ARC]: '#b48cff',
     [T_PORT]: '#a07a48',
   };
-  worldMini = document.createElement('canvas');
-  worldMini.width = WT;
-  worldMini.height = HT;
-  const mc = worldMini.getContext('2d');
+  const mc = mini.getContext('2d');
   for (let y = 0; y < HT; y++)
     for (let x = 0; x < WT; x++) {
       mc.fillStyle = MC[WORLD.at(x, y)] || '#000';
       mc.fillRect(x, y, 1, 1);
     }
+  tex = a;
+  tex2 = b;
+  worldMini = mini;
 }
 const tileAt = (x, y) => WORLD.at(Math.floor(x / TS), Math.floor(y / TS));
 const walkable = (x, y) => !BLOCKED.has(tileAt(x, y)) && !bloodShut(x, y);

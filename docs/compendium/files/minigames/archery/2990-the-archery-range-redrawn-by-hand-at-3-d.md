@@ -37,11 +37,20 @@ Every colour is passed through `mix(dayColour, nightColour, dark)`, so the whole
 @@ arFlag
 **`arFlag(c, G, dark, mix)`: the wind pennant** on a tall pole at the right. The pennant's length and direction follow the wind (`G.wind / 1.7` relative to the strongest wind), and it ripples with time.
 
-@@ "arDraw = function arDraw()"
-**The finished draw function.** Until v3.254 the hand-drawn pieces were patched into the old `arDraw` while the game loaded; the reorganisation turned that into this finished function. It's the old draw ([[minigames/archery/2050-archery.js]] explains each step: the sky that follows the clock, the sun and moon, the flight, the sight, the first-person bow and the draw meter) with the blocky scenery replaced by the new pieces, and the whole thing drawn with a 3× transform (`setTransform(3, 0, 0, 3, 0, 0)`), so it still thinks in 256 × 144 units.
+@@ arDraw
+**`arDraw()`: the view down the range**, drawn with a 3× transform (`setTransform(3, 0, 0, 3, 0, 0)`), so it can think in 256 × 144 units while the soft shapes get three times the detail. From back to front:
+
+- **The sky follows the clock**: a gradient from day blue to night blue by how dark it is (`nightAmt()`), warmed toward orange-red around sunrise (6 AM) and sunset (7 PM); `glow` peaks at each and fades over 80 minutes. After dark, forty stars, a few of them blinking.
+- **The sun** crosses the sky from 6 AM to 7 PM on a sine curve, then the **moon** rises: a pale disc with a second, sky-coloured disc over it to leave a crescent.
 
 @@ "arTreeline(c, dark, mix, G.t);"
 **Night.** After the treeline, ground, target and stuck arrows, at dusk and night a dark blue veil covers the ground, and the sky above the horizon gets a dark veil with a circular hole cut out around the target (drawn with a clip so only the sky is darkened). After dark, a warm radial glow lights the target: the lantern.
+
+**The arrow in flight** follows a shallow arc and shrinks as it travels away. **The sight** is a ring and crosshair at the aim plus the current sway, gold once you're at full draw.
+
+**The bow**, first-person, just right of centre. Its two **limbs** are curved strokes (a dark outline, a pale wood fill and a white highlight) whose tips bend further back the further you draw. The **riser** (the grip) is dark carved wood with a red-lacquered sight window and a gold arrow rest. The **arrow** runs from the bottom-right corner to the rest, its shaft tinted by the arrow type, its head sliding back toward the bow as you draw.
+
+**The draw meter** on the left fills as you draw, green normally and red once you've held too long, with the gold zone at the top marking full draw. Below, the score line (archer, distance, arrow number, wind arrows, score) and any message are updated only when they change.
 
 @@ "'arStart',"
 **Drawing at 3×.** When a round starts, the range's canvas is made 768 × 432, and its drawing context is wrapped by `hdmgCtx`, which watches every colour the drawing uses (`willReadFrequently` tells the browser the pixels will be read back each frame, so it keeps them in ordinary memory). `hdmgReset` starts a fresh palette.

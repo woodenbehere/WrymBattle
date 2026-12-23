@@ -538,10 +538,6 @@ function sellAll(keepFood) {
   renderMenu();
   saveGame();
 }
-function hobTalk() {
-  openFarm();
-  return null;
-}
 {
   layer('interact', 'greenhouse@4530', function (ia1, tx, ty) {
     if (IM && IM.id === 'greenhouse' && !npcAt(tx, ty) && CASTLE[ty][tx] === '7') {

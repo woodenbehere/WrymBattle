@@ -1,7 +1,6 @@
 /* ================= v3.247: the land changes with the seasons — autumn colour, bare trees, snow that builds up day by day through winter and melts in spring, blossom, frozen shallows ================= */
-function seasonState() {
-  const day = (S && S.flags && S.flags.day) || 1,
-    se = season(),
+function seasonState(day = (S && S.flags && S.flags.day) || 1) {
+  const se = seasonAt(day),
     d = ((day - 1) % 45) + 1,
     cl = v => Math.max(0, Math.min(1, v));
   let snow = 0,
@@ -66,6 +65,12 @@ function snAt(N, x, y) {
 /* recolour one canvas for the season. skip(x,y) keeps pixels (fields, special tiles) untouched */
 const SEA_NOSNOW = new Set([0xf0dcae, 0x5b3b1f, 0xc4a46e, 0x3b2b1b]); /* the Frostfang trail stays trodden */
 function seasonPaint(src, dst, st, skip, bias) {
+  const g = seasonRows(src, dst, st, skip, bias);
+  while (!g.next().done);
+  return dst;
+}
+/* the same, pausing after every few rows, so a big picture can be spread over many frames */
+function* seasonRows(src, dst, st, skip, bias) {
   const W = src.width,
     H = src.height;
   if (dst !== src) {
@@ -86,7 +91,8 @@ function seasonPaint(src, dst, st, skip, bias) {
     [150, 96, 40],
     [200, 90, 34],
   ];
-  for (let y = 0, i = 0; y < H; y++)
+  for (let y = 0, i = 0; y < H; y++) {
+    if (y % 8 === 7) yield;
     for (let x = 0; x < W; x++, i += 4) {
       if (d[i + 3] < 10) continue;
       if (skip && skip(x, y)) continue;
@@ -198,20 +204,25 @@ function seasonPaint(src, dst, st, skip, bias) {
       d[i + 1] = g;
       d[i + 2] = b;
     }
+  }
   (dst === src ? sg : dst.getContext('2d')).putImageData(im, 0, 0);
-  return dst;
 }
 // #endregion
 // #region Ember Peak is always too hot for snow: the cone and its ash fields stay…
 /* Ember Peak is always too hot for snow: the cone and its ash fields stay bare, and the snow thins out as you near the heat */
-function volcHeat(px, off) {
-  const L = WORLD && WORLD.lands && WORLD.lands.find(l => l.id === 'peak');
+function volcHeat(px, off, land = WORLD) {
+  const L = land && land.lands && land.lands.find(l => l.id === 'peak');
   if (!L) return {};
   const cx = L.x / TS,
     cy = L.y / TS,
     hot = t => t === T_ASH || t === T_PEAK;
-  const tAt = (x, y) => WORLD.at(Math.floor((x - off) / px), Math.floor((y - off) / px)),
-    dist = (x, y) => Math.hypot((x - off) / px - cx, ((y - off) / px - cy) * 1.2);
+  /* most of the map is far from the peak, where only the distance check matters: don't work that out exactly */
+  const tAt = (x, y) => land.at(Math.floor((x - off) / px), Math.floor((y - off) / px)),
+    dist = (x, y) => {
+      const dx = (x - off) / px - cx,
+        dy = ((y - off) / px - cy) * 1.2;
+      return dx > 14 || dx < -14 || dy > 14 || dy < -14 ? 99 : Math.hypot(dx, dy);
+    };
   return {
     skip: (x, y) => {
       const t = tAt(x, y);
@@ -226,9 +237,40 @@ function volcHeat(px, off) {
 // #endregion
 // #region the world map: seasonal copies of the map texture, rebuilt once a day
 /* ---- the world map: seasonal copies of the map texture, rebuilt once a day ---- */
-const WSEA = { key: '', a: null, b: null };
+const WSEA = { key: '', a: null, b: null, src: null, src2: null, day: 0, job: null };
 function seasonKey(st) {
   return [st.se, st.d].join(':');
+}
+/* colour the world map for this day, for up to ms milliseconds; the copies shown change only when both are finished */
+function seasonSome(ms, st, land = WORLD) {
+  const k = seasonKey(st) + ':' + tex.width;
+  if (WSEA.key === k && WSEA.src === tex && WSEA.src2 === tex2) return;
+  let J = WSEA.job;
+  try {
+    if (!J || J.k !== k || J.src !== tex || J.src2 !== tex2) {
+      const V = volcHeat(TS, PAD, land),
+        a = document.createElement('canvas'),
+        b = document.createElement('canvas');
+      J = WSEA.job = { k, src: tex, src2: tex2, a, b };
+      J.g = (function* () {
+        yield* seasonRows(J.src, a, st, V.skip, V.bias);
+        yield* seasonRows(J.src2, b, st, V.skip, V.bias);
+      })();
+    }
+    const end = performance.now() + ms;
+    while (!J.g.next().done) if (performance.now() >= end) return;
+    for (const old of [WSEA.a, WSEA.b]) if (old) old.width = 0; /* give the memory back now */
+    WSEA.a = J.a;
+    WSEA.b = J.b;
+  } catch (e) {
+    errNote(e, 'season-map');
+    WSEA.a = WSEA.b = null;
+  }
+  WSEA.key = k;
+  WSEA.src = tex;
+  WSEA.src2 = tex2;
+  WSEA.day = st.day;
+  WSEA.job = null;
 }
 hook(
   'mapRender',
@@ -236,22 +278,10 @@ hook(
   mr =>
     function (dt) {
       if (!tex) return mr.apply(this, arguments);
+      /* when a new day dawns, yesterday's colours stay up for the second or two that today's take (v3.269) */
       const st = seasonState(),
-        k = seasonKey(st) + ':' + tex.width;
-      if (WSEA.key !== k || WSEA.src !== tex || WSEA.src2 !== tex2) {
-        try {
-          const V = volcHeat(TS, PAD);
-          WSEA.a = seasonPaint(tex, WSEA.a || document.createElement('canvas'), st, V.skip, V.bias);
-          WSEA.b = seasonPaint(tex2, WSEA.b || document.createElement('canvas'), st, V.skip, V.bias);
-          WSEA.key = k;
-          WSEA.src = tex;
-          WSEA.src2 = tex2;
-        } catch (e) {
-          errNote(e, 'season-map');
-          WSEA.key = k;
-          WSEA.a = WSEA.b = null;
-        }
-      }
+        dawn = WSEA.a && WSEA.src === tex && WSEA.src2 === tex2 && st.day === WSEA.day + 1;
+      seasonSome(dawn ? 3 : Infinity, st);
       if (!WSEA.a) return mr.apply(this, arguments);
       const t0 = tex,
         t1 = tex2;

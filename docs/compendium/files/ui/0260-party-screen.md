@@ -11,9 +11,6 @@ summary: The original party screen: each hero's level, experience and stats, the
 @@ equipItem
 **`equipItem(h, slot, id)`**: equips from the bag (only if there's one), puts the old item back in the bag, and recalculates the hero's stats.
 
-@@ openParty
-**`openParty()`**: opens the sheet.
-
 @@ drawParty
 **`drawParty()`**:
 

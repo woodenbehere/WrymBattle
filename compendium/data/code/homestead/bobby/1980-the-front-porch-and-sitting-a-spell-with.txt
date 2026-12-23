@@ -117,10 +117,10 @@ hook(
       });
     }
 );
-hobTalk = function () {
+function hobTalk() {
   bobbyChat();
   return null;
-};
+}
 // #endregion
 // #region in the evening, talking to Bobby indoors opens the chat too
 /* in the evening, talking to Bobby indoors opens the chat too */

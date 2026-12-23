@@ -2033,3 +2033,9 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **A weak connection no longer holds up the start.** After three seconds the saved copy opens, and the update is ready for next time.
 - **Updates leave everything else alone.** Updating the game used to clear the offline copies of every other app on the same web address, and the game's own fonts. Opening the code compendium could also replace the game's offline copy.
 - **Checked on every release** with saves made by seven versions going back to v3.2.1, damaged saves, errors on purpose, and no or slow internet.
+
+## A faster start (v3.269)
+- **The title screen comes up in less than half the time.** The world map's picture used to be painted before anything could be shown, three times over. Now it's painted once, behind the title.
+- **Continue is close to instant** if the title has been up for a few seconds. Tapped right away, it finishes the map first, and is still quicker than before.
+- **No more stutter at dawn on the world map.** The land's seasonal colours for the new day are prepared over many frames instead of in one.
+- **Unused code removed**, about 850 lines: fifteen old drawing and menu functions that newer ones had replaced, the helpers only they used, and seven names nothing used. The world map was compared before and after, pixel by pixel, and is identical.

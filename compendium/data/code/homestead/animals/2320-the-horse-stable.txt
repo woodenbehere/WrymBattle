@@ -60,63 +60,6 @@ const HORSE_COATS = {
   },
 };
 // #region 22×16 pixel horse facing left; two trot frames
-/* 22×16 pixel horse facing left; two trot frames */
-const HORSE_MAP = [
-  '....mm................',
-  '...mbbm...............',
-  '..obbbbm..............',
-  '.obebbbmm.............',
-  'obbbbbbbmm............',
-  'nnbbo.bbbmm...........',
-  'nn.o..bbbbbbbbbbbbb...',
-  '......hbbhbbbbbbbbbbm.',
-  '......bbbbbbbbbbbbbbmm',
-  '......sbbbbbbbbbbbbsmm',
-  '.......sbbbbbbbbbbs.mm',
-  '.......bs.ss...ssbs..m',
-  '.......bs.......sb....',
-  '.......b..b.....b..b..',
-  '.......w..w.....w..w..',
-  '.......k..k.....k..k..',
-];
-const HORSE_MAP2 = HORSE_MAP.slice(0, 11).concat([
-  '.......bs.......sbs...',
-  '......bs.........bs...',
-  '.....b..b.......b..b..',
-  '.....w...w.....w...w..',
-  '.....k...k.....k...k..',
-]);
-function horseSpr(coat, fr) {
-  const C = HORSE_COATS[coat] || HORSE_COATS.chestnut,
-    key = 'horse_' + coat + (fr ? '_b' : '');
-  if (NPCSPR[key]) return NPCSPR[key];
-  let map = (fr ? HORSE_MAP2 : HORSE_MAP).slice();
-  if (C.dap)
-    map = map.map((r, j) =>
-      r
-        .split('')
-        .map((ch, i) => (ch === 'b' && (i * 3 + j * 5) % 7 === 0 ? 'd' : ch))
-        .join('')
-    );
-  return (NPCSPR[key] = {
-    name: C.n + ' horse',
-    map,
-    wd: 22,
-    pal: { b: C.b, s: C.s, h: C.h, m: C.m, n: C.n2, o: C.o, w: C.w, e: '#1b1012', k: '#2a2420', d: C.h },
-    grey: {
-      b: '#888',
-      s: '#666',
-      h: '#aaa',
-      m: '#444',
-      n: '#555',
-      o: '#333',
-      w: '#ccc',
-      e: '#111',
-      k: '#222',
-      d: '#aaa',
-    },
-  });
-}
 const horse = () => S.flags && S.flags.horse;
 function horseRiding() {
   const H = horse();
@@ -128,23 +71,6 @@ const horseMul = () => {
 };
 // #endregion
 // #region horse and rider, drawn where the hero would stand
-/* horse and rider, drawn where the hero would stand */
-function drawRider(c, x, y, moving, flip, lead) {
-  const H = horse(),
-    fr = moving ? Math.floor(S.t * 9) % 2 : 0,
-    bob = moving && fr ? 1 : 0;
-  c.fillStyle = 'rgba(0,0,0,.3)';
-  ell(c, x, y, 10, 2);
-  drawSprite(c, horseSpr(H.coat, fr), x, y - bob, { flip });
-  const sx = x + (flip ? -2 : 2);
-  c.fillStyle = '#6a1e1e';
-  c.fillRect(sx - 4, y - 11 - bob, 8, 3);
-  c.fillStyle = '#d8a840';
-  c.fillRect(sx - 4, y - 9 - bob, 8, 1);
-  drawSprite(c, heroSpr(lead), sx, y - 6 - bob, { flip });
-  c.fillStyle = '#4a2a14';
-  c.fillRect(sx - 1, y - 9 - bob, 2, 4);
-}
 hook(
   'drawWalker',
   'v3.200: horse and rider, drawn where the hero would…',
@@ -596,31 +522,6 @@ horsePickOv.innerHTML = `<div class="card nm"><div class="shop-h"><h2>Your Horse
 $('nameOv').parentNode.appendChild(horsePickOv);
 let hpCoat = 'chestnut',
   hpRename = false;
-function hpDraw() {
-  const box = $('hpCoats');
-  box.innerHTML = '';
-  for (const [k, C] of Object.entries(HORSE_COATS)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn' + (k === hpCoat ? '' : ' ghost');
-    b.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px';
-    const cv2 = document.createElement('canvas');
-    cv2.width = 26;
-    cv2.height = 18;
-    cv2.style.cssText = 'width:78px;height:54px;image-rendering:pixelated';
-    drawSprite(cv2.getContext('2d'), horseSpr(k, 0), 13, 17, {});
-    b.appendChild(cv2);
-    const s = document.createElement('span');
-    s.textContent = C.n;
-    s.style.fontSize = '11px';
-    b.appendChild(s);
-    b.onclick = () => {
-      hpCoat = k;
-      hpDraw();
-    };
-    box.appendChild(b);
-  }
-}
 function horsePicker(rename) {
   const H = horse();
   hpRename = !!rename;

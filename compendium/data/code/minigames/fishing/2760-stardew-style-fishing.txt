@@ -1,7 +1,5 @@
 /* ================= v3.227: Stardew-style fishing — once a fish is hooked, keep it inside the green bar until the catch meter fills ================= */
-const MGH = 96,
-  MGY = 22,
-  MGX = 150;
+const MGH = 96;
 const mgMotion = sp =>
   ({
     pike: 'dart',

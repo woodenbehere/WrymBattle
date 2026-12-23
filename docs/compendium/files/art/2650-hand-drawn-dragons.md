@@ -116,7 +116,7 @@ Until a frame is ready, the nearest painted frame stands in (searching outward f
 **In battle.** The battle draws the dragon through `battleDragon(d)` ([[core/0110-render.js]]). This hooks it: it draws the hand-drawn dragon at the same spot, and only if that fails does the original (painting `dc` and copying it) run.
 
 @@ "titleCv.width = 1140"
-**The title screen.** The title canvas is made 1140 × 432: two dragon sheets side by side at 3×. `drawTitleArt` draws the Ember Dragon on the left and the Molten Dragon on the right, mirrored to face it, each slowly opening and closing its jaw out of step (`ph`). If the hand-drawn version isn't ready, it falls back to the old pixel dragon. It runs every frame while the title is showing.
+**The title screen.** The title canvas is made 1140 × 432: two dragon sheets side by side at 3×. `drawTitleArt` draws the Ember Dragon on the left and the Molten Dragon on the right, mirrored to face it, each slowly opening and closing its jaw out of step (`ph`). If the hand-drawn version isn't ready, it falls back to the old pixel dragon. It runs every frame while the title is showing. The very first frame draws one dragon and the next adds the other (`titleShown`), because painting both for the first time in one frame would hold up the title.
 
 @@ "'iDragon',"
 **The opening chronicle.** The story's opening scenes draw dragons with `iDragon`; this hook draws the hand-drawn dragon instead, smoothly scaled and with any transparency or silhouette the scene asks for, falling back to the old drawing if needed.

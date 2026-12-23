@@ -86,26 +86,8 @@ While the arrow flies (about a quarter second), it lands at the end: its score i
 @@ arFinish
 **`arFinish()`**: counts the round and records a new best. **Prizes**: 50 or more wins 3 arrows of a random special kind, 70 or more 5 more, and 85 or more 10 Holy Arrows. The fanfare plays, and the game saves.
 
-@@ arDraw
-**`arDraw()`: the view down the range.** The sky follows the clock: a gradient from day blue to night blue by how dark it is (`nightAmt()`), warmed toward orange-red around sunrise (6 AM) and sunset (7 PM) (`glow` peaks within 80 minutes of each). After dark, stars appear.
-
-**In parts (v3.262).** So that no function runs past 150 lines, `arDraw` is split into named parts, each a function of its own just below it: `arDrawScene`; `arDrawTarget`; `arDrawBow` (limbs, flexing as you draw); `arDrawScoreLine`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
-
-@@ "/* the sun crosses the sky from 6 AM to 7 PM"
-The sun crosses the sky from 6 AM to 7 PM, then the moon rises. Then the treeline, the lane narrowing toward the target, the straw butt and the target face, scaled for the distance, with the arrows already shot sticking in it. After dark, a lantern lights the target.
-
-@@ "/* wind flag */"
-A **wind flag** streams in the wind's direction, longer in stronger wind. Then the **arrow in flight**, shrinking as it travels away, and the **sight**: a ring and crosshair at the aim plus the current sway.
-
-@@ "/* the bow, bending as you draw */"
-**The bow**, first-person, just right of centre. Its two **limbs** are curved strokes (a dark outline, a pale wood fill and a white highlight) whose tips bend further back the further you draw. The **riser** (the grip) is dark carved wood with a red-lacquered sight window and a gold arrow rest. The **arrow** runs from the bottom-right corner to the rest, its shaft tinted by the arrow type, its head sliding back toward the bow as you draw.
-
-@@ "/* draw meter: gold zone is full draw */"
-**The draw meter** on the left: a column that fills as you draw, green normally and red once you've held too long, with the gold zone at the top marking full draw. Below, the score line (archer, distance, arrow number, wind arrows, score) and any message, updated only when they change.
-
 @@ arEnd
 **`arEnd(quit)`** closes the range (`aimClose`) and refreshes the map. The keys (arrows or WASD to aim, Space or Enter to draw and loose, Escape to leave) are handled by the shell while the range is open.
 
 @@ "'battleRender',"
 The homestead theme plays at the range and the fletcher's crate (`sndPick`). The `battleRender` hook draws any arrow in flight over the battle scene.
-

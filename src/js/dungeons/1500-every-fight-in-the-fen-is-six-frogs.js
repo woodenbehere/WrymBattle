@@ -93,6 +93,6 @@ function fenBoatToOpenWater() {
         }
       }
 }
-WORLD_DRAW_STEPS.push(fenBoatToOpenWater);
-if (WORLD) buildWorld(); /* the first world was built before the fen existed */
+WORLD_READY_STEPS.push(fenBoatToOpenWater);
+if (WORLD) buildWorld(); /* the last step: the first world was built before the Sky Tree, the dens and the fen existed */
 // #endregion

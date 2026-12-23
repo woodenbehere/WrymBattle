@@ -2045,3 +2045,8 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **The same for everything else that stands up**: mountains, forests, houses, villages and towns, the castles, Ember Peak, the homestead and the far isles' harbours. The waiting horse, the parked airship and the boat are hidden the same way.
 - **Right behind a castle or the Tower of Aether**, a faint shape shows where you are. Behind the tower on horseback, it shows the horse too.
 - One rule now does all of this, in place of three separate fixes for walls, the Sky Tree and the tower.
+
+## The coffee grove answers the Use button (v3.271)
+- **You can work the hidden coffee grove.** The bushes, the collapsed shed, the notice board, the spring and every processing station ignored the Use button, so nothing there could be started. They all answer now, from any side.
+- **Other things that ignored it**: the fish-breeding ponds and the scarecrow on the homestead, the farmhouse stove, sink, counters and kitchen island, the diners' kitchens, counters and chalkboards, the empty stall aboard the Aurora, and the far ends of the big machines in the sugar mill and the roastery.
+- Every release is now checked for this: anything solid that has something to say must answer the Use button.

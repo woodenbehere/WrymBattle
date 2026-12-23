@@ -547,6 +547,22 @@ const ctileAt = (x, y) => {
   return ty < 0 || ty >= CH || tx < 0 || tx >= CW ? '#' : CASTLE[ty][tx];
 };
 const BUMP_EXTRA = new Set();
+/* and tiles you can use only in one kind of place, where the same character may be plain scenery elsewhere: map id
+   ('diner' for every diner) → its characters */
+const USE_HERE = {};
+/* can the hero use what's on this tile: a person, or something that answers? The Use button, the keys and the "beside you"
+   search all ask this (v3.271). A new thing with an interact() answer needs adding to BUMP_EXTRA or USE_HERE; the smoke
+   test fails if it isn't. */
+function canUse(tx, ty) {
+  if (npcAt(tx, ty)) return true;
+  const ch = CASTLE[ty] && CASTLE[ty][tx];
+  if (!ch) return false;
+  return (
+    'LcCBbQqKwdJMXZ@_&[]'.includes(ch) ||
+    BUMP_EXTRA.has(ch) ||
+    (USE_HERE[/^diner_/.test(IM.id) ? 'diner' : IM.id] || '').includes(ch)
+  );
+}
 const npcAt = (tx, ty) => NPCS.find(n => n.x === tx && n.y === ty && (!n.when || n.when()));
 const cwalk = (x, y) => !C_BLOCK.has(ctileAt(x, y)) && !npcAt(Math.floor(x / CT), Math.floor(y / CT));
 function roomName() {
@@ -845,9 +861,7 @@ function castleStep(dt) {
   bumpT += dt;
   if (
     !(tx === Math.floor(p.x / CT) && ty === Math.floor(p.y / CT)) &&
-    (npcAt(tx, ty) ||
-      'LcCBbQqKwdJMXZ@_&[]'.includes(CASTLE[ty] && CASTLE[ty][tx]) ||
-      BUMP_EXTRA.has(CASTLE[ty] && CASTLE[ty][tx]))
+    canUse(tx, ty)
   ) {
     if (key !== bumpKey || bumpT > 1.4) {
       bumpKey = key;

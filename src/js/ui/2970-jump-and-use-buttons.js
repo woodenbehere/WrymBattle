@@ -124,10 +124,7 @@ function useNear() {
       [-1, -1],
     ];
   for (const [dx, dy] of ring) if (npcAt(px + dx, py + dy)) return [px + dx, py + dy];
-  for (const [dx, dy] of ring) {
-    const ch = CASTLE[py + dy] && CASTLE[py + dy][px + dx];
-    if (ch && ('LcCBbQqKwdJMXZ@_&[]'.includes(ch) || BUMP_EXTRA.has(ch))) return [px + dx, py + dy];
-  }
+  for (const [dx, dy] of ring) if (canUse(px + dx, py + dy)) return [px + dx, py + dy];
   return null;
 }
 function useNone() {

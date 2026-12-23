@@ -84,7 +84,7 @@ shots: overworld map_diner_village
 @@ "layer('interact', 'coffeegrove'"
 ### Working the grove
 
-Walking into things (extra tiles are turned into their piece by position):
+Facing something and pressing **Use** (the extra tiles of a big piece are turned into that piece by position). Until v3.271 the grove's tiles weren't on the list of usable things, so nothing here answered; `USE_HERE.coffeegrove` lists them all.
 
 - **A wild bush**: clear the vines and prune it back (an hour passes); it fruits in two days.
 - **A ripe bush**: pick it, 5 lbs. Otherwise how long until it's ripe: just picked (flowers), green, or blushing (tomorrow).

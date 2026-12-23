@@ -254,6 +254,7 @@ MAPS.coffeegrove.isoRooms = [
   },
 ];
 for (const c of 'აბგდევზთიკლმ') C_BLOCK.add(c);
+USE_HERE.coffeegrove = 'აბგდევზთიკლმЩ'; /* everything in the grove answers the Use button (Щ: the rest of a big piece) */
 if (OUTDOOR.add) OUTDOOR.add('coffeegrove');
 function gvNpcs() {
   const G = grove(),

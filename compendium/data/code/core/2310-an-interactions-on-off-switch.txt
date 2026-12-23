@@ -73,16 +73,10 @@ function intFacing() {
     sx = Math.sign(d[0]),
     sy = Math.sign(d[1]),
     ax = Math.abs(d[0]) >= Math.abs(d[1]);
-  const ok = (tx, ty) =>
-    !!(
-      npcAt(tx, ty) ||
-      'LcCBbQqKwdJMXZ@_&[]'.includes(CASTLE[ty] && CASTLE[ty][tx]) ||
-      BUMP_EXTRA.has(CASTLE[ty] && CASTLE[ty][tx])
-    );
   const tries = [ax ? [px + sx, py] : [px, py + sy], ax ? [px, py + sy] : [px + sx, py], [px + sx, py + sy]].filter(
     ([x, y]) => x !== px || y !== py
   );
-  for (const [x, y] of tries) if (ok(x, y)) return [x, y];
+  for (const [x, y] of tries) if (canUse(x, y)) return [x, y];
   return null;
 }
 addEventListener('keydown', e => {

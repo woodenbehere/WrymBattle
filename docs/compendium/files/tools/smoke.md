@@ -22,8 +22,10 @@ A **smoke test** checks that nothing is on fire: not that every rule is right, b
 @@ "const list=ONLY?"
 **Each stop**: a fresh page if needed, run its code, wait for it to settle, then collect: anything it **threw**, **page errors** and **console errors** (ignoring missing icons and network messages, which aren't the game's fault), problems the game caught and **logged quietly** to its own error log (reported as warnings, except an error in the main loop, `loop:`, which fails the stop), and the blank-screen probe. A screenshot is saved either way.
 
-@@ "/* tap every special tile in every map"
+@@ "/* use every special tile in every map"
 **Tapping everything**: for every map, it walks every tile and, for each **kind** of special tile once (and every door), stands the hero beside it and calls `interact`, as if the player walked into it, then closes whatever opened and goes back. Nothing may throw or log an error. This checks thousands of shop counters, signs, beds and fixtures in seconds.
+
+**Can it be reached?** (v3.271) While it's there, it checks that anything solid which answers (opens a sheet or starts someone talking) also counts as usable (`canUse`), so the Use button can find it. A thing with a full set of answers that no button reaches would otherwise pass every other test.
 
 @@ "const bad=res.filter(r=>!r.ok);"
 **The report**: `report.json` with every result, a one-page **gallery** (`index.html`) of every screenshot (failed ones outlined in red), the pass count, the warnings, and the list of failures. The compendium's screenshots come from these pictures.

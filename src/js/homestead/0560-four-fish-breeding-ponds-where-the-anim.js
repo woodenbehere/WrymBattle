@@ -10,6 +10,7 @@ const POND_RECTS = [
   POND_KEEP = 15,
   POND_R = 2 / 3;
 C_BLOCK.add('ƥ');
+USE_HERE.farm = 'ƥ8'; /* the breeding ponds, and the scarecrow */
 function ponds() {
   const F = farm();
   if (!F.ponds) F.ponds = [0, 1, 2, 3].map(() => ({ fish: null, n: 0, auto: true }));

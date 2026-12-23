@@ -25,7 +25,7 @@ summary: Version 3.244 stopped bumping into things from using them: walking into
 - Nothing there: a "nope" sound and the button **shakes**.
 
 @@ useNear
-**`useNear()`**: if nothing is straight ahead (say you walked into a chair and never moved), the eight tiles around you are checked, **people first**, then anything usable (a list of usable tile codes plus every bumpable fixture).
+**`useNear()`**: if nothing is straight ahead (say you walked into a chair and never moved), the eight tiles around you are checked, **people first**, then anything else that `canUse` accepts ([[towns/0300-castle-valemont-interior.js]]).
 
 @@ useNone
 **`useNone()`**: the sound and shake (a CSS animation class added for its length).

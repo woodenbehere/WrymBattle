@@ -280,6 +280,7 @@ function furnitureRehome(id) {
   }
 }
 {
+  USE_HERE.farmhouse = 'βγδε'; /* the stove, sink, counters and kitchen island (the rest are in BUMP_EXTRA) */
   layer('interact', 'farmhouse@8492', function (ia4, tx, ty) {
     if (IM && IM.id === 'farmhouse' && !npcAt(tx, ty)) {
       const t = CASTLE[ty] && CASTLE[ty][tx];

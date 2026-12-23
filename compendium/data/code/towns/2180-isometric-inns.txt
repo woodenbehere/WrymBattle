@@ -1066,8 +1066,7 @@ function isoSteer(dt) {
         const tx = Math.floor((p.x + dx * 9) / CT),
           ty = Math.floor((p.y + dy * 9) / CT);
         if (tx === Math.floor(p.x / CT) && ty === Math.floor(p.y / CT)) continue;
-        const ch = CASTLE[ty] && CASTLE[ty][tx];
-        if (npcAt(tx, ty) || 'LcCBbQqKwdJMXZ@_&[]'.includes(ch) || BUMP_EXTRA.has(ch)) {
+        if (canUse(tx, ty)) {
           const key = tx + ',' + ty;
           if (key !== bumpKey || bumpT > 1.4) {
             bumpKey = key;

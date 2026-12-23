@@ -450,6 +450,7 @@ for (const [t, T] of Object.entries(DINER_TOWNS)) {
   };
 }
 for (const c of 'χψʮ') C_BLOCK.add(c);
+USE_HERE.diner = 'αβγδχψʮ'; /* the kitchen, the till and counter, and the chalkboard */
 function isWoodRoom() {
   return IM && (IM.id === 'farmhouse' || !!IM.dinerTown);
 }

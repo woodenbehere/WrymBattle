@@ -48,6 +48,10 @@ Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which
 - `cwalk(x, y)`: can you stand there? Not a blocking tile, and no one in the way.
 - `roomName()`: the room you're in, or the map's name.
 
+**What can be used: `canUse(tx, ty)`** (v3.271). A person can always be used. A tile can if its character is one of the classic ones (chests, beds, counters, shelves…), is in **`BUMP_EXTRA`**, which features add to as they load, or is listed for this map in **`USE_HERE`**. The last is for characters that mean something in one place and are only scenery in another: `δ` is a counter in the farmhouse and in a diner.
+
+An `interact` answer isn't enough by itself: if a tile isn't on one of these lists, the Use button walks right past it. The whole coffee grove was missing from them, so nothing there could be started. The smoke test now fails if anything solid answers `interact` but not `canUse` ([[tools/smoke.js]]).
+
 @@ msgSide
 **`msgSide()`** moves messages to the top of the screen when the hero is low on it (and back when high), with a gap between the two thresholds so it doesn't flicker (**hysteresis**).
 
@@ -88,7 +92,7 @@ Wall tiles are drawn here; **every other letter** goes to `drawExtraTile`, which
 - **Stepping down onto a blocked tile** (6 pixels ahead) is refused, so you can't walk into a wall's bottom edge from above.
 
 @@ "// bump into something: talk, open, rest"
-**Bumping.** The tile just ahead, in the main direction of movement, is checked. If it holds a person or something usable (doors, chests, beds, shelves, the helm…, plus `BUMP_EXTRA`), `interact` is called, but not again for the same tile until 1.4 seconds have passed or you've moved away, so walking into someone doesn't repeat their line every frame.
+**Bumping.** The tile just ahead, in the main direction of movement, is checked. If it holds a person or something usable (`canUse`), `interact` is called, but not again for the same tile until 1.4 seconds have passed or you've moved away, so walking into someone doesn't repeat their line every frame.
 
 - **The exit (`E`)** leaves (except for Vesh alone at night, who must go back to bed).
 - **Stairs (`U`, `N`)** with a link go to the linked map.

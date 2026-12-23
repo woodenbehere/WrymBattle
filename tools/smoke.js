@@ -81,13 +81,15 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
     const file=c.name.replace(/[^a-z0-9+_-]+/gi,'_')+'.png';await page.screenshot({path:path.join(OUT,file)});
     res.push({name:c.name,group:c.group,ok:!fail,fail,warn,colours,file});process.stdout.write(fail?`✗ ${c.name}: ${fail}\n`:warn.length?`\n! ${c.name}: ${warn.join(' | ')}\n`:'.');
     if(c.fresh||fail)inPage=false;}
-  /* tap every special tile in every map (doors, counters, signs, furniture): nothing may throw or log an error */
+  /* use every special tile in every map (doors, counters, signs, furniture): nothing may throw or log an error */
   if(!ONLY||ONLY.test('taps')){await fresh();await ev(`S.flags.clock=19*60;S.paused=true;clearInterval(window.__keep);1`);
     for(const m of T.maps.filter(m=>!m.startsWith('tg_'))){errs=[];await ev(`(window.__errs||[]).forEach(r=>r.new=0);1`);
       const r=JSON.parse(await ev(`(()=>{const bad=[];let n=0;const reset=()=>{for(const e of document.querySelectorAll('.sheet,[role=dialog]'))if(!e.hidden&&e.id!=='optOv')e.hidden=true;dlgEl.hidden=true;S.dlg=null;S.cut=null;toMap('');enterInterior('${m}');S.paused=true;};
         try{reset();}catch(e){return JSON.stringify({n:0,bad:['enter: '+e.message]});}const G=CASTLE,seen=new Set();
-        for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++){const ch=G[y][x];if(' .#,uʊ'.includes(ch)||(ch!=='d'&&seen.has(ch)))continue;seen.add(ch);n++;
-          try{S.cpos={x:x*CT+8,y:(y+1)*CT+8};interact(x,y);}catch(e){bad.push(x+','+y+' '+ch+': '+e.message);}try{reset();}catch(e){}}
+        for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++){const ch=G[y][x];if(' .#,uʊ'.includes(ch)||(!'dЩ'.includes(ch)&&seen.has(ch)))continue;seen.add(ch);n++;
+          try{S.cpos={x:x*CT+8,y:(y+1)*CT+8};const usable=canUse(x,y);interact(x,y);
+            /* something solid that answers must also answer the Use button (v3.271: the coffee grove didn't) */
+            if(!usable&&C_BLOCK.has(ch)&&!'dD'.includes(ch)&&(S.dlg||[...document.querySelectorAll('.sheet')].some(e=>!e.hidden&&e.id!=='optOv')))bad.push(x+','+y+' '+ch+': answers, but the Use button ignores it (add it to USE_HERE or BUMP_EXTRA)');}catch(e){bad.push(x+','+y+' '+ch+': '+e.message);}try{reset();}catch(e){}}
         return JSON.stringify({n,bad});})()`));
       const warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));
       const fail=[...r.bad,...new Set(errs)].slice(0,4).join(' | ');res.push({name:'taps:'+m,group:'taps',ok:!fail,fail,warn,colours:0,file:''});process.stdout.write(fail?`✗ taps:${m}: ${fail}\n`:warn.length?`\n! taps:${m}: ${warn.join(' | ')}\n`:'.');}}

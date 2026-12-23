@@ -231,6 +231,7 @@ async function shipHorseMenu() {
 // #region v3.250.1: the stall rails are solid (the old block list held a look-alike…
 /* v3.250.1: the stall rails are solid (the old block list held a look-alike letter) */
 C_BLOCK.add('Ⱦ');
+USE_HERE.ship_below = 'Ⱦ'; /* the empty stall */
 
 // #endregion
 // #region v3.251

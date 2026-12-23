@@ -14,7 +14,7 @@ Inside buildings and towns, walking into a person or thing normally talks to it 
 **Ignoring bumps.** If interactions are off and this interaction came from a bump, it's dropped, **except doors and gates** (`d`, `D`, `L`) with no one standing in them, which always open so you can still walk through.
 
 @@ intFacing
-**`intFacing()`** finds what the hero is facing: straight ahead first (along the bigger part of the direction), then the other direction, then diagonally. A tile counts if someone stands there, or it's a usable thing (counters, chests, beds, signs…, the letters in the list, plus `BUMP_EXTRA`).
+**`intFacing()`** finds what the hero is facing: straight ahead first (along the bigger part of the direction), then the other direction, then diagonally. A tile counts if `canUse` says so: someone stands there, or it's something that answers ([[towns/0300-castle-valemont-interior.js]]).
 
 @@ "addEventListener('keydown', e => {"
 **Space, E or Enter** uses what you face (not while talking, locked, paused or typing). **I** toggles the switch.

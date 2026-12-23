@@ -391,6 +391,7 @@ function smBuild() {
 }
 for (const c of 'ԱԲԳԴԵԶԷԸԹԺԻԼԽ') C_BLOCK.add(c);
 for (const c of 'ԱԲԳԴԵԶԷԸԹԺԻԼԽ') BUMP_EXTRA.add(c);
+USE_HERE.sugarmill = 'Щ'; /* the rest of the mill, the kettles and the other big pieces */
 const SM_ST = {
   wall: '#8a7a68',
   wall2: '#8a7a68',

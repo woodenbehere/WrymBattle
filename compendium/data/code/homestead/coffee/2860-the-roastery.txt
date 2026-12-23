@@ -219,6 +219,7 @@ function roBuild() {
   set(7, 9, 'E');
   return g;
 }
+USE_HERE.roastery = 'Щ'; /* the rest of the roaster and the other big pieces */
 for (const c of 'ოპჟრსტუქ') {
   C_BLOCK.add(c);
   BUMP_EXTRA.add(c);

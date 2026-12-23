@@ -118,6 +118,7 @@ const HOOK_REF = {
   makeFieldBg: [() => makeFieldBg, v => (makeFieldBg = v)],
   mapCmd: [() => mapCmd, v => (mapCmd = v)],
   mapRender: [() => mapRender, v => (mapRender = v)],
+  mapUpdate: [() => mapUpdate, v => (mapUpdate = v)],
   mgInit: [() => mgInit, v => (mgInit = v)],
   mgUpdate: [() => mgUpdate, v => (mgUpdate = v)],
   monsterAct: [() => monsterAct, v => (monsterAct = v)],

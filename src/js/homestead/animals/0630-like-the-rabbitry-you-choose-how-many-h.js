@@ -865,32 +865,4 @@ function placeFarm(Wd) {
     msg: 'Your homestead. Bobby waves from the fence.',
   });
 }
-/* the homestead drawn on the world map: the house, the barn and the fences (v3.8) */
-function drawHomesteadOnWorld() {
-  const F = WORLD.farm;
-  if (!F) return;
-  const P = PAD / TS;
-  for (const cv of [tex, tex2]) {
-    const c = cv.getContext('2d'),
-      X = (F.x + P) * TS,
-      Y = (F.y + P) * TS,
-      f = (col, x, y, w = 1, h = 1) => {
-        c.fillStyle = col;
-        c.fillRect(X + x, Y + y, w, h);
-      };
-    f('#6a4a2a', -6, 9, 10, 6);
-    for (let y = 10; y < 15; y += 2) f('#4a8a2a', -5, y, 8, 1);
-    f('#3a2418', 2, 3, 12, 10);
-    f('#e8d8b0', 3, 6, 10, 7);
-    f('#a83a2a', 1, 1, 14, 5);
-    f('#7a2418', 1, 5, 14, 1);
-    f('#5a3a24', 7, 9, 2, 4);
-    f('#7ab0e0', 4, 8, 2, 2);
-    f('#7ab0e0', 10, 8, 2, 2);
-    f('#8a6a3a', -6, 15, 22, 1);
-    for (let x = -6; x < 16; x += 4) f('#5a3a1e', x, 13, 1, 3);
-  }
-}
-WORLD_DRAW_STEPS.push(drawHomesteadOnWorld);
-WORLD_STANDING.push(() => WORLD.farm && { x: WORLD.farm.x * TS, y: WORLD.farm.y * TS, rects: [[1, 1, 14, 12]] });
 // #endregion

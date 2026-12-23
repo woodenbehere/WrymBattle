@@ -1079,6 +1079,7 @@ function leaveCastle() {
       }
     }
   }
+  if (IM && IM.id === 'farm') outsideHomestead(); /* its picture covers several tiles (world/3190) */
   say((IM && IM.out) || 'You step back out into the fields.');
   renderMenu();
   saveGame();

@@ -30,6 +30,7 @@ The world is then **painted once** into a big texture (two, for animated water) 
 - [[world/0440-sky-icon-moon-phases-weather-and-what-co.js]]
 - [[world/0450-the-blood-moon.js]]
 - [[world/3000-the-land-changes-with-the-seasons.js]]
+- [[world/3190-the-homestead-on-the-world-map.js]]: your homestead as it stands today
 
 ## Getting around
 

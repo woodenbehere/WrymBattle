@@ -34,6 +34,8 @@ Castles, villages and Ember Peak aren't tiles: they're pictures painted across s
 
 Only a small box is copied each frame, so the cost is around a tenth of a millisecond.
 
+4. **The homestead** isn't part of the world picture (it changes whenever you build or plant), so `hideBehindHomestead` in [[world/3190-the-homestead-on-the-world-map.js]] covers a figure north of it with its own picture.
+
 @@ drawMapFigures
 ### Everyone, back to front
 

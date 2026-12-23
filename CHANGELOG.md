@@ -2071,3 +2071,9 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - If you fall, you keep the embers you have. Experience, gold, bosses and dungeons are unchanged.
 - The quest tracker and the quest book show each ember's progress.
 - **Gloamhollow at night**: the Gatekeeper no longer goes home for the evening, so the Depths are open at any hour.
+
+## The homestead on the world map (v3.274)
+- **It looks like your homestead now.** The single farmhouse is replaced by a small picture of the whole place, four tiles by three, laid out like the real one.
+- **It shows what's really there**: each building appears once you've built it, in its own colours. So do the crops in your field as they grow and ripen, your orchard with its fruit in season, the vineyard, the hives, the fish ponds, the well, the scarecrow, and your cows, sheep and chickens.
+- **It changes with the seasons and the hour**: autumn leaves, snow on the roofs, frozen ponds, smoke from the chimneys, and lamps in the windows after dark.
+- **Walk onto any part of it to go in.** Coming out, you stand outside the gate.

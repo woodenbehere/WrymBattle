@@ -122,5 +122,7 @@ The place display updates when you change room.
 @@ leaveCastle
 **`leaveCastle()`**: a map with a `parent` (a building in a town) returns to the parent at its door. Otherwise back to the world map, stepping onto a free neighbouring tile so you don't stand on the entrance (leaving Valemont Village, the tile nearest the castle is preferred).
 
+Leaving the homestead calls `outsideHomestead` ([[world/3190-the-homestead-on-the-world-map.js]]), since its picture covers more than one tile.
+
 @@ toCastle
 **`toCastle(msg)`**: back to the walk-in map after a dungeon battle: every battle-only state on the heroes and in `S` is cleared, the result card hidden, the texture repainted (chests opened by a boss, say) and the game saved.

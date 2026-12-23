@@ -99,9 +99,7 @@ An HTML sheet built once and attached next to the shop sheet, with accessible di
 2. **The best spot**: a reachable grass tile whose eight neighbours are grass too, 7 to 22 tiles from Castle Valemont, not within 5 tiles of another landmark. The score prefers about **9 tiles** from the castle, plus a tiny fixed tie-breaker from the position (`(x × 31 + y × 17) % 7 × 0.1`) so the choice doesn't depend on search order.
 3. It becomes a town tile and the **Homestead** landmark.
 
+Its picture is drawn by [[world/3190-the-homestead-on-the-world-map.js]].
+
 The flood fill guarantees the homestead is never cut off by water or mountains.
 
-@@ drawHomesteadOnWorld
-**Drawing it** (`drawHomesteadOnWorld`, a step in `WORLD_DRAW_STEPS`): a little farmhouse and fence painted onto both world textures (`tex`, `tex2`).
-
-Its outline is added to `WORLD_STANDING`, so the party goes behind it ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).

@@ -366,6 +366,18 @@
    "minigames/fishing/2130"
   ]
  },
+ "homestead-on-map": {
+  "caption": "The homestead on the world map in summer, with everything built",
+  "files": [
+   "world/3190"
+  ]
+ },
+ "homestead-on-map-winter": {
+  "caption": "The same homestead under snow",
+  "files": [
+   "world/3190"
+  ]
+ },
  "inn_coralhaven": {
   "caption": "The inn in Coralhaven",
   "files": [

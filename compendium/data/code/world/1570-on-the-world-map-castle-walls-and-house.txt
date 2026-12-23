@@ -87,6 +87,7 @@ function coverFigure(F) {
     ctx.drawImage(coverCv, X - ox, Y - oy);
     if (L.covers && L.covers(F.x, F.y - 5)) hidden = true;
   }
+  hideBehindHomestead(F, X, Y, ox, oy);
   if (hidden) {
     /* right behind something big: a faint shape shows where you are */
     ctx.save();

@@ -1507,6 +1507,7 @@ function mapRender(dt) {
     W * Z,
     H * Z
   );
+  drawHomestead(); /* the homestead as it stands today (world/3190) */
   drawSchools();
   drawStorm(dt, false);
   drawMapFigures(); /* the party, the horse, the ship and the boat, and what stands in front of them (world/1570) */
@@ -1672,7 +1673,7 @@ stage.addEventListener('pointerup', endSteer);
 stage.addEventListener('pointercancel', endSteer);
 function nearLand() {
   const w = S.world;
-  for (const l of WORLD.lands) if (Math.hypot(l.x - w.x, l.y - w.y) < (l.id === 'peak' ? 40 : 22)) return l;
+  for (const l of WORLD.lands) if (Math.hypot(l.x - w.x, l.y - w.y) < (l.id === 'peak' ? 40 : l.id === 'farm' ? 36 : 22)) return l;
   return null;
 }
 function placeName() {

@@ -252,6 +252,16 @@ begin('the Dawn Lantern', async g => {
   await st('it is kept in the save', `S.flags.clock=700;toMap('');saveGame();return JSON.stringify(S.flags.lantern)`);
 });
 
+/* the homestead's picture on the world map (v3.274): it shows what's there, and any side of it is a way in */
+begin('the homestead on the world map', async g => {
+  const st = (name, code) => step(g, name, code);
+  await st('continue a saved game', CONT);
+  await st('walking onto it from any side goes in, and coming out leaves you clear of it', `S.world.enc=false;S.flags.clock=700;if(!horse())S.flags.horse={n:'Dusty',map:null};const A=hmAt(),no=[];for(const [w,x,y,k] of [['south',30,HMH+6,'arrowup'],['the west',-6,34,'arrowright'],['the north',36,-7,'arrowdown'],['the east',HMW+5,24,'arrowleft']]){toMap('');S.world.x=A.x+x;S.world.y=A.y+y;if(!walkable(S.world.x,S.world.y)){no.push(w+' is not open ground');continue}await P.wait(60);if(S.scene!=='map'){no.push(w+': went in too soon');continue}keys[k]=true;for(let i=0;i<60&&S.scene==='map';i++)await P.wait(20);keys[k]=false;if(!(S.scene==='castle'&&IM.id==='farm')){no.push(w+': '+P.where());continue}await P.wait(60);if(S.dlg)await P.read();leaveCastle();await P.wait(150);if(S.scene!=='map'||onHomestead(S.world.x,S.world.y)||!walkable(S.world.x,S.world.y))no.push(w+': came out at '+P.where())}if(no.length)throw new Error(no.join('; '));return true`);
+  await st('a save made on that ground opens on the map, and you can walk off it', `const A=hmAt();toMap('');S.world.x=A.x+20;S.world.y=A.y+30;S.world.townLock=false;await P.wait(80);keys.arrowdown=true;for(let i=0;i<60&&S.scene==='map'&&onHomestead(S.world.x,S.world.y);i++)await P.wait(20);keys.arrowdown=false;return S.scene==='map'&&!onHomestead(S.world.x,S.world.y)`);
+  await st('the picture changes with every building, crop, tree and animal, and with the season', `const F=farm(),no=[];F.built={};F.plots={};F.orch={};F.vines={};F.hives={};F.animals={chicken:0,cow:0,sheep:0};S.flags.day=140;F.lastDay=140;const pic=()=>{hmPaint(hmState());return hmCv.toDataURL()};let was=pic();const ch=(w,f)=>{f();const n=pic();if(n===was)no.push(w);was=n};for(const k in BUILD)if(!['gwell','sugarref'].includes(k))ch(k,()=>F.built[k]=true);ch('a seed',()=>F.plots['4,3']={st:'planted',c:'corn',g:0});ch('growing',()=>F.plots['4,3'].g=6);ch('ripe',()=>F.plots['4,3'].g=99);ch('a sapling',()=>F.orch['23,2']={k:'peach',d:139});ch('a tree',()=>F.orch['23,2'].d=-99);ch('a vine',()=>F.vines['2,13']={d:-99});ch('a hive',()=>F.hives['33,14']={d:1});for(const a of ['cow','sheep','chicken'])ch(a,()=>F.animals[a]=5);ch('winter',()=>S.flags.day=75);if(no.length)throw new Error('no change for '+no.join(', '));return true`);
+  await st('...by itself, on the map', `S.flags.day=140;farm().lastDay=140;const A=hmAt();toMap('');S.world.x=A.x+30;S.world.y=A.y+60;await P.wait(700);const a=hmShown;delete farm().built.barn;await P.wait(700);return a&&hmShown!==a`);
+});
+
 (async () => {
   for (const [name, fn, o] of parts) {
     if (only && !only.test(name)) continue;

@@ -32,3 +32,5 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 **Side quests, shops and chests**: the people in the dungeons who ask or give, everything on every shelf bought and sold again, and the treasure chests walked to and opened (every tenth floor of the two tallest dungeons).
 
 **The Dawn Lantern** (`begin('the Dawn Lantern'`, v3.273): the letter, the three embers and every way of losing the run, the Keeper, the Hollow Night's rules (nothing in the dark, a stop at each phase, magic given back), the blessing, and that a night monster's HP really halves.
+
+**The homestead on the world map** (v3.274): in from each of the four sides and out clear of it, a save made on that ground, and a picture that changes for every building, crop, tree and animal.

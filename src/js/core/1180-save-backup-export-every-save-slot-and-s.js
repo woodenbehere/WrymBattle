@@ -234,7 +234,7 @@ optOv.addEventListener(
       const t = localStorage.getItem(BK_LAST),
         old = !t || Date.now() - new Date(t) > 14 * 864e5,
         nag = +localStorage.getItem('ew-bknag') || 0;
-      if (old && Date.now() - nag > 3 * 864e5) {
+      if (!saveNote && old && Date.now() - nag > 3 * 864e5) {
         localStorage.setItem('ew-bknag', String(Date.now()));
         setTimeout(() => say('Tip: back up your saves in Options › Gameplay so a reinstall can’t erase them.'), 2500);
       }

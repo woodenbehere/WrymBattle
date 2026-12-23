@@ -115,7 +115,12 @@ $('tCont').onclick = () => {
   if (!L) return;
   useSlot(L.n);
   stage.classList.remove('map', 'castle');
-  if (!loadGame()) say('That save could not be read.');
+  if (!loadSave()) {
+    say('That save could not be read. It has been kept as it is.');
+    drawTitle();
+    return;
+  }
   leaveTitle();
+  if (saveNote) setTimeout(() => say(saveNote), 700);
 };
 openTitle();

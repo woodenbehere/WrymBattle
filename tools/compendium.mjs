@@ -100,6 +100,7 @@ const OTHER = [
   ['tools/compendium-shots.py', 'py', "Copies the smoke test's screenshots into the compendium"],
   ['tools/regions.mjs', 'js', 'Adds #region markers around commented sections'],
   ['tools/changelog.py', 'py', 'Adds a release to the in-game change log'],
+  ['tools/save-check.js', 'js', "Checks that a player's progress can't be lost"],
   ['tools/smoke.js', 'js', 'The smoke test: visits every scene in a real browser'],
   ['tools/perf.js', 'js', 'Measures frame times'],
   ['eslint.config.mjs', 'js', 'Linter settings'],

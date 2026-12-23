@@ -1,5 +1,7 @@
 // Drakes of Dusk and Dawn service worker: precaches the game shell, caches Google Fonts on first use.
-const VERSION = 'ember-wyrm-v3.267';
+const VERSION = 'ember-wyrm-v3.268';
+const FONTS = 'ember-wyrm-fonts'; // kept from version to version
+const WAIT = 3000; // how long to wait for the network before opening the saved copy
 const SHELL = [
   './',
   './index.html',
@@ -9,18 +11,42 @@ const SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
+const isFont = url => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+const HOME = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
+// Clear away this game's older versions. Every app on this site shares one cache storage, so only names that start
+// with ember-wyrm-v are touched. Fonts an older version kept in its own cache are moved to the shared one first.
+async function tidy() {
+  const old = (await caches.keys()).filter(k => k.startsWith('ember-wyrm-v') && k !== VERSION);
+  const fonts = await caches.open(FONTS);
+  for (const k of old) {
+    const c = await caches.open(k);
+    for (const req of await c.keys()) if (isFont(new URL(req.url))) await fonts.put(req, await c.match(req));
+    await caches.delete(k);
+  }
+}
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(tidy().catch(() => {}).then(() => self.clients.claim()));
 });
+
+// The page: network first so updates show up; the saved copy when offline, or when the network takes too long
+// (the download carries on and is saved for next time).
+async function openPage(e) {
+  const cache = await caches.open(VERSION);
+  const net = fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })).then(async res => {
+    if (res.ok) await cache.put('./index.html', res.clone());
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  const saved = await cache.match('./index.html');
+  if (!saved) return net;
+  const late = new Promise(ok => setTimeout(ok, WAIT, saved));
+  return Promise.race([net.then(res => (res.ok ? res : saved), () => saved), late]);
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -28,13 +54,16 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   // Fonts: cache first, fill on first online load.
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  if (isFont(url)) {
     e.respondWith(
-      caches.open(VERSION).then(async c => {
+      caches.open(FONTS).then(async c => {
         const hit = await c.match(req);
         if (hit) return hit;
-        try { const res = await fetch(req); c.put(req, res.clone()); return res; }
-        catch { return new Response('', { status: 504 }); }
+        try {
+          const res = await fetch(req);
+          if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+          return res;
+        } catch { return new Response('', { status: 504 }); }
       })
     );
     return;
@@ -42,16 +71,12 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
-  // Page navigations: network first so updates show up, cache when offline.
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+    // only the game's own page: the code compendium next door has its own service worker
+    if (url.pathname === HOME || url.pathname === HOME + 'index.html') e.respondWith(openPage(e));
     return;
   }
 
   // Everything else from this site: cache first.
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  e.respondWith(caches.open(VERSION).then(c => c.match(req)).then(hit => hit || fetch(req)));
 });

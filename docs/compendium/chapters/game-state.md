@@ -56,6 +56,8 @@ print('Nothing stores the season or the moon: each is worked out from S.flags.da
 
 `loadGame()` does the reverse. It starts a fresh game without the opening battle, copies the saved values back over it, recalculates each hero's stats from their level and equipment (so stats are never stored, only worked out), and puts the party back where it was: on the world map, or inside the map it was saved in. If the saved spot on the world map is no longer walkable (the map may have changed between versions), it searches outward in eight directions for the nearest spot that is.
 
+**When a save can't be read.** Two older copies are kept beside each save: the one from up to ten minutes ago, and the last that loaded without a problem. **Continue** and **Load** try them in turn (`loadSave`), tell you if they had to go back, and put the unreadable save aside rather than deleting it. A game that only half loaded can never be saved. Every release is tested with saves made by versions back to v3.2.1 ([[tools/save-check.js]]).
+
 Later files add save slots, backups and export ([[core/1180-save-backup-export-every-save-slot-and-s.js]]), and protection against phones wiping large saves ([[core/1930-mobile-browsers-can-silently-wipe-large.js]]).
 
 ```try
@@ -64,7 +66,7 @@ title: What goes into a save
 kind: logic
 show: saveGame
 hooked: saveGame
-ideas: Delete `S.wyrmDone = true` below and the save is refused (the first battle has to be won first) | Remove `flags: S.flags` from the save and see how much smaller it gets | Add `party: S.heroes.length` to what's saved
+ideas: Delete `wyrmDone: true` below and the save is refused (the first battle has to be won first) | Remove `flags: S.flags` from the save and see how much smaller it gets | Add `party: S.heroes.length` to what's saved
 ---
 S = { wyrmDone: true, scene: 'map', heroes: [], items: { potion: 4, ether: 2 }, bag: {}, gil: 1250, world: { x: 812, y: 540, enc: true }, quests: {}, kills: { slime: 12, wolf: 7 }, flags: { day: 3, clock: 600, chests: {} }, auto: {}, mode: 'wait' };
 for (const key of ORDER) {

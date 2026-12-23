@@ -71,7 +71,7 @@ $('newGameBtn').onclick = () => {
   ngArm = 0;
   b.textContent = 'Start a new game';
   try {
-    localStorage.removeItem(SAVE_KEY);
+    dropSlot(SAVE_KEY);
   } catch (e) {
     errNote(e, 13);
   }

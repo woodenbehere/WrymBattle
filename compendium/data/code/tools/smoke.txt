@@ -68,6 +68,8 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
     await page.waitForTimeout(c.wait||900);
     /* problems the game caught and logged quietly (Options › About › Error log): reported as warnings */
     let warn=[];try{warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));await ev(`(window.__errs||[]).forEach(r=>r.new=0);1`);}catch(e){}
+    /* the main loop catches its own errors and carries on, so they'd only show in the log: here they fail the stop */
+    const loop=warn.filter(w=>w.startsWith('loop:'));if(loop.length)fail=(fail?fail+' | ':'')+loop.slice(0,3).join(' | ');
     let colours=0;try{colours=await ev(PROBE);}catch(e){}
     if(!fail&&!c.blankOk&&colours<6)fail=`blank screen (${colours} colours)`;
     if(errs.length)fail=(fail?fail+' | ':'')+[...new Set(errs)].slice(0,3).join(' | ');

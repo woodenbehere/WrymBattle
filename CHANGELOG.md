@@ -2024,3 +2024,12 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **True pulse waves.** The 8-bit lead and menu sounds had a pulse wave's harmonics but not its flat-topped shape. They have both now, at the same loudness as before.
 - **"Garrick wins"**, not "Garrick win", when you take a pot at the poker table.
 - In the compendium: a new live example of the weather icons, and examples are no longer flagged for re-reading when their code has only moved to another line.
+
+## Your progress is safer (v3.268)
+- **A damaged save no longer means starting over.** The game keeps two older copies beside each save: one from up to ten minutes ago, and the last that loaded without a problem. If your save can't be read, the game goes back to a copy and tells you which. The unreadable save is put aside, never deleted.
+- **A game that only half loaded can't be saved** over your real one.
+- **One error can't freeze the game.** It's written to the error log and the game carries on.
+- **The phone is asked not to clear your saves** when it runs low on space. If storage is full, the game says so.
+- **A weak connection no longer holds up the start.** After three seconds the saved copy opens, and the update is ready for next time.
+- **Updates leave everything else alone.** Updating the game used to clear the offline copies of every other app on the same web address, and the game's own fonts. Opening the code compendium could also replace the game's offline copy.
+- **Checked on every release** with saves made by seven versions going back to v3.2.1, damaged saves, errors on purpose, and no or slow internet.

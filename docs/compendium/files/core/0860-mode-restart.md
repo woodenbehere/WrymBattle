@@ -14,7 +14,7 @@ A collection of controls around the edges of the game.
 **Sheets** are the game's panels (help, shop, party, options…), each an element with the class `sheet`. `openSheet(el, f)` **pauses the game** and shows it, focusing `f` (without scrolling the page). `closeSheet(el)` hides it, moving focus off it first, and un-pauses only if no other sheet is still open.
 
 @@ "let ngArm = 0;"
-**Starting a new game** from the help sheet never destroys a save by accident. If there's an empty save slot, the current game is saved, the new game goes in the empty slot, and you're told your other saves are untouched. If all three slots are full, the first tap only arms the button ("Tap again to erase slot 2"), for 3.5 seconds; a second tap erases the current slot and starts over.
+**Starting a new game** from the help sheet never destroys a save by accident. If there's an empty save slot, the current game is saved, the new game goes in the empty slot, and you're told your other saves are untouched. If all three slots are full, the first tap only arms the button ("Tap again to erase slot 2"), for 3.5 seconds; a second tap erases the current slot, copies and all (`dropSlot`), and starts over.
 
 @@ "let pickStrat = 'balanced',"
 **The auto-battle sheet.** While it's open, your choices are kept in `pick…` variables, and only applied when you confirm. "Spread" sets when auto heroes may use spells on all enemies: never, or with 2 or 3 or more.

@@ -419,8 +419,8 @@ let svArm = null,
   svDel = { n: 0, c: 0, t: 0 };
 function slotInfo(n) {
   try {
-    const d = JSON.parse(localStorage.getItem(slotKey(n)) || 'null');
-    if (!d || d.v !== 1) return null;
+    const d = readSlot(slotKey(n));
+    if (!d) return null;
     const lv = Math.max(...d.heroes.map(h => h.lv || 1)),
       f = d.flags || {},
       st = f.st || {},
@@ -485,7 +485,7 @@ svOv.addEventListener('click', e => {
     }
     svDel = { n: 0, c: 0, t: 0 };
     try {
-      localStorage.removeItem(slotKey(n));
+      dropSlot(slotKey(n));
     } catch (e) {
       errNote(e, 5);
     }
@@ -511,6 +511,7 @@ svOv.addEventListener('click', e => {
       return;
     }
     svArm = null;
+    if (n !== curSlot) saveFresh = true; /* the copies in that slot belong to the game it held */
     useSlot(n);
     saveGame();
     drawSaves('Saved to slot ' + n + '.');
@@ -524,11 +525,13 @@ svOv.addEventListener('click', e => {
     useSlot(n);
     closeSheet(svOv);
     stage.classList.remove('map', 'castle');
-    if (!loadGame()) {
-      say('That save could not be read.');
-    } else {
-      say('Slot ' + n + ' loaded.');
+    if (!loadSave()) {
+      closeSheet(mOv);
+      openTitle();
+      say('That save could not be read. It has been kept as it is.');
+      return;
     }
+    say(saveNote || 'Slot ' + n + ' loaded.');
     renderMenu();
     return;
   }

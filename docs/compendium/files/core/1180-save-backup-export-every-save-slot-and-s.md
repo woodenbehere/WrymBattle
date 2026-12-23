@@ -35,4 +35,4 @@ The chosen file is read as text and parsed. It must be a game backup (`app` is `
 **On the title screen.** After a reinstall there are no saves, so the title screen shows "Restore a saved-game backup" (hidden once you have saves, unless a backup is waiting). It picks a file, then asks you to tap again to confirm.
 
 @@ "const tc = $('tCont').onclick;"
-**A gentle reminder.** When you tap Continue, if you haven't backed up in 14 days and haven't been reminded in the last 3, a tip appears after a moment.
+**A gentle reminder.** When you tap Continue, if you haven't backed up in 14 days and haven't been reminded in the last 3, a tip appears after a moment (unless there's a more important message about the save itself).

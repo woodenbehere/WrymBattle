@@ -22,21 +22,22 @@ The loop that drives everything is in the very last file, [[core/3990-the-main-l
 ```js
 let last = performance.now();
 function frame(now) {
-  frameMeasure();
+  requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
-  S.t += dt;
+  loopStep('measure', frameMeasure);
+  loopStep('clock', () => countPlay(dt));
+  loopStep('update', () => update(dt));
+  loopStep('render', () => loopRender(dt));
+  loopStep('hud', updateHud);
+  loopStep('jobs', () => frameJobs(now));
   …
-  update(dt);
-  render(dt);
-  updateHud();
-  frameJobs(now);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 ```
 
 - `requestAnimationFrame(frame)` asks the browser to call `frame` again just before the next screen refresh: usually 60 times a second, and not at all while the tab is hidden.
+- **`loopStep`** runs one step and catches any error in it, writing it to the error log. The next frame has already been asked for, so a mistake in one feature costs a flicker, not the whole game.
 - **`dt`** is the time since the last frame in seconds. Everything that moves multiplies its speed by `dt`, so the game runs at the same speed on a 60 Hz phone and a 120 Hz one. It's capped at 0.05 s (20 frames a second), so a long pause, like switching apps, doesn't make everything jump.
 - **`update(dt)`** ([[core/0830-flow.js]]) moves the world on: the clock ticks on the map and indoors, the world map and walk-in maps update, fishing updates, and in battle every gauge fills, poison and regen tick, and queued actions start.
 - **`render(dt)`** ([[core/0110-render.js]]) draws the frame.

@@ -11,6 +11,7 @@ You never edit `index.html` directly. It's built from `src/` by a small Node scr
 | `node tools/build.mjs` | Joins every `src/js` file in number order, minifies the whitespace (names are kept, so the browser console can still reach every function) and writes `index.html`. `--dev` writes it unminified; `--check` fails if `index.html` doesn't match `src/`. |
 | `node tools/codemap.mjs` | Writes `CODEMAP.md` (every file, every hook chain, every layer) and `tools/globals.json`, the list of every top-level name, which the linter needs because files share one scope. |
 | `npx eslint src/js` | The linter. It catches names used but never defined, duplicate keys and similar slips. |
+| `node tools/save-check.js` | Checks that progress can't be lost: saves made by old versions, damaged saves, errors while playing, and offline and slow connections. |
 | `node tools/smoke.js` | The smoke test. It opens the built game in a real Chrome, visits every map, street, inn, shop, mini-game and a battle against every kind of monster, and reports page errors, console errors and blank screens. It takes a screenshot at every stop; those screenshots are the pictures in this compendium. |
 | `node tools/perf.js` | Measures how long frames take to draw in different scenes. |
 | `python3 tools/changelog.py vX "summary"` | Adds a release to the change log shown in the game, then rebuilds. |
@@ -25,11 +26,11 @@ You never edit `index.html` directly. It's built from `src/` by a small Node scr
 3. Run `codemap.mjs`, the linter and `build.mjs --check`.
 4. **Update the compendium**: run `node tools/compendium.mjs --status` to see which explanations need review, update them in `docs/compendium/files/`, mark them reviewed with `--accept=<file>`, write explanations for any new file, and rebuild with `node tools/compendium.mjs`.
 5. Run the smoke test, then `node tools/try-check.js --pages=` into the same folder, and `tools/compendium-shots.py` on it, so every screenshot and close-up is of this version; rebuild the compendium.
-6. Commit and push. GitHub runs the same checks again (`.github/workflows/smoke.yml`): the build check, the compendium check, the linter, the full smoke test and every live example.
+6. Commit and push. GitHub runs the same checks again (`.github/workflows/smoke.yml`): the build check, the compendium check, the linter, the full smoke test, every live example and the save check.
 
 ## How the game updates on players' phones
 
-`sw.js` is a **service worker**: a small script the browser keeps running in the background. It saves the game's files the first time you play, so the game works offline. Its cache is named after the version (`ember-wyrm-v3.255`), so a new version gets a fresh cache and the old one is deleted. The version button at the bottom of the game checks for a newer release, and tapping it twice forces the update.
+`sw.js` is a **service worker**: a small script the browser keeps running in the background. It saves the game's files the first time you play, so the game works offline. Its cache is named after the version (`ember-wyrm-v3.255`), so a new version gets a fresh cache and the old one is deleted (the fonts have a cache of their own that stays). If the connection stalls, the saved copy opens after three seconds. The version button at the bottom of the game checks for a newer release, and tapping it twice forces the update.
 
 ## Where this compendium's text lives
 

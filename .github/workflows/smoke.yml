@@ -23,6 +23,8 @@ jobs:
         run: node tools/smoke.js --out=smoke-out
       - name: Run every live example in the code compendium
         run: node tools/try-check.js
+      - name: Old and damaged saves, errors while playing, offline and slow connections
+        run: node tools/save-check.js
       - name: Keep the screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

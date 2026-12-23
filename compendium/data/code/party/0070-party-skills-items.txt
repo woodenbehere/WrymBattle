@@ -82,6 +82,7 @@ const LB = {
 let S = null,
   kb = false;
 function newGame(noBattle) {
+  if (!noBattle) saveFresh = true; /* a different game: the slot's old copies go with its first save */
   const mode = S ? S.mode : 'wait';
   const auto = S
     ? S.auto

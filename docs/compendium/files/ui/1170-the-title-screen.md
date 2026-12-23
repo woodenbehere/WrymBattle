@@ -24,4 +24,4 @@ While the title is showing, **Escape** does nothing (caught first, in the captur
 **`openTitle()`**: shows the title, with Continue (or Start, if there are no saves) focused, and starts the dragons. **`leaveTitle()`** closes it.
 
 @@ "$('tStart').onclick ="
-**Start**: a free slot, or (on the second tap) the current one; a new game. **Continue**: loads the most recent save. Then, once the whole script has loaded, the title opens.
+**Start**: a free slot, or (on the second tap) the current one; a new game. **Continue**: loads the most recent save with `loadSave`; if an older copy had to be used, a message says so, and if nothing can be loaded, the title stays open. Then, once the whole script has loaded, the title opens.

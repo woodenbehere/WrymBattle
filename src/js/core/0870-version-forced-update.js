@@ -22,9 +22,10 @@ verBtn.onclick = async () => {
   let hadWorker = false;
   try {
     if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      hadWorker = regs.length > 0;
-      await Promise.all(regs.map(r => r.unregister()));
+      /* only this game's: other apps on the same site have their own (v3.268) */
+      const reg = await navigator.serviceWorker.getRegistration();
+      hadWorker = !!reg;
+      if (reg) await reg.unregister();
     }
   } catch (e) {
     errNote(e, 14);
@@ -32,7 +33,7 @@ verBtn.onclick = async () => {
   try {
     if (window.caches) {
       const ks = await caches.keys();
-      await Promise.all(ks.map(k => caches.delete(k)));
+      await Promise.all(ks.filter(k => k.startsWith('ember-wyrm-v')).map(k => caches.delete(k)));
     }
   } catch (e) {
     errNote(e, 15);

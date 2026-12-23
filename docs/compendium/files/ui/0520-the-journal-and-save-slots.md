@@ -52,7 +52,7 @@ Each slot is its own `localStorage` entry, `ember-wyrm-save-1` to `-3`, and the 
 **`svOv`**: the Save and Load sheet.
 
 @@ slotInfo
-**`slotInfo(n)`**: reads a slot's save just far enough to describe it: highest level, day, play time, gold, when it was saved and where. A damaged save gives `null` (shown as empty) instead of an error.
+**`slotInfo(n)`**: reads a slot's save just far enough to describe it: highest level, day, play time, gold, when it was saved and where. It uses the newest copy that can be read (`readSlot`); a slot with none gives `null` and is shown as empty.
 
 @@ drawSaves
 **`drawSaves(msg)`**: the three slots with their summaries and buttons: **Save here** (only after the first dragon), **Load** and **Clear**, or **New game** for an empty slot.
@@ -64,8 +64,8 @@ Each slot is its own `localStorage` entry, `ember-wyrm-save-1` to `-3`, and the 
 **The buttons**, with guards against mistakes, since a lost save can't be recovered:
 
 - **Clear** needs **three taps** on the same slot within 4 seconds of each other, with a warning after the first and second. Clearing the slot you're playing returns to the title.
-- **Save here** over another slot's game needs a second tap.
-- **Load** and **New game** first save the current game, so switching slots never loses progress.
+- **Save here** over another slot's game needs a second tap, and drops the copies of the game that was there.
+- **Load** and **New game** first save the current game, so switching slots never loses progress. **Load** goes through `loadSave`, so a damaged save falls back to its copies; if nothing can be loaded, the title screen opens.
 
 @@ "$('svClose').onclick ="
 Closing the sheet. **`openSaves()`** opens it fresh.

@@ -18,4 +18,5 @@ This is a **GitHub Actions workflow**: GitHub reads files in `.github/workflows/
 5. **ESLint**: no undefined names or duplicate keys.
 6. **The smoke test**: a browser visits everything in the game, failing on any error.
 7. **The live examples** ([[tools/try-check.js]]): every example in this compendium is run in the browser with each of its inputs, failing if one breaks.
-8. **Keep the screenshots** (even if something failed, `if: always()`, since that's exactly when you want to see them) as a downloadable artifact for 14 days.
+8. **The save check** ([[tools/save-check.js]]): old and damaged saves, errors while playing, and offline and slow connections.
+9. **Keep the screenshots** (even if something failed, `if: always()`, since that's exactly when you want to see them) as a downloadable artifact for 14 days.

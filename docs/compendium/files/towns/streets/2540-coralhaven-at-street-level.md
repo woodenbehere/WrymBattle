@@ -68,8 +68,12 @@ The town's tile map still exists underneath (doors, people and their positions a
 
 **`stPlace(pos)`**: on entering the town, which scene to show and where to stand: coming out of a building, in front of its door (found with `stDoorPos`); otherwise the town's entry scene, at the bottom.
 
+At night, Vesh coming up out of a thieves' guild stands by its **trapdoor**, not at the town gate (v3.272).
+
 @@ stGo
 **`stGo(to, side)`**: walking off a scene's edge: `leave` exits the town; `link:` goes through a map link (such as Gloamhollow's landing); otherwise the next scene, entering from the opposite edge, with its name shown.
+
+While Vesh is out alone at night (`S.flags.solo`), the ways out of town are closed to him, links included, as they were on the old maps.
 
 @@ stNPCs
 **`stNPCs()`**: the townsfolk on this street (not guards). **`stNpcPos(n)`**: where they stand. Their real map position doesn't fit a side-on street, so it's turned into a believable spot using **hashes** of their tile (`(x × 53 + y × 29) % 216` across, and depth from another hash), moved aside if it's in front of a door. Statues (invisible `blank` people) go to their niches. The result is cached per scene, so they don't jump around.
@@ -101,4 +105,3 @@ A [[hooks-and-layers|layer]] on `castleRender` that replaces the tile view when 
 6. **Arrows** bobbing at the edges that lead somewhere.
 
 The camera offset is zero: the scene always fills the screen.
-

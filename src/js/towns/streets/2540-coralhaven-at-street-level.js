@@ -724,6 +724,15 @@ function stPaintPalmsSceneEdges(id, cv, g, poly, line, lights) {
 function stPlace(pos) {
   ST.on = true;
   let at = null;
+  /* climbing out of a thieves' guild: beside its trapdoor (v3.272; it used to be the town gate) */
+  const HT = S.flags.solo && pos && GUILD_HATCH[IM.id] && (IM.id === 'coralhaven' ? ST_HATCH : STOWNS[IM.id].hatch);
+  if (HT && Math.floor(pos.x / CT) === GUILD_HATCH[IM.id][0] && Math.abs(Math.floor(pos.y / CT) - GUILD_HATCH[IM.id][1]) <= 1) {
+    ST.scene = HT.scene;
+    ST.x = HT.x + (HT.x > W / 2 ? -18 : 18);
+    ST.y = Math.max(ST_FLOOR + 8, Math.min(ST_BOT - 4, HT.y));
+    ST.shown = null;
+    return;
+  }
   if (pos) {
     const tx = Math.floor(pos.x / CT),
       ty = Math.floor(pos.y / CT) - 1;
@@ -741,6 +750,16 @@ function stPlace(pos) {
   ST.shown = null;
 }
 function stGo(to, side) {
+  /* Vesh, alone at night, stays in town (v3.272: he could walk out onto the world map, or into the mine) */
+  if (S.flags.solo && (to === 'leave' || to.startsWith('link:'))) {
+    ST.x = Math.max(10, Math.min(W - 10, ST.x));
+    ST.y = Math.min(ST.y, ST_BOT - 2);
+    if (performance.now() - (S.soloSayT || 0) > 2500) {
+      S.soloSayT = performance.now();
+      say('Vesh can’t leave town alone. Choose Return to bed when the night’s work is done.');
+    }
+    return;
+  }
   if (to === 'leave') {
     ST.y = ST_BOT - 6;
     return leaveCastle();

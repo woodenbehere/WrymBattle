@@ -3,7 +3,9 @@ title: The all-locations inventory and where to find food
 summary: Version 3.111's inventory for the whole business: every ingredient each diner's menu needs to cover the next 3 or 7 days, how much is short, and whether home and your pack can cover it, with a world map showing where each food can be found (which terrain, at what time or weather, which isles, dungeons or waters).
 ---
 @@ FOOD_IDS
-**`FOOD_IDS()`**: every food in the game: each cut, each fish, each crop, eggs and milk.
+**`FOOD_IDS()`**: every food in the game: each cut, each fish, each crop, and every edible thing the homestead makes (eggs, milk, fruit, honey, drinks, coffee and sugar). The list counts what you have, so anything missing from it shows as 0 in stock; the homestead's goods were missing until v3.272.
+
+**`goodSource(id)`**: one line on where a homestead good comes from. Orchard fruit is read from `FRUITS` and brews from `BREWS`, so a new one explains itself; the rest are in **`GOOD_SRC`**.
 
 @@ TER_N
 **`TER_N`**: terrain names for the "where" lines.
@@ -30,6 +32,7 @@ summary: Version 3.111's inventory for the whole business: every ingredient each
 - **Pond fish**: Willow Pond, marked.
 - **Sea fish**: every sea tile (deep and shallow), or for isle fish only those within 3 tiles of an isle.
 - **Crops**: the homestead fields and the season; **eggs** and **milk**: the coop and barn (3 eggs a hen, 1 milk a cow), and for eggs the **birds** that drop them in battle and the Sky Tree.
+- **Other homestead goods**: their line from `goodSource`, and the homestead marked. The coffee grove is never marked, since finding it is a story of its own.
 - **Jerky**: anything without a cut of its own.
 - **Cuts**: every monster that drops it (directly, or as its alternative cut). For each, from `monWhere`: every matching land tile on the main continent (not the isles; for the Blood Moon, not the valley), the isles' tiles, the sea, and dungeons marked on the map; and a line like "Wolf: forest, grassland at night; the north-east isles". Monsters that are floors of the same dungeon (`sk1_`, `sk2_`…) are only listed once.
 

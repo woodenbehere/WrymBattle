@@ -1094,7 +1094,7 @@ function isoSteer(dt) {
     const inn = IM && IM.iso,
       g0 = S.gil;
     const r = await irC.apply(this, arguments);
-    if (inn && IM && IM.iso && S.gil < g0 && !S.flags.solo) {
+    if (inn && IM && IM.iso && S.gil < g0 && !S.flags.solo && !S.flags.vision) {
       const rid = 'innr_' + IM.town,
         pos = { x: 5 * CT + 8, y: 4 * CT + 8 };
       if (IM.id === rid) {

@@ -6,7 +6,7 @@ summary: The automatic check that runs on GitHub every time code is pushed to ma
 This is a **GitHub Actions workflow**: GitHub reads files in `.github/workflows/` and runs them on its own machines.
 
 - **`on`**: on every push to `main`, or by hand from GitHub (`workflow_dispatch`).
-- **`runs-on: ubuntu-latest`**: a fresh Linux machine each time, with a 20-minute limit.
+- **`runs-on: ubuntu-latest`**: a fresh Linux machine each time, with a 35-minute limit.
 
 @@ "steps:"
 **The steps**, each of which must succeed:
@@ -19,4 +19,5 @@ This is a **GitHub Actions workflow**: GitHub reads files in `.github/workflows/
 6. **The smoke test**: a browser visits everything in the game, failing on any error.
 7. **The live examples** ([[tools/try-check.js]]): every example in this compendium is run in the browser with each of its inputs, failing if one breaks.
 8. **The save check** ([[tools/save-check.js]]): old and damaged saves, errors while playing, and offline and slow connections.
-9. **Keep the screenshots** (even if something failed, `if: always()`, since that's exactly when you want to see them) as a downloadable artifact for 14 days.
+9. **The play check** ([[tools/play-check.js]]): the story, the crafts, the side quests and every minigame, played to the end.
+10. **Keep the screenshots** (even if something failed, `if: always()`, since that's exactly when you want to see them) as a downloadable artifact for 14 days.

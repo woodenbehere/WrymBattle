@@ -1268,7 +1268,9 @@ function stPaintTFixtures(sc, g, r, pk, th, rect, ell, poly, line, glowAt, n) {
     g.font = 'bold 4px monospace';
     g.textAlign = 'center';
     g.fillText('SKY ROAD', x, 20);
+    paintStreetMurals(rect, line);
   }
+  if (sc === ST_SCENES.i_plaza) paintStreetLift(g, rect, line, { push: l => glowAt(...l) }); /* v3.272 */
   /* ---- props on the street ---- */
   const bench = (x, y) => {
     rect(x - 8, y - 6, 16, 2, '#8a5a30');

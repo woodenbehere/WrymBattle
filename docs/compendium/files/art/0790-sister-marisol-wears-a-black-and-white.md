@@ -24,6 +24,8 @@ After all five, the Seraph gives her blessing. `finally` makes sure `seraphBusy`
 @@ seraphWake
 **`seraphWake(passed)`: morning.** The screen fades to warm white over 1.4 s. The vision ends, the party is put back in Coralhaven by the inn, time moves to morning, and everyone is fully healed. Passing promotes Ilse (and records the night); failing counts the attempt, saves, and shows her waking at the inn wondering if it was a dream.
 
+`inCoralhaven()` is the town, its inn's ground floor and its guest rooms. When the inns became places you walk into, sleeping happened upstairs, which the check for the dream didn't count as Coralhaven, so the dream (and Ilse's promotion to High Cleric) could no longer happen. Fixed in v3.272.
+
 @@ "const ir7 = innRest;"
 **The call.** `innRest` is wrapped in the older hook style. After a normal rest, if the party was in Coralhaven, actually paid (gold went down), isn't split up (`solo`), is still in Coralhaven, and Ilse is ready (`whiteReady`), the vision begins.
 

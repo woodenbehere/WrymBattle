@@ -20,12 +20,14 @@ A **smoke test** checks that nothing is on fire: not that every rule is right, b
 **The stops** are built **from the game's own tables**, so new content is tested automatically: every map (except the thieves' guild rooms, which need setup), every street scene, every town's inn, battles against **every everyday foe** in groups of three plus each dragon, every minigame (chess, volleyball, poker, archery, daggers, fishing and a fish fight, the sugar mill, the coffee grove, the roastery, the coffee bar, 3D chess, the songwriter), the menus, and night scenes. Some scenes are allowed to be dark (`blankOk`: the mines, the farm at night).
 
 @@ "const list=ONLY?"
-**Each stop**: a fresh page if needed, run its code, wait for it to settle, then collect: anything it **threw**, **page errors** and **console errors** (ignoring missing icons and network messages, which aren't the game's fault), problems the game caught and **logged quietly** to its own error log (reported as warnings, except an error in the main loop, `loop:`, which fails the stop), and the blank-screen probe. A screenshot is saved either way.
+**Each stop**: a fresh page if needed, run its code, wait for it to settle, then collect: anything it **threw**, **page errors** and **console errors** (ignoring missing icons and network messages, which aren't the game's fault), problems the game caught and **logged quietly** to its own error log (any of them fails the stop, since v3.272), and the blank-screen probe. A screenshot is saved either way.
 
 @@ "/* use every special tile in every map"
 **Tapping everything**: for every map, it walks every tile and, for each **kind** of special tile once (and every door), stands the hero beside it and calls `interact`, as if the player walked into it, then closes whatever opened and goes back. Nothing may throw or log an error. This checks thousands of shop counters, signs, beds and fixtures in seconds.
 
 **Can it be reached?** (v3.271) While it's there, it checks that anything solid which answers (opens a sheet or starts someone talking) also counts as usable (`canUse`), so the Use button can find it. A thing with a full set of answers that no button reaches would otherwise pass every other test.
+
+**Can it be walked to?** (v3.272) From where you enter, it spreads out over every walkable tile, and each person, usable thing and way out must be next to one of them. A big piece of furniture counts if any part of it is reached. In towns, which are played at street level, everyone and everything on the map must appear in one of the streets instead.
 
 @@ "const bad=res.filter(r=>!r.ok);"
 **The report**: `report.json` with every result, a one-page **gallery** (`index.html`) of every screenshot (failed ones outlined in red), the pass count, the warnings, and the list of failures. The compendium's screenshots come from these pictures.

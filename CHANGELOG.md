@@ -2050,3 +2050,14 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **You can work the hidden coffee grove.** The bushes, the collapsed shed, the notice board, the spring and every processing station ignored the Use button, so nothing there could be started. They all answer now, from any side.
 - **Other things that ignored it**: the fish-breeding ponds and the scarecrow on the homestead, the farmhouse stove, sink, counters and kitchen island, the diners' kitchens, counters and chalkboards, the empty stall aboard the Aurora, and the far ends of the big machines in the sugar mill and the roastery.
 - Every release is now checked for this: anything solid that has something to say must answer the Use button.
+
+## Everything can be reached, finished and paid out (v3.272)
+- **Gloamhollow is open again.** The gatekeeper of the Depths could answer with small talk instead of opening the gate, which shut away the Night King and Morrow's promotion to Archmage.
+- **Ilse can have her dream again.** Sleeping at the inn in Coralhaven no longer skips the Seraph's trial, so she can become High Cleric.
+- **Ways that were blocked**: the guest room in Castle Valemont was sealed by its own bed, and Morrow could stand in front of the winery door.
+- **Things missing from the streets**: Ironhold's mine lift, the murals and rubble on its Sky Road, and the statues of Saint Joseph and Our Lady in Coralhaven are back and can be used.
+- **A second minigame in a row draws properly.** Going from one of the coffee or sugar games to another could leave the picture broken.
+- **Diners**: coffee dishes no longer list an ingredient called "undefined", and the Inventory page opens with them on the menu. It counts your fruit, honey, drinks, coffee and sugar, and says where each comes from. Wisp Honey Cake is back as a recipe of its own.
+- **Vesh at night** can't wander out of town alone, and comes up beside the trapdoor when he leaves a thieves' guild.
+- **The quest tracker** tells you when to go back to King Aldous.
+- **Played to the end on every release**: the story, the crafts, the side quests, every recipe and shop, and every minigame, both finished and left halfway.

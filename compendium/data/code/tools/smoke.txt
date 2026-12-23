@@ -74,7 +74,8 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
     /* problems the game caught and logged quietly (Options › About › Error log): reported as warnings */
     let warn=[];try{warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));await ev(`(window.__errs||[]).forEach(r=>r.new=0);1`);}catch(e){}
     /* the main loop catches its own errors and carries on, so they'd only show in the log: here they fail the stop */
-    const loop=warn.filter(w=>w.startsWith('loop:'));if(loop.length)fail=(fail?fail+' | ':'')+loop.slice(0,3).join(' | ');
+    const loop=warn.filter(w=>!/fonts|webgl|localStorage|AudioContext/i.test(w)); /* any error the game wrote in its log, not only one thrown every frame (v3.272) */
+   if(loop.length)fail=(fail?fail+' | ':'')+loop.slice(0,3).join(' | ');
     let colours=0;try{colours=await ev(PROBE);}catch(e){}
     if(!fail&&!c.blankOk&&colours<6)fail=`blank screen (${colours} colours)`;
     if(errs.length)fail=(fail?fail+' | ':'')+[...new Set(errs)].slice(0,3).join(' | ');
@@ -90,9 +91,22 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
           try{S.cpos={x:x*CT+8,y:(y+1)*CT+8};const usable=canUse(x,y);interact(x,y);
             /* something solid that answers must also answer the Use button (v3.271: the coffee grove didn't) */
             if(!usable&&C_BLOCK.has(ch)&&!'dD'.includes(ch)&&(S.dlg||[...document.querySelectorAll('.sheet')].some(e=>!e.hidden&&e.id!=='optOv')))bad.push(x+','+y+' '+ch+': answers, but the Use button ignores it (add it to USE_HERE or BUMP_EXTRA)');}catch(e){bad.push(x+','+y+' '+ch+': '+e.message);}try{reset();}catch(e){}}
+        /* can you walk to it? (v3.272: a bed sealed the castle's guest room, and street towns had lost their fixtures) */
+        try{reset();
+          if(stActive()){const seen=new Set(),Q=[STOWNS['${m}'].entry];while(Q.length){const a=Q.pop();if(seen.has(a)||!ST_SCENES[a])continue;seen.add(a);for(const s of['left','right','bottom'])Q.push(ST_SCENES[a][s]);}
+            for(const n of NPCS){if((n.when&&!n.when())||n.guard||n.ship)continue;let ok=false;for(const id of seen){ST.scene=id;if((n.spr&&stSceneOf('${m}',n)===id&&stFolk().some(f=>f.npc===n))||(ST_FIXED[id]||[]).some(f=>f.has&&f.has(n)))ok=true;}if(!ok)bad.push((n.spr||n.mon)+' is nowhere in the streets');}
+            for(const k of Object.keys(IM.doors||{}))if(![...seen].some(id=>ST_SCENES[id].doors.some(d=>d.k===k)))bad.push('door '+k+' is in no street');
+            for(const k of Object.keys(IM.links||{}))if(![...seen].some(id=>['left','right','bottom'].some(s=>ST_SCENES[id][s]==='link:'+k)))bad.push('the way to '+IM.links[k].to+' is in no street');
+          }else{const G2=CASTLE,open=(x,y)=>G2[y]&&G2[y][x]!==undefined&&(!C_BLOCK.has(G2[y][x])||'dDXL'.includes(G2[y][x])),t0=[Math.floor(S.cpos.x/CT),Math.floor(S.cpos.y/CT)],R=new Set([t0+'']),Q=[t0];
+            while(Q.length){const [x,y]=Q.shift();for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+a)+','+(y+b);if(!R.has(k)&&open(x+a,y+b)){R.add(k);Q.push([x+a,y+b]);}}}
+            const near=(x,y)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(R.has((x+a)+','+(y+b)))return true;return false;};
+            /* a big piece is reached if any part of it is */
+            const part=(x,y,ch,seen=new Set())=>{const k=x+','+y;if(seen.has(k)||!G2[y]||(G2[y][x]!==ch&&G2[y][x]!=='Щ'))return false;seen.add(k);if(near(x,y))return true;return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>part(x+a,y+b,ch,seen));};
+            for(let y=0;y<G2.length;y++)for(let x=0;x<G2[y].length;x++){const ch=G2[y][x],p=NPCS.find(n=>n.x===x&&n.y===y&&(!n.when||n.when()));if(p?!near(x,y):((canUse(x,y)&&ch!=='w')||'EUN*'.includes(ch))&&!part(x,y,ch))bad.push(x+','+y+' '+(p?p.spr||p.mon:ch)+": there's no way to walk to it");}}
+        }catch(e){bad.push('walking: '+e.message);}
         return JSON.stringify({n,bad});})()`));
       const warn=JSON.parse(await ev(`JSON.stringify((window.__errs||[]).filter(r=>r.new).map(r=>r.w+' '+r.m))`));
-      const fail=[...r.bad,...new Set(errs)].slice(0,4).join(' | ');res.push({name:'taps:'+m,group:'taps',ok:!fail,fail,warn,colours:0,file:''});process.stdout.write(fail?`✗ taps:${m}: ${fail}\n`:warn.length?`\n! taps:${m}: ${warn.join(' | ')}\n`:'.');}}
+      const fail=[...r.bad,...new Set(errs),...warn].slice(0,4).join(' | ');res.push({name:'taps:'+m,group:'taps',ok:!fail,fail,warn,colours:0,file:''});process.stdout.write(fail?`✗ taps:${m}: ${fail}\n`:warn.length?`\n! taps:${m}: ${warn.join(' | ')}\n`:'.');}}
   await browser.close();try{fs.unlinkSync(HOOKED);}catch(e){}
   const bad=res.filter(r=>!r.ok);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   /* a one-page gallery to look the whole run over */

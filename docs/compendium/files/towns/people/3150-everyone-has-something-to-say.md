@@ -41,6 +41,8 @@ shots: street_v_square street_t_main chess
 
 **Street folk** each get a persona, keyed by town, street and their position in the street's **full** list (`ST.folk`, which includes people who have gone home), so the same person keeps the same personality whatever time of day you first meet them. Their talking is wrapped: villagers with their own words (quest-givers and the like) say those **every other time**, and their personal lines in between; if their own line starts with a name ("Netmaker: …"), that name is used as their label from then on. The party (`pty`) is left alone.
 
+**People whose talk does something** (a fight, a question, a gate) return nothing to say. The first time that happens they're marked `_acts` and are never given small talk again. Small talk had been replacing the gatekeeper of the Depths, which shut Gloamhollow and the Night King away (fixed in v3.272).
+
 @@ "layer('interact', 'vil-any'"
 **Indoors**: anyone you walk into who has nothing to say (no `talk`) gets a persona keyed by the room, their tile and sprite, and talks.
 

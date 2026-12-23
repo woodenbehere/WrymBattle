@@ -9,6 +9,8 @@ shots: overworld
 @@ storyGoal
 **`storyGoal()`**: the **next main goal**, found by checking the story flags in order: the Ember Dragon, the Hill Ogre, Frostfang Peak, Gravemaw, waking the Aurora, Castle Arcanum, the ship at the Eastern Port, Maelstrom, Zephyrion, and finally "All five dragons are gone". A chain of checks like this is the simplest kind of quest system: the story's state **is** the flags, and the goal is the first one not yet set.
 
+Two in-between steps have a line of their own since v3.272: **telling** King Aldous that the ogre is slain (the mine stays barred until you do) and **asking** him for the port. Before, the tracker pointed at a place you couldn't get into yet.
+
 @@ trackedQuests
 **`trackedQuests()`**: the main goal (unless untracked) and every active bounty you haven't untracked, with its progress ("3/5") or "Turn in" once it's done.
 

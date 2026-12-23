@@ -177,13 +177,17 @@ hook(
           f.persona = P;
           f.talk = () => {
             f._tc = (f._tc || 0) + 1;
-            if (f.npc && t0 && f._tc % 2 === 1) {
+            if (f.npc && t0 && (f._tc % 2 === 1 || f.npc._acts)) {
               const r = t0();
               if (r) {
                 const m = Array.isArray(r) && /^([^:]{1,24}):/.exec(r[0] || '');
                 if (m && !P.label) P.label = m[1];
                 return r;
               }
+              /* no words back means talking did something (the Gatekeeper's question, Inkwell's book): leave it be, now
+                 and every time. Small talk here used to replace it, and shut the Gate of the Depths (v3.272). */
+              f.npc._acts = true;
+              return null;
             }
             return vilSay(P, town);
           };

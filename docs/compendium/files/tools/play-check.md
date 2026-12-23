@@ -1,0 +1,32 @@
+---
+title: Playing the game to the end
+summary: Plays the story, the crafts, the side quests, every recipe, shop and chest and every minigame from start to finish, and fails if any can't be reached, finished or paid out.
+---
+@@ ^
+**Usage**: `node tools/play-check.js`, or `--only=story` for the parts whose name matches. It runs on every push. The player that does the walking and pressing is [[tools/play-lib.js]].
+
+**`part`** and **`begin`** add a part: `part` starts from a new game, `begin` from a saved one well into the story. Each part gets a fresh browser and ends by checking that nothing was written to the error log.
+
+@@ "const step = async"
+**`step(g, name, code)`**: one thing a player would do. The code runs inside the game with the player as `P`; the step fails if it throws or returns `false`, and a string it returns is printed beside the tick.
+
+@@ "const again ="
+**`again`**: saves, closes the game, opens it and continues, then checks the story is exactly where it was.
+
+@@ "part('story'"
+**The main story**, from the title screen to Zephyrion: every step is walked to, asked for and fought, and nothing sets a story flag by hand.
+
+@@ "begin('out of order'"
+**Out of order and off the path**: doing things early or in the wrong order must never leave the story stuck. Then the optional dungeons, the two promotions that come in dreams and rites, the Night King, Vesh's nights and the guild boards.
+
+@@ "begin('the coffee"
+**The long crafts**: from the rumour of a hidden grove to a customer drinking a cup; and the homestead's crops, buildings, ponds, sugar, brewing and meals.
+
+@@ "begin('minigames"
+**Every minigame twice**: once left halfway, once played to its end. After each, no window may be open and the hero must be able to walk. Chess is played with the game's own move picker, fishing by watching the ring and the fish, and the battle simulator must leave the party exactly as it was.
+
+@@ "begin('ingredients'"
+**Every recipe**: each ingredient must come from somewhere, and the diners must be able to say where; each beast must drop its cut; and a diner learns, stocks, cooks and sells every dish.
+
+@@ "begin('side quests"
+**Side quests, shops and chests**: the people in the dungeons who ask or give, everything on every shelf bought and sold again, and the treasure chests walked to and opened (every tenth floor of the two tallest dungeons).

@@ -12,6 +12,7 @@ You never edit `index.html` directly. It's built from `src/` by a small Node scr
 | `node tools/codemap.mjs` | Writes `CODEMAP.md` (every file, every hook chain, every layer) and `tools/globals.json`, the list of every top-level name, which the linter needs because files share one scope. |
 | `npx eslint src/js` | The linter. It catches names used but never defined, duplicate keys and similar slips. |
 | `node tools/save-check.js` | Checks that progress can't be lost: saves made by old versions, damaged saves, errors while playing, and offline and slow connections. |
+| `node tools/play-check.js` | Plays the game: the story from the title to the last dragon, the crafts, the side quests, every recipe, shop and minigame. It walks, talks and presses Use like a player, with the clock sped up, and fails if anything can't be reached, finished or paid out. |
 | `node tools/smoke.js` | The smoke test. It opens the built game in a real Chrome, visits every map, street, inn, shop, mini-game and a battle against every kind of monster, and reports page errors, console errors and blank screens. It takes a screenshot at every stop; those screenshots are the pictures in this compendium. |
 | `node tools/perf.js` | Measures how long frames take to draw in different scenes. |
 | `python3 tools/changelog.py vX "summary"` | Adds a release to the change log shown in the game, then rebuilds. |
@@ -26,7 +27,7 @@ You never edit `index.html` directly. It's built from `src/` by a small Node scr
 3. Run `codemap.mjs`, the linter and `build.mjs --check`.
 4. **Update the compendium**: run `node tools/compendium.mjs --status` to see which explanations need review, update them in `docs/compendium/files/`, mark them reviewed with `--accept=<file>`, write explanations for any new file, and rebuild with `node tools/compendium.mjs`.
 5. Run the smoke test, then `node tools/try-check.js --pages=` into the same folder, and `tools/compendium-shots.py` on it, so every screenshot and close-up is of this version; rebuild the compendium.
-6. Commit and push. GitHub runs the same checks again (`.github/workflows/smoke.yml`): the build check, the compendium check, the linter, the full smoke test, every live example and the save check.
+6. Commit and push. GitHub runs the same checks again (`.github/workflows/smoke.yml`): the build check, the compendium check, the linter, the full smoke test, every live example, the save check and the play check.
 
 ## How the game updates on players' phones
 

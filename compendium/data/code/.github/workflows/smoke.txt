@@ -6,7 +6,7 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +25,8 @@ jobs:
         run: node tools/try-check.js
       - name: Old and damaged saves, errors while playing, offline and slow connections
         run: node tools/save-check.js
+      - name: Play the story, the crafts, the side quests and every minigame to the end
+        run: node tools/play-check.js
       - name: Keep the screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

@@ -7,10 +7,12 @@ function storyGoal() {
   const f = S.flags || {};
   if (!S.wyrmDone) return ['Main', 'Defeat the Ember Dragon'];
   if (!f.ogre) return ['Main', 'Slay the Hill Ogre for King Aldous'];
+  if (!f.key && f.wyrm2) return ['Main', 'Tell King Aldous the Hill Ogre is slain']; /* the mine stays barred until you do (v3.272) */
   if (!f.wyrm2) return ['Main', 'Climb Frostfang Peak'];
   if (!f.worm) return ['Main', 'Defeat Gravemaw in Deepdelve Mine'];
   if (!f.ship) return ['Main', 'Ironhold: wake the airship Aurora'];
   if (!(WORLD && WORLD.isle && WORLD.isle.up)) return ['Main', 'Fly to Castle Arcanum in the hidden valley'];
+  if (!f.port) return ['Main', 'Ask King Aldous to build you a port'];
   if (!f.boat) return ['Main', 'Take the ship at the Eastern Port'];
   if (!f.tideWyrm) return ['Main', 'Defeat Maelstrom in the southeast whirlpool'];
   if (!f.skyWyrm) return ['Main', 'Climb the Tower of Aether to Zephyrion'];

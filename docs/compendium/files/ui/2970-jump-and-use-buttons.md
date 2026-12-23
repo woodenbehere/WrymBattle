@@ -19,7 +19,7 @@ summary: Version 3.244 stopped bumping into things from using them: walking into
 **`heroUse()`**:
 
 - During a **dialogue**, it moves the dialogue on.
-- On a **street scene** ([[towns/streets]]): talks to the nearest person within 18 pixels (squashing the vertical distance, `× 1.6`, since the street is drawn in perspective), or goes through a door you're standing at.
+- On a **street scene** ([[towns/streets]]): talks to the nearest person within 18 pixels (squashing the vertical distance, `× 1.6`, since the street is drawn in perspective), or goes through a door you're standing at, or uses the statue, mural or lift beside you (`streetThing`, [[towns/streets/3160-things-in-the-street-you-can-use.js]]).
 - **Sitting**: at a chessboard (a board tile beside your chair), offers a game; anywhere else, stands you up.
 - Otherwise, **what you face** (`intFacing`), or something next to you (`useNear`), is used as if you'd bumped it (`INT.bump = false` tells the interact code it's a deliberate use).
 - Nothing there: a "nope" sound and the button **shakes**.

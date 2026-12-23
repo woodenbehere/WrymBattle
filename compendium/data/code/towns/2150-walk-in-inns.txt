@@ -468,7 +468,7 @@ function ibDraw() {
     const inn = IM && IM.inn,
       g0 = S.gil;
     const r = await irI.apply(this, arguments);
-    if (inn && IM && IM.inn && S.gil < g0 && !S.flags.solo) {
+    if (inn && IM && IM.inn && S.gil < g0 && !S.flags.solo && !S.flags.vision) {
       S.cpos = { x: 20 * CT + 8, y: 5 * CT + 8 };
       S.cam = null;
     }

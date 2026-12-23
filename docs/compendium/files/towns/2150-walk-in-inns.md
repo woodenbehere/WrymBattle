@@ -84,3 +84,4 @@ Walking into furniture (an `interact` [[hooks-and-layers|layer]]):
 @@ "const irI = innRest;"
 **Waking up**: after paying for a night, the party wakes in the guest room.
 
+Not if a dream has begun (`S.flags.vision`, [[art/0790-sister-marisol-wears-a-black-and-white.js]]): putting the party back in bed would end it.

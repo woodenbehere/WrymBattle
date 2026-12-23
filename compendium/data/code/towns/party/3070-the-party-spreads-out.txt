@@ -173,7 +173,9 @@ function ptyNpc(h, W, id) {
   return n;
 }
 function ptyFreeTile(g, x, y, taken) {
-  const ok = (a, b) => g[b] && 'gʔsu'.includes(g[b][a]) && !taken.some(t => t[0] === a && t[1] === b);
+  /* never on a doorstep: Morrow used to stand in the winery's doorway all day (v3.272) */
+  const ok = (a, b) =>
+    g[b] && 'gʔsu'.includes(g[b][a]) && (g[b - 1] || [])[a] !== 'd' && !taken.some(t => t[0] === a && t[1] === b);
   if (ok(x, y)) return [x, y];
   for (let r = 1; r < 5; r++)
     for (let dy = -r; dy <= r; dy++)

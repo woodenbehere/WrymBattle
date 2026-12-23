@@ -209,7 +209,8 @@ const ingName = s =>
         grain: 'any bread or grain',
         spice: 'any spice',
         sweet: 'any sweet',
-      }[s.slice(4)]
+        coffee: 'any roasted coffee',
+      }[s.slice(4)] || 'any ' + s.slice(4)
     : foodName(s);
 const fits = (spec, id) =>
   spec.startsWith('any:')

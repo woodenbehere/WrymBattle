@@ -179,6 +179,7 @@ function hdmgFinishRead(g, W, H) {
     HDMG.lutD = new Float32Array(32768);
     HDMG.lutReset = false;
     HDMG.lum = new Float32Array(0);
+    HDMG.px = HDMG.dark = null; /* with the brightnesses: left over from a game with more colours, they didn't fit (v3.272) */
   }
   const L = HDMG.list,
     n = L.length;

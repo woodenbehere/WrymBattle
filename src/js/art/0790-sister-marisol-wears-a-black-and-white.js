@@ -141,19 +141,20 @@ async function seraphWake(passed) {
 // #endregion
 // #region the call: a night at the Coralhaven inn
 /* the call: a night at the Coralhaven inn */
+/* asleep in Coralhaven: in the town itself (as inns once were) or in its walk-in inn, downstairs or up (v3.272) */
+const inCoralhaven = () => !!IM && (IM.id === 'coralhaven' || /^innr?_coralhaven$/.test(IM.id));
 {
   const ir7 = innRest;
   innRest = async function () {
     const g0 = S.gil,
-      id0 = IM && IM.id;
+      here = inCoralhaven();
     const r = await ir7();
     if (
-      id0 === 'coralhaven' &&
+      here &&
       S.gil < g0 &&
       !S.flags.solo &&
       S.scene === 'castle' &&
-      IM &&
-      IM.id === 'coralhaven' &&
+      inCoralhaven() &&
       whiteReady()
     )
       await seraphCall();

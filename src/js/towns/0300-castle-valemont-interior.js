@@ -241,7 +241,7 @@ function buildCastle() {
   at(1, 1, 'p');
   at(8, 6, 'p');
   at(1, 6, 't');
-  for (const x of [2, 5, 8]) {
+  for (const x of [2, 4, 6]) { /* (v3.272: the third used to stand in the doorway, x 8, and sealed the room) */
     at(x, 9, 'B');
     at(x, 10, 'b');
   }

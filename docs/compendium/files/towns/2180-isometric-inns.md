@@ -127,3 +127,5 @@ This is the projection run backwards (the **inverse** of the 2 × 2 matrix in `i
 
 @@ "const irC = innRest;"
 **Waking up**: after paying for a night you wake upstairs in the guest room (its greeting briefly replaced to say so).
+
+Not if a dream has begun (`S.flags.vision`, [[art/0790-sister-marisol-wears-a-black-and-white.js]]): putting the party back in bed would end it.

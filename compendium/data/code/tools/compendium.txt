@@ -101,6 +101,8 @@ const OTHER = [
   ['tools/regions.mjs', 'js', 'Adds #region markers around commented sections'],
   ['tools/changelog.py', 'py', 'Adds a release to the in-game change log'],
   ['tools/save-check.js', 'js', "Checks that a player's progress can't be lost"],
+  ['tools/play-check.js', 'js', 'Plays the story, crafts, quests and minigames to the end'],
+  ['tools/play-lib.js', 'js', 'The player that play-check uses'],
   ['tools/smoke.js', 'js', 'The smoke test: visits every scene in a real browser'],
   ['tools/perf.js', 'js', 'Measures frame times'],
   ['eslint.config.mjs', 'js', 'Linter settings'],

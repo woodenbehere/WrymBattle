@@ -40,6 +40,8 @@ The heroes' personalities are MBTI types too (the paladin an ENTP, the white mag
 @@ ptyFreeTile
 **`ptyFreeTile(g, x, y, taken)`**: a free walkable tile at or near a spot, searching in growing square **rings** (only the ring's edge each time: `max(|dx|, |dy|) === r`) up to 4 tiles away.
 
+The tile just below a **door** is never used, or whoever stood there would block it: Morrow used to stand in front of the winery (v3.272).
+
 @@ ptyFor
 **`ptyFor(id)`**: the party members who belong on this map now. On the farm, each takes their spot (or the nearest free tile, never on top of the farm's own people). In a town's chapel, diner or shop, whoever `ptyWhere` sends there, with the shop to browse.
 

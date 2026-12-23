@@ -4,9 +4,30 @@ const FOOD_IDS = () => [
   ...Object.keys(CUTS).map(k => 'm_' + k),
   ...FISH.map(f => f.id),
   ...Object.keys(CROPS),
-  'egg',
-  'milk',
+  /* eggs and milk, and everything the homestead makes: fruit, honey, drinks, coffee, sugar (v3.272) */
+  ...Object.keys(GOODS).filter(k => isFood(k) && !CROPS[k]),
 ];
+/* where the homestead's own goods come from (v3.272); brews are read from BREWS, orchard fruit from FRUITS */
+const GOOD_SRC = {
+  grape: 'The homestead vineyard, in Summer and Fall',
+  honey: 'The homestead beehives, every day except Winter',
+  cherries: 'Picked in a hidden coffee grove; an old regular at the Valemont diner tells of it',
+  greencoffee_w: 'Coffee cherries washed and dried at the grove shed',
+  greencoffee_n: 'Coffee cherries dried whole at the grove shed',
+  roast_l: 'Green coffee roasted light in the homestead roastery',
+  roast_m: 'Green coffee roasted medium in the homestead roastery',
+  roast_d: 'Green coffee roasted dark in the homestead roastery',
+  rawsugar: 'Sugarcane pressed and boiled in the homestead sugar mill',
+  molasses: 'Left over when the homestead sugar mill makes raw sugar',
+  canesugar: 'Raw sugar refined in the sugar mill, once it has a char filter',
+};
+function goodSource(id) {
+  if (FRUITS[id]) return `${FRUITS[id].tree} trees in the homestead orchard, in ${FRUITS[id].s}`;
+  const b = BREWS[id];
+  if (b)
+    return `Made in the homestead ${BUILD[b.at].n.toLowerCase()} from ${b.ing.map(([k, n]) => `${n} ${foodName(k)}`).join(' and ')}`;
+  return GOOD_SRC[id];
+}
 const TER_N = {
   [T_SWAMP]: 'Croakmire Fen',
   [T_GRASS]: 'grassland',
@@ -152,7 +173,15 @@ function foodSourcesCalc(id) {
     }
     return S0;
   }
-  if (!id.startsWith('m_')) return S0;
+  if (!id.startsWith('m_')) {
+    const line = goodSource(id);
+    if (!line) return S0;
+    S0.lines.push(line);
+    /* the grove stays off the map: finding it is a story of its own */
+    const f = WORLD.lands.find(l => l.id === 'farm');
+    if (f && !/^cherries|^greencoffee/.test(id)) mark({ x: f.x / TS, y: f.y / TS, n: 'Homestead' });
+    return S0;
+  }
   const cut = id.slice(2);
   if (cut === 'jerky') {
     S0.lines.push('Dropped by any monster that has no cut of its own');

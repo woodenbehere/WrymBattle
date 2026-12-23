@@ -232,7 +232,7 @@ const RECIPES = {
     learn: 500,
     star: 1,
   },
-  honeycake: {
+  wispcake: {
     n: 'Wisp Honey Cake',
     ing: [
       ['m_honey', 1],

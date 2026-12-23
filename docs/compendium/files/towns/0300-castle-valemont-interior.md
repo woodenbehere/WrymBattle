@@ -27,6 +27,8 @@ Also the queen, guards, maids and the court mage. Returning `null` from `talk` m
 @@ buildCastle
 **`buildCastle()`**: the castle as a grid of letters. It starts as solid wall (`#`), carves each room as floor (`.`), adds doors (`D`; the vault's is locked, `L`, until you have the key), the exit (`E`), a red carpet (`r`) up to the thrones (`T`), banners (`n`), windows (`w`), pillars (`P`), plants (`p`), the royal bed (`Q` head, `q` foot), guest beds (`B`, `b`), tables (`t`), weapon racks (`K`) and the chests (`c`, or `C` for the grand one).
 
+The guest room's third bed used to stand against the doorway and sealed the whole room; the beds are closer together since v3.272. The smoke test now walks to everything usable on every map, so a blocked door can't come back.
+
 @@ drawCastleMini
 **`drawCastleMini()`**: the minimap, 3 pixels per tile, each letter in a representative colour (`MCC`), or the map's own palette for dungeon floor, rock and crystal.
 

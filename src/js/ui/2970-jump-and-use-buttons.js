@@ -77,6 +77,12 @@ function heroUse() {
       interact(tx, ty);
       return;
     }
+    const thing = streetThing(); /* a lift, a mural, a statue (v3.272) */
+    if (thing) {
+      const lines = thing.use();
+      if (lines) showDialog(lines);
+      return;
+    }
     return useNone();
   }
   if (S.sitting) {

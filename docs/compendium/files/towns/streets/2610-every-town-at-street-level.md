@@ -49,6 +49,8 @@ shots: street_v_square street_t_main street_i_plaza street_h_main street_s_squar
 @@ "const n = sc.doors.length,"
 **The buildings themselves**: one per door, centred on it. Their width depends on how many share the street (a scene with four doors gets 56-pixel lots; one door, 150), and **big** buildings (castles, halls) are wider and taller. Houses and barns sit lower. Each building's wall and roof colour is picked from the theme's lists by its position, so neighbours differ. **Barns** are red planks with a white cross-braced door. Then the door and sign.
 
+Last come the things that aren't houses: `paintStreetMurals` and `paintStreetLift` ([[towns/streets/3160-things-in-the-street-you-can-use.js]]).
+
 @@ "/* ---- fixtures ---- */"
 **Fixtures**: the rubble blocking the **Sky Road** in Ironhold (until it's blasted), with glowing crystals in it.
 

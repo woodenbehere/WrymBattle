@@ -45,6 +45,8 @@ The recipes themselves are in the data folder ([[data/1200-recipes.js]]). Each i
 @@ ingName
 **`ingName`**: an ingredient for display; `any:meat` reads "any meat".
 
+A category without a phrase of its own reads “any” and its name. `any:coffee` had none until v3.272: coffee dishes listed an ingredient called “undefined”, and the Inventory page failed when one was on a menu.
+
 @@ fits
 **`fits(spec, id)`**: whether a food fits an ingredient: the same food, or any food of the category for `any:` (wheat counts as grain; frog legs count for toad legs).
 

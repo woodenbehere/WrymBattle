@@ -69,6 +69,8 @@ Pixels are packed as one 32-bit number each (`Uint32Array` over the same bytes a
 
 **In parts (v3.262).** So that no function runs past 150 lines, `hdmgFinish` is split into named parts, each a function of its own just below it: `hdmgFinishRead`; `hdmgFinishLuminance`; `hdmgFinishApply`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
+**Starting a second game.** When the palette is rebuilt, the buffers sized for it (`HDMG.px`, `HDMG.dark`) are dropped too. They used to be kept, so a second minigame with a different palette failed on every frame with “offset is out of bounds” (fixed in v3.272).
+
 @@ hdmgReset
 **`hdmgReset()`**: starts a new palette (and forgets the `seen` colours and the finished frame), so each run of a minigame collects its own colours.
 

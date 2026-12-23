@@ -21,6 +21,8 @@ This file begins with pointers to its data: what each kind of townsperson looks 
 
 Each walker starts near a spot (with a seeded random offset, `dbgRng`) and is given a target spot. Standing people are placed along the street in proportion to their map position (if the scene says which part of the map it covers, `rect`), at a depth from a hash, moved aside from doors, and then **spread out** so no two stand within 15 pixels of each other (moving right 17 pixels at a time, wrapping round, at most 12 tries).
 
+**When someone moves in.** `stTownsfolk(town, sc)` picks who belongs here. As the list is kept, a hook on `enterInterior` compares it with who belongs *now* each time you come into a town, and forgets the street if they differ, so King Nocturne appears as soon as the Dawn Lantern begins (v3.273).
+
 @@ "let stFolkTick = function (dt) {"
 **`stFolkTick(dt)`**: walkers go to their target spot at 13 pixels a second (depth at 70%), then **do** their activity there for 4 to 11 seconds, then pick a new spot that nobody else is heading for (trying the next one if it's taken, at most 10 times). Someone you've just spoken to holds still (`hold`) for 5 seconds.
 

@@ -1,12 +1,14 @@
 /* ---- v3.182: random encounters at night are 20× harder: foes have 20× HP and hit 20× as hard ---- */
 const NIGHT_ENC_MUL = 20;
+/* what tonight's random battles are multiplied by: half as much while the Dawn Lantern is lit (v3.273) */
+const nightMul = () => (isNight() ? NIGHT_ENC_MUL / (lanternLit() ? 2 : 1) : 1);
 hook(
   'encounter',
   'v3.180: v3.182: random encounters at night are 20×…',
   enc1 =>
     function () {
       try {
-        S._nmNext = typeof isNight === 'function' && isNight() ? NIGHT_ENC_MUL : 1;
+        S._nmNext = nightMul();
       } catch (e) {
         S._nmNext = 1;
       }

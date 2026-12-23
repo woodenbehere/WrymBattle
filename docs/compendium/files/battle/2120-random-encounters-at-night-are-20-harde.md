@@ -7,6 +7,8 @@ Version 3.182 made night truly dangerous: a random encounter at night multiplies
 @@ "'encounter',"
 **Marking the battle.** When a random encounter starts, `S._nmNext` is set to 20 at night, or 1 by day. It's a note for the battle about to start.
 
+**`nightMul()`** decides that number: 20 at night, or 10 while the party carries the lit Dawn Lantern (`lanternLit`, [[story/3170-the-dawn-lantern.js]], v3.273).
+
 @@ nightBattleBefore
 **Applying it** (`nightBattleBefore` and `nightBattleAfter`, steps before and after a battle starts). The battle reads and clears the note, keeps the multiplier in `S.battleNM` for the rest of the fight, and multiplies each enemy's maximum HP (and fills it). `f._nm` marks an enemy as done, so it can't be multiplied twice.
 

@@ -194,5 +194,6 @@ chart({ type: 'bar', labels: elements, series: [{ name: 'damage multiplier (belo
 - **Backdrops and look:** [[battle/0170-battle-backgrounds.js]], [[battle/1140-deepdelve-battles-look-like-the-mine-lev.js]], [[battle/2500-every-dungeon-fights-on-its-own-ground.js]]
 - **Summons:** [[battle/1000-summon-entrances.js]]
 - **Status display:** [[battle/1620-poisoned-heroes-squat-down-turn-green.js]], [[battle/1040-enemy-hp-bars-under-each-enemy.js]]
-- **Difficulty:** [[battle/1080-night-monsters-twice-as-tough-with-mp-an.js]], [[battle/2120-random-encounters-at-night-are-20-harde.js]]
+- **Difficulty:** [[battle/1080-night-monsters-twice-as-tough-with-mp-an.js]], [[battle/2120-random-encounters-at-night-are-20-harde.js]], and the Dawn Lantern that halves it ([[story/3170-the-dawn-lantern.js]])
+- **A boss with its own rules:** [[battle/3180-the-hollow-night.js]] changes what hurts it, what a hero can cast and what's on the command menu, all through hooks
 - **Resting** (the camp scenes are kept in the battle folder because they replaced the battle's "rest" screen): [[battle/1050-campfire-scenes-when-the-party-rests-5-5.js]], [[battle/1120-camping-in-a-dungeon-shows-that-dungeon.js]], [[battle/1580-camping-matches-the-weather-clouds-over.js]], [[battle/1820-a-rainy-or-snowy-night-in-camp-senna-ca.js]], [[battle/2100-camp-scenes-play-on-their-own-3-layer-o.js]]

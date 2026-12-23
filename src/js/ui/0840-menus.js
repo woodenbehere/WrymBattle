@@ -43,7 +43,8 @@ function renderMenu(focus) {
           ) + opt('quiver', 'Quiver', null, 'Choose an arrow')
         : opt('fight', 'Fight', null, h.row === 'back' ? 'Back row: half damage' : null)) +
       (h.key === 'thief' ? opt('throw', 'Throw', null, 'Hurl a dagger. No back-row penalty') : '') +
-      opt('sp', h.spLabel) +
+      (S.hollow ? lanternOpt() : '') +
+      opt('sp', h.spLabel, h.snuff ? 'snuffed' : null) +
       opt('item', 'Item') +
       opt('def', 'Defend') +
       opt('row', 'Row', h.row === 'front' ? 'to back' : 'to front') +
@@ -53,7 +54,13 @@ function renderMenu(focus) {
       const sk = SK[id];
       if (sk.t === 'field') continue;
       const noT = (sk.t === 'ko' || sk.t === 'status') && !S.heroes.some(x => validTarget(sk.t, x));
-      html += opt('sk:' + id, sk.name, sk.mp ? mpCost(h, sk) + ' MP' : null, sk.d, h.mp < mpCost(h, sk) || noT);
+      html += opt(
+        'sk:' + id,
+        sk.name,
+        sk.mp ? (h.snuff ? 'Snuffed out' : mpCost(h, sk) + ' MP') : null,
+        sk.d,
+        h.mp < mpCost(h, sk) || noT
+      );
     }
     html += opt('back', '‹ Back');
   } else if (m.view === 'items') {
@@ -133,6 +140,7 @@ cmdEl.addEventListener('click', e => {
       : queueHero(h, 'limit');
   if (a === 'row') return queueHero(h, 'row');
   if (a === 'def') return queueHero(h, 'defend');
+  if (a === 'lantern') return queueHero(h, 'lantern'); /* against the Hollow Night (battle/3180) */
   if (a === 'throw') {
     m.view = 'pouch';
     return renderMenu(true);

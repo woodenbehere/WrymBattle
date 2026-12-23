@@ -25,6 +25,8 @@ Props such as fountains, wells and carts are **painted into the background**, so
 
 **`stHash(f)`**: a number between 0 and 1 from a person's look and position (the same string hash as `wizHash`), so each person keeps their own timing. **`stWantHome(f)`**: should they be indoors? Walkers go home between 18:30 and 19:45, people standing on their doorstep between 19:15 and 20:15, and everyone comes back out between 6:00 and 7:20, each at their own moment from the hash.
 
+People marked `stays` (King Nocturne and the Gatekeeper of the Depths) never go in: Gloamhollow's gate used to be unattended all night (v3.273).
+
 @@ stDoorFor
 **`stDoorFor(sc, f)`**: the nearest door to go in by, or, on a street without doors, the nearer edge of the screen.
 

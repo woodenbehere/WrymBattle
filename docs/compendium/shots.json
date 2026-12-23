@@ -5,6 +5,10 @@
    "minigames/archery/"
   ]
  },
+ "battle_beaconkeeper": {
+  "caption": "Battle beaconkeeper",
+  "files": []
+ },
  "battle_dartfrog_bullfrog_toad": {
   "caption": "Battle: dartfrog, bullfrog, toad",
   "files": [
@@ -51,6 +55,10 @@
    "battle/2500",
    "art/monsters/"
   ]
+ },
+ "battle_hollownight": {
+  "caption": "Battle hollownight",
+  "files": []
  },
  "battle_mandrake_bat_imp": {
   "caption": "Battle: mandrake, bat, imp",

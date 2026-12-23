@@ -39,6 +39,8 @@ A 34 × 25 cavern city (`R` is rock, `y` floor, `G` floating violet flames), its
 @@ "const UMBRA_NPCS = ["
 **Its people**: the Aurora's landing (take off or stay), the **gatekeeper** of the Depths, and sorcerers wandering or standing with things to say, one of whom changes his greeting once King Nocturne is beaten.
 
+The gatekeeper is marked `stays`, so he doesn't go home at dusk like other townsfolk.
+
 @@ drawHatHouse
 ### Hat-shaped houses
 

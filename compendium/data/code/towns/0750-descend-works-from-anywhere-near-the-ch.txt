@@ -239,6 +239,7 @@ const UMBRA_NPCS = [
     x: 16,
     y: 22,
     spr: 'bwgate',
+    stays: true,
     talk: () => {
       gloamGate();
       return null;

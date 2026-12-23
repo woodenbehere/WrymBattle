@@ -199,6 +199,7 @@ function stHash(f) {
   return (h % 1000) / 1000;
 }
 function stWantHome(f) {
+  if (f.npc && f.npc.stays) return false; /* King Nocturne and the Gatekeeper keep no hours (v3.273) */
   const c = S.flags.clock || 0,
     h = stHash(f),
     out = f.static ? 19 * 60 + 15 + h * 60 : 18 * 60 + 30 + h * 75,

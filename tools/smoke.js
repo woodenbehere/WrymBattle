@@ -46,7 +46,7 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   for(const t of T.stowns)add('inn','inn:'+t,`toMap('');enterInterior('${t}');const M=MAPS['inn_${t}']||makeInn('${t}',MAPS['${t}'].entry);enterInterior(M.id);1`);
   /* battles: each everyday foe in a group, then the dragons */
   for(let i=0;i<T.foes.length;i+=3)add('battle','battle:'+T.foes.slice(i,i+3).join('+'),`startBattle(${JSON.stringify(T.foes.slice(i,i+3))});1`,{fresh:1,wait:1500});
-  for(const w of['wyrm','earthwyrm','frostwyrm','skywyrm'])add('battle','battle:'+w,`startBattle('${w}');1`,{fresh:1,wait:1500});
+  for(const w of['wyrm','earthwyrm','frostwyrm','skywyrm','beaconkeeper','hollownight'])add('battle','battle:'+w,`startBattle('${w}');1`,{fresh:1,wait:1500});
   /* minigames and menus */
   add('game','chess',`enterInterior('farmhouse');S.flags.clock=19*60;chStart(1);1`,{fresh:1});
   add('game','volleyball',`vbStart();1`,{fresh:1});

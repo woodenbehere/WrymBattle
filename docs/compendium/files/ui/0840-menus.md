@@ -22,6 +22,8 @@ shots: battle_goblin_slime_wolf
 
 With the keyboard, the first command is focused (without scrolling the page).
 
+**Against the Hollow Night** (`S.hollow`, [[battle/3180-the-hollow-night.js]]) there's a **Lantern** command as well, and a hero whose magic is snuffed out sees “snuffed” beside their skills.
+
 @@ "cmdEl.addEventListener('click'"
 **Choosing**:
 

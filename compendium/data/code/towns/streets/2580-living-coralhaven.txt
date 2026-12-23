@@ -47,6 +47,11 @@ const ST_AMBIENT = {
 // #endregion
 // #region the folk who walk each scene: the town's own NPCs plus a few neighbours
 /* the folk who walk each scene: the town's own NPCs plus a few neighbours */
+/* the people of a town who belong in this street just now */
+const stTownsfolk = (town, sc) =>
+  (MAPS[town].npcs || []).filter(
+    n => !n.guard && n.mon !== 'blank' && !n.ship && n.spr && (!n.when || n.when()) && stSceneOf(town, n) === sc
+  );
 function stFolk() {
   const sc = ST.scene;
   ST.folk = ST.folk || {};
@@ -55,9 +60,7 @@ function stFolk() {
     R = dbgRng('folk' + sc),
     spots = ST_SPOTS[sc];
   const town = IM.id,
-    npcs = (MAPS[town].npcs || []).filter(
-      n => !n.guard && n.mon !== 'blank' && !n.ship && n.spr && (!n.when || n.when()) && stSceneOf(town, n) === sc
-    );
+    npcs = stTownsfolk(town, sc);
   const spOf = n =>
     n.spr === 'man'
       ? 'harbor'
@@ -167,6 +170,26 @@ function stFolkPose(f) {
     Math.floor(f.walkT * (act === 'sweep' ? 3 : act === 'chat' ? 1.6 : 1.2)) % 2,
   ];
 }
+// #endregion
+// #region someone new in town: the street's people are chosen again
+/* each street's people are chosen once and kept. If who belongs there has changed since (King Nocturne moves in during the
+   Dawn Lantern, v3.273), the street is filled again the next time you come into town */
+hook(
+  'enterInterior',
+  'v3.273: a street whose people have changed is filled again',
+  ei =>
+    function () {
+      const r = ei.apply(this, arguments);
+      if (IM && ST.folk && STOWNS[IM.id])
+        for (const sc of Object.keys(ST.folk)) {
+          if (!ST_SCENES[sc] || ST_SCENES[sc].town !== IM.id) continue;
+          const had = ST.folk[sc].filter(f => f.npc).map(f => f.npc),
+            now = stTownsfolk(IM.id, sc);
+          if (had.length !== now.length || had.some(n => !now.includes(n))) delete ST.folk[sc];
+        }
+      return r;
+    }
+);
 // #endregion
 // #region draw and bump the folk instead of the old pixel sprites
 /* draw and bump the folk instead of the old pixel sprites */

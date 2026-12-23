@@ -122,6 +122,8 @@ The moon has a 15-day cycle. Its phase is drawn with a little geometry: for each
 
 Every other full moon is a **Blood Moon**: the moon and the night turn red, only the dead walk, and the gates are shut.
 
+A party that has earned the **Dawn Lantern** ([[story/3170-the-dawn-lantern.js]]) carries a circle of warm light over the darkness.
+
 ## Seasons: recolouring the finished picture
 
 Painting every tile, tree and building four times would be enormous. Instead the game paints everything once in **summer** colours, and then **recolours the finished pictures** for the season ([[world/3000-the-land-changes-with-the-seasons.js]]):

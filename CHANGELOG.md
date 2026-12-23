@@ -2061,3 +2061,13 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **Vesh at night** can't wander out of town alone, and comes up beside the trapdoor when he leaves a thieves' guild.
 - **The quest tracker** tells you when to go back to King Aldous.
 - **Played to the end on every release**: the story, the crafts, the side quests, every recipe and shop, and every minigame, both finished and left halfway.
+
+## The Dawn Lantern (v3.273)
+A hard late-game quest whose reward makes random battles at night half as hard: monsters have 10× HP and damage instead of 20×.
+- **It opens when all five heroes hold their new classes**: Paladin, High Cleric, Archmage, Master Summoner and Ninja. A raven brings a letter on the world map, and King Nocturne, who has moved to Lantern Row in Gloamhollow, gives you the unlit lantern.
+- **Three embers.** Courage: win five night battles in a row on the main island, without resting, going indoors, running or falling. Mercy: lay 40 of the dead to rest under one Blood Moon. Patience: touch the old beacon on the Frozen Summit under a full moon, and beat its keeper, who feels only fire and holy light.
+- **The Hollow Night**, a new boss in three phases. Nothing hurts it in the dark, and it keeps putting the lantern out: spend a turn on the Lantern command to light it again. It also snuffs out one hero's magic at a time, until the lantern is relit. Automatic heroes know how to light it.
+- **The reward**: Sister Marisol blesses the lantern by day, in Coralhaven's chapel. It isn't equipment, so it takes no accessory slot. A Lantern command on the world map closes and opens its shutters, for anyone who wants the nights at full strength.
+- If you fall, you keep the embers you have. Experience, gold, bosses and dungeons are unchanged.
+- The quest tracker and the quest book show each ember's progress.
+- **Gloamhollow at night**: the Gatekeeper no longer goes home for the evening, so the Depths are open at any hour.

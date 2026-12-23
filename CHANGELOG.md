@@ -2077,3 +2077,9 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **It shows what's really there**: each building appears once you've built it, in its own colours. So do the crops in your field as they grow and ripen, your orchard with its fruit in season, the vineyard, the hives, the fish ponds, the well, the scarecrow, and your cows, sheep and chickens.
 - **It changes with the seasons and the hour**: autumn leaves, snow on the roofs, frozen ponds, smoke from the chimneys, and lamps in the windows after dark.
 - **Walk onto any part of it to go in.** Coming out, you stand outside the gate.
+
+## Music for fishing (v3.275)
+- **Willow Pond** has a tune of its own, "Willow Water": a slow, swung afternoon for pan flute, harp and plucked strings.
+- **Fishing at sea** has another, "Over the Deep": a flute over strings that rocks like a boat, with a wave breaking every fourth bar.
+- Both play by day and by night, and the map's music comes back when you stow the rod.
+- The pianists at the inns know them too.

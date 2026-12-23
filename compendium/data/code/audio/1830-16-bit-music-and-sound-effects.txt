@@ -707,6 +707,110 @@ const SND = (() => {
         'G4 - - - - - . .',
       ],
     },
+    /* v3.275: fishing at Willow Pond — a lazy, swung afternoon. The plucked strings answer when the pan flute rests */
+    fishpond: {
+      bpm: 92,
+      lead: 'panflute',
+      harm: ['arp'],
+      bass: 'oom',
+      drums: 'brush',
+      swing: true,
+      vol: { lead: 1.15, harm: 0.85, harm2: 0.9, bass: 1, drums: 0.7 },
+      chords: 'D G D A Bm G Em A7 D G D A7 G A7 D D G D Em Bm G D Em7 A7',
+      mel: [
+        'F#4 - A4 - D5 - A4 -',
+        'B4 - - A4 G4 - B4 -',
+        'A4 - F#4 - D4 - F#4 -',
+        'E4 - - - - - . .',
+        'F#4 - B4 - D5 - C#5 B4',
+        'B4 - - A4 G4 - D5 -',
+        'E5 - D5 - B4 - G4 -',
+        'A4 - - - - - . .',
+        'F#4 - A4 - D5 - A4 -',
+        'B4 - - A4 G4 - B4 -',
+        'A4 - D5 - F#5 - D5 -',
+        'E5 - - - C#5 - A4 -',
+        'B4 - D5 - G5 - F#5 E5',
+        'E5 - C#5 - A4 - C#5 -',
+        'D5 - - - A4 - F#4 -',
+        'D4 - - - . . . .',
+        'G5 - F#5 G5 D5 - B4 -',
+        'A4 - D5 - F#5 - - -',
+        'G5 - F#5 E5 B4 - G4 -',
+        'F#4 - B4 - D5 - - -',
+        'B4 - C#5 D5 G5 - D5 -',
+        'F#5 - E5 D5 A4 - - -',
+        'G4 - B4 - E5 - D5 -',
+        'C#5 - - - A4 - . .',
+      ],
+      tracks: [
+        {
+          i: 'pluck',
+          mel: [
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . E5 - C#5 -',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . G4 - E4 -',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            '. . A4 - F#4 - A4 -',
+            '. . . . . . . .',
+            '. . . . . A4 D5 A4',
+            '. . . . . . . .',
+            '. . . . . F#4 B4 F#4',
+            '. . . . . . . .',
+            '. . . . . D4 F#4 A4',
+            '. . . . . . . .',
+            '. . . . . E4 G4 C#5',
+          ],
+        },
+      ],
+    },
+    /* v3.275: fishing at sea — three, three and two eighths to a bar, so it rocks like a boat, with a wave every four bars */
+    fishsea: {
+      bpm: 92,
+      lead: 'flute',
+      harm: ['pad', 'arp'],
+      bass: 'long',
+      drums: 'swell',
+      vol: { lead: 1, harm: 0.75, bass: 1, drums: 1 },
+      chords: 'Dm C Dm Am Bb F C Dm Dm C Bb F Gm Dm A7 Dm F C Dm Bb F C Gm A',
+      mel: [
+        'A4 - - D5 - - F5 -',
+        'E5 - - C5 - - G4 -',
+        'A4 - - D5 - - E5 -',
+        'C5 - - A4 - - - -',
+        'D5 - - F5 - - G5 -',
+        'A5 - - F5 - - C5 -',
+        'E5 - - D5 C5 - E5 -',
+        'D5 - - - - - . .',
+        'A4 - - D5 - - F5 -',
+        'G5 - - E5 - - C5 -',
+        'D5 - - F5 - - Bb5 -',
+        'A5 - - G5 F5 - C5 -',
+        'Bb4 - - D5 - - G5 -',
+        'F5 - - E5 D5 - A4 -',
+        'C#5 - - E5 - - G5 -',
+        'D5 - - - - - . .',
+        'C5 - - - A4 - C5 -',
+        'G5 - - - E5 - - -',
+        'F5 - - - D5 - F5 -',
+        'D5 - - - F5 - - -',
+        'A5 - - - F5 - A5 -',
+        'G5 - - E5 C5 - - -',
+        'Bb4 - D5 - G5 - F5 -',
+        'E5 - - - - - . .',
+      ],
+    },
     dungeon: {
       bpm: 84,
       lead: 'pulse',
@@ -1074,6 +1178,8 @@ const SND = (() => {
     battle: { kick: [0, 6, 8, 11], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
     heart: { kick: [0, 3] },
     timp: { timp: [0] },
+    /* a wave breaking every fourth bar, and a low drum rocking under it (fishing at sea) */
+    swell: bi => ({ crash: bi % 4 ? [] : [[0, 0.3]], timp: bi % 2 ? [[6, 0.3]] : [[0, 0.5]] }),
     none: {},
   };
   function build(name) {
@@ -1776,6 +1882,8 @@ function sndPickScene() {
     if (S && S.vbOn) return 'town'; /* v3.159: volleyball */
     if (typeof titleOv !== 'undefined' && !titleOv.hidden) return 'title';
     if (S.scene === 'trans' && performance.now() - sndTrans < 1600) return null;
+    if (S.scene === 'fish')
+      return S.fishing && S.fishing.school && S.fishing.school.pond ? 'fishpond' : 'fishsea'; /* v3.275 */
     if (S.flags && S.flags.solo && S.scene !== 'battle') return 'sneak';
     if (S.scene === 'battle') {
       const boss = (S.foes || []).some(f => {
@@ -1785,7 +1893,7 @@ function sndPickScene() {
       return boss ? 'boss' : S.btSong || 'battle';
     }
     if (S.scene === 'map' && S.flags && S.flags.ship && S.flags.ship.boarded) return 'skyride';
-    if (S.scene === 'map' || S.scene === 'fish') return isNight() ? 'night' : 'overworld';
+    if (S.scene === 'map') return isNight() ? 'night' : 'overworld';
     if (S.scene === 'castle' && IM) {
       const id = IM.id,
         M = MAPS[id] || {};

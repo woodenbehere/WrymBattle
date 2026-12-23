@@ -6,7 +6,7 @@ shots: inn_town inn_coralhaven
 Every inn has a pianist. Version 3.224 lets you request a song: anything "you've heard on the road", for 20 gold in the jar.
 
 @@ ^
-**`PIANO_SONGS`**: the songs the pianist knows, with a title for each: the game's own themes, from "Drakes of Dusk and Dawn" (the title theme) to "The Dragon's Wrath" (the boss theme).
+**`PIANO_SONGS`**: the songs the pianist knows, with a title for each: the game's own themes, from "Drakes of Dusk and Dawn" (the title theme) to "The Dragon's Wrath" (the boss theme). The two fishing tunes, "Willow Water" and "Over the Deep", joined in v3.275.
 
 `pianoEve()` is true in the evening, from 6 PM to 2 AM, when the pianist plays.
 

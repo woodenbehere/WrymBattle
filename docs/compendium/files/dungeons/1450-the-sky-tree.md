@@ -82,8 +82,7 @@ If it's been wiped, the world map is painted again (see [[core/1310-phones-can-t
 @@ drawSkyTreeOnWorld
 **Painting it into the world** (`drawSkyTreeOnWorld`, a step in `WORLD_DRAW_STEPS`). After the world is painted, the tree is drawn onto both world textures, and a little tree is drawn on the minimap (a green trunk, a white cloud, a gold door).
 
-@@ "'drawWalker',"
-**Walking behind it**, in the 16 rows above its base, the hero is drawn and then the tree is drawn **again** over them, clipped to the hero's box (the same trick as walking behind walls, [[world/1570-on-the-world-map-castle-walls-and-house.js]]).
+**Walking behind it.** The tree is added to `WORLD_STANDING` with its own picture as its outline, so anyone behind its trunk is hidden by it, like everything that stands up on the map ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).
 
 @@ "climbEntrance("
 **Stepping onto the doorway** enters floor 1, once (`treeLock` until you step off; `climbEntrance`).

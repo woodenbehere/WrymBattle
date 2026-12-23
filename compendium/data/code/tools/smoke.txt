@@ -35,6 +35,11 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   const T=JSON.parse(await ev(`JSON.stringify({maps:Object.keys(MAPS),st:Object.fromEntries(Object.entries(ST_SCENES).map(([k,v])=>[k,v.town])),stowns:Object.keys(STOWNS),towns:Object.keys(TOWNS),
     foes:[...new Set(Object.values(ENC).flat(2))]})`));
   add('world','overworld',`toMap('');1`);
+  /* riding just north of the castle wall: it must hide the horse's legs (v3.270) */
+  add('world','behind-wall',`toMap('');S.flags.horse={coat:'white',name:'Test',bond:1,riding:true};S.world.x=(WORLD.castle.x-1.2)*TS;S.world.y=(WORLD.castle.y-3.05)*TS;S.world.townLock=true;render(0.001);
+    const wallAt=[W/2,PY-2,1,1],shown=[...ctx.getImageData(...wallAt).data],w=S.world,T=[tex,tex2,WSEA.a,WSEA.b].filter(Boolean).map(t=>[...t.getContext('2d').getImageData(Math.round(w.x-W/2)+PAD+wallAt[0],Math.round(w.y-H/2)+PAD+wallAt[1],1,1).data]);
+    if(WORLD.at(Math.floor(w.x/TS),Math.floor(w.y/TS)+1)!==T_WALL)throw new Error('no wall below: move this test');
+    if(!T.some(p=>p.every((v,i)=>Math.abs(v-shown[i])<40)))throw new Error('the horse is drawn over the wall: '+shown);1`,{fresh:1});
   /* towns are walk-in maps, so they're covered by the map stops below */
   for(const m of T.maps){if(m.startsWith('tg_'))continue;add('map','map:'+m,`toMap('');enterInterior('${m}');1`,{blankOk:/^(dd|mt)\d/.test(m)});}
   for(const [sc,town] of Object.entries(T.st)){const town2=town||T.stowns.find(t=>sc.startsWith(t[0]+'_'))||'village';add('street','street:'+sc,`toMap('');enterInterior('${town2}');ST.on=true;ST.scene='${sc}';ST.x=128;ST.shown=null;1`);}

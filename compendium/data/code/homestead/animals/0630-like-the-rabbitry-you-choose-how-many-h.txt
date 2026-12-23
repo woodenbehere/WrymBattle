@@ -892,4 +892,5 @@ function drawHomesteadOnWorld() {
   }
 }
 WORLD_DRAW_STEPS.push(drawHomesteadOnWorld);
+WORLD_STANDING.push(() => WORLD.farm && { x: WORLD.farm.x * TS, y: WORLD.farm.y * TS, rects: [[1, 1, 14, 12]] });
 // #endregion

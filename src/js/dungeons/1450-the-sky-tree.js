@@ -545,36 +545,7 @@ function drawSkyTreeOnWorld() {
   }
 }
 WORLD_DRAW_STEPS.push(drawSkyTreeOnWorld);
-// #endregion
-// #region walking behind the tree puts the hero behind it
-/* walking behind the tree puts the hero behind it */
-hook(
-  'drawWalker',
-  'v3.115: walking behind the tree puts the hero behind it',
-  dw1 =>
-    function () {
-      dw1();
-      const w = S.world;
-      if (!w || !skyTreeSpr || w.camping || S.isleView) return;
-      const f = S.flags || {};
-      if ((f.ship && f.ship.boarded) || (f.boat && f.boat.boarded)) return;
-      const tx = Math.floor(w.x / TS),
-        ty = Math.floor(w.y / TS);
-      if (ty >= SKY_AT.y || ty < SKY_AT.y - 16 || Math.abs(tx - SKY_AT.x) > 5) return;
-      const Z = S.zoom || 1,
-        ox = Math.round(w.x - (Z * W) / 2) - (W / 2 - (Z * W) / 2),
-        oy = Math.round(w.y - (Z * H) / 2) - (H / 2 - (Z * H) / 2),
-        q = skyTreeXY(),
-        sx = q.x - ox,
-        sy = q.y - oy;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(W / 2 - 10, PY - 22, 20, 25);
-      ctx.clip();
-      ctx.drawImage(skyTreeSpr, sx, sy);
-      ctx.restore();
-    }
-);
+WORLD_STANDING.push(() => skyTreeSpr && { ...skyTreeXY(), base: (SKY_AT.y + 1) * TS, img: skyTreeSpr });
 // #endregion
 // #region stepping into the doorway
 /* stepping into the doorway */

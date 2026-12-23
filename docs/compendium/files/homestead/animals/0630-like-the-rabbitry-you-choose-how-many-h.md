@@ -103,3 +103,5 @@ The flood fill guarantees the homestead is never cut off by water or mountains.
 
 @@ drawHomesteadOnWorld
 **Drawing it** (`drawHomesteadOnWorld`, a step in `WORLD_DRAW_STEPS`): a little farmhouse and fence painted onto both world textures (`tex`, `tex2`).
+
+Its outline is added to `WORLD_STANDING`, so the party goes behind it ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).

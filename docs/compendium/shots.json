@@ -99,6 +99,12 @@
    "battle/0100"
   ]
  },
+ "behind-wall": {
+  "caption": "Riding behind the castle wall on the world map",
+  "files": [
+   "world/1570"
+  ]
+ },
  "cc_example_compare": {
   "caption": "A live example after an edit, beside the game's own version",
   "files": []

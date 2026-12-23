@@ -41,10 +41,7 @@ Moving, it alternates trot frames eight times a second and bobs a pixel.
 @@ drawParkedHorse
 ### A horse waiting on the world map
 
-**`drawParkedHorse()`**: if you got off on the world map, the horse stands where you left it, drawn relative to the party (the party is always at the centre of the screen), skipped when far off screen, and its legs hidden in forest or swamp like the rider's ([[homestead/animals/2370-hand-drawn-rabbits-cows-and-sheep-at.js]]). The horse is kept in `hz`, not `H`, so the global screen height `H` is still visible for the off-screen test.
-
-@@ "'drawWalker',"
-It's drawn **before** the party if it's behind them (higher on the screen), otherwise after, a two-item depth sort.
+**`drawParkedHorse()`**: if you got off on the world map, the horse stands where you left it, drawn relative to the party (the party is always at the centre of the screen), skipped when far off screen, and its legs hidden in forest or swamp like the rider's ([[homestead/animals/2370-hand-drawn-rabbits-cows-and-sheep-at.js]]). The horse is kept in `hz`, not `H`, so the global screen height `H` is still visible for the off-screen test. Whether it's drawn before or after the party, and what hides it, is worked out with everyone else on the map ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).
 
 @@ horseWaitsOnMap
 **Walking back to it** (`horseWaitsOnMap`, called by `mapUpdate`): once you've moved more than 18 pixels away (`mapLock`, so you don't remount the moment you step off), coming within 9 pixels mounts you again, unless you're sailing or in a dialogue.

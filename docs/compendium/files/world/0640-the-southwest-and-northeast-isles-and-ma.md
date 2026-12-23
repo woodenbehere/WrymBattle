@@ -28,6 +28,8 @@ Only water tiles are changed, so an island never overwrites existing land. A 3 Ã
 @@ drawIslesOnWorld
 **Painting the towns** (`drawIslesOnWorld`, a step in `WORLD_DRAW_STEPS`). After the world is painted, each town is drawn onto both textures (`tex` and `tex2`, so it doesn't flicker between frames): a grey wall around it and three little houses (dark outline, cream walls, a roof in the isle's colour, a door and a window).
 
+Its outline is added to `WORLD_STANDING`, so the party goes behind it ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).
+
 @@ "Object.assign(MON, {"
 **The far isles' monsters**, "very dangerous", for a party well into the game:
 

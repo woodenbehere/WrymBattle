@@ -21,6 +21,50 @@ The overworld is 96 × 64 tiles and is painted once too, by `paintWorld` ([[worl
 
 **Painted while you look at the title (v3.269).** Those two pictures are about five million pixels, a second or more of work on a phone. So `paintWorld` is a **generator**: a function that can stop part way (`yield`) and carry on later. The main loop gives it 8 milliseconds a frame while the title screen is up, and the map is usually ready before you tap **Continue**. If it isn't, `worldPicture()` finishes it on the spot.
 
+**Going behind things.** The party is drawn on top of that flat picture, so on its own it would seem to walk along the battlements. After drawing each figure, the game copies the walls, mountains, trees and buildings that stand in front of it over the top again ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).
+
+!shot behind-wall | Riding just north of the castle wall: the wall's picture is copied back over the horse's legs
+
+```try
+id: behind-walls
+title: Hidden by what's in front
+kind: art
+show: TALL, tallBelow
+inputs: North of the wall = [5, 2.95] | South of it = [5, 4.3] | Beside its west end = [1.9, 4.9] | North of the trees = [9.5, 4.95]
+time: 6
+ideas: Make the wall flat: take `[T_WALL]: 'wall'` out of `TALL` | Always hide: make `tallBelow` return `!!k`, then stand beside the wall | Move the wall by editing the little map
+---
+const MAP = [
+  '.............',
+  '.............',
+  '.............',
+  '..#######....',
+  '..#.....#....',
+  '..#.....#FFF.',
+  '..#######FFF.',
+];
+const KIND = { '.': T_GRASS, '#': T_WALL, F: T_FOREST };
+const at = (x, y) => KIND[(MAP[y] || '')[x]] ?? T_GRASS;
+// the flat picture of the land, painted once
+const land = new OffscreenCanvas(208, 112), g = land.getContext('2d');
+for (let y = 0; y < 7; y++) for (let x = 0; x < 13; x++) {
+  const f = (col, a, b, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x * 16 + a, y * 16 + b, w, h); }, t = at(x, y);
+  f('#48a838', 0, 0, 16, 16);
+  if (t === T_WALL) { f('#7a7a8a', 0, 0, 16, 16); f('#55556a', 0, 7, 16, 1); f('#55556a', 0, 14, 16, 1); if (at(x, y - 1) !== T_WALL) for (let k = 0; k < 16; k += 4) f('#d0d0e0', k, 0, 2, 3); }
+  if (t === T_FOREST) { f('#14421a', 0, 0, 16, 16); for (const k of [0, 8]) for (const m of [1, 8]) f('#2a7a2e', k + 1, m, 6, 5); }
+}
+const [px, py] = input, row = Math.floor(py), X = Math.round(px * 16), Y = Math.round(py * 16) + 7; // feet are drawn 7 pixels lower
+const person = c => { c.fillStyle = '#3858c0'; c.fillRect(X - 5, Y - 11, 10, 8); c.fillStyle = '#f0c8a0'; c.fillRect(X - 4, Y - 18, 8, 7); c.fillStyle = '#3a2418'; c.fillRect(X - 4, Y - 3, 3, 3); c.fillRect(X + 1, Y - 3, 3, 3); };
+const a = picture(208, 112, { zoom: 2, caption: 'Drawn on top' });
+a.drawImage(land, 0, 0); person(a);
+const b = picture(208, 112, { zoom: 2, caption: 'Then what stands in front, copied over' });
+b.drawImage(land, 0, 0); person(b);
+let n = 0;
+for (let tx = Math.floor((X - 5) / 16); tx * 16 < X + 5; tx++)
+  if (tallBelow(at, tx, row)) { b.drawImage(land, tx * 16, (row + 1) * 16, 16, 16, tx * 16, (row + 1) * 16, 16, 16); n++; }
+print(n ? `${n} tile${n > 1 ? 's' : ''} in front, copied over the person.` : 'Nothing is in front here, so the person stays on top.');
+```
+
 ```try
 id: world-from-seed
 title: A world from one number

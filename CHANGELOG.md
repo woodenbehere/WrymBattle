@@ -2039,3 +2039,9 @@ The three findings on the compendium's optimizations list are fixed, and the lis
 - **Continue is close to instant** if the title has been up for a few seconds. Tapped right away, it finishes the map first, and is still quicker than before.
 - **No more stutter at dawn on the world map.** The land's seasonal colours for the new day are prepared over many frames instead of in one.
 - **Unused code removed**, about 850 lines: fifteen old drawing and menu functions that newer ones had replaced, the helpers only they used, and seven names nothing used. The world map was compared before and after, pixel by pixel, and is identical.
+
+## Walk and ride behind things on the world map (v3.270)
+- **Horse and rider go behind walls.** Standing just north of the castle wall, the horse used to stand on the battlements. Its legs are hidden behind them now, as they already were on foot.
+- **The same for everything else that stands up**: mountains, forests, houses, villages and towns, the castles, Ember Peak, the homestead and the far isles' harbours. The waiting horse, the parked airship and the boat are hidden the same way.
+- **Right behind a castle or the Tower of Aether**, a faint shape shows where you are. Behind the tower on horseback, it shows the horse too.
+- One rule now does all of this, in place of three separate fixes for walls, the Sky Tree and the tower.

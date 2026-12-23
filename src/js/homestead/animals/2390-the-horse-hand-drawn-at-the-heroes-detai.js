@@ -705,20 +705,6 @@ function drawParkedHorse() {
   drawSprite(ctx, NPCSPR[k], sx, sy, { flip: hz.map.flip });
   ctx.restore();
 }
-hook(
-  'drawWalker',
-  'v3.205: v3.205.2: a horse left on the world map waits…',
-  dw =>
-    function () {
-      const H = horse(),
-        w = S.world,
-        behind = H && H.map && H.map.y <= w.y;
-      if (behind) drawParkedHorse();
-      const r = dw.apply(this, arguments);
-      if (H && H.map && !behind) drawParkedHorse();
-      return r;
-    }
-);
 /* a horse left on the world map waits there (v3.205.2); walk up to it to ride again */
 function horseWaitsOnMap() {
   const H = horse();

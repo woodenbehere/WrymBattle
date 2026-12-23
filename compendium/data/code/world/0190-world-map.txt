@@ -775,6 +775,9 @@ const RATE = { [T_SWAMP]: 1.3, [T_FOREST]: 1.4, [T_DESERT]: 1.2, [T_HILLS]: 1.2,
 const WORLD_DRAW_STEPS = [];
 /* what has to be put right in the game whenever the land changes: moving a boat left in the fen out to open water (v3.120) */
 const WORLD_READY_STEPS = [];
+/* things later features paint on the map that stand up, so they hide whoever is behind them: functions giving
+   { x, y, base, rects } or { x, y, base, img }, in world pixels (world/1570) */
+const WORLD_STANDING = [];
 /* (v3.269) The land is worked out at once, because the game needs it straight away. The picture of it takes much longer,
    so it's painted a few rows a frame (paintSome, from the main loop) while the title screen is up, or finished on the
    spot when something is about to show it (worldPicture). It depends only on the seed and two story events, so a map
@@ -1230,6 +1233,7 @@ function drawWorldPeak(fr, r, f) {
 /* part of paintWorld */
 function drawWorldLandmarkHelpers(P, c, fr) {
   const at = (x, y, draw) => {
+    if (c.landmark) c.landmark(); /* its outline is being taken, not its picture (world/1570) */
     const f = (col, a, b, w = 1, h = 1) => {
       c.fillStyle = col;
       c.fillRect(x + a, y + b, w, h);
@@ -1504,11 +1508,8 @@ function mapRender(dt) {
     H * Z
   );
   drawSchools();
-  drawParkedShip();
-  drawParkedBoat();
   drawStorm(dt, false);
-  drawWalker();
-  drawTowerFront();
+  drawMapFigures(); /* the party, the horse, the ship and the boat, and what stands in front of them (world/1570) */
   drawStorm(dt, true);
 }
 function towerArt(f, fr) {
@@ -1523,34 +1524,6 @@ function towerArt(f, fr) {
   f('#ffffff', 4, 1, 8, 5);
   f(fr ? '#fff6c0' : '#ffe14a', 7, -4, 2, 4);
   f('#1e1a2a', 6, 52, 4, 8);
-}
-const TOWER_SPR = [0, 1].map(fr => {
-  const c = document.createElement('canvas');
-  c.width = 16;
-  c.height = 64;
-  const x = c.getContext('2d');
-  towerArt((col, a, b, w = 1, h = 1) => {
-    x.fillStyle = col;
-    x.fillRect(a, b + 4, w, h);
-  }, fr);
-  return c;
-});
-function drawTowerFront() {
-  const I = WORLD && WORLD.isle,
-    w = S.world;
-  if (!I || !I.up || w.camping || S.isleView) return;
-  if (w.y >= I.cy * TS + 4 || Math.abs(w.x - (I.cx + 0.5) * TS) > TS * 1.5 || w.y < I.cy * TS - 70) return;
-  if ((S.flags.ship && S.flags.ship.boarded) || (S.flags.boat && S.flags.boat.boarded)) return;
-  ctx.drawImage(
-    TOWER_SPR[Math.floor(S.t * 1.6) % 2],
-    Math.round(I.cx * TS - w.x + W / 2),
-    Math.round(I.cy * TS - 48 - w.y + H / 2)
-  );
-  const lead = S.heroes.find(h => !h.ko) || S.heroes[0],
-    bob = w.moving && Math.floor(w.walkT * 8) % 2 ? 1 : 0;
-  ctx.globalAlpha = 0.35;
-  drawSprite(ctx, heroSpr(lead), W / 2, PY - bob, { flip: w.face > 0 });
-  ctx.globalAlpha = 1;
 }
 function drawWalker() {
   const w = S.world;

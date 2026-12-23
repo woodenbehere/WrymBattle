@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.269","t":"2026-12-22T21:14:59-06:00","d":"A faster start: the world map is painted behind the title screen, Continue is close to instant, no stutter at dawn, and unused code removed"},
+  {"v":"3.270","t":"2026-12-22T22:17:28-06:00","d":"On the world map, walls, mountains, forests, houses and landmarks hide the party, horse, ship or boat behind them, riding or on foot"},
+  {"v":"3.269","t":"2026-12-22T21:24:00-06:00","d":"A faster start, and unused code removed"},
   {"v":"3.268","t":"2026-12-22T20:35:51-06:00","d":"Saves keep copies, one error can't freeze the game, better offline"},
   {"v":"3.267","t":"2026-12-21T19:35:48-06:00","d":"Weather back in the sky window, true pulse waves, poker message"},
   {"v":"3.266","t":"2026-12-21T19:17:14-06:00","d":"Play poker with the friends in the code compendium"},

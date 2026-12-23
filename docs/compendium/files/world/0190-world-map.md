@@ -119,7 +119,7 @@ This **height + moisture** method is a classic, and gives believable geography: 
 
 **Two jobs, kept apart (v3.269).** Working out the land (which tile is what) is quick, and the game needs it at once. Painting the picture of it takes a second or more on a phone. They used to be one function, so the title screen waited for a picture nobody could see yet, and it was painted three times over as later files added their places. Now the picture is painted once, a little at a time, or finished the moment it's needed.
 
-**The steps.** Later features add to both jobs as they load, as they do to `WORLD_GEN_STEPS`: **`WORLD_DRAW_STEPS`** paint onto the finished map (the homestead, the isles' harbours, the chasm, Coralhaven's boardwalk, the Sky Tree, the Wolf Den), and **`WORLD_READY_STEPS`** put things right in the game after the land is worked out (moving a boat left where the fen now is).
+**The steps.** Later features add to both jobs as they load, as they do to `WORLD_GEN_STEPS`: **`WORLD_DRAW_STEPS`** paint onto the finished map (the homestead, the isles' harbours, the chasm, Coralhaven's boardwalk, the Sky Tree, the Wolf Den), and **`WORLD_READY_STEPS`** put things right in the game after the land is worked out (moving a boat left where the fen now is). A feature that paints something **tall** also adds to **`WORLD_STANDING`**, saying where it stands and what shape it is, so that it hides whoever walks behind it ([[world/1570-on-the-world-map-castle-walls-and-house.js]]).
 
 **`worldFor(flags)`**: the land for a set of story events, worked out the first time and kept in `WORLDS`. Only two events change it, the isle rising and the port opening, so those (and how many steps have been added) are its `key`.
 
@@ -161,13 +161,10 @@ All three are painted on **new** canvases, which take the place of the old ones 
 `tileAt(x, y)` gives the tile under a **pixel** position. `walkable(x, y)` checks it isn't blocked (or shut by the Blood Moon).
 
 @@ mapRender
-**`mapRender(dt)`**: the camera follows the party. One `drawImage` copies the visible part of the world texture (centred on the party, allowing for the padding and the zoom) onto the screen. Then, on top: fish shoals, the parked airship and boat, the storm's lower half, the party, the tower's front (so the party can walk behind it), and the storm's upper half.
+**`mapRender(dt)`**: the camera follows the party. One `drawImage` copies the visible part of the world texture (centred on the party, allowing for the padding and the zoom) onto the screen. Then, on top: fish shoals, the storm's lower half, **everyone on the map** (`drawMapFigures`, [[world/1570-on-the-world-map-castle-walls-and-house.js]]: the party, a waiting horse, the parked airship and the boat, with walls, mountains and buildings hiding whoever is behind them), and the storm's upper half.
 
 @@ towerArt
-**The Tower of Aether's sprite**: a tall white tower with blue bands and windows, and a beacon on top that flickers between two yellows. Pre-drawn for both frames (`TOWER_SPR`).
-
-@@ drawTowerFront
-**`drawTowerFront()`**: when the party is just behind (north of) the tower, its front is drawn **again on top** of them, with a faint outline of the leading hero drawn through it at 35% opacity, so they don't vanish.
+**The Tower of Aether's sprite**: a tall white tower with blue bands and windows, and a beacon on top that flickers between two yellows. It's painted into the map like everything else.
 
 @@ drawWalker
 **`drawWalker()`**: the party on the map is **one hero**, the first conscious one, bobbing a pixel while walking, facing the way they're going. On the boat or airship, the vessel is drawn instead, bobbing.

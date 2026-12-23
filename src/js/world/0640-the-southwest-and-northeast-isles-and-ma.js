@@ -120,6 +120,11 @@ function drawIslesOnWorld() {
   }
 }
 WORLD_DRAW_STEPS.push(drawIslesOnWorld);
+for (const key of ['sw', 'ne'])
+  WORLD_STANDING.push(() => {
+    const I = WORLD.isles2 && WORLD.isles2[key];
+    return I && { x: I.cx * TS, y: I.cy * TS, rects: [[-3, -2, 22, 18]] };
+  });
 
 // #region the far isles' monsters: very dangerous
 /* the far isles' monsters: very dangerous */

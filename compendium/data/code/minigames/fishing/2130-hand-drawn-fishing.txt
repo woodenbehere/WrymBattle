@@ -1282,7 +1282,7 @@ function fishRenderChest(F, c, PD, T) {
 }
 /* part of fishRender */
 function fishRenderLine(F, c, t, T) {
-  if (F.state !== 'aim' || F.landing) {
+  if ((F.state !== 'aim' && F.state !== 'done') || F.landing) {
     const lx = F.state === 'aim' ? FTIP.x : F.lx,
       ly = F.state === 'aim' ? FTIP.y + 6 : F.ly;
     c.strokeStyle = F.tension > 70 ? '#ff8a8a' : 'rgba(244,244,250,.9)';
@@ -1423,57 +1423,6 @@ function fishRenderNightBlueHush(F, c, n, t, T) {
       c.fillRect(f.x - 1, FSURF + 0.6, 2, 0.34);
       c.fillRect(f.x - 0.34, FSURF + 0.3, 0.67, 0.34);
     }
-  }
-  /* the line gauge and the catch card */
-  if (F.state === 'fight' || F.state === 'treasure') {
-    const tn = F.tension,
-      x0 = 5,
-      y0 = H - 19;
-    c.fillStyle = 'rgba(18,13,22,.92)';
-    c.fillRect(x0, y0, 108, 15);
-    c.strokeStyle = '#c8904a';
-    c.lineWidth = 0.67;
-    c.strokeRect(x0 + 0.33, y0 + 0.33, 107.3, 14.3);
-    c.strokeStyle = '#5a3e22';
-    c.lineWidth = 0.34;
-    c.strokeRect(x0 + 1.3, y0 + 1.3, 105.4, 12.4);
-    fishText(c, 'LINE', x0 + 4, y0 + 10, 16, '#e8dcc0');
-    const bx = x0 + 28,
-      by = y0 + 4.5,
-      bw = 74,
-      bh = 6;
-    c.fillStyle = '#2a2430';
-    c.fillRect(bx, by, bw, bh);
-    const col = tn > 75 ? (Math.floor(T * 8) % 2 ? '#ff4a4a' : '#ff8a6a') : tn > 45 ? '#ffd34a' : '#5ad06a';
-    c.fillStyle = col;
-    c.fillRect(bx, by, (bw * tn) / 100, bh);
-    c.fillStyle = 'rgba(255,255,255,.35)';
-    c.fillRect(bx, by, (bw * tn) / 100, 1);
-    c.fillStyle = 'rgba(0,0,0,.45)';
-    for (const q of [0.45, 0.75]) c.fillRect(bx + bw * q, by, 0.34, bh);
-    c.strokeStyle = '#e8dcc0';
-    c.lineWidth = 0.34;
-    c.strokeRect(bx, by, bw, bh);
-    if (F.hooked && F.hooked.pull && Math.floor(T * 6) % 2) fishText(c, 'THRASHING!', x0 + 112, y0 + 10, 16, '#ff8a8a');
-  }
-  if (F.landing && F.landing.fish) {
-    const f = F.landing.fish,
-      Lb = Math.min(80, f.len * 2.2),
-      y0 = FSURF + 8;
-    c.fillStyle = 'rgba(14,10,20,.78)';
-    c.fillRect(0, y0, W, 74);
-    c.fillStyle = '#c8904a';
-    c.fillRect(0, y0, W, 0.67);
-    c.fillRect(0, y0 + 74 - 0.67, W, 0.67);
-    c.fillStyle = 'rgba(255,240,200,.06)';
-    c.beginPath();
-    c.ellipse(W / 2 - 10, y0 + 34, Lb * 0.62, 18, 0, 0, 7);
-    c.fill();
-    fishDraw(c, f, W / 2 - 10, y0 + 34, 1, Lb);
-    fishText(c, ((f.sp && f.sp.name) || '').toUpperCase(), W / 2, y0 + 10, 16, '#e8dcc0', 'center');
-    const tag = F.landing.first ? 'NEW!' : F.landing.rec ? 'RECORD!' : '';
-    fishText(c, `${f.size} cm`, W / 2 - (tag ? 14 : 0), y0 + 69, 24, '#ffd34a', 'center');
-    if (tag) fishText(c, tag, W / 2 + 22, y0 + 69, 24, F.landing.first ? '#9df29a' : '#ff9a6a', 'center');
   }
   c.restore();
 }

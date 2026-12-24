@@ -25,7 +25,7 @@ Version 3.231 added a difficulty setting for the catch game ([[minigames/fishing
 **Each frame**: whenever the meter fell this frame, the fall is scaled by the slip (so on Easy you lose less, on Hard more). Once the first chest has been grabbed, the second one (if any) takes its place.
 
 @@ "'v3.231: richer chests the harder you fish: scale the…',"
-**Richer chests.** When a chest is grabbed this frame, the gold it gave is scaled by the level (and the difference added or taken away), and on Hard a bonus potion or elixir is "wedged in the lid". The chest's message is rewritten to say so (replacing the plain message in the log rather than repeating it).
+**Richer chests.** When a chest is grabbed this frame, the gold it gave is scaled by the level (and the difference added or taken away), and on Hard a bonus potion or elixir is "wedged in the lid". The chest's message is rewritten to say so (replacing the plain message in the log rather than repeating it). What it held, in a few words (`fishLoot`), then goes to the message line, the catch card and the trip's summary.
 
 @@ fishingOptions
 **The switch** in Options › Gameplay (`fishingOptions`, which `drawOptions` calls): a row with the three levels and the chosen level's description, placed just above the backup section (or at the end). A click on it saves the choice and redraws the options.

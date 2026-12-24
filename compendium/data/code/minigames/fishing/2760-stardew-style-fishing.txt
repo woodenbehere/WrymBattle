@@ -195,6 +195,7 @@ function mgUpdateTreasure(F, dt, f, M, WY, R, RY, FY, inside, T) {
       T.p = Math.max(0, Math.min(1, T.p + (tin ? dt * (M.tgt === 'chest' ? 0.6 : 0.275) : -dt * 0.12)));
       if (T.p >= 1) {
         T.got = true;
+        T.was = fishSnap();
         try {
           SND.fx('buy');
         } catch (e) {
@@ -226,11 +227,6 @@ function mgUpdateTreasure(F, dt, f, M, WY, R, RY, FY, inside, T) {
           }
         }
         T.msg = msg;
-        try {
-          banner('Treasure!');
-        } catch (e) {
-          errNote(e, 140);
-        }
         say(msg);
         renderMenu();
         saveGame();
@@ -248,33 +244,21 @@ function mgUpdateTreasure(F, dt, f, M, WY, R, RY, FY, inside, T) {
   if (!inside && Math.random() < dt * 8) part(f.x, f.y, { vx: rnd(-20, 20), vy: rnd(-20, 5), life: 0.3, c: '#e8f6ff' });
   if (M.prog >= 1 && !M.fin) {
     M.fin = () => {
-      const per = M.perfect,
-        tr = T && T.got;
+      const per = M.perfect;
       if (per) {
         f.size = Math.min(Math.round(f.sp.max * 1.12), Math.round(f.size * 1.08) + 1);
       }
       f._pf = per;
+      f._loot = M.loot;
       F.mg = null;
       landFish(f);
-      const tr0 = tr;
-      const extra = [];
-      if (per) {
-        extra.push('Perfect catch! A bigger fish than it first looked.');
-        try {
-          banner('Perfect!');
-        } catch (e) {
-          errNote(e, 141);
-        }
-      }
-      if (tr0 && T.msg) extra.push('(You also kept the treasure.)');
-      if (extra.length) setTimeout(() => say(extra.join(' ')), 900);
       renderMenu();
     };
     M.done = { t: 0, ph: 0 };
     say('Got it! Reeling it in…');
   } else if (M.prog <= 0) {
     F.mg = null;
-    fishLose(f, `${f.sp.name || 'The fish'} slipped the hook and got away!`, false);
+    fishLose(f, `The ${f.sp.name} slipped the hook${M.loot ? ', but the chest is yours' : ''}!`, false);
   }
 }
 hook(

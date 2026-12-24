@@ -181,6 +181,10 @@ async function startFishing() {
     hooked: null,
     t: 0,
     bub: [],
+    trip: [],
+    loot: [],
+    had: fishSnap(),
+    tip: null,
   };
   S.scene = 'fish';
   stage.classList.remove('map', 'castle');
@@ -194,17 +198,22 @@ async function startFishing() {
 function stopFishing() {
   const F = S.fishing;
   if (F) {
+    /* a beaten fish on its way out of the water is already yours */
+    if (F.mg && F.mg.done && F.mg.fin) F.mg.fin();
     const sc = F.school;
     sc.fish = F.fish.map(f => f.o);
-    if (F.chest && F.chest.got) sc.chest = false;
+    /* v3.276: a chest still on its way up sinks back, and is there next time */
+    if (F.chest && F.chest.got && F.state !== 'treasure') sc.chest = false;
   }
   S.fishing = null;
   S.scene = 'map';
   stage.classList.remove('fish');
   stage.classList.add('map');
   popsEl.innerHTML = '';
-  say('Vesh stows the rod.');
+  const n = F ? F.trip.length : 0;
+  say(n ? `Vesh stows the rod with ${n} fish.` : 'Vesh stows the rod.');
   renderMenu();
+  syncFishHud();
   saveGame();
 }
 function fishCast(x) {
@@ -212,6 +221,7 @@ function fishCast(x) {
   if (!F || F.state !== 'aim') return;
   F.state = 'cast';
   F.castT = 0;
+  F.tip = null;
   F.castTo = Math.max(14, Math.min(182, x));
   F.reel = false;
 }
@@ -223,7 +233,16 @@ function fishPress() {
     F.hookPress = true;
     return;
   }
-  if (F.state === 'land') return;
+  /* a tap puts the catch card away, once there has been time to see it */
+  if (F.state === 'land') {
+    if (F.t - F.cardAt > 0.4) F.landT = 0;
+    return;
+  }
+  if (F.state === 'done') {
+    /* after this press is over, so it isn't also a step on the map */
+    if (F.t - F.cardAt > 0.4) setTimeout(() => S.fishing === F && stopFishing(), 0);
+    return;
+  }
   F.reel = true;
   F.lastReel = F.t;
 }
@@ -244,6 +263,7 @@ function fishLose(f, msg, remove) {
   }
   F.state = 'aim';
   say(msg);
+  fishTip(msg);
   renderMenu();
 }
 function fishUpdate(dt) {
@@ -308,11 +328,7 @@ const FISH_STATE = {
       F.state = 'aim';
       F.lx = FTIP.x;
       F.ly = FTIP.y;
-      say(
-        F.fish.length || (F.chest && !F.chest.got)
-          ? 'Reeled in. Tap the water to cast again.'
-          : 'The school has scattered. Stop fishing to sail on.'
-      );
+      say('Reeled in. Tap the water to cast again.');
       renderMenu();
       return;
     }
@@ -357,6 +373,7 @@ const FISH_STATE = {
           f.cool = 3;
           f.dir = -f.dir;
           say('The fish darts away! Keep still while it nibbles.');
+          fishTip('It darts away! Keep still while it nibbles');
           continue;
         }
         f.nibT -= dt;
@@ -368,7 +385,7 @@ const FISH_STATE = {
             F.state = 'bite';
             F.biteT = Math.max(0.35, 0.8 - 0.09 * f.sp.str);
             F.hookPress = false;
-            say('!  Tap HOOK now!');
+            say('A bite! Tap now!');
             renderMenu();
           } else f.nibT = 0.6;
         }
@@ -396,7 +413,7 @@ const FISH_STATE = {
       f.pull = true;
       f.phaseT = rnd(0.8, 1.6) * (0.8 + f.sp.str * 0.2);
       F.tension = 10;
-      say(`Hooked! Hold Reel, and ease off when it thrashes.`);
+      say('Hooked! Keep the fish in the ring: hold to raise it, let go to sink it.');
       shake();
       renderMenu();
     } else if (F.biteT <= 0) {
@@ -405,6 +422,7 @@ const FISH_STATE = {
       f.dir = -f.dir;
       F.state = 'lure';
       say('Too slow! It stole a nibble and swam off.');
+      fishTip('Too slow! It swam off');
       renderMenu();
     }
   },
@@ -470,10 +488,14 @@ const FISH_STATE = {
     }
     if (F.lx >= FTIP.x - 8 && F.ly <= FSURF + 4) {
       F.state = 'land';
-      F.landT = 2.4;
-      F.landing = { chest: true, msg: openSeaChest() };
+      F.landT = 3.6;
+      F.cardAt = F.t;
+      const was = fishSnap(),
+        msg = openSeaChest(),
+        loot = fishLoot(was);
+      F.landing = { chest: true, msg, loot: [loot] };
+      F.loot.push(loot);
       F.tension = 0;
-      banner('Treasure!');
       say(F.landing.msg);
       renderMenu();
       saveGame();
@@ -483,11 +505,15 @@ const FISH_STATE = {
     const { F, dt } = $k;
     F.landT -= dt;
     if (F.landT <= 0) {
-      F.state = 'aim';
       F.landing = null;
       F.lx = FTIP.x;
       F.ly = FTIP.y;
-      if (!F.fish.length && !(F.chest && !F.chest.got)) say('The school has scattered. Stop fishing to sail on.');
+      /* nothing left below: show the whole trip, then back to the map (v3.276) */
+      F.state = F.fish.length || (F.chest && !F.chest.got) ? 'aim' : 'done';
+      if (F.state === 'done') {
+        F.cardAt = F.t;
+        say(`That was the last fish here. ${F.trip.length} caught.`);
+      }
       renderMenu();
     }
   },
@@ -512,8 +538,9 @@ function landFish(f) {
   F.tension = 0;
   F.state = 'land';
   F.landT = 2.4;
-  F.landing = { fish: f, rec, first: e.n === 1 };
-  banner(`${f.sp.name} · ${f.size} cm`);
+  F.cardAt = F.t;
+  F.landing = { fish: f, rec, first: e.n === 1, per: !!f._pf, loot: f._loot || [] };
+  F.trip.push({ sp: f.sp, size: f.size, first: e.n === 1 });
   say(
     `Caught a ${f.size} cm ${f.sp.name}!` + (e.n === 1 ? ' A new kind for the Fish Book!' : rec ? ' A new record!' : '')
   );
@@ -544,33 +571,18 @@ function openSeaChest() {
 function renderFishMenu() {
   const F = S.fishing;
   if (!F) return;
-  const left = F.fish.length,
-    chest = F.chest && !F.chest.got;
-  const hint =
-    {
-      aim: 'Tap the water to cast',
-      cast: 'Casting…',
-      lure: 'Hold Reel to draw the lure in',
-      bite: 'Bite!',
-      fight: 'Hold to raise the ring, let go to sink it. Tap a chest to go after it',
-      treasure: 'Reel in the treasure',
-      land: 'Landed!',
-    }[F.state] || '';
   cmdEl.innerHTML =
-    `<div class="cmd-h"><span class="who">Fishing</span><span class="cls">Vesh · ${esc(hint)}</span></div>` +
+    `<div class="cmd-h"><span class="who">Fishing</span><span class="cls">Vesh · ${esc(fishHint(F))}</span></div>` +
     (F.state === 'aim'
-      ? opt(
-          'fishcast',
-          'Cast',
-          '',
-          left || chest ? 'Or tap the water where you want the lure to land' : 'Nothing left here',
-          !(left || chest)
-        )
+      ? opt('fishcast', 'Cast', '', 'Or tap the water where you want the lure to land')
       : F.state === 'bite'
         ? opt('reel', 'HOOK!', '', 'Tap now!', false, 'armed hook')
-        : opt('reel', 'Reel', '', 'Hold to reel in', F.state === 'cast' || F.state === 'land', 'reel')) +
+        : F.state === 'land' || F.state === 'done'
+          ? opt('reel', F.state === 'done' ? 'Back to the map' : 'Go on')
+          : opt('reel', 'Reel', '', 'Hold to reel in', F.state === 'cast', 'reel')) +
     opt('fishstop', 'Stop fishing') +
-    `<div class="log"><p>${esc(`Fish here: ${left}${chest ? ' · a chest on the seabed' : ''}`)}</p><p>${esc(S.log[S.log.length - 1] || '')}</p></div>`;
+    `<div class="log"><p>${esc(`Here: ${fishLeft(F)}`)}</p><p>${esc(S.log[S.log.length - 1] || '')}</p></div>`;
+  syncFishHud();
 }
 cmdEl.addEventListener('pointerdown', e => {
   if (S.scene !== 'fish') return;

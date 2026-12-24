@@ -42,7 +42,7 @@ The game is worked out on an imaginary vertical bar, 96 units tall (`MGH`), and 
 @@ mgUpdate / the fish in the water: drawn toward the dock
 **The fish in the water** is placed at its position, shaking when it's outside the ring (and splashing). The line's tension follows: low inside the ring, high outside.
 
-**The end.** When the meter is full, the catch is set up to finish after the reel-in: a **perfect** catch (never outside the ring) makes the fish 8% bigger (but not past 112% of its species' maximum), and is marked; then it's landed as usual, with "Perfect catch!" and a note if you also kept the treasure. If the meter empties, the fish slips the hook and gets away.
+**The end.** When the meter is full, the catch is set up to finish after the reel-in: a **perfect** catch (never outside the ring) makes the fish 8% bigger (but not past 112% of its species' maximum), and is marked; then it's landed as usual, and the catch card says "Perfect!" and shows any chest won in the fight. If the meter empties, the fish slips the hook and gets away (a chest you'd already grabbed stays yours).
 
 @@ "'fishUpdate',"
 **Plugging it in.** During a fight, the original fishing update still runs (for bubbles and other fish), but with the state temporarily renamed `mgfight` so its own fight code doesn't run; then the catch game updates. `finally` puts the state back even if something fails. Drawing works the same way: the scene is drawn without the old fight, and then the ring on top ([[minigames/fishing/2770-a-quick-tap-on-the-chest-swings-the-rin.js]] draws it).

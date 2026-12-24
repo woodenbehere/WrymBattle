@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.275","t":"2026-12-23T15:27:06-06:00","d":"Music for fishing at the pond and at sea"},
+  {"v":"3.276","t":"2026-12-23T22:28:28-06:00","d":"A tidier fishing screen: one message line, a catch card and a trip summary"},
+  {"v":"3.275","t":"2026-12-23T15:39:29-06:00","d":"Music for fishing at the pond and at sea"},
   {"v":"3.274","t":"2026-12-23T10:03:54-06:00","d":"The homestead on the world map looks like your homestead"},
   {"v":"3.273","t":"2026-12-23T07:50:25-06:00","d":"The Dawn Lantern, a hard quest that halves the night"},
   {"v":"3.272","t":"2026-12-23T00:33:14-06:00","d":"Everything can be reached, finished and paid out"},

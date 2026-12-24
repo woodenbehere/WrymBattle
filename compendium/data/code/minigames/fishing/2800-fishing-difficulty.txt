@@ -109,9 +109,14 @@ hook(
           if (S.log && S.log[S.log.length - 1] === m0) S.log.pop();
           T.msg = m0 + add;
           say(T.msg);
-          renderMenu();
           saveGame();
         }
+        /* what it held in a few words, for the message line, the catch card and the trip's end (v3.276) */
+        const loot = fishLoot(T.was);
+        (M.loot = M.loot || []).push(loot);
+        F.loot.push(loot);
+        fishTip('Chest: ' + loot);
+        renderMenu();
       }
     }
 );

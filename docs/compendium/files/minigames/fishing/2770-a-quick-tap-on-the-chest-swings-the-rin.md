@@ -18,4 +18,4 @@ A tap is converted to game coordinates. If it's on a chest (within 14 pixels) an
 @@ mgDraw / const T = M.tr;
 **A floating chest**: a pale bubble around a small brown chest with a gold band and a twinkle, its own progress arc in gold, and a bouncing gold arrow above it while the ring isn't on it.
 
-**Hints** along the bottom: when a chest first appears, "A CHEST! TAP IT TO SWING THE RING OVER" (or, while chasing it, "TAP ANYWHERE TO GO BACK TO THE FISH"); in the first three seconds of a fight, "HOLD TO RAISE THE RING · LET GO TO SINK"; and above the ring, "PERFECT" while the catch is still perfect.
+Above the ring, "PERFECT" shows while the catch is still perfect. (The hints about chests and the ring are on the message line since v3.276: see `fishHint` in [[minigames/fishing/1680-stop-and-reel-in-sit-right-under-the-bo.js]].)

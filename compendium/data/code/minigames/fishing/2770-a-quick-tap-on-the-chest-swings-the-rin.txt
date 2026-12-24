@@ -25,7 +25,6 @@
         y = ((e.clientY - r.top) / r.height) * H;
       if (T && T.on && !T.got && T.x != null && M.tgt !== 'chest' && Math.hypot(x - T.x, y - T.wy) < 14) {
         M.tgt = 'chest';
-        M.chHint = M.t;
         try {
           SND.fx('tick');
         } catch (_) {
@@ -122,25 +121,9 @@ function mgDraw(F) {
       c.lineTo(tx + 2.4, ty - 12.4);
       c.fill();
     }
-    if (!M.chHint) M.chHint = M.t;
   }
   c.restore();
-  if (M.chHint && M.t - M.chHint < 4) {
-    c.fillStyle = 'rgba(14,10,20,.8)';
-    c.fillRect(5, H - 17, 176, 11);
-    fishText(
-      c,
-      M.tgt === 'chest' ? 'TAP ANYWHERE TO GO BACK TO THE FISH' : 'A CHEST! TAP IT TO SWING THE RING OVER',
-      9,
-      H - 9,
-      12,
-      '#ffd34a'
-    );
-  } else if (M.t < 3) {
-    c.fillStyle = 'rgba(14,10,20,.8)';
-    c.fillRect(5, H - 17, 150, 11);
-    fishText(c, 'HOLD TO RAISE THE RING · LET GO TO SINK', 9, H - 9, 12, '#e8dcc0');
-  } else if (M.perfect && M.t > 0.4) {
+  if (M.perfect && M.t > 0.4) {
     fishText(c, 'PERFECT', x, y - R - 6, 12, '#ffd34a', 'center');
   }
 }

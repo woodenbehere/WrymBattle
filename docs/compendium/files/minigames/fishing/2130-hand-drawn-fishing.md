@@ -1,6 +1,6 @@
 ---
 title: Hand-drawn fishing
-summary: The whole fishing scene redrawn at 3×: every fish species from one recipe, a cached backdrop per sky, the boat and the pond's dock, and the scene drawn every frame with weather, night and the catch card.
+summary: The whole fishing scene redrawn at 3×: every fish species from one recipe, a cached backdrop per sky, the boat and the pond's dock, and the scene drawn every frame with weather and night.
 shots: fishing fishing-fight
 ---
 Version 3.183 redrew fishing by hand at 3× detail. To do it, it introduced **`hdPaint`**, a painter that draws smooth vector shapes and then snaps them to a palette so they look hand-pixelled. That painter turned out to be useful everywhere: monsters, dragons, townsfolk, animals and furniture are all painted with it today (see [[hand-drawn-art|Hand-drawn art]]). The painter was moved to its own file in v3.259 ([[art/0055-the-drawing-toolkit.js]]), where it's explained.
@@ -80,7 +80,4 @@ Then, under the water: slanting **light shafts**, **swaying weed** (curves whose
 @@ fishRender / night: a blue hush
 **Night**: a blue hush over everything, stars, and the moon in its current phase. Ripples show where fish are just under the surface.
 
-@@ fishRender / the line gauge and the catch card
-**The line gauge**, during a fight or while hauling treasure: "LINE" and a bar that's green, then yellow above 45%, then flashing red above 75%, with marks at those two points, and "THRASHING!" flashing while the fish pulls.
-
-**The catch card** when you land a fish: a dark band across the screen, the fish drawn large, its name, its size in gold, and "NEW!" or "RECORD!".
+(The line gauge and the catch card were drawn here until v3.276. The gauge no longer measured anything, and the card is now part of the page: see [[minigames/fishing/1680-stop-and-reel-in-sit-right-under-the-bo.js]].)

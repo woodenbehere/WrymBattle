@@ -28,16 +28,16 @@ Later files changed a lot of it: [[minigames/fishing/2130-hand-drawn-fishing.js]
 **The underwater scene.** The surface is at y = 40, the seabed at y = 131, and the rod tip at (194, 9), up on the boat at the right.
 
 @@ startFishing
-**`startFishing()`**: two pale flashes and the screen fills with deep blue from the top, then the scene switches to `'fish'`. Each fish in the school becomes a swimmer: its length scaled by its size, a random position within its species' depth range, a direction, a speed (strong fish swim slower: `/(1 + str × 0.15)`), and a state (`swim`). `S.fishing` holds the scene: its state (`aim`, `cast`, `lure`, `bite`, `fight`, `treasure`, `land`), the lure's position, whether you're reeling, the line's tension, the fish, the chest, the hooked fish and bubbles.
+**`startFishing()`**: two pale flashes and the screen fills with deep blue from the top, then the scene switches to `'fish'`. Each fish in the school becomes a swimmer: its length scaled by its size, a random position within its species' depth range, a direction, a speed (strong fish swim slower: `/(1 + str × 0.15)`), and a state (`swim`). `S.fishing` holds the scene: its state (`aim`, `cast`, `lure`, `bite`, `fight`, `treasure`, `land`, `done`), the lure's position, whether you're reeling, the line's tension, the fish, the chest, the hooked fish and bubbles, and this trip's catches (`trip`) and chests (`loot`, with `had`, what you owned at the start).
 
 @@ stopFishing
-**`stopFishing()`**: the fish you didn't catch go back to the school (and a taken chest is gone), the map returns, and the game saves.
+**`stopFishing()`**: the fish you didn't catch go back to the school, the map returns, and the game saves. Two cases in between (v3.276): a fish already beaten and on its way out of the water is landed first, and a seabed chest still being hauled up sinks back and is there next time. (Before, the chest was marked as taken the moment it was snagged, so leaving early lost it.)
 
 @@ fishCast
-**Controls.** `fishCast(x)` casts toward a spot across the water. `fishPress()` casts somewhere in the middle if you haven't cast yet, presses HOOK during a bite, or starts reeling. `fishRelease()` stops reeling.
+**Controls.** `fishCast(x)` casts toward a spot across the water. `fishPress()` does whatever a press means now: cast somewhere in the middle, press HOOK during a bite, start reeling, put the catch card away, or leave the trip summary. The card and the summary ignore a press in their first 0.4 s, so letting go of a fight and tapping once more can't skip them unseen. Leaving waits for the press to finish (`setTimeout`), so the same tap isn't also a step on the map. `fishRelease()` stops reeling.
 
 @@ fishLose
-**`fishLose(f, msg, remove)`**: the fish gets away. If the line snapped or ran out, it's gone from the school; otherwise it swims off and won't bite again for 5 seconds.
+**`fishLose(f, msg, remove)`**: the fish gets away. If the line snapped or ran out, it's gone from the school; otherwise it swims off and won't bite again for 5 seconds. The message goes in the log and, for a moment, on the message line.
 
 @@ fishUpdate
 **`fishUpdate(dt)`: the fishing scene, every frame.** What happens in each state of a cast (casting, the lure sinking, a bite, the fight, hauling treasure, landing) is its own function in the table `FISH_STATE`. (Until v3.261 they were the cases of one long `switch`; as a table, each is a named function of its own, and the dispatcher stays short.) Gill's Master Reel reels 40% faster (`reelMul`) and his Sturdy Line builds tension 30% slower (`lineMul`). Bubbles rise from the seabed. Swimming fish move along, turn at the edges or every few seconds, and drift gently up and down within their depth range.
@@ -64,13 +64,13 @@ An approaching fish swims its mouth to the lure. Then it **nibbles** one to thre
 At 100 tension the line **snaps**; if the fish runs to the far edge it takes all your line. Bring it to the boat and it's **landed**. The skill is reeling when it rests and easing off when it thrashes.
 
 @@ "treasure($k) {"
-**Treasure**: a chest is heavy and slow to reel in, but it can't snap the line (tension stops at 60). At the boat, it opens.
+**Treasure**: a chest is heavy and slow to reel in, but it can't snap the line (tension stops at 60). At the boat, it opens, and `fishLoot` compares what you own before and after to say what was inside.
 
 @@ "land($k) {"
-**Landed**: a 2.4 s pause showing the catch, then back to casting (or a note that the school has scattered).
+**Landed**: the catch card shows for 2.4 s (3.6 s for a chest) or until you tap. Then back to casting; or, when no fish and no chest are left, the state becomes `done`: a summary of the trip, and a tap returns you to the map (v3.276).
 
 @@ landFish
-**`landFish(f)`**: the Fish Book counts it, records a new biggest, and notes the first catch of a species; the fish goes in your basket. A banner shows its name and size, with "A new kind for the Fish Book!" or "A new record!", a burst of spray, and a save.
+**`landFish(f)`**: the Fish Book counts it, records a new biggest, and notes the first catch of a species; the fish goes in your basket and on this trip's list (`F.trip`). `F.landing` tells the catch card what to show: a new kind, a record, a perfect catch, and any chest won in the same fight. Then a burst of spray, and a save.
 
 @@ openSeaChest
 **`openSeaChest()`**: 30% of the time (until you have all three), one of the sea treasures; otherwise often 500–3,000 gold in old coins, or a rare potion.
@@ -78,7 +78,7 @@ At 100 tension the line **snaps**; if the fish runs to the far edge it takes all
 @@ renderFishMenu
 (The scene itself is drawn by `fishRender` in [[minigames/fishing/2130-hand-drawn-fishing.js]].)
 
-**`renderFishMenu()`**: the command panel while fishing: a hint for the current state, Cast (or HOOK!, or Reel) and Stop fishing, and how many fish (and whether a chest) are left.
+**`renderFishMenu()`**: the command panel while fishing, on a computer (phones hide it): the hint for the current state, Cast (or HOOK!, Reel or Go on) and Stop fishing, and how many fish (and whether a chest) are left. It also refreshes the message line and buttons over the water, in [[minigames/fishing/1680-stop-and-reel-in-sit-right-under-the-bo.js]].
 
 @@ openFishBook
 **The Fish Book**: each species you've caught, with its biggest size and when, and how many; species you haven't caught show as "???" with a hint (island fish are said to lurk only around the Isle of Aether). A note reminds you to bring your basket to Old Gill.

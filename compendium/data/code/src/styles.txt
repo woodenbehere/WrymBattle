@@ -42,7 +42,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(13px,2.6cqh,24px
 .stage.map{touch-action:none;cursor:pointer}
 .stage.map .boss,.stage.castle .boss{display:none}
 .stage.castle{touch-action:none;cursor:pointer}
-.stage.fish{touch-action:none;cursor:crosshair} .stage.fish .boss{display:none} .stage.fish .note{bottom:auto;top:8px}
+.stage.fish{touch-action:none;cursor:crosshair} .stage.fish .boss{display:none} .stage.fish .note,.stage.fish .banner{display:none}
 .opt.reel .l,.opt.hook .l{font-size:1.35em} .opt.hook{animation:hookp .3s steps(2) infinite} @keyframes hookp{50%{background:rgba(238,122,214,.25)}}
 .opt.reel,.opt.hook{touch-action:none;user-select:none;-webkit-user-select:none}
 #mini{position:absolute;top:6px;right:6px;width:clamp(64px,22%,230px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #e8e8f0;box-shadow:0 0 0 2px #000;background:#000;display:none;cursor:zoom-in;z-index:4}
@@ -57,11 +57,27 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(13px,2.6cqh,24px
 .dlg{position:absolute;left:6px;right:6px;bottom:6px;background:linear-gradient(#2c48b8,#121a62);border:2px solid #e8e8f0;box-shadow:0 0 0 2px #000;border-radius:3px;padding:.35em .7em 1em;color:#ffffff;font-size:calc(clamp(14px,3.3cqw,30px) * var(--t-dlg,1));line-height:1.15;z-index:6;cursor:pointer}
 .dlg p{margin:0}.dlg span{position:absolute;right:.6em;bottom:.15em;font-size:.7em;animation:glow .8s steps(2) infinite;color:#ffd34a}
 .stage.map .note{bottom:auto;top:8px}
-#fishBtns{display:none;position:absolute;z-index:7;flex-direction:column;align-items:stretch;gap:6px;transform:translateX(-50%)}
-.stage.fish #fishBtns{display:flex}
-#fishBtns button{font-family:var(--f-display);font-size:clamp(9px,1.6cqh,13px);letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:2px;border:2px solid var(--line-hi);background:var(--panel-2);box-shadow:inset 0 0 0 2px #120c16,0 2px 0 rgba(0,0,0,.6);color:#fff3c4;cursor:pointer;white-space:nowrap}
+#fishHud{position:fixed;z-index:12;pointer-events:none;font-family:var(--f-body);color:#f4ecd8}
+body.bigmap #fishHud{z-index:32}
+#fishHud[hidden],#fishCard[hidden],#fishHud [hidden]{display:none!important}
+#fishLine{position:absolute;left:8px;top:8px;box-sizing:border-box;max-width:62%;padding:3px 10px;font-size:calc(clamp(13px,1.9vw,22px)*var(--t-msg,1));line-height:1.25;background:rgba(14,11,16,.86);border:1px solid var(--line)}
+#fishLine.now{color:var(--gold);border-color:var(--gold)}
+#fishBtns button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--f-display);letter-spacing:.06em;border-radius:2px;border:2px solid var(--line-hi);background:var(--panel-2);box-shadow:inset 0 0 0 2px #120c16,0 2px 0 rgba(0,0,0,.6);color:#fff3c4;cursor:pointer;white-space:nowrap}
 #fishBtns button:hover,#fishBtns button:focus-visible{color:var(--gold);border-color:var(--gold)}
-#fishBtns button:disabled{opacity:.45;cursor:default}
+#fishBtns button:disabled{opacity:.5;cursor:default}
+#fishHud:not(.up) #fishGo,#fishHud:not(.up) #fishX span{display:none}
+#fishHud:not(.up) #fishX{position:absolute;right:var(--x);top:6px;width:38px;height:38px;padding:0;font-size:15px}
+#fishHud:not(.up) #fishR{position:absolute;right:8px;top:var(--boat);height:36px;padding:0 12px;font-size:12px}
+#fishHud.up #fishLine{position:static;max-width:none;margin-top:6px;text-align:center;font-size:calc(clamp(13px,3.7vw,22px)*var(--t-msg,1))}
+#fishHud.up #fishBtns{display:flex;gap:8px;max-width:560px;margin:8px auto 0;padding:0 8px}
+#fishHud.up #fishBtns button{height:56px;padding:0 10px;font-size:13px}
+#fishHud.up #fishGo{flex:1;font-size:17px;color:var(--gold)}
+#fishGo.now{background:#6a2a5a}
+#fishCard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;box-sizing:border-box;width:max-content;min-width:46%;max-width:94%;max-height:94%;overflow:hidden;padding:5px 16px 6px;text-align:center;pointer-events:none;font-size:calc(clamp(14px,2.4cqw,26px)*var(--t-msg,1)*var(--fit,1));line-height:1.3;color:#f4ecd8;background:rgba(14,11,16,.92);border:2px solid var(--line-hi);box-shadow:0 0 0 2px #000}
+#fishCard canvas{display:block;margin:0 auto;height:clamp(40px,11cqw,110px);width:auto}
+#fishCard p{margin:0}#fishCard .nm{color:var(--gold);font-size:1.1em;white-space:nowrap}#fishCard b{font-weight:normal}
+#fishCard .new{color:#9df29a}#fishCard .rec{color:#ff9a6a}#fishCard .per{color:#ffd34a}#fishCard .go{font-size:.78em;opacity:.8}
+#fishCard ul{list-style:none;margin:3px 0;padding:0}#fishCard li{display:flex;justify-content:space-between;gap:1.4em;line-height:1.2;text-align:left}#fishCard li span:first-child,#fishCard p{white-space:nowrap}#fishCard li span:last-child{text-align:right}
 .ffs-strow{display:flex!important;flex-wrap:wrap;gap:8px}.ffs-strow>.ffs-herobox{flex:1 1 auto}.ffs-strow>.ffs-cmdlist{flex:1 0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));align-content:center}
 .stage.summoning #fbars,.stage.summoning #bossBox{opacity:0;transition:opacity .2s}
 .rtabw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}

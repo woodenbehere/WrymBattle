@@ -2083,3 +2083,11 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Fishing at sea** has another, "Over the Deep": a flute over strings that rocks like a boat, with a wave breaking every fourth bar.
 - Both play by day and by night, and the map's music comes back when you stow the rod.
 - The pianists at the inns know them too.
+
+## A tidier fishing screen (v3.276)
+- **One message line**, always in the same place, in place of the boxes that covered each other. It says what to do right now.
+- **Buttons out of the water.** Upright, Leave and one big button sit under the picture; sideways, a small ✕ sits beside pause. Recast appears only while your line is out.
+- **One catch card**: the fish, its size, and New kind, Record or Perfect together. Tap to go on.
+- **A summary of the trip** when the last fish is caught, then back to the map.
+- Fixed: leaving while hauling up a seabed chest lost it. It now waits for you.
+- Leaving while a beaten fish is being lifted out now keeps the fish.

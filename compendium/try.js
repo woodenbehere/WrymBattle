@@ -604,7 +604,7 @@ function runAll({ phases, input, state }) {
   const save = (id, v) => store.set('try.' + id, v);
   const forget = id => {
     try {
-      localStorage.removeItem('cc.try.' + id);
+      localStorage.removeItem(NS + 'try.' + id);
     } catch (e) {}
   };
   const KIND = {
@@ -913,7 +913,7 @@ function runAll({ phases, input, state }) {
       armed = 0;
       let n = 0;
       try {
-        for (const k of Object.keys(localStorage)) if (k.startsWith('cc.try.')) localStorage.removeItem(k), n++;
+        for (const k of Object.keys(localStorage)) if (k.startsWith(NS + 'try.')) localStorage.removeItem(k), n++;
       } catch (e) {}
       b.textContent = n ? `Reset ${n} example${n > 1 ? 's' : ''}` : 'Nothing to reset';
     };

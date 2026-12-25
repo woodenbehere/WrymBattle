@@ -14,13 +14,16 @@ Three things around the chessboard, all added in v3.280.
 @@ chDraw
 A hook on `chDraw`, so the trays show on both the flat and the 3D board.
 
+@@ chSound
+**`chSound(G, m)`: what a move sounds like** (v3.282), worked out from the position before it. One move can do several things at once, so they're heard in order: the piece taken, a pawn crowned, then check, checkmate or stalemate. `at` counts how long the sounds so far need (`long`, in seconds). It gives back whether the move ended the game, so `chFinish` knows the ending has been heard. The guide's lessons use it too.
+
 @@ chNote
 **`chNote(G, m)`: a move in chess notation**, worked out from the position *before* it's played. The piece's letter (none for a pawn), `x` for a capture, the square, `=Q` for a promotion, then `+` for check or `#` for checkmate. Castling is `O-O` or `O-O-O`.
 
 The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough. The rule is to add the file (`Nbd2`) if that settles it, else the rank (`N1d2`), else both.
 
 @@ chGame
-**`chGame(H, res)`** gathers a game to keep: the players, the date, the day in the game, the result (`*` while it's still going) and the moves in one string.
+**`chGame(H, res)`** gathers a game to keep: the players, the date and time (`chNow`), the day in the game, the result (`*` while it's still going) and the moves in one string.
 
 @@ chKeep
 **`chKeep`** saves the last 12 finished games with your save (`S.flags.chGames`). They're only text, about half a kilobyte each.
@@ -29,7 +32,7 @@ The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough
 **`chPgn(g)`: the file.** PGN ("portable game notation") is plain text that every chess program reads: a few `[Name "value"]` lines, a blank line, then the numbered moves, wrapped before 80 characters. When this was written, 150 random games were read back by an independent chess library and every one ended in the same position.
 
 @@ chSaveFile
-**`chSaveFile`**: the usual way for a web page to save a file: wrap the text in a `Blob`, give it a temporary address, and click a link to it.
+**`chSaveFile`** (named by `chFileName`: the players, the date, and the time to the second, so two games on one day get two names): the usual way for a web page to save a file: wrap the text in a `Blob`, give it a temporary address, and click a link to it.
 
 @@ chOpen
 **`chOpen` and `chClose`**: one sheet for the moves, past games and the guide, in the blue of the talk box. `back` is what Close returns to, when that's another page rather than the game.

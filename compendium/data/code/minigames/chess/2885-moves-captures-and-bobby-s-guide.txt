@@ -45,6 +45,30 @@ hook(
     }
 );
 // #endregion
+// #region what a move sounds like
+/* v3.282: the piece that's taken, then a crowning, then check, checkmate or stalemate, one after the other.
+   Works from the position before the move. You're White; true if the move ends the game */
+function chSound(G, m) {
+  const you = chW(m.p),
+    N = chMake(G, m),
+    chk = chCheck(N),
+    end = !chLegal(N).length,
+    long = { p: 0.22, n: 0.8, b: 0.45, r: 0.55, q: 0.85 };
+  let at = 0;
+  if (m.x) {
+    const pc = m.x.toLowerCase();
+    SND.fx('chTake', { pc, lost: !you });
+    at = long[pc];
+  } else SND.fx('tick');
+  if (m.p.toLowerCase() === 'p' && (m.t < 8 || m.t >= 56)) {
+    SND.fx('chCrown', at);
+    at += 0.75;
+  }
+  if (end) SND.fx(...(chk ? ['chMate', { at, won: you }] : ['chStale', at]));
+  else if (chk) SND.fx('chCheck', { at, yours: !you });
+  return end;
+}
+// #endregion
 // #region the moves, in chess notation, and the file
 const chName = s => 'abcdefgh'[s & 7] + (8 - (s >> 3));
 /* a move the way chess books write it: Nf3, exd5, O-O, R1e2, e8=Q+, Qh4# */
@@ -66,14 +90,23 @@ function chNote(G, m) {
   return t.toUpperCase() + which + (m.x ? 'x' : '') + chName(m.t) + end;
 }
 const CH_RES = { w: '1-0', l: '0-1', d: '1/2-1/2' };
-/* a game as it's kept: who, when, how it ended, and its moves */
-function chGame(H, res) {
+/* today's date and the time, the way the file writes them: 2026.12.25 and 13:11:05 */
+function chNow() {
   const d = new Date(),
     two = n => String(n).padStart(2, '0');
+  return [
+    [d.getFullYear(), two(d.getMonth() + 1), two(d.getDate())].join('.'),
+    [d.getHours(), d.getMinutes(), d.getSeconds()].map(two).join(':'),
+  ];
+}
+/* a game as it's kept: who, when, how it ended, and its moves */
+function chGame(H, res) {
+  const [date, time] = chNow();
   return {
     w: H.lead.name,
     b: H.opp ? H.opp.n : 'Bobby',
-    date: `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`,
+    date,
+    time,
     day: S.flags.day || 1,
     r: CH_RES[res] || '*',
     m: H.san.join(' '),
@@ -103,6 +136,7 @@ function chPgn(g) {
       ['White', g.w],
       ['Black', g.b],
       ['Result', g.r],
+      ...(g.time ? [['Time', g.time]] : []) /* games kept before v3.282 have only the date */,
     ].map(([k, v]) => `[${k} "${q(v)}"]`),
     lines = [''];
   for (const w of [...chPairs(g.m).flatMap(([n, a, b]) => [`${n}. ${a}`, b].filter(Boolean)), g.r]) {
@@ -121,7 +155,13 @@ function chSaveFile(text, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-const chFileName = g => `chess-${g.w}-vs-${g.b}-${g.date}`.replace(/[^\w.-]+/g, '-').replace(/\./g, '-') + '.pgn';
+/* with the time the game ended (or now, if it's still going), so two games on one day never share a name */
+const chStamp = (...parts) =>
+    parts
+      .filter(Boolean)
+      .join('-')
+      .replace(/[^\w-]+/g, '-') + '.pgn',
+  chFileName = g => chStamp('chess', g.w, 'vs', g.b, g.date, g.time);
 // #endregion
 // #region a sheet of our own, over the board or the journal
 const chSheet = document.createElement('div');
@@ -201,9 +241,11 @@ chSheet.addEventListener('click', e => {
     case 'save':
       chSaveFile(chPgn(g), chFileName(g));
       return said(`Saved as ${chFileName(g)} in your Downloads.`);
-    case 'all':
-      chSaveFile((S.flags.chGames || []).map(chPgn).join('\n'), 'chess-games.pgn');
-      return said('Saved as chess-games.pgn in your Downloads.');
+    case 'all': {
+      const all = chStamp('chess-games', ...chNow());
+      chSaveFile((S.flags.chGames || []).map(chPgn).join('\n'), all);
+      return said(`Saved as ${all} in your Downloads.`);
+    }
     case 'copy':
       return navigator.clipboard
         .writeText(chPgn(g))
@@ -309,10 +351,10 @@ function chShow() {
     const [f, t] = [chAt(p.seq[k]), chAt(p.seq[k].slice(2))],
       m = chLegal(T.G).find(m => m.f === f && m.t === t);
     if (!m) return;
+    chSound(T.G, m);
     T.G = chMake(T.G, m);
     T.last = m;
     k++;
-    SND.fx(m.x ? 'confirm' : 'tick');
     chDrawPage();
     T.tm = setTimeout(next, 1100);
   };

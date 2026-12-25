@@ -112,8 +112,19 @@ The title theme, for example, is a slow (84 bpm) brass melody over string pads, 
 @@ "function tone(type, f0, f1, dur, vol, when, echo)"
 **Effect helpers.** `tone` plays a tone that starts at `f0` and slides exponentially to `f1`, with a 5 ms attack and an exponential fade over `dur`, optionally into the echo. `noise` plays a burst of the shared noise through a filter that sweeps from `f0` to `f1`.
 
+@@ "const FX_TAKE = {"
+**`FX_TAKE`: a sound for each chess piece taken (v3.282).** Each is a small picture in sound:
+
+- **Pawn:** two short triangle tones that drop, with a click of noise: wood on wood.
+- **Knight:** four of those in a galloping rhythm, high and low hooves by turns, then six wobbling pulse tones for the whinny.
+- **Bishop:** a bell. A bell's overtones aren't whole multiples of its note, so it rings at 1, 2, 2.4, 3 and 4.2 times 392 Hz, the higher ones dying away sooner.
+- **Rook:** a low thump, a rush of low noise, and four stones landing one after another.
+- **Queen:** eight glassy notes falling, then a thud.
+
+Every frequency is multiplied by `k`: 1 for a piece you take, 0.72 (about a fourth lower) for one you lose.
+
 @@ "const FX = {"
-**`FX`: the sound effects**, each a short recipe of tones and noise: `tick` (menu), `confirm`, `back`, `buy`, `sell`, `hit`, `crit`, `miss`, `heal`, `boom`, `summon`, `encounter`, `chest`, `door`, `levelup`, `splash`, `bite`, `catch`, `cast`, `thunder`, `zap` and `transition`.
+**`FX`: the sound effects**, each a short recipe of tones and noise: `tick` (menu), `confirm`, `back`, `buy`, `sell`, `hit`, `crit`, `miss`, `heal`, `boom`, `summon`, `encounter`, `chest`, `door`, `levelup`, `splash`, `bite`, `catch`, `cast`, `thunder`, `zap` and `transition`. The chess ones (v3.282) are `chTake`, `chCrown`, `chCheck`, `chMate` and `chStale`. Most of them take `at`, a delay in seconds, so that one move's sounds follow each other. Check uses a tritone, the most restless interval there is; the stalemate chord is a suspended one, which never settles into major or minor.
 
 For example `confirm` is a 990 Hz pulse blip and then, 45 ms later, a 1480 Hz one: up a fifth, which sounds like "yes". `back` goes down instead. `hit` is a burst of low-passed noise sweeping down from 2400 Hz with a square tone dropping from 180 to 70 Hz. `crit` is the same, harder, with a high glint on top.
 

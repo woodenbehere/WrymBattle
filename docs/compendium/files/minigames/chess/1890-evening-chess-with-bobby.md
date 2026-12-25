@@ -192,7 +192,7 @@ The animation loop: every screen refresh, count a frame and redraw (`chDraw`). `
 If a piece is selected and this square is one of its legal destinations, play that move (577–581). Otherwise, if you tapped one of your own (White) pieces, select it and work out its legal moves (582–585), with a tick sound. Tapping anywhere else clears the selection.
 
 @@ chPlay
-**chPlay(m)** plays a move, yours or Bobby’s. `you` is true when the piece is White. Make the move, remember it for the highlight, clear the selection, count the half-move, and play a sound (a different one for captures).
+**chPlay(m)** plays a move, yours or Bobby’s. `you` is true when the piece is White. Make the move, remember it for the highlight, clear the selection, count the half-move, and play its sounds (`chSound`).
 
 Before the move is made, it's written down in chess notation (`H.san`, by `chNote`), and a captured piece is added to that player's string in `H.cap` for the tray under their portrait. Both are in [[minigames/chess/2885-moves-captures-and-bobby-s-guide.js]].
 
@@ -203,7 +203,7 @@ Is the game over? Line 600 lists the legal replies for the side now to move. Non
 Whose turn next. If you just moved: Bobby says something fitting (in check, lost a piece, or just thinking), the state becomes `'bobby'`, and after 0.65 seconds (so it feels like he is thinking) he picks a move with `chBobby` at your chosen strength and plays it through this same function. If Bobby just moved, it’s your turn, with his comment.
 
 @@ chFinish
-**chFinish(res, msg)** ends the game: `res` is `'w'`, `'l'` or `'d'` (win, loss, draw, from your side). It shows the message, adds one to your record in `S.flags.chess` (creating the record the first time), plays the victory fanfare or a sound, and saves the game.
+**chFinish(res, msg)** ends the game: `res` is `'w'`, `'l'` or `'d'` (win, loss, draw, from your side). It shows the message, adds one to your record in `S.flags.chess` (creating the record the first time), plays the victory fanfare (1.1 seconds after a checkmate, so the gong can ring) or a sound, and saves the game.
 
 `chKeep` puts the finished game's moves with the last 12 (v3.280).
 

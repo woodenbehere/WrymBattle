@@ -597,6 +597,7 @@ function chTap(sq) {
 function chPlay(m) {
   const H = CHG,
     you = chW(m.p);
+  const end = chSound(H.G, m);
   H.san.push(chNote(H.G, m));
   if (m.x) H.cap[you ? 'w' : 'b'] += m.x;
   H.G = chMake(H.G, m);
@@ -604,10 +605,10 @@ function chPlay(m) {
   H.sel = -1;
   H.moves = [];
   H.ply++;
-  SND.fx(m.x ? 'confirm' : 'tick');
   const ms = chLegal(H.G),
     chk = chCheck(H.G);
   if (!ms.length) {
+    H.quiet = end; /* the end has been heard already: chFinish needn't add its own */
     if (chk)
       return you
         ? chFinish('w', 'Checkmate! Bobby laughs and slaps his knee. “Well, I’ll be. You got me fair and square.”')
@@ -637,8 +638,9 @@ function chFinish(res, msg) {
   const R = (S.flags.chess = S.flags.chess || { w: 0, l: 0, d: 0 });
   R[res]++;
   chKeep(H, res);
-  if (res === 'w') SND.jingle('victory', 5200);
-  else SND.fx(res === 'l' ? 'back' : 'confirm');
+  /* a win: let the gong ring first */
+  if (res === 'w') setTimeout(() => SND.jingle('victory', 5200), H.quiet ? 1100 : 0);
+  else if (!H.quiet) SND.fx(res === 'l' ? 'back' : 'confirm');
   saveGame();
 }
 /* the 64 squares with their pieces and highlights, its top left corner at (x0, y0): the game's board, and the guide's */

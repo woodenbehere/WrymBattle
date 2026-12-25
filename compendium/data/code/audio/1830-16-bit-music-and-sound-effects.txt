@@ -1546,7 +1546,99 @@ const SND = (() => {
   }
   const arp = (notes, step, type, vol, len) =>
     notes.forEach((n, i) => tone(type || 'p25', mtof(n), 0, len || 0.18, vol || 0.12, i * step, true));
+  /* v3.282: chess — a sound for each kind of piece taken. k is the pitch: lower for a piece you lose */
+  const FX_TAKE = {
+    /* a wooden knock */
+    p(k) {
+      tone('triangle', 620 * k, 380 * k, 0.07, 0.3);
+      noise(0.04, 'bandpass', 1900 * k, 900 * k, 0.28, 0, 2);
+      tone('triangle', 410 * k, 250 * k, 0.09, 0.2, 0.09);
+    },
+    /* hoofbeats, and a whinny */
+    n(k) {
+      [0, 0.1, 0.2, 0.34].forEach((at, i) => {
+        tone('triangle', (i % 2 ? 520 : 700) * k, (i % 2 ? 330 : 430) * k, 0.06, 0.26, at);
+        noise(0.03, 'bandpass', 1500 * k, 800 * k, 0.16, at, 2);
+      });
+      [1180, 980, 1090, 860, 940, 640].forEach((f, i) => tone('p25', f * k, f * k * 0.86, 0.08, 0.06, 0.4 + i * 0.055));
+    },
+    /* a chapel bell */
+    b(k) {
+      for (const [m, v, d] of [
+        [1, 0.16, 1.5],
+        [2.0, 0.09, 1.1],
+        [2.4, 0.08, 0.9],
+        [3.0, 0.05, 0.6],
+        [4.2, 0.03, 0.35],
+      ])
+        tone('sine', 392 * k * m, 0, d, v, 0, true);
+      noise(0.03, 'highpass', 3000, 5000, 0.08);
+    },
+    /* a tower coming down */
+    r(k) {
+      tone('sine', 110 * k, 42 * k, 0.4, 0.34);
+      noise(0.55, 'lowpass', 1300 * k, 120, 0.42);
+      [0.12, 0.2, 0.31, 0.4].forEach((at, i) => {
+        noise(0.07, 'bandpass', (900 - i * 130) * k, 300, 0.24, at, 1.5);
+        tone('triangle', (240 - i * 30) * k, 90 * k, 0.07, 0.14, at);
+      });
+    },
+    /* the queen: a long glassy fall, and a thud */
+    q(k) {
+      [91, 88, 84, 79, 76, 72, 67, 60].forEach((n, i) => {
+        tone('triangle', mtof(n) * k, 0, 0.3, 0.12, i * 0.07, true);
+        tone('sine', mtof(n + 12) * k, 0, 0.18, 0.04, i * 0.07, true);
+      });
+      tone('sine', 130 * k, 45 * k, 0.5, 0.32, 0.56);
+      noise(0.3, 'lowpass', 900 * k, 100, 0.25, 0.56);
+    },
+  };
   const FX = {
+    chTake({ pc, lost } = {}) {
+      (FX_TAKE[pc] || FX_TAKE.p)(lost ? 0.72 : 1);
+    },
+    /* a pawn is crowned: a run up, a chord and a sparkle */
+    chCrown(at = 0) {
+      [60, 64, 67, 72, 76, 79].forEach((n, i) => tone('p25', mtof(n), 0, 0.14, 0.08, at + i * 0.06, true));
+      for (const n of [72, 76, 79, 84]) tone('triangle', mtof(n), 0, 0.8, 0.08, at + 0.38, true);
+      [96, 100, 103, 108].forEach((n, i) => tone('sine', mtof(n), 0, 0.22, 0.04, at + 0.45 + i * 0.07, true));
+    },
+    /* check: two quick calls, bright when you give it and low when it's your king */
+    chCheck({ at = 0, yours } = {}) {
+      const [a, b] = yours ? [57, 63] : [76, 82];
+      for (const t of [0, 0.17]) {
+        tone('square', mtof(a), 0, 0.07, 0.15, at + t, true);
+        tone('square', mtof(b), 0, 0.1, 0.15, at + t + 0.06, true);
+      }
+    },
+    /* checkmate: the king topples, then a gong — rising when you win, sinking when you lose */
+    chMate({ at = 0, won } = {}) {
+      [0, 0.13, 0.22, 0.28].forEach((t, i) => tone('triangle', 420 - i * 40, 240, 0.06, 0.24 - i * 0.04, at + t));
+      for (const [m, v, d] of [
+        [1, 0.26, 2],
+        [1.48, 0.12, 1.5],
+        [2.13, 0.09, 1.1],
+        [2.9, 0.05, 0.7],
+      ])
+        tone('sine', 98 * m, 98 * m * 0.985, d, v, at + 0.4, true);
+      noise(0.5, 'lowpass', 1200, 150, 0.16, at + 0.4);
+      (won ? [67, 72, 76] : [63, 60, 56, 51]).forEach((n, i) =>
+        tone('triangle', mtof(n), 0, won ? 0.4 : 0.6, 0.11, at + 0.6 + i * (won ? 0.1 : 0.24), true)
+      );
+    },
+    /* stalemate: a question nobody answers */
+    chStale(at = 0) {
+      for (const [n, t, d] of [
+        [67, 0, 0.3],
+        [65, 0.28, 0.3],
+        [67, 0.56, 0.3],
+        [62, 0.84, 1.1],
+        [67, 0.84, 1.1],
+        [72, 0.84, 1.1],
+      ])
+        tone('triangle', mtof(n), 0, d, 0.12, at + t, true);
+      tone('sine', mtof(43), 0, 1.1, 0.14, at + 0.84);
+    },
     tick() {
       tone('p25', 1320, 0, 0.035, 0.05);
     },

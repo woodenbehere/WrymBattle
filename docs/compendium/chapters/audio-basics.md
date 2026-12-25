@@ -141,16 +141,17 @@ id: sound-effects
 title: Sound effects from two building blocks
 kind: music
 show: SND.tone, SND.noise
-inputs: Menu = ['tick', 'confirm', 'back', 'buy'] | Battle = ['hit', 'crit', 'miss', 'heal'] | Everything = Object.keys(FX)
+inputs: Menu = ['tick', 'confirm', 'back', 'buy'] | Battle = ['hit', 'crit', 'miss', 'heal'] | Chess = ['chTake:p', 'chTake:n', 'chTake:b', 'chTake:r', 'chTake:q', 'chCrown', 'chCheck', 'chStale'] | Everything = Object.keys(FX)
 ideas: Make every effect deeper: multiply `f0` and `f1` by 0.5 in `tone` | Give `noise` a longer tail: change `0.0008` to `0.05` | Remove `exponentialRampToValueAtTime` from `tone` and hear the clicks
 ---
 bus = makeBus(soundDesk());
-const names = input.filter(n => FX[n]);
+const names = input.filter(n => FX[n.split(':')[0]]);
 names.forEach((n, i) => {
-  bus.c.currentTime = 0.1 + i * 0.6; // each effect starts "now", so move now along
-  FX[n]();
+  bus.c.currentTime = 0.1 + i * 0.9; // each effect starts "now", so move now along
+  const [fx, pc] = n.split(':'); // chess: which piece was taken
+  FX[fx](pc && { pc });
 });
-print('Effects, 0.6 s apart: ' + names.join(', '));
+print('Effects, 0.9 s apart: ' + names.join(', '));
 ```
 
 ## Browsers start silent

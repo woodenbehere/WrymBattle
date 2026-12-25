@@ -2119,3 +2119,9 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **"The Long Game"** plays at every chessboard: with Bobby, at the diners, and against or watching Morrow. A flute plays White and plucked strings answer as Black, over a ticking clock.
 - Poker night keeps the campfire tune the two used to share.
 - The pianists at the inns know it too.
+
+## Chess you can hear (v3.282)
+- **Every captured piece has its own sound**: a wooden knock for a pawn, hoofbeats and a whinny for a knight, a chapel bell for a bishop, falling stone for a rook, and a long glassy fall for a queen. The pieces you lose sound lower than the ones you take.
+- **A pawn crowned** gets a fanfare, **check** two quick calls (bright when you give it, low when it's your king), **checkmate** a toppling king and a gong, and **stalemate** a question nobody answers.
+- Bobby's guide uses the same sounds when its moves play out.
+- **Saved games have the time in their name**, to the second, so two games on one day never share a file name: `chess-Garrick-vs-Morrow-2026-12-25-13-11-05.pgn`.

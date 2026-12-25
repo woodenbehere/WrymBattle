@@ -301,7 +301,7 @@ chSheet.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-chess]');
-  if (b) b.dataset.chess === 'guide' ? chGuide() : chGames();
+  if (b) b.dataset.chess === 'guide' ? chGuide() : b.dataset.chess === 'school' ? chSchool() : chGames();
 });
 // #endregion
 // #region Bobby's guide to chess
@@ -328,6 +328,7 @@ function chStop() {
   if (CHT) clearTimeout(CHT.tm);
   CHT = null;
   chReviewStop();
+  chSchoolStop();
 }
 function chPage(i) {
   const T = CHT,
@@ -338,6 +339,7 @@ function chPage(i) {
     chOpen(
       '<h3>Bobby’s Guide to Chess</h3>' +
         `<div class="chtop"><img alt="" src="${drawBobbyPortrait()}"><p>“Pull up a chair. I’ll show you the way my pa showed me: one piece at a time.”</p></div>` +
+        '<div class="chrow"><button type="button" class="btn" data-ch="school">Openings, traps and checkmates</button></div>' +
         `<div class="chtoc">${CH_GUIDE.map((p, k) => `<button type="button" class="btn" data-ch="page" data-i="${k + 1}">${k + 1}. ${p.t}</button>`).join('')}</div>`,
       T.back
     );

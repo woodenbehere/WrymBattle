@@ -168,6 +168,26 @@
    "minigames/chess/2885"
   ]
  },
+ "chess-lesson": {
+  "caption": "An opening's page: the idea, its lines, when to use it",
+  "files": [
+   "minigames/chess/3240",
+   "minigames/chess/3260"
+  ]
+ },
+ "chess-lesson-mate": {
+  "caption": "Finding a checkmate",
+  "files": [
+   "minigames/chess/3250",
+   "minigames/chess/3260"
+  ]
+ },
+ "chess-lesson-move": {
+  "caption": "Learning a line: the move, and what it's for",
+  "files": [
+   "minigames/chess/3260"
+  ]
+ },
  "chess-load": {
   "caption": "Loading a .pgn file from Chess.com or Lichess",
   "files": [
@@ -192,6 +212,14 @@
   "caption": "How a game went: accuracy, the opening, and what to work on",
   "files": [
    "minigames/chess/3220"
+  ]
+ },
+ "chess-school": {
+  "caption": "Bobby's chess school: openings, traps and checkmates, and how far you've got",
+  "files": [
+   "minigames/chess/3240",
+   "minigames/chess/3250",
+   "minigames/chess/3260"
   ]
  },
  "closeup_chess_pieces": {

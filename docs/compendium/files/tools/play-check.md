@@ -27,6 +27,8 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 
 **The chess review** runs with the real engine: a file with comments, side lines, a set-up position, a knight promotion and an impossible move must be read correctly; Scholar's Mate must be marked and explained; and practice from it must turn the board round for Black, count for nothing, and come back to the same move.
 
+**The chess school** is played from end to end: every line of every lesson, by tapping the board, first with the arrows and then from memory. It fails if a lesson has a move that isn't legal, a move of yours without a reason, a checkmate that isn't one, or two answers to the same position. A second step makes wrong moves on purpose and checks what Bobby says to them.
+
 @@ "begin('words and buttons'"
 **Words and buttons** (v3.278): beside the king and further down the hall, at five screen sizes, the talk box and the one-line messages must not touch Jump or Use, and Jump must come back afterwards. Since v3.279, messages and place names must not touch the day line either.
 

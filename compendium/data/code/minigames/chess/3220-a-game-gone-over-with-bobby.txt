@@ -591,6 +591,46 @@ function chShowLine() {
 }
 // #endregion
 // #region the board and the graph
+/* the middle of a square on the drawn board (chBoard) */
+const chMid = (s, flip) => [18 + (flip ? 7 - (s & 7) : s & 7) * 16, 14 + (flip ? 7 - (s >> 3) : s >> 3) * 16];
+/* a green arrow along a move */
+function chArrowTo(c, m, flip) {
+  const [x0, y0] = chMid(m.f, flip),
+    [x1, y1] = chMid(m.t, flip),
+    a = Math.atan2(y1 - y0, x1 - x0),
+    ex = x1 - Math.cos(a) * 5,
+    ey = y1 - Math.sin(a) * 5;
+  c.strokeStyle = c.fillStyle = 'rgba(40,150,70,.85)';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(x0, y0);
+  c.lineTo(ex, ey);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.lineTo(ex - Math.sin(a) * 4.5, ey + Math.cos(a) * 4.5);
+  c.lineTo(ex + Math.sin(a) * 4.5, ey - Math.cos(a) * 4.5);
+  c.fill();
+}
+/* a small round sign on the corner of a square */
+function chBadge(c, s, sign, col, flip) {
+  const [x, y] = chMid(s, flip);
+  c.fillStyle = '#14101a';
+  c.beginPath();
+  c.arc(x + 6.5, y - 6.5, 5.4, 0, 7);
+  c.fill();
+  c.fillStyle = col;
+  c.beginPath();
+  c.arc(x + 6.5, y - 6.5, 4.6, 0, 7);
+  c.fill();
+  c.fillStyle = '#14101a';
+  c.font = 'bold 6.5px sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(sign, x + 6.5, y - 6.2);
+  c.textAlign = 'start';
+  c.textBaseline = 'alphabetic';
+}
 function chReviewDraw() {
   const R = CHR,
     cvs = R && chSheet.querySelector('.chrv .chbd canvas');
@@ -598,48 +638,15 @@ function chReviewDraw() {
   const c = cvs.getContext('2d'),
     flip = R.you === 'b',
     k = R.i - 1,
-    at = R.line || { G: R.pos[R.i], last: k >= 0 ? R.ms[k] : null },
-    mid = s => [18 + (flip ? 7 - (s & 7) : s & 7) * 16, 14 + (flip ? 7 - (s >> 3) : s >> 3) * 16];
+    at = R.line || { G: R.pos[R.i], last: k >= 0 ? R.ms[k] : null };
   chBoard(c, at.G, { last: at.last, flip });
   if (R.done && !R.line && k >= 0) {
     const j = R.J[k],
       [, sign, col] = CH_MARK[j.mark];
     /* the move that was better: a green arrow */
-    if (chBad(j.mark) && j.best) {
-      const [x0, y0] = mid(j.best.f),
-        [x1, y1] = mid(j.best.t),
-        a = Math.atan2(y1 - y0, x1 - x0),
-        ex = x1 - Math.cos(a) * 5,
-        ey = y1 - Math.sin(a) * 5;
-      c.strokeStyle = c.fillStyle = 'rgba(40,150,70,.85)';
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(x0, y0);
-      c.lineTo(ex, ey);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(x1, y1);
-      c.lineTo(ex - Math.sin(a) * 4.5, ey + Math.cos(a) * 4.5);
-      c.lineTo(ex + Math.sin(a) * 4.5, ey - Math.cos(a) * 4.5);
-      c.fill();
-    }
+    if (chBad(j.mark) && j.best) chArrowTo(c, j.best, flip);
     /* what kind of move it was: a sign on the corner of its square */
-    const [x, y] = mid(R.ms[k].t);
-    c.fillStyle = '#14101a';
-    c.beginPath();
-    c.arc(x + 6.5, y - 6.5, 5.4, 0, 7);
-    c.fill();
-    c.fillStyle = col;
-    c.beginPath();
-    c.arc(x + 6.5, y - 6.5, 4.6, 0, 7);
-    c.fill();
-    c.fillStyle = '#14101a';
-    c.font = 'bold 6.5px sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(sign, x + 6.5, y - 6.2);
-    c.textAlign = 'start';
-    c.textBaseline = 'alphabetic';
+    chBadge(c, R.ms[k].t, sign, col, flip);
   }
   $('chPly').textContent = R.line ? 'instead' : R.i ? `${chMoveNo(R, k)} ${R.san[k]}` : 'Start';
   $('chSumBtn').hidden = !R.done;
@@ -728,6 +735,7 @@ function chSummary() {
     sides = [first, first === 'w' ? 'b' : 'w'],
     turn = chTurn(R),
     o = R.names[R.book],
+    learn = o && chLessonFor(o.name, R.you),
     slips = {};
   R.J.forEach((j, k) => {
     if (!chBad(j.mark) || R.pos[k].turn !== R.you) return;
@@ -749,7 +757,9 @@ function chSummary() {
         )
         .join('') +
       '</table>' +
-      (o ? `<p><b>Opening:</b> ${esc(chNamed(o))}</p>` : '') +
+      (o
+        ? `<p><b>Opening:</b> ${esc(chNamed(o))}${learn ? ` <button type="button" class="btn chmini" data-ch="rvlearn" data-i="${learn.id}">Learn it</button>` : ''}</p>`
+        : '') +
       (turn >= 0
         ? `<p><b>Turning point:</b> ${chMoveNo(R, turn)} ${R.san[turn]}. ${esc((R.why[turn] = R.why[turn] || chWhy(R, turn)).t)}</p><div class="chrow"><button type="button" class="btn" data-ch="rvto" data-i="${turn + 1}">See it</button></div>`
         : '<p>No one move swung it. A steady game.</p>') +

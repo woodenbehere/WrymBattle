@@ -1,4 +1,4 @@
-/* v3.283: from the review, set the position up on the board and play it out against Bobby. It's practice: it doesn't count */
+/* v3.283: from the review (or, since v3.284, a lesson), set the position up on the board and play it out against Bobby. It's practice: it doesn't count */
 // #region practice from a position
 /* your turn nearest to the move showing: before your own move (to try another), or after the other side's. -1: the game is over there */
 function chTurnFor(R) {
@@ -20,33 +20,56 @@ function chSwap(G) {
     cs: ['K', 'Q', 'k', 'q'].filter(q => cs.includes(q)).join(''),
   };
 }
-function chPlayOn() {
-  const R = CHR,
-    i = chTurnFor(R);
-  if (i < 0) return;
-  const swap = R.you === 'b',
-    G = swap ? chSwap(R.pos[i]) : R.pos[i],
-    taken = s =>
-      R.ms
-        .slice(0, i)
-        .filter((m, k) => m.x && R.pos[k].turn === s)
-        .map(m => m.x)
-        .join(''),
-    turn = t => [...t].map(p => (chW(p) ? p.toLowerCase() : p.toUpperCase())).join(''),
-    { g, i: at } = R,
-    back = CHG ? null : R.back; /* no finished game to go back to, if the review was opened from one */
+/* what each side has taken in the first n moves */
+const chTakenBy = (pos, ms, n) => {
+  const by = s =>
+    ms
+      .slice(0, n)
+      .filter((m, k) => m.x && pos[k].turn === s)
+      .map(m => m.x)
+      .join('');
+  return { w: by('w'), b: by('b') };
+};
+/* set a position up on the board, to play out against Bobby. you: the side you have in it. cap: what's been taken; say: his first words;
+   to, go: where it leads back to, in words and in deed */
+function chPractice(G, you, { cap, say, to, go }) {
+  const swap = you === 'b',
+    turn = t => [...t].map(p => (chW(p) ? p.toLowerCase() : p.toUpperCase())).join('');
   chBack = null;
   chClose();
   if (CHG) chEnd();
   if (!jOv.hidden) $('jClose').click(); /* opened from the journal: the board goes over the game, not over that */
   CH_OPP = null;
   chStart(2);
+  if (swap) G = chSwap(G);
   Object.assign(CHG, {
     G,
     fen: chFenOf(G),
-    cap: swap ? { w: turn(taken('b')), b: turn(taken('w')) } : { w: taken('w'), b: taken('b') },
-    again: { g, back, at },
-    msg: `Bobby: ${swap ? 'I’ve turned it round, so you have White. ' : ''}Right, show me what you’d do instead.`,
+    cap: swap ? { w: turn(cap.b), b: turn(cap.w) } : cap,
+    again: { to, go },
+    msg: `Bobby: ${swap ? 'I’ve turned it round, so you have White. ' : ''}${say}`,
+  });
+  /* Bobby's turn first */
+  if (G.turn === 'b') {
+    const H = CHG;
+    H.state = 'bobby';
+    setTimeout(() => {
+      const b = CHG === H && !H.over && chBobby(H.G, H.level);
+      if (b) chPlay(b);
+    }, 1600);
+  }
+}
+function chPlayOn() {
+  const R = CHR,
+    i = chTurnFor(R);
+  if (i < 0) return;
+  const { g, i: at } = R,
+    back = CHG ? null : R.back; /* no finished game to go back to, if the review was opened from one */
+  chPractice(R.pos[i], R.you, {
+    cap: chTakenBy(R.pos, R.ms, i),
+    say: 'Right, show me what you’d do instead.',
+    to: 'the review',
+    go: () => chReview(g, back, at),
   });
 }
 /* what Bobby says at the end of it */
@@ -68,10 +91,10 @@ hook(
       }
       H.over = true;
       H.state = 'over';
-      H.msg = CH_AGAIN[res] + ' Tap to go back to the review.';
+      H.msg = `${CH_AGAIN[res]} Tap to go back to ${H.again.to}.`;
       H.done = chGame(H, res);
       if (!H.quiet) SND.fx(res === 'l' ? 'back' : 'confirm');
-      chOver(H, 'Back to the review');
+      chOver(H, `Back to ${H.again.to}`);
     }
 );
 /* once a game is over, Resign becomes the way to go over it */
@@ -93,7 +116,7 @@ hook(
     function (quit) {
       const a = CHG && CHG.again;
       const r = ce.call(this, a ? false : quit);
-      if (a) chReview(a.g, a.back, a.at);
+      if (a) a.go();
       return r;
     }
 );

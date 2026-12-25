@@ -150,7 +150,7 @@ Line 406: the table is solid (you can’t walk through it). Line 407: walking in
 @@ "layer('interact', 'farmhouse@9632', function (ia11, tx, ty) {"
 What happens when you use the table. `layer('interact', …)` adds a step to the game’s interact chain (same idea as a hook). If you are in the farmhouse, nobody is standing there, and the tile is the table:
 
-Lines 426–427 build your record against Bobby, e.g. “(You’re 3–5–1 against him.)”, from `S.flags.chess`, which is saved with the game. Lines 428–431: if Bobby isn’t home, or is asleep, you just get a line. Otherwise (432–443) he offers a game with three strengths. `askChoice` returns a promise; `.then(c => …)` runs when you pick, with `c` = 0, 1 or 2 for Easy, Friendly or Play to win, which becomes the game’s `level`. The last two offers open his guide and your past games (v3.283).
+Lines 426–427 build your record against Bobby, e.g. “(You’re 3–5–1 against him.)”, from `S.flags.chess`, which is saved with the game. Lines 428–431: if Bobby isn’t home, or is asleep, you just get a line. Otherwise (432–443) he offers a game with three strengths. `askChoice` returns a promise; `.then(c => …)` runs when you pick, with `c` = 0, 1 or 2 for Easy, Friendly or Play to win, which becomes the game’s `level`. The last two offers open his chess school (v3.284) and your past games (v3.283).
 
 Line 445: anything else goes on down the chain.
 

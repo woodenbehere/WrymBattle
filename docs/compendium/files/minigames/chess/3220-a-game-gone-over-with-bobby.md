@@ -104,6 +104,8 @@ Each reason carries a kind (`what`), which the summary counts, and `gave`: it ha
 @@ "// #region the board and the graph"
 ### The board and the graph
 
+**`chMid`**, **`chArrowTo`** and **`chBadge`** find the middle of a square, draw a green arrow along a move, and put a small round sign on a square's corner. The chess school draws with them too.
+
 **`chReviewDraw()`**: the shared board picture (`chBoard`), turned round if you had Black; a green arrow for the better move; and the mark as a badge on the piece that moved.
 
 @@ chGraphDraw
@@ -118,7 +120,7 @@ Each reason carries a kind (`what`), which the summary counts, and `gave`: it ha
 **`chTurn(R)`: the move the game turned on.** Not simply the worst move: in a messy game both sides may throw it away several times. It's the slip that put the winner ahead *for good*. If nobody won, it's the biggest swing.
 
 @@ chSummary
-**`chSummary()`**: the table of marks and accuracy, the opening, the turning point, and the two things that cost you most (an inaccuracy counts one, anything worse two). It ends with who did the analysis and links to the engine's license and source, which the license asks for.
+**`chSummary()`**: the table of marks and accuracy, the opening (with a way to Bobby's lesson on it, if there is one for the side you had), the turning point, and the two things that cost you most (an inaccuracy counts one, anything worse two). It ends with who did the analysis and links to the engine's license and source, which the license asks for.
 
 @@ "CH_ACT.review = "
 What the review's buttons do.

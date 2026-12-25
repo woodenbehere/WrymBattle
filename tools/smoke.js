@@ -70,6 +70,10 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','chess-review',review+`chGo(29);1`,{fresh:1});
   add('game','chess-review-summary',review+`1`,{fresh:1});
   add('game','chess-load',`chLoad();1`,{fresh:1});
+  add('game','chess-school',`enterInterior('farmhouse');S.flags.chSchool={'italian.0':2,'italian.1':1,'ruy.0':1,'french.0':2};chSchool();1`,{fresh:1});
+  add('game','chess-lesson',`enterInterior('farmhouse');S.flags.chSchool={'italian.0':2,'italian.1':1};chLesson(chAllLessons()[0]);1`,{fresh:1});
+  add('game','chess-lesson-move',`enterInterior('farmhouse');chTeach(chAllLessons()[0],1,false,null);CHL.k=10;chTeachStep(CHL);1`,{fresh:1});
+  add('game','chess-lesson-mate',`enterInterior('farmhouse');chTeach(chAllLessons().find(L=>L.id==='m-smother'),0,true,null);CHL.k=6;chTeachStep(CHL);1`,{fresh:1});
   add('game','chess-guide',`chGuide(6);1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});

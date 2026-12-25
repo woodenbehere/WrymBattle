@@ -53,6 +53,7 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 - **`2880`**: the 3D board.
 - **`2885`**: the captured pieces, the list of moves and its file, and Bobby's guide.
 - **`3200`** to **`3230`** (v3.283): going over a finished game. `3200` runs Stockfish in a worker, `3210` reads games from files, `3220` marks the moves and finds the words, `3230` lets you play on from any position.
+- **`3240`** to **`3260`** (v3.284): Bobby's chess school. `3240` and `3250` are the lessons, written as moves with notes; `3260` is the teacher.
 - Chess at the diners and with Morrow is in [[towns/people/2950-hand-drawn-villager-portraits-the-heroes.js]], [[towns/party/3070-the-party-spreads-out.js]] and [[towns/people/3150-everyone-has-something-to-say.js]].
 
 ## Worth knowing

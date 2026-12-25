@@ -2132,3 +2132,12 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Your last 12 games** can be reviewed too, from the journal's Games page or by asking Bobby at his table.
 - **Games from elsewhere**: load a .pgn file from Chess.com, Lichess or any chess app, or paste the moves in. If you had Black, the board turns round.
 - The analysis is by **Stockfish 19**, a free chess engine that runs on your own device. It's fetched once (about 2 MB) and then works offline. Bobby still plays with his own head.
+
+## Bobby's Chess School (v3.284)
+- **Twelve openings**, six with White and six with Black, in 37 lines: Italian, Ruy Lopez, Scotch, King's Gambit, Queen's Gambit and London; Sicilian, French, Caro-Kann, Scandinavian, Queen's Gambit Declined and King's Indian. Each says what the idea is, when to use it and what to look out for.
+- **You play the moves.** Bobby shows you the move and says what it's for, you make it, and he answers for the other side. Play something else and he tells you what's wrong with it, or that it's a fine move from another opening.
+- **From memory**: go through a line again with no arrows. Without a slip or a hint, it gets a star.
+- **Ten famous traps**, from stopping Scholar's Mate to the pawn that becomes a knight, and how to step around each of them.
+- **Eleven checkmates** to find: Morphy at the opera, the smothered mate, the Greek gift and more.
+- **Play it out against Bobby** from the end of any opening. With Black he turns the board round, so you still have White.
+- The school is at Bobby's table ("Teach me something"), on the journal's Games page, and in the guide to chess. When you review a game, **Learn it** beside the opening's name goes to its lesson.

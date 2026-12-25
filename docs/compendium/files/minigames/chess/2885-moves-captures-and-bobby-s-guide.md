@@ -50,10 +50,12 @@ The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough
 
 **`CH_ACT`** is a table of button actions. The files that come after this one add their own buttons to the sheet by adding to it, so this click handler never needs to change.
 
+The journal's buttons (`data-chess`) open the games, the guide or, since v3.284, the chess school.
+
 @@ "let CHT = null;"
 ### Bobby's guide
 
-**`CHT`** is the open guide: the page, the position on its board, the piece picked, and the timer that plays moves. `chFen` reads a position from FEN, the usual one-line description: rows from the top, a letter for a piece and a number for that many empty squares. `back` is where closing it leads, when it was opened from a review.
+**`CHT`** is the open guide: the page, the position on its board, the piece picked, and the timer that plays moves. `chFen` reads a position from FEN, the usual one-line description: rows from the top, a letter for a piece and a number for that many empty squares. `back` is where closing it leads, when it was opened from a review. Its contents page also leads on to the openings, traps and checkmates in [[minigames/chess/3260-bobby-s-chess-school.js]].
 
 @@ chPage
 **`chPage(i)`** shows a page: 0 is the contents, and going past either end comes back to it. Taps on the board are turned into a square by dividing the picture into ninths (eight squares and the frame).

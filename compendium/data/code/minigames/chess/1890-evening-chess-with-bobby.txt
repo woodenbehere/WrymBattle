@@ -433,12 +433,12 @@ function chessTableTiles(t, tx, ty, f, ch) {
         'Easy game',
         'Friendly game',
         'Play to win',
-        'Teach me how to play',
+        'Teach me something',
         'Look over a game with me',
         'Not now',
       ]).then(c => {
         if (c >= 0 && c <= 2) chStart(c);
-        if (c === 3) chGuide();
+        if (c === 3) chSchool();
         if (c === 4) chGames();
       });
     }

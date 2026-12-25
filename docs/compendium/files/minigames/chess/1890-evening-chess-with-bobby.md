@@ -229,7 +229,7 @@ Positions the two names under the portraits. Because they’re HTML, they need s
 While Bobby thinks, a little speech bubble with 0–3 dots cycles above his portrait. Then the score line (“Easy game” and so on) and the message box are updated, but only when their text changed (`H._sc` and `H._m` remember what’s already shown). Touching the page only when needed keeps the loop cheap.
 
 @@ chEnd
-**chEnd(quit)** closes the game: stop the animation, remove the overlay, clear `CHG`. If you walked away mid-game (after at least two half-moves), Bobby says he’ll remember where the pieces were. `renderMenu()` refreshes the menus underneath.
+**chEnd(quit)** closes the game: stop the animation, remove the overlay, close the list of moves or the guide if one is open over it, clear `CHG`. If you walked away mid-game (after at least two half-moves), Bobby says he’ll remember where the pieces were. `renderMenu()` refreshes the menus underneath.
 
 @@ "window.addEventListener("
 Keyboard. While a game is open, these listeners run first (the `true` at the end means “capture phase”) and stop the key from reaching the rest of the game, so the arrow keys don’t walk your hero around behind the board. Escape quits; Space or Enter closes a finished game.

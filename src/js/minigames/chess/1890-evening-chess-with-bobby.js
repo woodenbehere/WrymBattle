@@ -769,6 +769,9 @@ function chEnd(quit) {
   if (!CHG) return;
   cancelAnimationFrame(CHG.raf);
   CHG.wrap.remove();
+  /* the list of moves or the guide, if one is open, goes with it */
+  chBack = null;
+  if (!chSheet.hidden) chClose();
   const H = CHG;
   CHG = null;
   S.chOn = false;

@@ -2111,3 +2111,6 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Bobby's Guide to Chess**: 20 short lessons, from setting up the board to pins, forks and a good start. Tap any piece on a lesson's board to see where it can go, and watch the special moves play out. It's on the chess screen, at Bobby's table and in the journal.
 - **Upright phones**: the messages and buttons moved below the board, where they no longer cover it.
 - The queen has a proper pointed crown, so she no longer looks like a rook.
+
+## Chess tidy-up (v3.280.1)
+- Leaving a chess game also closes its list of moves or the guide, if one was open.

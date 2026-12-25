@@ -34,7 +34,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(13px,2.6cqh,24px
 #cv{width:100%;height:100%;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
 .stage.shake{animation:shake .45s linear}
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-3px 2px}40%{translate:3px -2px}60%{translate:-2px -1px}80%{translate:2px 1px}}
-.banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-size:calc(clamp(11px,2.6cqw,28px) * var(--t-info,1));letter-spacing:.06em;background:var(--panel);color:var(--text);border:2px solid var(--line-hi);box-shadow:0 0 0 2px #000;padding:4px 14px;white-space:nowrap}
+.banner{position:absolute;top:var(--msgtop,8px);left:50%;transform:translateX(-50%);font-family:var(--f-display);font-size:calc(clamp(11px,2.6cqw,28px) * var(--t-info,1));letter-spacing:.06em;background:var(--panel);color:var(--text);border:2px solid var(--line-hi);box-shadow:0 0 0 2px #000;padding:4px 14px;white-space:nowrap}
 .note{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 24px);font-size:calc(clamp(15px,3cqw,32px) * var(--t-msg,1));background:rgba(14,11,16,.88);border:1px solid var(--line);padding:3px 10px;text-align:center}
 .boss{position:absolute;left:8px;top:8px;display:grid;gap:3px;font-family:var(--f-display);font-size:9px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .bossbar{width:clamp(60px,18cqw,220px);height:4px;background:#000;border:1px solid var(--line)}
@@ -56,7 +56,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(13px,2.6cqh,24px
 .boss{gap:2px}.boss span{margin-top:2px}
 .dlg{position:absolute;left:6px;right:6px;bottom:6px;background:linear-gradient(#2c48b8,#121a62);border:2px solid #e8e8f0;box-shadow:0 0 0 2px #000;border-radius:3px;padding:.35em .7em 1em;color:#ffffff;font-size:calc(clamp(14px,3.3cqw,30px) * var(--t-dlg,1));line-height:1.15;z-index:6;cursor:pointer}
 .dlg p{margin:0}.dlg span{position:absolute;right:.6em;bottom:.15em;font-size:.7em;animation:glow .8s steps(2) infinite;color:#ffd34a}
-.stage.map .note{bottom:auto;top:8px}
+.stage.map .note{bottom:auto;top:var(--msgtop,8px)}
 #fishHud{position:fixed;z-index:12;pointer-events:none;font-family:var(--f-body);color:#f4ecd8}
 body.bigmap #fishHud{z-index:32}
 #fishHud[hidden],#fishCard[hidden],#fishHud [hidden]{display:none!important}
@@ -92,8 +92,10 @@ body.bigmap #fishHud{z-index:32}
 .stage.cutfx .note{top:auto!important;bottom:10px!important}
 .stage.cutfx #mini,.stage.cutfx .minix,.stage.cutfx #qTrk{visibility:hidden}
 /* info text sits on the side of the screen away from the hero */
-.stage.castle.msgTop .note{bottom:auto;top:8px}
-.stage.castle.msgTop .banner:not([hidden])~.note,.stage.map .banner:not([hidden])~.note{top:calc(16px + 1.6em);bottom:auto}
+/* below the day line when it's showing (v3.279) */
+.stage:has(#skyDay.on){--msgtop:var(--under,8px)}
+.stage.castle.msgTop .note{bottom:auto;top:var(--msgtop,8px)}
+.stage.castle.msgTop .banner:not([hidden])~.note,.stage.map .banner:not([hidden])~.note{top:calc(var(--msgtop,8px) + 8px + 1.6em);bottom:auto}
 .stage.castle.msgTop .dlg,.stage.map .dlg{bottom:auto;top:6px}
 .bossbar i{display:block;height:100%;background:var(--hp-crit);width:100%}
 #pops{position:absolute;inset:0;pointer-events:none}
@@ -470,7 +472,7 @@ body.gp #tring .gpf{transform:translate(-50%,-50%) scale(1.12)}
 .dsleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8em;margin:0 0 4px}.dsleg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
 .dinvctl{display:flex;flex-wrap:wrap;gap:6px 10px}.dinvmap{position:relative;margin:2px 0 4px}.dinvmap canvas{width:100%;max-width:520px;display:block;image-rendering:pixelated;border:1px solid rgba(232,220,192,.3)}.rtab.dinv tbody tr{cursor:pointer}.rtab.dinv td:first-child{text-align:left}.rtab.dinv tbody tr.on td{background:rgba(255,211,74,.14)}.rtab.dinv tbody tr:hover td{background:rgba(255,255,255,.06)}.dinvsrc{margin:2px 0 8px;padding-left:1.1em;font-size:.82em;line-height:1.35}
 button[data-a="exit"]{-webkit-touch-callout:none;user-select:none}button[data-a="exit"].holding{background-image:linear-gradient(90deg,rgba(255,211,74,.55),rgba(255,211,74,.55));background-repeat:no-repeat;background-size:0% 100%;animation:exithold .55s linear forwards}@keyframes exithold{to{background-size:100% 100%}}
-.stage:has(#dlg:not([hidden])) .note{z-index:5!important;top:auto!important;bottom:10px!important}.stage:not(.msgTop):has(#dlg:not([hidden])) .note{top:8px!important;bottom:auto!important}
+.stage:has(#dlg:not([hidden])) .note{z-index:5!important;top:auto!important;bottom:10px!important}.stage:not(.msgTop):has(#dlg:not([hidden])) .note{top:var(--msgtop,8px)!important;bottom:auto!important}
 /* v3.278: words keep clear of the Jump and Use buttons. --pad is the room they take on the right; while someone is
    talking Jump (which does nothing then) steps aside, and the talk box ends just left of Use */
 .stage.castle:has(#actpad.show){--use:58px;--pad:calc(var(--use)*2 + 30px)}
@@ -480,6 +482,7 @@ button[data-a="exit"]{-webkit-touch-callout:none;user-select:none}button[data-a=
 .stage.castle:not(.msgTop):has(#actpad.show):has(#dlg[hidden]) .note,.stage.castle.msgTop:has(#actpad.show):has(#dlg:not([hidden])) .note{left:10px;right:var(--pad);transform:none;width:fit-content;max-width:none;margin:0 auto}
 @media (max-height:420px){.stage.castle:has(#actpad.show){--use:50px}}
 @container (max-width:480px){.stage.castle:has(#actpad.show) .dlg{right:var(--pad)}}
+@container (max-width:360px){.note{font-size:calc(13px*var(--t-msg,1))}}
 #choiceOv{z-index:40!important}
 #dOv [data-dact]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #vbOv{position:fixed;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none}#vbOv canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}#vbOv .vbx{position:absolute;top:6px;right:6px;background:rgba(10,8,14,.75);color:#f0ece0;border:1px solid #6a5a4a;border-radius:6px;font-size:16px;width:32px;height:32px}

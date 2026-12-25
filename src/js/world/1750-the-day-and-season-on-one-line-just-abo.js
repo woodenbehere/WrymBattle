@@ -27,6 +27,8 @@ hook(
           skyDay.style.top = Math.round(r.top - sr.top + 3 * k) + 'px';
           skyDay.style.height = Math.round(8.5 * k) + 'px';
           skyDay.style.fontSize = Math.max(9, Math.round(5.2 * k)) + 'px';
+          /* where messages at the top may start, so this line never covers them (v3.279) */
+          stage.style.setProperty('--under', Math.round(r.top - sr.top + 11.5 * k) + 5 + 'px');
         }
         skyDay.classList.toggle('on', !FRAME.sheet && !S.over);
       } catch (e) {

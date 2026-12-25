@@ -12,6 +12,7 @@ The calendar has **45-day seasons** and a **180-day year**. Version 3.137.2 show
 
 - **The text:** worked out from the day number. The day of the season is `((d − 1) % 45) + 1`, the year `⌊(d − 1)/180⌋ + 1`. When snow lies on the land, a few words about it are added ("a dusting of snow", "deep drifts"), from `snowWord` in [[world/3000-the-land-changes-with-the-seasons.js]].
 - **Placing it:** the text is positioned and sized from the canvas's place and zoom `k`. To avoid touching the page every frame, all of this is joined into a **key** and only applied when the key changes.
+- **Keeping messages clear of it (v3.279):** the line's lower edge is written on the stage as the style variable `--under`. While the line is showing, the style sheet starts messages and place-name banners there instead of at the very top, where the line used to cover their first words.
 - **When it shows:** only when no sheet is open and the game isn't on a result card.
 
 `skyDayT` records when this last ran.

@@ -2100,3 +2100,7 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 ## Words clear of the buttons (v3.278)
 - The **Jump** and **Use** buttons no longer cover what people say. While someone is talking, the box ends just left of Use, which stays where it is, and Jump steps aside.
 - One-line messages at the bottom of the screen keep clear of both buttons too.
+
+## Messages below the day line (v3.279)
+- Messages and place names at the top of the screen now start just below the day and season line, which used to cover their first words. This goes for the world map as well as indoors.
+- On very narrow screens, such as a folded phone, messages are a little smaller, so long ones fit.

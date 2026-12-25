@@ -37,6 +37,8 @@ summary: Version 3.244 stopped bumping into things from using them: walking into
 
 **`pressBtn(el, fn)`**: acts on **press**, not release (`pointerdown`, which feels instant), shows the pressed look until release, and stops the press and the click from reaching the game underneath.
 
+**Keeping clear of words (v3.278).** The buttons sit in the bottom right corner, where the talk box and one-line messages also appear. The style sheet settles it: while the buttons are showing, `--pad` is the room they take, and the box and messages end there. While someone is talking, Jump (which does nothing then) is hidden, so the box only makes room for Use, and Use doesn't move from under your thumb. It's done with `:has()`, which lets a style depend on what's showing elsewhere on the stage, so no code runs for it.
+
 @@ "onFrame(() => {"
 **Showing them**: a frame job (`onFrame`) checks every frame whether you're walking around a place on foot with nothing else on screen (no cutscene, lock, open sheet or minigame), and shows or hides the pad. Whether a sheet is open comes from `FRAME.sheet`, measured once a frame, rather than searching the page again.
 

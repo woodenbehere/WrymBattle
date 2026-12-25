@@ -2096,3 +2096,7 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Swipe left or right on Continue** to turn through your three save slots. The ‹ › arrows, the arrow keys and a controller's left and right do the same.
 - Continue loads the slot shown, and now also says its day and time played.
 - **Start uses the slot you turned to**, says which one, and still asks for a second tap before replacing a save. If you haven't chosen and a slot is empty, it goes there.
+
+## Words clear of the buttons (v3.278)
+- The **Jump** and **Use** buttons no longer cover what people say. While someone is talking, the box ends just left of Use, which stays where it is, and Jump steps aside.
+- One-line messages at the bottom of the screen keep clear of both buttons too.

@@ -25,6 +25,9 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 @@ "begin('minigames"
 **Every minigame twice**: once left halfway, once played to its end. After each, no window may be open and the hero must be able to walk. Chess is played with the game's own move picker, fishing by watching the ring and the fish, and the battle simulator must leave the party exactly as it was.
 
+@@ "begin('words and buttons'"
+**Words and buttons** (v3.278): beside the king and further down the hall, at four screen sizes, the talk box and the one-line messages must not touch Jump or Use, and Jump must come back afterwards.
+
 @@ "begin('ingredients'"
 **Every recipe**: each ingredient must come from somewhere, and the diners must be able to say where; each beast must drop its cut; and a diner learns, stocks, cooks and sells every dish.
 

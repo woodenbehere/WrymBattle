@@ -2114,3 +2114,8 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 
 ## Chess tidy-up (v3.280.1)
 - Leaving a chess game also closes its list of moves or the guide, if one was open.
+
+## A theme for chess (v3.281)
+- **"The Long Game"** plays at every chessboard: with Bobby, at the diners, and against or watching Morrow. A flute plays White and plucked strings answer as Black, over a ticking clock.
+- Poker night keeps the campfire tune the two used to share.
+- The pianists at the inns know it too.

@@ -84,7 +84,7 @@ id: build-a-song
 title: The game's own songs, built note by note
 kind: music
 show: SND.build
-inputs: Title = 'title' | Overworld = 'overworld' | Pond fishing = 'fishpond' | Sea fishing = 'fishsea' | Town = 'town' | Battle = 'battle' | Sneaking = 'sneak' | Victory = 'victory'
+inputs: Title = 'title' | Overworld = 'overworld' | Chess = 'chess' | Pond fishing = 'fishpond' | Sea fishing = 'fishsea' | Town = 'town' | Battle = 'battle' | Sneaking = 'sneak' | Victory = 'victory'
 time: 6
 ideas: In `build`, change the arpeggio so it only goes up | Make every bass note an octave higher: `r2 = 48 + c.r` | Play twice as fast: `spb: 30 / S0.bpm`
 ---
@@ -101,7 +101,7 @@ id: drum-patterns
 title: Drum patterns on sixteen steps
 kind: music
 show: SND.DRUMS
-inputs: Light = 'light' | Brush = 'brush' | Shuffle = 'shuffle' | March = 'march' | Battle = 'battle' | Heartbeat = 'heart' | Sneak = 'sneak' | Sea swell = 'swell'
+inputs: Light = 'light' | Brush = 'brush' | Shuffle = 'shuffle' | March = 'march' | Battle = 'battle' | Heartbeat = 'heart' | Sneak = 'sneak' | Chess clock = 'clock' | Sea swell = 'swell'
 ideas: Add a snare on every off-beat in `light`: `[2, 0.3], [6, 0.3], [10, 0.3], [14, 0.3]` | Make a pattern of your own and add it to the inputs by name | Change a step's second number (its accent) from 0.6 to 1
 ---
 SONGS.beat = { bpm: 110, lead: 'flute', harm: [], bass: 'long', drums: input, chords: 'C C F G', mel: ['. . . . . . . .'] };
@@ -136,7 +136,7 @@ for (const e of s.ev) playEv(B, e, 0.1 + e.b * s.spb, s.spb, B.music, B.echoIn);
 
 ## Choosing the song
 
-Every 400 ms, `sndPick()` decides what fits: the title theme on the title screen; a sneaking tune while Vesh is alone at night; a boss theme against a dragon, a boss or a big monster, otherwise one of several battle themes; the airship theme when flying; overworld or night music on the map; a tune for the pond and one for the sea while fishing; the homestead theme on the farm; dungeon music in dungeons; the town theme elsewhere. Many later features hook `sndPick` to choose their own music: poker night plays the campfire tune, a gramophone plays the songs you wrote.
+Every 400 ms, `sndPick()` decides what fits: the title theme on the title screen; a sneaking tune while Vesh is alone at night; a boss theme against a dragon, a boss or a big monster, otherwise one of several battle themes; the airship theme when flying; overworld or night music on the map; a tune for the pond and one for the sea while fishing; a tune for the chessboard; the homestead theme on the farm; dungeon music in dungeons; the town theme elsewhere. Many later features hook `sndPick` to choose their own music: poker night plays the campfire tune, a gramophone plays the songs you wrote.
 
 Victory, defeat and the camp scene play as **jingles**: `SND.jingle('victory', 5200)` plays the victory fanfare for 5.2 seconds, then the music goes back to whatever fits.
 

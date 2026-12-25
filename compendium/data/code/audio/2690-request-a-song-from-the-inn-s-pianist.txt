@@ -6,6 +6,7 @@ const PIANO_SONGS = [
   ['town', 'Market Day'],
   ['homestead', 'Home on the Homestead'],
   ['camp', 'Campfire Lullaby'],
+  ['chess', 'The Long Game'],
   ['skyride', 'Sky Ride Boogie'],
   ['fishpond', 'Willow Water'],
   ['fishsea', 'Over the Deep'],

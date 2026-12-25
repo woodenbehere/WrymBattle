@@ -775,6 +775,89 @@ const SND = (() => {
         },
       ],
     },
+    /* v3.281: chess — White (a flute) says something, Black (plucked strings, an octave down) answers, over a ticking clock */
+    chess: {
+      bpm: 84,
+      lead: 'flute',
+      harm: ['pad'],
+      bass: 'oom',
+      drums: 'clock',
+      vol: { lead: 1, harm: 0.7, harm2: 2.1, bass: 0.8, drums: 0.6 },
+      chords: 'Am G F E7 Am Dm E7 Am Am G F C Dm Am E7 Am C G Am Em F C Dm E7 Am F Dm E7 Am Dm E7 Am',
+      mel: [
+        'A4 - C5 - E5 - D5 C5',
+        'B4 - - D5 B4 - G4 -',
+        '. . . . . . . .',
+        '. . . . . . . .',
+        'C5 - E5 - A5 - G5 E5',
+        'F5 - - E5 D5 - F5 -',
+        '. . . . . . . .',
+        '. . . . . . . .',
+        'A4 - C5 - E5 - D5 C5',
+        'D5 - B4 - G4 - B4 -',
+        'C5 - A4 - F5 - E5 D5',
+        'E5 - - - C5 - G4 -',
+        'F5 - E5 D5 A4 - D5 -',
+        'E5 - C5 - A4 - E5 -',
+        'D5 - B4 - G#4 - B4 -',
+        'A4 - - - - - . .',
+        'G4 - C5 - E5 - G5 -',
+        'D5 - - - B4 - D5 -',
+        '. . . . . . . .',
+        '. . . . . . . .',
+        'A4 - C5 - F5 - A5 -',
+        'G5 - - - E5 - C5 -',
+        '. . . . . . . .',
+        '. . . . . . . .',
+        'A5 - E5 C5 A4 C5 E5 -',
+        'F5 - C5 A4 F4 A4 C5 -',
+        'D5 - F5 - A5 - F5 D5',
+        'E5 - D5 - B4 - G#4 -',
+        'C5 - B4 A4 E5 - C5 -',
+        'D5 - F5 - E5 - D5 -',
+        'B4 - - C5 B4 - G#4 -',
+        'A4 - - - - - . .',
+      ],
+      tracks: [
+        {
+          i: 'pluck',
+          mel: [
+            '. . . . . . . .',
+            '. . . . . . . .',
+            'A3 - C4 - F4 - E4 D4',
+            'E4 - - B3 G#3 - B3 -',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            'G#3 - B3 - D4 - C4 B3',
+            'A3 - - - - - . .',
+            'A3 - - - C4 - E4 -',
+            'G3 - - - B3 - D4 -',
+            'A3 - - - F4 - C4 -',
+            'G3 - C4 - E4 - - -',
+            'A3 - - - D4 - F4 -',
+            'E4 - - - C4 - A3 -',
+            'B3 - - - D4 - E4 -',
+            'C4 - E4 - A3 - - -',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            'E4 - A3 - C4 - E4 -',
+            'B3 - - - G3 - B3 -',
+            '. . . . . . . .',
+            '. . . . . . . .',
+            'F4 - D4 - A3 - D4 -',
+            'E4 - - - G#3 - B3 -',
+            '. . . . A3 - C4 -',
+            '. . . . A3 - C4 -',
+            'F4 - - - D4 - A3 -',
+            'G#3 - - - B3 - D4 -',
+            'E4 - - - C4 - - -',
+            'D4 - - - A3 - F4 -',
+            'D4 - - - B3 - - -',
+            'A3 - - - - - . .',
+          ],
+        },
+      ],
+    },
     /* v3.275: fishing at sea — three, three and two eighths to a bar, so it rocks like a boat, with a wave every four bars */
     fishsea: {
       bpm: 92,
@@ -1088,6 +1171,15 @@ const SND = (() => {
   };
   /* v3.151.2: battle drums: driving kick, a hard backbeat, sixteenth hats with accents, a crash every four bars and tom fills */
   const DRUMS = {
+    /* a chess clock: tick, tock */
+    clock: {
+      hat: [
+        [0, 0.7],
+        [4, 0.4],
+        [8, 0.7],
+        [12, 0.4],
+      ],
+    },
     sneak: {
       kick: [
         [0, 0.6],
@@ -1876,9 +1968,10 @@ function sndPickScene() {
         if (S.scene !== 'trans') S.pianoReq = null;
       } else if (!S.flags.solo) return R.k;
     }
+    if (S && S.chOn) return 'chess'; /* v3.281: at any chessboard, anywhere */
     if (S && S.scene === 'castle' && IM && IM.inn) return 'sneak'; /* v3.184: the inns */
     if (S && (S.agOn || S.flOn)) return 'homestead'; /* v3.176: archery and the other lawn games */
-    if (S && (S.pkOn || S.chOn)) return 'camp'; /* v3.169 poker night, v3.160 evening chess */
+    if (S && S.pkOn) return 'camp'; /* v3.169: poker night */
     if (S && S.vbOn) return 'town'; /* v3.159: volleyball */
     if (typeof titleOv !== 'undefined' && !titleOv.hidden) return 'title';
     if (S.scene === 'trans' && performance.now() - sndTrans < 1600) return null;

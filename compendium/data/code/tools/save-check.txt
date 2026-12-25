@@ -21,7 +21,7 @@ const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),
   cut = html.lastIndexOf('})();');
 const HOOKED = html.slice(0, cut) + 'window.__ev=c=>eval(c);\n' + html.slice(cut);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.wasm': 'application/wasm', '.tsv': 'text/plain', '.txt': 'text/plain' };
 let delay = 0; /* how slowly the server answers for a page */
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]);
@@ -244,6 +244,26 @@ const K = 'ember-wyrm-save-1';
     await p.start();
     check('opens with no connection', (await p.ev('!!S')) === true, 0);
     await p.context().setOffline(false);
+    /* the chess engine: a polite word without it, then kept for good once it has been fetched */
+    const review = async m => {
+      await p.ev(`chReview({w:'A',b:'B',date:'',day:1,you:'w',r:'1-0',m:'${m}'},null);1`);
+      await p.waitForFunction(() => window.__ev(`(CHR&&CHR.done)||/internet/.test(chSheet.textContent)`), null, { timeout: 60000 });
+      const r = await p.ev(`CHR&&CHR.done?CHR.J.map(j=>j.mark).join(' '):chSheet.textContent`);
+      await p.ev('chClose();1');
+      return r;
+    };
+    await p.context().setOffline(true);
+    let r = await review('e4 e5 Qh5 Nf6');
+    check('a chess review with no connection, before the engine was ever fetched, says so', /needs the internet/.test(r), r);
+    await p.context().setOffline(false);
+    r = await review('e4 e5 Qh5 Nf6');
+    check('…and works once there is one', /^book book /.test(r), r);
+    await p.context().setOffline(true);
+    await p.start();
+    r = await review('e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#');
+    check('after that it works offline', /blun best$/.test(r), r);
+    await p.context().setOffline(false);
+    await p.evaluate(async () => (await caches.open('ember-wyrm-engine-0')).put('/x', new Response('x')));
     /* the update button: only this game's worker and caches */
     await p.evaluate(async () => (await caches.open('rosary-v9')).put('/x', new Response('x')));
     const nav = p.waitForNavigation({ timeout: 15000 });
@@ -252,6 +272,10 @@ const K = 'ember-wyrm-save-1';
     await nav;
     await p.waitForFunction(() => !!window.__ev, null, { timeout: 20000 });
     check('the update button leaves other apps’ caches alone', (await p.evaluate(() => caches.keys())).includes('rosary-v9'), await p.evaluate(() => caches.keys()));
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.waitForTimeout(500);
+    const eng = (await p.evaluate(() => caches.keys())).filter(k => k.startsWith('ember-wyrm-engine-'));
+    check('an update keeps the chess engine, and clears an older one', eng.length === 1 && eng[0] !== 'ember-wyrm-engine-0', eng);
     await shut(p);
   }
   await browser.close();

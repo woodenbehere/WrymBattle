@@ -210,6 +210,9 @@ Pitching a Tent (on the world map or at a dungeon save circle) plays a 5½-secon
 
 In touch view, the world map's action ring has a **Camp** button showing how many Tents you carry (it's hidden while aboard a ship or airship). In dungeons it appears while you stand on a save circle.
 
+## The chess review and its engine
+Finished chess games can be gone over move by move (v3.283). The analysis is by **Stockfish 19**, in the `engine/` folder: a separate program, unmodified, under the GNU GPL version 3 (`engine/COPYING.txt`). Where it and the list of openings came from is in [engine/README.md](engine/README.md).
+
 ## Change log
 Options › About › **Change log** lists every version, newest first, with the date and time and a short description. The list is built from the git history: before each release run `python3 tools/changelog.py vX.Y.Z "what changed"` to rebuild it with the new entry.
 

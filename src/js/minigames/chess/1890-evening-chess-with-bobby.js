@@ -202,8 +202,8 @@ function chMake(G, m) {
   B[m.t] = m.p;
   B[m.f] = '';
   if (m.epc) B[m.t + (chW(m.p) ? 8 : -8)] = '';
-  if (m.p === 'P' && m.t < 8) B[m.t] = 'Q';
-  if (m.p === 'p' && m.t >= 56) B[m.t] = 'q';
+  if (m.p === 'P' && m.t < 8) B[m.t] = m.pro || 'Q';
+  if (m.p === 'p' && m.t >= 56) B[m.t] = m.pro || 'q';
   if (m.cas != null) {
     B[m.cto] = B[m.cas];
     B[m.cas] = '';
@@ -434,10 +434,12 @@ function chessTableTiles(t, tx, ty, f, ch) {
         'Friendly game',
         'Play to win',
         'Teach me how to play',
+        'Look over a game with me',
         'Not now',
       ]).then(c => {
         if (c >= 0 && c <= 2) chStart(c);
         if (c === 3) chGuide();
+        if (c === 4) chGames();
       });
     }
     return ia11(tx, ty);
@@ -551,7 +553,8 @@ function chStart(level) {
     const rb = wrap.querySelector('.chres');
     let arm = 0;
     rb.onclick = () => {
-      if (!CHG || CHG.over) return;
+      if (!CHG) return;
+      if (CHG.over) return chAfter();
       if (CHG.ply < 2) {
         chEnd(true);
         return;
@@ -561,7 +564,7 @@ function chStart(level) {
         rb.textContent = 'Tap again to resign';
         setTimeout(() => {
           arm = 0;
-          rb.textContent = 'Resign';
+          if (!CHG || !CHG.over) rb.textContent = 'Resign';
         }, 3000);
         return;
       }
@@ -644,12 +647,12 @@ function chFinish(res, msg) {
   saveGame();
 }
 /* the 64 squares with their pieces and highlights, its top left corner at (x0, y0): the game's board, and the guide's */
-function chSquares(c, B, x0, y0, { last, sel, chk, moves }) {
+function chSquares(c, B, x0, y0, { last, sel, chk, moves, flip }) {
   for (let s = 0; s < 64; s++) {
     const r = s >> 3,
       f = s & 7,
-      x = x0 + f * 16,
-      y = y0 + r * 16;
+      x = x0 + (flip ? 7 - f : f) * 16,
+      y = y0 + (flip ? 7 - r : r) * 16;
     c.fillStyle = (r + f) % 2 ? '#a8784a' : '#e8d0a0';
     c.fillRect(x, y, 16, 16);
     if (last && (s === last.f || s === last.t)) {

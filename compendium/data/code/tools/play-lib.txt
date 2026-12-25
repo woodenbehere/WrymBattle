@@ -426,9 +426,12 @@ async function open(o = {}) {
        looked like a lost save */
     const html = src.slice(0, cut) + 'window.__ev=c=>eval(c);\n' + src.slice(cut);
     server = require('http').createServer((q, r) => {
-      const ok = q.url === '/';
-      r.writeHead(ok ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' });
-      r.end(ok ? html : '');
+      /* the page, and the chess engine that the game reviews need */
+      const eng = /^\/engine\/[\w.-]+$/.test(q.url) && path.join(ROOT, q.url),
+        ok = q.url === '/' || (eng && fs.existsSync(eng)),
+        type = !eng ? 'text/html; charset=utf-8' : /\.js$/.test(eng) ? 'text/javascript' : /\.wasm$/.test(eng) ? 'application/wasm' : 'text/plain';
+      r.writeHead(ok ? 200 : 404, { 'content-type': type });
+      r.end(!ok ? '' : eng ? fs.readFileSync(eng) : html);
     });
     await new Promise(f => server.listen(0, '127.0.0.1', f));
     URL0 = `http://127.0.0.1:${server.address().port}/`;

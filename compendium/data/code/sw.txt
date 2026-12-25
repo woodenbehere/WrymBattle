@@ -1,6 +1,7 @@
 // Drakes of Dusk and Dawn service worker: precaches the game shell, caches Google Fonts on first use.
-const VERSION = 'ember-wyrm-v3.282';
+const VERSION = 'ember-wyrm-v3.283';
 const FONTS = 'ember-wyrm-fonts'; // kept from version to version
+const ENGINE = 'ember-wyrm-engine-1'; // the chess engine and opening list: kept until this number goes up (see engine/README.md)
 const WAIT = 3000; // how long to wait for the network before opening the saved copy
 const SHELL = [
   './',
@@ -28,6 +29,7 @@ async function tidy() {
     for (const req of await c.keys()) if (isFont(new URL(req.url))) await fonts.put(req, await c.match(req));
     await caches.delete(k);
   }
+  for (const k of await caches.keys()) if (k.startsWith('ember-wyrm-engine-') && k !== ENGINE) await caches.delete(k);
 }
 self.addEventListener('activate', e => {
   e.waitUntil(tidy().catch(() => {}).then(() => self.clients.claim()));
@@ -74,6 +76,20 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     // only the game's own page: the code compendium next door has its own service worker
     if (url.pathname === HOME || url.pathname === HOME + 'index.html') e.respondWith(openPage(e));
+    return;
+  }
+
+  // The chess engine: fetched the first time chess is played, then always from here.
+  if (url.pathname.startsWith(HOME + 'engine/')) {
+    e.respondWith(
+      caches.open(ENGINE).then(async c => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.status === 200) await c.put(req, res.clone());
+        return res;
+      })
+    );
     return;
   }
 

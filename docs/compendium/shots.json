@@ -168,10 +168,30 @@
    "minigames/chess/2885"
   ]
  },
+ "chess-load": {
+  "caption": "Loading a .pgn file from Chess.com or Lichess",
+  "files": [
+   "minigames/chess/3210"
+  ]
+ },
  "chess-moves": {
   "caption": "A game under way: the pieces each player has taken, under the portraits",
   "files": [
    "minigames/chess/2885"
+  ]
+ },
+ "chess-review": {
+  "caption": "Going over a game: the mark, the better move, and why",
+  "files": [
+   "minigames/chess/3200",
+   "minigames/chess/3220",
+   "minigames/chess/3230"
+  ]
+ },
+ "chess-review-summary": {
+  "caption": "How a game went: accuracy, the opening, and what to work on",
+  "files": [
+   "minigames/chess/3220"
   ]
  },
  "closeup_chess_pieces": {

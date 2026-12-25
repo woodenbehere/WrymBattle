@@ -77,7 +77,13 @@ function chNote(G, m) {
     N = chMake(G, m),
     end = chCheck(N) ? (chLegal(N).length ? '+' : '#') : '';
   if (m.cas != null) return (m.t > m.f ? 'O-O' : 'O-O-O') + end;
-  if (t === 'p') return (m.x ? 'abcdefgh'[m.f & 7] + 'x' : '') + chName(m.t) + (m.t < 8 || m.t >= 56 ? '=Q' : '') + end;
+  if (t === 'p')
+    return (
+      (m.x ? 'abcdefgh'[m.f & 7] + 'x' : '') +
+      chName(m.t) +
+      (m.t < 8 || m.t >= 56 ? '=' + (m.pro || 'Q').toUpperCase() : '') +
+      end
+    );
   /* another piece of the same kind could go there too: say which, by its file if that settles it, or its rank */
   const twins = chLegal(G).filter(o => o.p === m.p && o.t === m.t && o.f !== m.f),
     which = !twins.length
@@ -108,6 +114,8 @@ function chGame(H, res) {
     date,
     time,
     day: S.flags.day || 1,
+    you: H.watch ? '' : 'w',
+    ...(H.fen ? { fen: H.fen } : {}),
     r: CH_RES[res] || '*',
     m: H.san.join(' '),
   };
@@ -119,9 +127,11 @@ function chKeep(H, res) {
   L.unshift(H.done);
   L.length = Math.min(L.length, 12);
 }
-const chPairs = m => {
+/* its moves in pairs; one that starts with Black to move begins with a gap */
+const chPairs = (m, fen) => {
   const L = m ? m.split(' ') : [],
     out = [];
+  if (/ b /.test(fen || '')) L.unshift('…');
   for (let i = 0; i < L.length; i += 2) out.push([i / 2 + 1, L[i], L[i + 1] || '']);
   return out;
 };
@@ -129,17 +139,26 @@ const chPairs = m => {
 function chPgn(g) {
   const q = s => String(s).replace(/["\\]/g, '\\$&'),
     head = [
-      ['Event', `Chess, day ${g.day}`],
-      ['Site', 'Drakes of Dusk and Dawn'],
+      ['Event', g.ev || `Chess, day ${g.day}`],
+      ['Site', g.ev ? '?' : 'Drakes of Dusk and Dawn'],
       ['Date', g.date],
       ['Round', '-'],
       ['White', g.w],
       ['Black', g.b],
       ['Result', g.r],
       ...(g.time ? [['Time', g.time]] : []) /* games kept before v3.282 have only the date */,
+      ...(g.fen
+        ? [
+            ['SetUp', '1'],
+            ['FEN', g.fen],
+          ]
+        : []) /* it didn't start from the beginning */,
     ].map(([k, v]) => `[${k} "${q(v)}"]`),
     lines = [''];
-  for (const w of [...chPairs(g.m).flatMap(([n, a, b]) => [`${n}. ${a}`, b].filter(Boolean)), g.r]) {
+  for (const w of [
+    ...chPairs(g.m, g.fen).flatMap(([n, a, b]) => (a === '…' ? [`${n}... ${b}`] : [`${n}. ${a}`, b].filter(Boolean))),
+    g.r,
+  ]) {
     if ((lines[lines.length - 1] + ' ' + w).length > 79) lines.push('');
     lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + w).trim();
   }
@@ -170,8 +189,10 @@ chSheet.className = 'sheet';
 chSheet.hidden = true;
 document.body.appendChild(chSheet);
 let chBack = null; /* what Close returns to, when it isn't the game */
+let chArrow = null; /* what the left and right arrow keys do on this page */
 function chOpen(html, back) {
   chBack = back || null;
+  chArrow = null;
   chSheet.innerHTML = `<div class="chpaper"><button type="button" class="sheetX" data-ch="close" aria-label="Close">✕</button>${html}</div>`;
   chSheet.hidden = false;
 }
@@ -190,22 +211,27 @@ function chSheetKey(e) {
   if (e.key === 'Escape') {
     e.preventDefault();
     chClose();
-  } else if (CHT && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+  } else if (chArrow && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault();
-    chPage(CHT.i + (e.key === 'ArrowLeft' ? -1 : 1));
+    chArrow(e.key === 'ArrowLeft' ? -1 : 1);
   }
   return true;
 }
 let chShown = null; /* the game whose moves are showing */
+let chFrom = null; /* …and where its Back button goes */
 function chMoves(g, back) {
   chStop();
   chShown = g;
-  const L = chPairs(g.m);
+  chFrom = back;
+  const L = chPairs(g.m, g.fen);
   chOpen(
-    `<h3>${esc(g.w)} vs ${esc(g.b)}</h3><p class="chsub">${esc(g.w)} has White · ${g.r === '*' ? 'still playing' : g.r.replace('1/2-1/2', '½–½')} · day ${g.day}</p>` +
+    `<h3>${esc(g.w)} vs ${esc(g.b)}</h3><p class="chsub">${esc(g.w)} has White · ${g.r === '*' ? (g.ev ? 'unfinished' : 'still playing') : g.r.replace('1/2-1/2', '½–½')} · ${g.day ? 'day ' + g.day : esc(g.date || g.ev)}</p>` +
       (L.length
         ? `<div class="chlist">${L.map(([n, a, b]) => `<span>${n}.</span><b>${a}</b><b>${b}</b>`).join('')}</div>` +
           `<div class="chrow"><button type="button" class="btn" data-ch="save">Save file (.pgn)</button><button type="button" class="btn" data-ch="copy">Copy moves</button>${navigator.share ? '<button type="button" class="btn" data-ch="share">Share</button>' : ''}</div>` +
+          (g.r !== '*' || g.ev
+            ? '<div class="chrow"><button type="button" class="btn chgo" data-ch="review">Review it with Bobby</button></div>'
+            : '') +
           '<p class="chsub" id="chSaid">Chess.com, Lichess and other chess apps can open the file.</p>'
         : '<p>No moves yet. White goes first.</p>') +
       `<div class="chrow"><button type="button" class="btn" data-ch="close">${back ? 'Back' : 'Close'}</button></div>`,
@@ -214,16 +240,24 @@ function chMoves(g, back) {
   const l = chSheet.querySelector('.chlist');
   if (l) l.scrollTop = l.scrollHeight;
 }
+/* what the buttons of pages added later do (data-ch) */
+const CH_ACT = {};
+/* your own games, then the ones from files */
+const chKept = () => [...(S.flags.chGames || []), ...(S.flags.chLoaded || [])];
 function chGames() {
   chStop();
-  const L = S.flags.chGames || [];
+  const own = (S.flags.chGames || []).length,
+    row = (g, i) =>
+      `<button type="button" class="btn" data-ch="game" data-i="${i}">${g.day ? `Day ${g.day} · ` : ''}${esc(g.w)} vs ${esc(g.b)}<small>${g.r === '*' ? '' : g.r.replace('1/2-1/2', '½–½') + ' · '}${chPairs(g.m, g.fen).length} moves${g.day || !g.date ? '' : ' · ' + esc(g.date)}${g.acc ? ` · ${g.you === 'b' ? g.acc[1] : g.acc[0]}% accurate` : ''}</small></button>`,
+    L = chKept().map(row);
   chOpen(
     '<h3>Your chess games</h3>' +
-      (L.length
-        ? `<div class="chgames">${L.map((g, i) => `<button type="button" class="btn" data-ch="game" data-i="${i}">Day ${g.day} · ${esc(g.w)} vs ${esc(g.b)}<small>${g.r.replace('1/2-1/2', '½–½')} · ${chPairs(g.m).length} moves</small></button>`).join('')}</div>` +
+      (own
+        ? `<div class="chgames">${L.slice(0, own).join('')}</div>` +
           '<div class="chrow"><button type="button" class="btn" data-ch="all">Save them all in one file</button></div><p class="chsub" id="chSaid">The last 12 games you finish are kept here.</p>'
         : '<p>Finish a game and it’s kept here, move by move. The last 12 are saved.</p>') +
-      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button></div>'
+      (L.length > own ? `<h3>From files</h3><div class="chgames">${L.slice(own).join('')}</div>` : '') +
+      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button><button type="button" class="btn" data-ch="load">Load a .pgn file</button></div>'
   );
 }
 chSheet.addEventListener('click', e => {
@@ -256,11 +290,13 @@ chSheet.addEventListener('click', e => {
         .share({ title: `${g.w} vs ${g.b}`, text: chPgn(g) })
         .catch(e => e.name !== 'AbortError' && said('Couldn’t share it. Save the file instead.'));
     case 'game':
-      return chMoves(S.flags.chGames[+b.dataset.i], chGames);
+      return chMoves(chKept()[+b.dataset.i], chGames);
     case 'page':
       return chPage(+b.dataset.i);
     case 'show':
       return chShow();
+    default:
+      if (CH_ACT[b.dataset.ch]) return CH_ACT[b.dataset.ch](b);
   }
 });
 document.addEventListener('click', e => {
@@ -272,24 +308,26 @@ document.addEventListener('click', e => {
 let CHT = null; /* the guide: the page, its position, what's picked, and the timer playing its moves */
 /* a position from the usual one-line description (FEN) */
 function chFen(fen) {
-  const [rows, turn = 'w', cs = ''] = fen.split(' '),
+  const [rows, turn = 'w', cs = '', ep = '-'] = fen.split(' '),
     B = [];
   for (const ch of rows) {
     if (ch === '/') continue;
     if (ch > '0' && ch < '9') for (let i = 0; i < +ch; i++) B.push('');
     else B.push(ch);
   }
-  return { B, turn, ep: -1, cs };
+  return { B, turn, ep: ep[1] ? chAt(ep) : -1, cs };
 }
 const chAt = n => (8 - +n[1]) * 8 + 'abcdefgh'.indexOf(n[0]);
-function chGuide(i) {
+/* open it at a page; back: where closing it goes, if not to the game */
+function chGuide(i, back) {
   chStop();
-  CHT = { i: 0, G: null, sel: -1, moves: [], last: null, step: 0, tm: 0 };
+  CHT = { back, i: 0, G: null, sel: -1, moves: [], last: null, step: 0, tm: 0 };
   chPage(i || 0);
 }
 function chStop() {
   if (CHT) clearTimeout(CHT.tm);
   CHT = null;
+  chReviewStop();
 }
 function chPage(i) {
   const T = CHT,
@@ -300,8 +338,10 @@ function chPage(i) {
     chOpen(
       '<h3>Bobby’s Guide to Chess</h3>' +
         `<div class="chtop"><img alt="" src="${drawBobbyPortrait()}"><p>“Pull up a chair. I’ll show you the way my pa showed me: one piece at a time.”</p></div>` +
-        `<div class="chtoc">${CH_GUIDE.map((p, k) => `<button type="button" class="btn" data-ch="page" data-i="${k + 1}">${k + 1}. ${p.t}</button>`).join('')}</div>`
+        `<div class="chtoc">${CH_GUIDE.map((p, k) => `<button type="button" class="btn" data-ch="page" data-i="${k + 1}">${k + 1}. ${p.t}</button>`).join('')}</div>`,
+      T.back
     );
+    chArrow = d => chPage(CHT.i + d);
     return;
   }
   const p = CH_GUIDE[i - 1];
@@ -310,8 +350,10 @@ function chPage(i) {
       `<p class="chsub">${p.seq ? '<button type="button" class="btn" data-ch="show">▶ Play it again</button>' : 'Tap a piece to see where it can go.'}</p></div>` +
       `<div class="chtx">${p.b.map(x => `<p>${x}</p>`).join('')}</div></div>` +
       `<div class="chrow"><button type="button" class="btn" data-ch="page" data-i="${i - 1}">‹ ${i > 1 ? 'Back' : 'Contents'}</button>` +
-      `<span>${i} of ${n}</span><button type="button" class="btn" data-ch="page" data-i="${i + 1}">${i < n ? 'Next' : 'Contents'} ›</button></div>`
+      `<span>${i} of ${n}</span><button type="button" class="btn" data-ch="page" data-i="${i + 1}">${i < n ? 'Next' : 'Contents'} ›</button></div>`,
+    T.back
   );
+  chArrow = d => chPage(CHT.i + d);
   chSheet.querySelector('.chbd canvas').addEventListener('pointerdown', e => {
     const r = e.target.getBoundingClientRect(),
       f = Math.floor(((e.clientX - r.left) / r.width) * 9 - 0.625),
@@ -364,24 +406,26 @@ function chDrawPage() {
   const cvs = chSheet.querySelector('.chbd canvas'),
     T = CHT;
   if (!cvs) return;
-  const c = cvs.getContext('2d'),
-    G = T.G;
+  chBoard(cvs.getContext('2d'), T.G, { last: T.last, sel: T.sel, moves: T.moves });
+}
+/* a whole board in its frame, for the guide and the review: 144 by 144, at three times the size */
+function chBoard(c, G, o) {
   c.setTransform(3, 0, 0, 3, 0, 0);
   c.fillStyle = '#5a3a1e';
   c.fillRect(0, 0, 144, 144);
   c.fillStyle = '#8a5a2e';
   c.fillRect(8, 4, 132, 132);
   chSquares(c, G.B, 10, 6, {
-    last: T.last,
-    sel: T.sel,
+    sel: -1,
+    moves: [],
     chk: chCheck(G) ? G.B.indexOf(G.turn === 'w' ? 'K' : 'k') : -1,
-    moves: T.moves,
+    ...o,
   });
   c.fillStyle = '#e8d0a0';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
-    c.fillText('abcdefgh'[i], 16 + i * 16, 142);
-    c.fillText(String(8 - i), 2.5, 16 + i * 16);
+    c.fillText('abcdefgh'[o.flip ? 7 - i : i], 16 + i * 16, 142);
+    c.fillText(String(o.flip ? i + 1 : 8 - i), 2.5, 16 + i * 16);
   }
 }
 /* the lessons: a title, a position (or the start), a piece picked out or moves to play, and Bobby's words */
@@ -574,6 +618,7 @@ const CH_GUIDE = [
       'You have White. <b>Tap a piece</b> and the squares it can reach are marked; tap one to go there. Yellow shows the last move, and red a king in check.',
       'Pieces you’ve taken sit in the tray <b>under your portrait</b>, and a gold number shows who’s ahead and by how much.',
       '<b>Moves</b> lists the game so far and saves it to a file. <b>3D view</b> tilts the board: drag to turn it.',
+      'When a game’s over, <b>Review it</b> goes back through it with you: what worked, what didn’t, and what you could have played instead.',
       '“That’s the lot. Now, are we playing or talking?”',
     ],
   },

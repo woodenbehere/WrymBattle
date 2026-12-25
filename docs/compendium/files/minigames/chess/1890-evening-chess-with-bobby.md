@@ -76,7 +76,7 @@ Everything else is a slider: rook (four straight directions), bishop (four diago
 
 Line 204: for en passant, also remove the pawn that was captured: it sits one row behind the landing square (+8 for a White capturer, −8 for Black).
 
-Lines 205–206: promotion. A White pawn reaching row 0 (squares 0–7) becomes a queen; a Black pawn reaching row 7 (56–63) becomes a black queen. Always a queen: there is no choice of piece.
+Lines 205–206: promotion. A White pawn reaching row 0 (squares 0–7) becomes a queen; a Black pawn reaching row 7 (56–63) becomes a black queen. Always a queen, unless the move says otherwise (`m.pro`), which only happens in games read from a file (v3.283).
 
 Lines 207–210: castling also moves the rook, from `cas` to `cto`.
 
@@ -150,7 +150,7 @@ Line 406: the table is solid (you can’t walk through it). Line 407: walking in
 @@ "layer('interact', 'farmhouse@9632', function (ia11, tx, ty) {"
 What happens when you use the table. `layer('interact', …)` adds a step to the game’s interact chain (same idea as a hook). If you are in the farmhouse, nobody is standing there, and the tile is the table:
 
-Line 430–431 build your record against Bobby, e.g. “(You’re 3–5–1 against him.)”, from `S.flags.chess`, which is saved with the game. Lines 432–435: if Bobby isn’t home, or is asleep, you just get a line. Otherwise (436–443) he offers a game with three strengths. `askChoice` returns a promise; `.then(c => …)` runs when you pick, with `c` = 0, 1 or 2 for Easy, Friendly or Play to win, which becomes the game’s `level`.
+Lines 426–427 build your record against Bobby, e.g. “(You’re 3–5–1 against him.)”, from `S.flags.chess`, which is saved with the game. Lines 428–431: if Bobby isn’t home, or is asleep, you just get a line. Otherwise (432–443) he offers a game with three strengths. `askChoice` returns a promise; `.then(c => …)` runs when you pick, with `c` = 0, 1 or 2 for Easy, Friendly or Play to win, which becomes the game’s `level`. The last two offers open his guide and your past games (v3.283).
 
 Line 445: anything else goes on down the chain.
 
@@ -176,20 +176,22 @@ The game object: the overlay and canvas, your hero (`lead`), a fresh position fr
 Since v3.280 it also picks the layout: when there are at least 200 pixels free under the board (a phone held upright), the overlay reaches to the bottom of the window and gets the class `up`, and the style sheet puts the messages and buttons down there instead of over the board.
 
 @@ "cvs.addEventListener('pointerdown', e => {"
-Taps. When you touch the board: if the game is over, any tap closes it (527–530). Otherwise the tap position is turned into game pixels. The canvas is letterboxed (scaled to fit, with bars), so lines 533–537 work out the scale `s` and the offset of the drawn area first, then convert.
+Taps. When you touch the board: if the game is over, any tap closes it (533–536). Otherwise the tap position is turned into game pixels. The canvas is letterboxed (scaled to fit, with bars), so lines 539–543 work out the scale `s` and the offset of the drawn area first, then convert.
 
-The board is drawn starting at pixel (64, 8) with 16-pixel squares, so lines 538–539 find the file and rank tapped; anything off the board is ignored. Line 541 hands the square number to `chTap`. Line 543: the ✕ quits.
+The board is drawn starting at pixel (64, 8) with 16-pixel squares, so lines 544–545 find the file and rank tapped; anything off the board is ignored. Line 547 hands the square number to `chTap`. Line 549: the ✕ quits.
 
 @@ "const rb = wrap.querySelector('.chres');"
 Resign, with a safety catch. In the first two half-moves, Resign just leaves (no game recorded). After that the first tap changes the button to “Tap again to resign” for three seconds; a second tap in that time records a loss through `chFinish('l', …)`.
 
+Once the game is over the same button says “Review it” (v3.283, `chOver`), and a tap goes to `chAfter` in [[minigames/chess/3230-play-on-from-a-game-you-re-going-over.js]]. The three-second timer checks for that, so it can't put “Resign” back.
+
 @@ "const loop = () => {"
-The animation loop: every screen refresh, count a frame and redraw (`chDraw`). `requestAnimationFrame` asks the browser to call `loop` again before the next refresh. When the game closes, `CHG` becomes null and the loop stops itself (line 566).
+The animation loop: every screen refresh, count a frame and redraw (`chDraw`). `requestAnimationFrame` asks the browser to call `loop` again before the next refresh. When the game closes, `CHG` becomes null and the loop stops itself (line 575).
 
 @@ chTap
-**chTap(sq)**: what a tap on a square means. Only when it’s your turn (line 575).
+**chTap(sq)**: what a tap on a square means. Only when it’s your turn (line 584).
 
-If a piece is selected and this square is one of its legal destinations, play that move (577–581). Otherwise, if you tapped one of your own (White) pieces, select it and work out its legal moves (582–585), with a tick sound. Tapping anywhere else clears the selection.
+If a piece is selected and this square is one of its legal destinations, play that move (587–590). Otherwise, if you tapped one of your own (White) pieces, select it and work out its legal moves (591–594), with a tick sound. Tapping anywhere else clears the selection.
 
 @@ chPlay
 **chPlay(m)** plays a move, yours or Bobby’s. `you` is true when the piece is White. Make the move, remember it for the highlight, clear the selection, count the half-move, and play its sounds (`chSound`).
@@ -197,7 +199,7 @@ If a piece is selected and this square is one of its legal destinations, play th
 Before the move is made, it's written down in chess notation (`H.san`, by `chNote`), and a captured piece is added to that player's string in `H.cap` for the tray under their portrait. Both are in [[minigames/chess/2885-moves-captures-and-bobby-s-guide.js]].
 
 @@ "const ms = chLegal(H.G),"
-Is the game over? Line 600 lists the legal replies for the side now to move. None at all: checkmate if they are in check (and the winner is whoever just moved), otherwise stalemate, a draw. Line 609: too few pieces to mate, a draw. Line 610: after 300 half-moves (150 each), call it a draw; this stands in for the repetition and fifty-move rules.
+Is the game over? Line 611 lists the legal replies for the side now to move. None at all: checkmate if they are in check (and the winner is whoever just moved), otherwise stalemate, a draw. Line 621: too few pieces to mate, a draw. Line 622: after 300 half-moves (150 each), call it a draw; this stands in for the repetition and fifty-move rules.
 
 @@ "if (you) {"
 Whose turn next. If you just moved: Bobby says something fitting (in check, lost a piece, or just thinking), the state becomes `'bobby'`, and after 0.65 seconds (so it feels like he is thinking) he picks a move with `chBobby` at your chosen strength and plays it through this same function. If Bobby just moved, it’s your turn, with his comment.
@@ -208,7 +210,7 @@ Whose turn next. If you just moved: Bobby says something fitting (in check, lost
 `chKeep` puts the finished game's moves with the last 12 (v3.280).
 
 @@ chSquares
-**`chSquares(c, B, x0, y0, …)`** draws the 64 squares, their highlights and pieces, with the board's top left corner at `(x0, y0)`. The game's board uses it, and so do the small boards in Bobby's guide. For each square: the light or dark color (row + column odd is dark), then yellow for the last move, green for the selected piece, red for a king in check, then the piece, and the marker for a legal move: a dot on an empty square, four corner ticks on a piece that can be taken.
+**`chSquares(c, B, x0, y0, …)`** draws the 64 squares, their highlights and pieces, with the board's top left corner at `(x0, y0)`. The game's board uses it, and so do the small boards in Bobby's guide and in the review. `flip` turns the board round, for someone who had Black. For each square: the light or dark color (row + column odd is dark), then yellow for the last move, green for the selected piece, red for a king in check, then the piece, and the marker for a legal move: a dot on an empty square, four corner ticks on a piece that can be taken.
 
 @@ chDraw
 **chDraw()** paints a frame. A dark wooden background with faint stripes, a warm lamp glow that gently pulses (`Math.sin` of the frame count changes its strength), then the board’s frame: a dark border and a lighter inner edge.

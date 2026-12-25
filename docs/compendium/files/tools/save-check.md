@@ -24,4 +24,4 @@ Like the smoke test, a line is added to the built game so the test can reach ins
 **Errors while playing**: an error is thrown inside the drawing (with the canvas left clipped and faded), inside the update, and in a frame job on every frame. The clock must keep running, the picture must come back, and the error must be in the log.
 
 @@ "Offline and slow connections');"
-**The service worker** ([[sw.js]]): an update keeps the fonts and other apps' caches; opening the compendium doesn't replace the saved game; a stalled connection opens the saved copy; it opens with no connection; and the update button leaves other apps alone.
+**The service worker** ([[sw.js]]): an update keeps the fonts and other apps' caches; opening the compendium doesn't replace the saved game; a stalled connection opens the saved copy; it opens with no connection; and the update button leaves other apps alone. The chess review (v3.283) must say so politely when it has no engine and no connection, work once there is one, work offline from then on, and keep its engine through an update.

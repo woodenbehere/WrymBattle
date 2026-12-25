@@ -103,6 +103,7 @@ const OTHER = [
   ['tools/save-check.js', 'js', "Checks that a player's progress can't be lost"],
   ['tools/play-check.js', 'js', 'Plays the story, crafts, quests and minigames to the end'],
   ['tools/play-lib.js', 'js', 'The player that play-check uses'],
+  ['tools/openings.mjs', 'js', 'Builds the list of chess openings that the game review looks up'],
   ['tools/smoke.js', 'js', 'The smoke test: visits every scene in a real browser'],
   ['tools/perf.js', 'js', 'Measures frame times'],
   ['eslint.config.mjs', 'js', 'Linter settings'],

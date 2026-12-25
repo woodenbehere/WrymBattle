@@ -25,6 +25,8 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 @@ "begin('minigames"
 **Every minigame twice**: once left halfway, once played to its end. After each, no window may be open and the hero must be able to walk. Chess is played with the game's own move picker, fishing by watching the ring and the fish, and the battle simulator must leave the party exactly as it was.
 
+**The chess review** runs with the real engine: a file with comments, side lines, a set-up position, a knight promotion and an impossible move must be read correctly; Scholar's Mate must be marked and explained; and practice from it must turn the board round for Black, count for nothing, and come back to the same move.
+
 @@ "begin('words and buttons'"
 **Words and buttons** (v3.278): beside the king and further down the hall, at five screen sizes, the talk box and the one-line messages must not touch Jump or Use, and Jump must come back afterwards. Since v3.279, messages and place names must not touch the day line either.
 

@@ -2125,3 +2125,10 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **A pawn crowned** gets a fanfare, **check** two quick calls (bright when you give it, low when it's your king), **checkmate** a toppling king and a gong, and **stalemate** a question nobody answers.
 - Bobby's guide uses the same sounds when its moves play out.
 - **Saved games have the time in their name**, to the second, so two games on one day never share a file name: `chess-Garrick-vs-Morrow-2026-12-25-13-11-05.pgn`.
+
+## Look over your chess games with Bobby (v3.283)
+- **Review it**, on the board once a game is over, goes back through the whole game. A graph shows who was ahead, every move is marked from best to blunder, a green arrow shows the better move, and Bobby says why. It finishes with your accuracy, the opening's name, the move the game turned on, and what to work on.
+- **Show** plays the better line out on the board, and **Play on from here** sets the position up so you can try it against Bobby. Practice doesn't touch your record.
+- **Your last 12 games** can be reviewed too, from the journal's Games page or by asking Bobby at his table.
+- **Games from elsewhere**: load a .pgn file from Chess.com, Lichess or any chess app, or paste the moves in. If you had Black, the board turns round.
+- The analysis is by **Stockfish 19**, a free chess engine that runs on your own device. It's fetched once (about 2 MB) and then works offline. Bobby still plays with his own head.

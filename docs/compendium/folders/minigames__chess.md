@@ -1,7 +1,7 @@
 ---
 title: Chess
-summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, and how the board, positions and moves are represented.
-shots: chess chess-3d evening-livingroom
+summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, going over your games with Stockfish, and how the board, positions and moves are represented.
+shots: chess chess-3d chess-review evening-livingroom
 ---
 Chess in *Drakes of Dusk and Dawn* is a complete game: full rules, an engine that searches several moves ahead, a flat pixel board and a 3D one, and four kinds of opponent: Bobby at the homestead, the regulars at every Hero's Diner, Morrow, and Morrow against a regular while you watch. The heart of it, the rules and Bobby's thinking, is one file, [[minigames/chess/1890-evening-chess-with-bobby.js]], explained line by line. The files built on it follow.
 
@@ -52,13 +52,16 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 - **`2670`**: the board moves to the living room, and Bobby walks his evening routine.
 - **`2880`**: the 3D board.
 - **`2885`**: the captured pieces, the list of moves and its file, and Bobby's guide.
+- **`3200`** to **`3230`** (v3.283): going over a finished game. `3200` runs Stockfish in a worker, `3210` reads games from files, `3220` marks the moves and finds the words, `3230` lets you play on from any position.
 - Chess at the diners and with Morrow is in [[towns/people/2950-hand-drawn-villager-portraits-the-heroes.js]], [[towns/party/3070-the-party-spreads-out.js]] and [[towns/people/3150-everyone-has-something-to-say.js]].
 
 ## Worth knowing
 
 - **The engine is small but sound.** Full rules (castling through check is blocked, en passant, promotion), legal-move filtering by “make the move and see if my king is attacked”, negamax with alpha-beta, capture-first ordering and a quiescence search. On “Play to win” it reads three moves ahead plus captures: a solid club player’s first glance, not a grandmaster.
 
-- **What it leaves out:** under-promotion (always a queen), threefold repetition and the fifty-move rule (a 300-half-move cap instead), and any opening book. Adding repetition would mean keeping a list of past positions in `CHG` and checking it in `chPlay`.
+- **There are two engines.** Bobby plays with his own, in `1890`. Stockfish, a far stronger program in the `engine/` folder with its own license, only comes in afterwards, to say how good each move was. It never plays.
+
+- **What it leaves out:** under-promotion (always a queen, except in games read from a file), threefold repetition and the fifty-move rule (a 300-half-move cap instead), and any opening book. Adding repetition would mean keeping a list of past positions in `CHG` and checking it in `chPlay`.
 
 - **Where it could be faster** if it ever needed to be: `chLegal` copies the whole board for every move, and `chEval` rescans all 64 squares. A stronger Bobby would want to search deeper, and then those two would matter. At three moves deep they don’t.
 

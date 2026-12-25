@@ -64,6 +64,12 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','coffee-bar',`dinersAll().village=dinerStats(newDiner('village'));enterInterior('diner_village');baStart('village');1`,{fresh:1,wait:2500});
   add('game','chess-3d',`S.flags.chIso=true;enterInterior('farmhouse');chStart(1);1`,{fresh:1});
   add('game','chess-moves',`enterInterior('farmhouse');chStart(1);for(const q of ['e2e4','d7d5','e4d5','d8d5','b1c3','d5a5','d2d4','g8f6','g1f3','c8g4','f1e2','g4f3','e2f3'])chPlay(chLegal(CHG.G).find(m=>chName(m.f)+chName(m.t)===q));CHG.state='x';1`,{fresh:1});
+  /* going over a game (v3.283): there's no engine without a web server, so what it said is kept in chess-review.json */
+  const RV=JSON.parse(fs.readFileSync(path.join(__dirname,'chess-review.json'),'utf8')),review=`enterInterior('farmhouse');{const R=${JSON.stringify(RV)};CH_ECO=new Map(R.book.map(([k,name])=>[k,{name}]));chRead.set(R.m,{ev:R.ev.map(([cp,mate,pv])=>({cp,mate,pv:pv.split(' ')}))});
+    chReview({w:'Garrick',b:'Bobby',date:'2026.12.25',day:52,you:'w',r:'1-0',m:R.m},null)}`;
+  add('game','chess-review',review+`chGo(29);1`,{fresh:1});
+  add('game','chess-review-summary',review+`1`,{fresh:1});
+  add('game','chess-load',`chLoad();1`,{fresh:1});
   add('game','chess-guide',`chGuide(6);1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});

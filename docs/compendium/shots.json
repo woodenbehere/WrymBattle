@@ -162,6 +162,18 @@
    "minigames/chess/2880"
   ]
  },
+ "chess-guide": {
+  "caption": "A page of Bobby's Guide to Chess",
+  "files": [
+   "minigames/chess/2885"
+  ]
+ },
+ "chess-moves": {
+  "caption": "A game under way: the pieces each player has taken, under the portraits",
+  "files": [
+   "minigames/chess/2885"
+  ]
+ },
  "closeup_chess_pieces": {
   "caption": "Close-up: chess pieces, each drawn from a few shapes (CH_ART)",
   "files": [

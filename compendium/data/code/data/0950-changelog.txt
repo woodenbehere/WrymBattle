@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.279","t":"2026-12-25T09:05:44-06:00","d":"Messages start below the day line"},
+  {"v":"3.280","t":"2026-12-25T11:06:02-06:00","d":"Chess: captured pieces, moves saved to a file, and Bobby's guide"},
+  {"v":"3.279","t":"2026-12-25T09:15:47-06:00","d":"Messages start below the day line"},
   {"v":"3.278","t":"2026-12-25T03:32:35-06:00","d":"Words clear of the Jump and Use buttons"},
   {"v":"3.277","t":"2026-12-25T02:21:25-06:00","d":"Swipe on Continue to choose a save"},
   {"v":"3.276","t":"2026-12-23T22:39:52-06:00","d":"A tidier fishing screen: one message line, a catch card and a trip summary"},

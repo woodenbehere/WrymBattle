@@ -2104,3 +2104,10 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 ## Messages below the day line (v3.279)
 - Messages and place names at the top of the screen now start just below the day and season line, which used to cover their first words. This goes for the world map as well as indoors.
 - On very narrow screens, such as a folded phone, messages are a little smaller, so long ones fit.
+
+## Chess: captured pieces, your moves in a file, and Bobby's guide (v3.280)
+- **Captured pieces** sit in a tray under the portrait of the player who took them, with a gold number for who's ahead.
+- **Moves** lists the game so far in chess notation and saves it as a .pgn file, which Chess.com, Lichess and other chess apps can open. Your last 12 finished games are kept in the journal, on the Games page.
+- **Bobby's Guide to Chess**: 20 short lessons, from setting up the board to pins, forks and a good start. Tap any piece on a lesson's board to see where it can go, and watch the special moves play out. It's on the chess screen, at Bobby's table and in the journal.
+- **Upright phones**: the messages and buttons moved below the board, where they no longer cover it.
+- The queen has a proper pointed crown, so she no longer looks like a rook.

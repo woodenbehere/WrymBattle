@@ -460,7 +460,7 @@ function chIsoUi() {
   d.className = 'chiso';
   d.innerHTML =
     '<button type="button" data-c="tog"></button><button type="button" data-c="l" aria-label="Turn the board left">⟲</button><button type="button" data-c="r" aria-label="Turn the board right">⟳</button>';
-  H.wrap.appendChild(d);
+  H.wrap.querySelector('.chside').prepend(d);
   const sync = () => {
     d.querySelector('[data-c="tog"]').textContent = chIsoOn() ? 'Flat view' : '3D view';
     for (const b of d.querySelectorAll('[data-c="l"],[data-c="r"]')) b.hidden = !chIsoOn();
@@ -545,7 +545,7 @@ function chIsoUi() {
 }
 {
   const st = document.createElement('style');
-  st.textContent = `#chOv canvas{image-rendering:auto}#chOv .chiso{position:absolute;left:1%;top:44px;display:flex;gap:4px}#chOv .chiso button{background:rgba(10,8,14,.8);color:#f0ece0;border:1px solid #6a5a4a;border-radius:6px;font:13px monospace;min-width:34px;height:32px;padding:0 8px}#chOv .chiso button[hidden]{display:none}`;
+  st.textContent = `#chOv canvas{image-rendering:auto}#chOv .chiso{position:absolute;left:1%;top:32px;display:flex;gap:4px}#chOv .chiso button{background:rgba(10,8,14,.8);color:#f0ece0;border:1px solid #6a5a4a;border-radius:6px;font:13px monospace;min-width:34px;height:26px;padding:0 8px}#chOv .chiso button[hidden]{display:none}`;
   document.head.appendChild(st);
 }
 // #endregion

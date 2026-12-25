@@ -51,6 +51,7 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 - **`1970`**: the clock stops during a game.
 - **`2670`**: the board moves to the living room, and Bobby walks his evening routine.
 - **`2880`**: the 3D board.
+- **`2885`**: the captured pieces, the list of moves and its file, and Bobby's guide.
 - Chess at the diners and with Morrow is in [[towns/people/2950-hand-drawn-villager-portraits-the-heroes.js]], [[towns/party/3070-the-party-spreads-out.js]] and [[towns/people/3150-everyone-has-something-to-say.js]].
 
 ## Worth knowing

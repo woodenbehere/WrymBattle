@@ -1,0 +1,61 @@
+---
+title: Captured pieces, the moves, and Bobby's guide
+summary: What each player has taken, the game written in chess notation and saved as a file, and 20 lessons with boards you can tap.
+shots: chess chess-moves chess-guide
+---
+Three things around the chessboard, all added in v3.280.
+
+@@ "// #region the pieces each player has taken"
+**`CH_WORTH`** is what each piece is worth in pawns, the way people count it at a table (Bobby's thinking uses finer values, `CH_V`).
+
+@@ chTrays
+**`chTrays(H)`** draws a wooden tray under each portrait. White's haul sits under your hero, Black's under your opponent: queens, rooks, bishops and knights in the first row, pawns in the second. It uses the board's own `chPiece`, at two canvas pixels for each pixel of the piece instead of three, so the pieces stay sharp at two thirds of the size. `lead` adds up both sides' pieces still on the board, and the side that's ahead gets a gold "+3".
+
+@@ chDraw
+A hook on `chDraw`, so the trays show on both the flat and the 3D board.
+
+@@ chNote
+**`chNote(G, m)`: a move in chess notation**, worked out from the position *before* it's played. The piece's letter (none for a pawn), `x` for a capture, the square, `=Q` for a promotion, then `+` for check or `#` for checkmate. Castling is `O-O` or `O-O-O`.
+
+The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough. The rule is to add the file (`Nbd2`) if that settles it, else the rank (`N1d2`), else both.
+
+@@ chGame
+**`chGame(H, res)`** gathers a game to keep: the players, the date, the day in the game, the result (`*` while it's still going) and the moves in one string.
+
+@@ chKeep
+**`chKeep`** saves the last 12 finished games with your save (`S.flags.chGames`). They're only text, about half a kilobyte each.
+
+@@ chPgn
+**`chPgn(g)`: the file.** PGN ("portable game notation") is plain text that every chess program reads: a few `[Name "value"]` lines, a blank line, then the numbered moves, wrapped before 80 characters. When this was written, 150 random games were read back by an independent chess library and every one ended in the same position.
+
+@@ chSaveFile
+**`chSaveFile`**: the usual way for a web page to save a file: wrap the text in a `Blob`, give it a temporary address, and click a link to it.
+
+@@ chOpen
+**`chOpen` and `chClose`**: one sheet for the moves, past games and the guide, in the blue of the talk box. `back` is what Close returns to, when that's another page rather than the game.
+
+@@ chSheetKey
+**`chSheetKey(e)`** gets each key first while the sheet is open (from the chess game's own key listener). Without it, Escape would leave the game underneath, and arrows would move your hero.
+
+@@ chMoves
+**`chMoves(g, back)`**: the list of moves, scrolled to the latest, with buttons to save, copy or (where the browser can) share them.
+
+@@ chGames
+**`chGames()`**: the last games you finished, reached from the journal's Games page.
+
+@@ "let CHT = null;"
+### Bobby's guide
+
+**`CHT`** is the open guide: the page, the position on its board, the piece picked, and the timer that plays moves. `chFen` reads a position from FEN, the usual one-line description: rows from the top, a letter for a piece and a number for that many empty squares.
+
+@@ chPage
+**`chPage(i)`** shows a page: 0 is the contents, and going past either end comes back to it. Taps on the board are turned into a square by dividing the picture into ninths (eight squares and the frame).
+
+@@ chPick
+**`chPick(s)`**: tap a piece, of either color, and `chLegal`, the same rules the real game uses, says where it can go. That's why a pinned knight shows no dots at all, without the lesson having to say so.
+
+@@ chShow
+**`chShow()`** plays a lesson's moves from the start, one every 1.1 seconds. Turning the page or tapping a piece stops it.
+
+@@ "const CH_GUIDE = ["
+**The lessons** are data: `t` the title, `fen` a position (the starting one if left out), `pick` a piece to pick out, `seq` moves to play, and `b` the words. To add a lesson, add an entry; `tools/play-check.js` checks that every move in it is legal and that every mate is one.

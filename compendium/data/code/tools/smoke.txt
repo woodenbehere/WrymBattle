@@ -63,6 +63,8 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','roastery',`const F=farm();F.built.roastery=true;F.crates.greencoffee_w=10;enterInterior('roastery');roStart();setTimeout(()=>{const b=document.querySelectorAll('#choiceBtns button')[1];b&&b.click();},200);1`,{fresh:1,wait:1500});
   add('game','coffee-bar',`dinersAll().village=dinerStats(newDiner('village'));enterInterior('diner_village');baStart('village');1`,{fresh:1,wait:2500});
   add('game','chess-3d',`S.flags.chIso=true;enterInterior('farmhouse');chStart(1);1`,{fresh:1});
+  add('game','chess-moves',`enterInterior('farmhouse');chStart(1);for(const q of ['e2e4','d7d5','e4d5','d8d5','b1c3','d5a5','d2d4','g8f6','g1f3','c8g4','f1e2','g4f3','e2f3'])chPlay(chLegal(CHG.G).find(m=>chName(m.f)+chName(m.t)===q));CHG.state='x';1`,{fresh:1});
+  add('game','chess-guide',`chGuide(6);1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});
   add('menu','options',`openOptions();1`,{fresh:1});

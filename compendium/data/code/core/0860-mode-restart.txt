@@ -173,6 +173,7 @@ $('autoOff').onclick = () => {
 $('autoCancel').onclick = () => closeSheet(autoOv);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (!chSheet.hidden) return; /* the chess sheet minds its own keys (chSheetKey) */
   const open = [...document.querySelectorAll('.sheet')].find(x => !x.hidden);
   if (open) {
     closeSheet(open);

@@ -297,7 +297,8 @@ function gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief
             'strip',
             L.chess.slice(-30).map(e => e.r)
           )
-        : '');
+        : '') +
+      '<p class="chjr"><button type="button" class="btn" data-chess="games">Your games, move by move</button> <button type="button" class="btn" data-chess="guide">How to play chess</button></p>';
   }
   return { duels, dW, h };
 }

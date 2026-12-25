@@ -173,6 +173,8 @@ The game object: the overlay and canvas, your hero (`lead`), a fresh position fr
 @@ "const place = () => {"
 **place()** lines the overlay up exactly over the game’s canvas (`cv`), whatever the window size. It runs every frame, so rotating a phone mid-game still lines up.
 
+Since v3.280 it also picks the layout: when there are at least 200 pixels free under the board (a phone held upright), the overlay reaches to the bottom of the window and gets the class `up`, and the style sheet puts the messages and buttons down there instead of over the board.
+
 @@ "cvs.addEventListener('pointerdown', e => {"
 Taps. When you touch the board: if the game is over, any tap closes it (527–530). Otherwise the tap position is turned into game pixels. The canvas is letterboxed (scaled to fit, with bars), so lines 533–537 work out the scale `s` and the offset of the drawn area first, then convert.
 
@@ -192,6 +194,8 @@ If a piece is selected and this square is one of its legal destinations, play th
 @@ chPlay
 **chPlay(m)** plays a move, yours or Bobby’s. `you` is true when the piece is White. Make the move, remember it for the highlight, clear the selection, count the half-move, and play a sound (a different one for captures).
 
+Before the move is made, it's written down in chess notation (`H.san`, by `chNote`), and a captured piece is added to that player's string in `H.cap` for the tray under their portrait. Both are in [[minigames/chess/2885-moves-captures-and-bobby-s-guide.js]].
+
 @@ "const ms = chLegal(H.G),"
 Is the game over? Line 600 lists the legal replies for the side now to move. None at all: checkmate if they are in check (and the winner is whoever just moved), otherwise stalemate, a draw. Line 609: too few pieces to mate, a draw. Line 610: after 300 half-moves (150 each), call it a draw; this stands in for the repetition and fifty-move rules.
 
@@ -201,11 +205,16 @@ Whose turn next. If you just moved: Bobby says something fitting (in check, lost
 @@ chFinish
 **chFinish(res, msg)** ends the game: `res` is `'w'`, `'l'` or `'d'` (win, loss, draw, from your side). It shows the message, adds one to your record in `S.flags.chess` (creating the record the first time), plays the victory fanfare or a sound, and saves the game.
 
+`chKeep` puts the finished game's moves with the last 12 (v3.280).
+
+@@ chSquares
+**`chSquares(c, B, x0, y0, …)`** draws the 64 squares, their highlights and pieces, with the board's top left corner at `(x0, y0)`. The game's board uses it, and so do the small boards in Bobby's guide. For each square: the light or dark color (row + column odd is dark), then yellow for the last move, green for the selected piece, red for a king in check, then the piece, and the marker for a legal move: a dot on an empty square, four corner ticks on a piece that can be taken.
+
 @@ chDraw
 **chDraw()** paints a frame. A dark wooden background with faint stripes, a warm lamp glow that gently pulses (`Math.sin` of the frame count changes its strength), then the board’s frame: a dark border and a lighter inner edge.
 
 @@ "const chkK = chCheck(H.G) ? B.indexOf(H.G.turn === 'w' ? 'K' : 'k') : -1;"
-The 64 squares. Line 654 finds the king in check, if any. For each square: its pixel position (line 658–659), the light or dark colour (squares where row + column is odd are dark), then overlays: yellow for the last move’s two squares, green for the selected piece, red for a king in check. Then the piece. Finally the legal-move markers for the selected piece: a small dot on an empty square, four corner ticks on a square you can capture.
+The king in check, if there is one, then the 64 squares (`chSquares`, above).
 
 @@ "c.fillStyle = '#e8d0a0';"
 The coordinates: letters a–h under the board and numbers 8–1 down the left side, in a tiny font.

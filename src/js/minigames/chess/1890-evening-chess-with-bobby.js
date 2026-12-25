@@ -344,12 +344,12 @@ const CH_ART = {
     '.########',
   ],
   q: [
-    '.#.#..#.#',
-    '.#.#..#.#',
+    '....##',
+    '#...##...#',
+    '##..##..##',
+    '.#.####.#',
     '.########',
     '..######',
-    '...####',
-    '...####',
     '...####',
     '...####',
     '..######',
@@ -433,9 +433,11 @@ function chessTableTiles(t, tx, ty, f, ch) {
         'Easy game',
         'Friendly game',
         'Play to win',
+        'Teach me how to play',
         'Not now',
       ]).then(c => {
         if (c >= 0 && c <= 2) chStart(c);
+        if (c === 3) chGuide();
       });
     }
     return ia11(tx, ty);
@@ -484,7 +486,7 @@ function chStart(level) {
   const wrap = document.createElement('div');
   wrap.id = 'chOv';
   wrap.innerHTML =
-    '<canvas width="256" height="144"></canvas><div class="vbsc"></div><div class="vbmsg" hidden></div><button type="button" class="vbx" aria-label="Leave the game">✕</button><button type="button" class="chres">Resign</button>';
+    '<canvas width="256" height="144"></canvas><div class="chside"><div class="vbsc"></div><div class="vbmsg" hidden></div><div class="chbtns"><button type="button" class="chmoves">Moves</button><button type="button" class="chhelp">How to play</button><button type="button" class="chres">Resign</button></div></div><button type="button" class="vbx" aria-label="Leave the game">✕</button>';
   document.body.appendChild(wrap);
   const cvs = wrap.querySelector('canvas'),
     c = cvs.getContext('2d');
@@ -503,18 +505,24 @@ function chStart(level) {
     msg: pick(CH_LINES.start),
     over: false,
     ply: 0,
+    san: [] /* every move so far, in chess notation */,
+    cap: { w: '', b: '' } /* the pieces White and Black have taken */,
     raf: 0,
     t: 0,
   };
   S.chOn = true;
   const place = () => {
-    const r = cv.getBoundingClientRect();
+    const r = cv.getBoundingClientRect(),
+      /* upright, with room under the board: the words and buttons go there (v3.280) */
+      up = innerHeight - r.bottom >= 200;
+    wrap.classList.toggle('up', up);
     Object.assign(wrap.style, {
       left: r.left + 'px',
       top: r.top + 'px',
       width: r.width + 'px',
-      height: r.height + 'px',
+      height: (up ? innerHeight - r.top : r.height) + 'px',
     });
+    cvs.style.height = up ? r.height + 'px' : '';
   };
   CHG.place = place;
   cvs.addEventListener('pointerdown', e => {
@@ -537,6 +545,8 @@ function chStart(level) {
     chTap(fy * 8 + fx);
   });
   wrap.querySelector('.vbx').onclick = () => chEnd(true);
+  wrap.querySelector('.chmoves').onclick = () => CHG && chMoves(CHG.done || chGame(CHG));
+  wrap.querySelector('.chhelp').onclick = () => chGuide();
   {
     const rb = wrap.querySelector('.chres');
     let arm = 0;
@@ -587,6 +597,8 @@ function chTap(sq) {
 function chPlay(m) {
   const H = CHG,
     you = chW(m.p);
+  H.san.push(chNote(H.G, m));
+  if (m.x) H.cap[you ? 'w' : 'b'] += m.x;
   H.G = chMake(H.G, m);
   H.last = m;
   H.sel = -1;
@@ -624,9 +636,43 @@ function chFinish(res, msg) {
   H.msg = msg + ' Tap to finish.';
   const R = (S.flags.chess = S.flags.chess || { w: 0, l: 0, d: 0 });
   R[res]++;
+  chKeep(H, res);
   if (res === 'w') SND.jingle('victory', 5200);
   else SND.fx(res === 'l' ? 'back' : 'confirm');
   saveGame();
+}
+/* the 64 squares with their pieces and highlights, its top left corner at (x0, y0): the game's board, and the guide's */
+function chSquares(c, B, x0, y0, { last, sel, chk, moves }) {
+  for (let s = 0; s < 64; s++) {
+    const r = s >> 3,
+      f = s & 7,
+      x = x0 + f * 16,
+      y = y0 + r * 16;
+    c.fillStyle = (r + f) % 2 ? '#a8784a' : '#e8d0a0';
+    c.fillRect(x, y, 16, 16);
+    if (last && (s === last.f || s === last.t)) {
+      c.fillStyle = 'rgba(240,200,60,.45)';
+      c.fillRect(x, y, 16, 16);
+    }
+    if (s === sel) {
+      c.fillStyle = 'rgba(90,170,90,.6)';
+      c.fillRect(x, y, 16, 16);
+    }
+    if (s === chk) {
+      c.fillStyle = 'rgba(220,60,50,.6)';
+      c.fillRect(x, y, 16, 16);
+    }
+    if (B[s]) chPiece(c, B[s], x + 3, y + 2);
+    if (moves.some(m => m.t === s)) {
+      c.fillStyle = 'rgba(40,90,40,.75)';
+      if (B[s]) {
+        c.fillRect(x, y, 3, 3);
+        c.fillRect(x + 13, y, 3, 3);
+        c.fillRect(x, y + 13, 3, 3);
+        c.fillRect(x + 13, y + 13, 3, 3);
+      } else c.fillRect(x + 6, y + 6, 4, 4);
+    }
+  }
 }
 function chDraw() {
   const H = CHG,
@@ -648,36 +694,7 @@ function chDraw() {
   c.fillStyle = '#8a5a2e';
   c.fillRect(62, 6, 132, 132);
   const chkK = chCheck(H.G) ? B.indexOf(H.G.turn === 'w' ? 'K' : 'k') : -1;
-  for (let s = 0; s < 64; s++) {
-    const r = s >> 3,
-      f = s & 7,
-      x = 64 + f * 16,
-      y = 8 + r * 16;
-    c.fillStyle = (r + f) % 2 ? '#a8784a' : '#e8d0a0';
-    c.fillRect(x, y, 16, 16);
-    if (H.last && (s === H.last.f || s === H.last.t)) {
-      c.fillStyle = 'rgba(240,200,60,.45)';
-      c.fillRect(x, y, 16, 16);
-    }
-    if (s === H.sel) {
-      c.fillStyle = 'rgba(90,170,90,.6)';
-      c.fillRect(x, y, 16, 16);
-    }
-    if (s === chkK) {
-      c.fillStyle = 'rgba(220,60,50,.6)';
-      c.fillRect(x, y, 16, 16);
-    }
-    if (B[s]) chPiece(c, B[s], x + 3, y + 2);
-    if (H.moves.some(m => m.t === s)) {
-      c.fillStyle = 'rgba(40,90,40,.75)';
-      if (B[s]) {
-        c.fillRect(x, y, 3, 3);
-        c.fillRect(x + 13, y, 3, 3);
-        c.fillRect(x, y + 13, 3, 3);
-        c.fillRect(x + 13, y + 13, 3, 3);
-      } else c.fillRect(x + 6, y + 6, 4, 4);
-    }
-  }
+  chSquares(c, B, 64, 8, { last: H.last, sel: H.sel, chk: chkK, moves: H.moves });
   c.fillStyle = '#e8d0a0';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
@@ -761,6 +778,7 @@ function chEnd(quit) {
 window.addEventListener(
   'keydown',
   e => {
+    if (chSheetKey(e)) return;
     if (!CHG) return;
     if (e.code === 'Escape') chEnd(true);
     else if (CHG.over && (e.code === 'Space' || e.code === 'Enter')) chEnd();

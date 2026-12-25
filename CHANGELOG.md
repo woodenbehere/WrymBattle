@@ -2091,3 +2091,8 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **A summary of the trip** when the last fish is caught, then back to the map.
 - Fixed: leaving while hauling up a seabed chest lost it. It now waits for you.
 - Leaving while a beaten fish is being lifted out now keeps the fish.
+
+## Choose a save on the title screen (v3.277)
+- **Swipe left or right on Continue** to turn through your three save slots. The ‹ › arrows, the arrow keys and a controller's left and right do the same.
+- Continue loads the slot shown, and now also says its day and time played.
+- **Start uses the slot you turned to**, says which one, and still asks for a second tap before replacing a save. If you haven't chosen and a slot is empty, it goes there.

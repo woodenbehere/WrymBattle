@@ -609,8 +609,7 @@ introOv.addEventListener('keydown', e => {
 {
   const st = $('tStart').onclick;
   $('tStart').onclick = () => {
-    const free = [1, 2, 3].find(n => !slotInfo(n));
-    if (!free && !tArm) {
+    if (startSlot().over && !tArm) {
       st();
       return;
     }

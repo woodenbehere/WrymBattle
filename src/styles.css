@@ -371,9 +371,15 @@ body.bigmap .stage{position:fixed;z-index:31;left:50%;top:50%;transform:translat
 #titleOv .ttl .t1,#titleOv .ttl .t2{display:block;text-align:center}#titleOv .ttl .t2{font-size:.42em;letter-spacing:.22em;margin-top:.35em}#titleOv .ttl{font-family:var(--f-display);font-weight:700;font-size:min(11vw,14vh,72px);line-height:1;letter-spacing:.08em;margin:0;color:var(--gold);text-transform:uppercase;text-shadow:3px 3px 0 #3a1c0c,0 0 24px rgba(242,140,40,.35)}
 #titleOv .tbtns{display:grid;gap:10px;width:min(280px,80vw)}#titleOv .trest{font:12px var(--f-body,inherit);color:var(--muted,#a89cb0);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 8px}#titleOv .trest[hidden]{display:none}.bkbtns{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.btn.bkgo{border-color:var(--gold,#e0b46a)}
 #titleOv .tbtns button{font-family:var(--f-display);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--text);background:transparent;border:2px solid var(--line-hi);padding:min(12px,2vh) 16px;cursor:pointer}
-@media (max-height:500px){#titleOv .tbtns{grid-template-columns:1fr 1fr;width:min(560px,90vw)}#titleOv .tin{gap:8px}}
+@media (max-height:500px){#titleOv .tbtns{grid-template-columns:1fr 1fr;width:min(560px,90vw)}#titleOv .tin{gap:6px}#titleCv{width:min(100%,calc(27vh * 380 / 144))}}
 #titleOv .tbtns button:hover:not(:disabled),#titleOv .tbtns button:focus-visible{background:var(--line);color:var(--gold);outline:none}
 #titleOv .tbtns button:disabled{opacity:.35;cursor:default}
+#tPick{position:relative;display:grid;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#titleOv #tCont{padding-left:44px;padding-right:44px;overflow:hidden}
+#titleOv #tCont[aria-disabled=true]{color:var(--dim);border-color:var(--line);cursor:default}
+#titleOv #tPick .tarr{position:absolute;top:0;bottom:0;width:44px;padding:0;border:0;font-size:24px;letter-spacing:0;color:var(--line-hi)}
+#tPrev{left:0}#tNext{right:0}
+#titleOv .tbtns .when{margin-top:2px;font-size:14px;opacity:.85}
 #titleOv .tbtns button small{display:block;margin-top:5px;font-family:var(--f-body);font-size:16px;letter-spacing:0;text-transform:none;color:var(--muted)}
 #titleOv .tbtns button.armed{border-color:var(--hp-crit);color:var(--hp-crit)}
 #titleOv .tver{font-family:var(--f-display);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);background:none;border:0;border-bottom:1px dotted var(--dim);padding:4px 2px;cursor:pointer;margin-top:-4px}#titleOv .tver.armed{color:var(--gold);border-bottom-color:var(--gold)}#titleOv .tver:disabled{opacity:.6}

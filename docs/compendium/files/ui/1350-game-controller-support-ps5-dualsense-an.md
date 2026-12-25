@@ -43,6 +43,8 @@ summary: Version 3.98's controller support for the PS5 DualSense and any standar
 
 The best control ahead is the one with the smallest `along + 2.2 × perp`, so a control straight ahead beats a nearer one off to the side. If there's nothing ahead, it **wraps round**: the control furthest **behind**, in roughly the same row or column. A slider is stepped instead, and a drop-down list changes its choice. Each move gives a tiny tick of rumble.
 
+On the title screen, left and right on Continue turn to another save instead (v3.277), by sending it the arrow key a keyboard would.
+
 @@ gpBack
 ### The buttons
 

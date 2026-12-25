@@ -149,6 +149,50 @@ const K = 'ember-wyrm-save-1';
     await shut(p);
   }
 
+  console.log('\nChoosing a save on the title');
+  {
+    const slots = { 1: 101, 2: 202, 3: 303 },
+      store = Object.fromEntries(Object.entries(slots).map(([n, gil]) => ['ember-wyrm-save-' + n, JSON.stringify({ ...JSON.parse(good), gil, at: n === '2' ? 9e12 : 1e12 })])),
+      words = p => p.evaluate(() => document.getElementById('tCont').textContent + ' / ' + document.getElementById('tStart').textContent),
+      drag = async (p, d) => {
+        const b = await p.locator('#tCont').boundingBox(),
+          x = b.x + b.width / 2,
+          y = b.y + b.height / 2;
+        await p.mouse.move(x - d * 50, y);
+        await p.mouse.down();
+        await p.mouse.move(x + d * 50, y, { steps: 5 });
+        await p.mouse.up();
+        await p.waitForTimeout(80);
+      };
+    let p = await open(store);
+    let w = await words(p);
+    check('it opens on the latest save', /Slot 2 /.test(w) && /replacing slot 2/.test(w), w);
+    await drag(p, -1);
+    w = await words(p);
+    check('a swipe turns to the next slot, and presses nothing', /Slot 3 /.test(w) && /replacing slot 3/.test(w) && !(await p.ev('titleOv.hidden')), w);
+    await p.tap('tStart');
+    w = await words(p);
+    check('Start asks first, naming the slot', /Tap again: slot 3 /.test(w) && !(await p.ev('titleOv.hidden')), w);
+    await drag(p, -1);
+    w = await words(p);
+    check('another swipe takes the question back', /Slot 1 /.test(w) && !/Tap again/.test(w), w);
+    await p.tap('tCont');
+    await p.waitForTimeout(500);
+    const got = JSON.parse(await p.ev('JSON.stringify([titleOv.hidden,curSlot,S.gil])'));
+    check('Continue loads the slot shown', got[0] && got[1] === 1 && got[2] === 101, got);
+    check('no uncaught errors', !p.errs.length, p.errs);
+    await shut(p);
+    delete store['ember-wyrm-save-1'];
+    p = await open(store);
+    w = await words(p);
+    check('with an empty slot, Start goes there unless you choose another', /Slot 2 /.test(w) && /New game in slot 1/.test(w), w);
+    await drag(p, 1);
+    await p.tap('tCont');
+    w = await words(p);
+    check('an empty slot has nothing to continue', /Slot 1 · Empty/.test(w) && !(await p.ev('titleOv.hidden')), w);
+    await shut(p);
+  }
+
   console.log('\nErrors while playing');
   for (const [name, code] of Object.entries({ 'one bad frame while drawing': `const o=drawWeather;drawWeather=()=>{drawWeather=o;ctx.save();ctx.globalAlpha=.1;ctx.beginPath();ctx.rect(0,0,1,1);ctx.clip();throw new Error('test')}`, 'one bad frame while updating': `const o=update;update=()=>{update=o;throw new Error('test')}`, 'a frame job that always fails': `FRAME_JOBS.push({label:'test',fn(){throw new Error('test')}})` })) {
     const p = await open({ [K]: good });

@@ -151,6 +151,11 @@ function gpMove(c, dx, dy) {
     gpFocus(gpDefault(L));
     return;
   }
+  /* the title: left and right on Continue turn to another save */
+  if (cur.id === 'tCont' && dx) {
+    cur.dispatchEvent(new KeyboardEvent('keydown', { key: dx > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true }));
+    return;
+  }
   if (cur.matches('input[type=range]') && dx) {
     dx > 0 ? cur.stepUp() : cur.stepDown();
     cur.dispatchEvent(new Event('input', { bubbles: true }));

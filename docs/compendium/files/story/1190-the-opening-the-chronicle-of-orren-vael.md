@@ -86,7 +86,7 @@ The fading knights are the knights scene with `fade` on.
 **`playIntro(done)`**: starts from the first line. A tap anywhere moves on; Skip, or Escape, ends it; Space or Enter move on.
 
 @@ "const st = $('tStart').onclick;"
-**A new game**: the title screen's start button is wrapped to play the chronicle first, when there's an empty save slot (or you've chosen to start over).
+**A new game**: the title screen's start button is wrapped to play the chronicle first, unless the press only asks "Tap again" (when `startSlot` says a save would be replaced).
 
 @@ openingOptions
 **Options › About** gets (`openingOptions`, which `drawOptions` calls) a "Watch the opening" row, placed near the top.

@@ -16,7 +16,7 @@ titleOv.setAttribute('role', 'dialog');
 titleOv.setAttribute('aria-modal', 'true');
 titleOv.setAttribute('aria-label', 'Ember Dragon');
 titleOv.innerHTML =
-  '<div class="tin"><canvas id="titleCv" width="380" height="144" aria-hidden="true"></canvas><div class="ttl" role="heading" aria-level="1"><span class="t1">Drakes</span><span class="t2">of Dusk and Dawn</span></div><div class="tbtns"><button type="button" id="tStart">Start</button><button type="button" id="tCont">Continue</button></div><div class="tfoot">Parden Web Apps 2026</div><button type="button" class="tver" id="tVer"></button></div>';
+  '<div class="tin"><canvas id="titleCv" width="380" height="144" aria-hidden="true"></canvas><div class="ttl" role="heading" aria-level="1"><span class="t1">Drakes</span><span class="t2">of Dusk and Dawn</span></div><div class="tbtns"><button type="button" id="tStart">Start</button><div id="tPick" role="group" aria-label="Saved games"><button type="button" id="tCont">Continue</button><button type="button" class="tarr" id="tPrev" aria-label="Previous save slot">‹</button><button type="button" class="tarr" id="tNext" aria-label="Next save slot">›</button></div></div><div class="tfoot">Parden Web Apps 2026</div><button type="button" class="tver" id="tVer"></button></div>';
 document.body.appendChild(titleOv);
 const titleCv = $('titleCv'),
   tctx = titleCv.getContext('2d');
@@ -30,17 +30,92 @@ function latestSlot() {
   }
   return best;
 }
+/* v3.277: which slot the title is on. It opens on the latest save; a swipe on Continue (or ‹ ›, or the arrow keys)
+   turns to another, and both buttons then mean that slot. */
+let tSlot = 0; /* 0 until you choose one */
+const titleSlot = () => {
+  const L = tSlot ? null : latestSlot();
+  return tSlot || (L ? L.n : 1);
+};
+/* where Start would put a new game: the slot you chose or, if you haven't, an empty one when there is one.
+   `over` is the save it would replace. */
+function startSlot() {
+  const n = (!tSlot && [1, 2, 3].find(n => !slotInfo(n))) || titleSlot();
+  return { n, over: slotInfo(n) };
+}
 function drawTitle() {
-  const L = latestSlot(),
+  const n = titleSlot(),
+    i = slotInfo(n),
+    to = startSlot(),
     c = $('tCont');
-  c.disabled = !L;
+  /* not `disabled`: an empty slot still has to take a swipe */
+  c.setAttribute('aria-disabled', String(!i));
   c.innerHTML =
     'Continue' +
-    (L ? `<small>Slot ${L.n} · Lv ${L.i.lv} · ${esc(L.i.where)}</small>` : '<small>No saved game yet</small>');
-  $('tStart').innerHTML = tArm
-    ? `Start<small>Tap again: slot ${curSlot} will be replaced once you beat the dragon</small>`
-    : 'Start';
+    (i
+      ? `<small>Slot ${n} · Lv ${i.lv} · ${esc(i.where)}</small><small class="when">Day ${i.day} · ${hm(i.play)} played</small>`
+      : `<small>Slot ${n} · Empty</small><small class="when">${latestSlot() ? 'Start begins a new game here' : 'No saved game yet'}</small>`);
+  $('tStart').innerHTML =
+    'Start' +
+    (tArm
+      ? `<small>Tap again: slot ${to.n} (Lv ${to.over.lv}) will be replaced once you beat the dragon</small>`
+      : `<small>${to.over ? 'New game, replacing' : 'New game in'} slot ${to.n}</small>`);
   $('tStart').classList.toggle('armed', !!tArm);
+}
+/* turn to the next or previous slot, round and round */
+function turnSlot(dir) {
+  tSlot = ((titleSlot() - 1 + dir + 3) % 3) + 1;
+  tArm = 0; /* a warning about one slot must not carry over to another */
+  ahead = null; /* get this save's map ready instead */
+  drawTitle();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const t of $('tCont').querySelectorAll('small'))
+      t.animate(
+        [
+          { transform: `translateX(${dir * 40}px)`, opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 180, easing: 'ease-out' }
+      );
+}
+$('tPrev').onclick = () => turnSlot(-1);
+$('tNext').onclick = () => turnSlot(1);
+{
+  const box = $('tPick');
+  let from = null,
+    swiped = false;
+  box.addEventListener('pointerdown', e => {
+    from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    swiped = false;
+  });
+  /* on the window, so a swipe that ends off the button still counts */
+  addEventListener('pointerup', e => {
+    if (!from || e.pointerId !== from.id) return;
+    const dx = e.clientX - from.x,
+      dy = e.clientY - from.y;
+    from = null;
+    if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    swiped = true;
+    turnSlot(dx < 0 ? 1 : -1);
+  });
+  addEventListener('pointercancel', () => (from = null));
+  /* the click that can follow a swipe must not also press Continue */
+  box.addEventListener(
+    'click',
+    e => {
+      if (!swiped || !e.detail) return;
+      swiped = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true
+  );
+  titleOv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    turnSlot(d);
+  });
 }
 const tVer = $('tVer');
 function syncTVer() {
@@ -69,8 +144,8 @@ function paintAhead(ms) {
     return;
   }
   if (!ahead) {
-    const L = latestSlot(),
-      d = L && readSlot(slotKey(L.n)),
+    const n = titleSlot(),
+      d = slotInfo(n) && readSlot(slotKey(n)),
       flags = (d && d.flags) || {};
     ahead = { ...worldFor(flags), day: flags.day || 1 };
   }
@@ -78,6 +153,7 @@ function paintAhead(ms) {
 }
 function openTitle() {
   tArm = 0;
+  tSlot = 0;
   ahead = null;
   syncTVer();
   closeRing && closeRing();
@@ -90,21 +166,21 @@ function leaveTitle() {
   renderMenu();
 }
 $('tStart').onclick = () => {
-  const free = [1, 2, 3].find(n => !slotInfo(n));
-  if (!free && !tArm) {
+  const to = startSlot();
+  if (to.over && !tArm) {
     tArm = 1;
     drawTitle();
     return;
   }
-  useSlot(free || curSlot);
+  useSlot(to.n);
   stage.classList.remove('map', 'castle');
   newGame();
   leaveTitle();
 };
 $('tCont').onclick = () => {
-  const L = latestSlot();
-  if (!L) return;
-  useSlot(L.n);
+  const n = titleSlot();
+  if (!slotInfo(n)) return;
+  useSlot(n);
   stage.classList.remove('map', 'castle');
   if (!loadSave()) {
     say('That save could not be read. It has been kept as it is.');

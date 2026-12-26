@@ -41,7 +41,7 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 @@ "/* chess */ {"
 **A section for each game**, each a small table of rows (`jRow`) and usually a chart:
 
-- **Chess**: wins, losses and draws against Bobby, the win rate, streaks, and a strip of recent results (green wins, red losses). Its buttons open your past games, the guide and the chess school.
+- **Chess**: wins, losses and draws against Bobby, the win rate, streaks, and a strip of recent results (green wins, red losses). Its buttons open your past games, the guide, the chess school and the chess library.
 - **Volleyball**, **poker** (nights, total, best stack, with a line chart of each night's result above and below zero), **archery** (rounds and best, a line chart of scores), the **dagger board** (practice rounds, best of 90, duels, guild masters beaten out of four).
 
 @@ "/* fishing */ {"

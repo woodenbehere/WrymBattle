@@ -2141,3 +2141,14 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Eleven checkmates** to find: Morphy at the opera, the smothered mate, the Greek gift and more.
 - **Play it out against Bobby** from the end of any opening. With Black he turns the board round, so you still have White.
 - The school is at Bobby's table ("Teach me something"), on the journal's Games page, and in the guide to chess. When you review a game, **Learn it** beside the opening's name goes to its lesson.
+
+## Bobby's Chess Library (v3.285)
+- **Forty openings**, with 86 branches: the idea, White's plan and Black's, when to use it, what to look out for, how sharp it is, and what the engine makes of it. Step through any line on the board, or tap a move to jump to it. Narrow the shelf down by side and by quiet, lively or sharp.
+- **Fourteen good moves** that come up in every game (the outpost, the pawn break, the rook lift, the minority attack and more), each with where and when to use it.
+- **Sixteen tactics** to find and **thirteen endgames** to learn, played on the board like the school's lessons. Some endgames can be tried on Bobby, and beating him earns the star.
+- **Ten famous games**, from Morphy at the opera to Kasparov and Topalov, move by move with notes. Any of them can be gone over with the engine as well.
+- **Fifty chess words**, most with a page to see them on.
+- **One search over all of it**, and over the school, the guide and the names of 3,800 openings. Type a name, a word, or moves such as `e4 c5`.
+- **Look an opening up by its moves**: play them on the board for both sides, and see its name, where it can go from there, and what the engine thinks.
+- It's on the journal's Games page, in the guide and in the school. When you review a game, **In the library** beside the opening's name goes to its page.
+- In lessons that start from a position, another move that's just as good no longer counts as a slip.

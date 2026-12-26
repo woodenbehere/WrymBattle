@@ -74,6 +74,14 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','chess-lesson',`enterInterior('farmhouse');S.flags.chSchool={'italian.0':2,'italian.1':1};chLesson(chAllLessons()[0]);1`,{fresh:1});
   add('game','chess-lesson-move',`enterInterior('farmhouse');chTeach(chAllLessons()[0],1,false,null);CHL.k=10;chTeachStep(CHL);1`,{fresh:1});
   add('game','chess-lesson-mate',`enterInterior('farmhouse');chTeach(chAllLessons().find(L=>L.id==='m-smother'),0,true,null);CHL.k=6;chTeachStep(CHL);1`,{fresh:1});
+  /* the library (v3.285). The big list of openings comes from the web server too: the Sicilians will do for the picture */
+  const ECO=fs.readFileSync(path.join(__dirname,'../engine/openings.tsv'),'utf8').split('\n').map(l=>l.split('\t')).filter(l=>/^e4( c5|$)/.test(l[3]||'')),names=`CH_ECO=new Map(${JSON.stringify(ECO)}.map(([k,eco,name,m])=>[k,{eco,name,m}]));`;
+  add('game','chess-library',`enterInterior('farmhouse');chLibrary();1`,{fresh:1});
+  add('game','chess-library-find',`enterInterior('farmhouse');${names}chLibrary();$('chFind').value='sicilian';$('chFind').dispatchEvent(new Event('input'));1`,{fresh:1});
+  add('game','chess-library-opening',`enterInterior('farmhouse');chLibOpen('ruy',null);1`,{fresh:1});
+  add('game','chess-library-game',`enterInterior('farmhouse');chLibOpen('g-century',null);chViewGo(CHV.X.star);1`,{fresh:1});
+  add('game','chess-library-endgame',`enterInterior('farmhouse');chTeach(chLessonBy('e-lucena'),0,false,null);CHL.k=4;chTeachStep(CHL);1`,{fresh:1});
+  add('game','chess-library-moves',`enterInterior('farmhouse');${names}chLibOpen('f:e4 c5 Nf3',null);setTimeout(()=>{$('chLineIs').hidden=false;$('chLineIs').textContent=chFindSays(CHV.pos[3],{cp:31,mate:null,pv:['d7d6','d2d4','c5d4','f3d4','g8f6']})},300);1`,{fresh:1,wait:900});
   add('game','chess-guide',`chGuide(6);1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});

@@ -30,15 +30,17 @@ try {
 ```
 
 @@ "const chAllLessons ="
-**`chLessonFor`** finds the lesson for an opening's name and the side you had, for the review.
+**`chLessonFor`** finds the lesson for an opening's name and the side you had, for the review. **`chLessonBy`** finds any lesson by its id, the library's tactics and endgames included (they use the same format and the same pages).
 
-**Your progress** is one number a line, in `S.flags.chSchool`: 1 for gone through, 2 for done from memory without a slip. `chMarks` shows them as ○ ✓ ★.
+**`chPuzzle`** says whether you're asked to find the move before you've been shown it: true for the checkmates and the tactics, false for the openings and the endgames.
+
+**Your progress** is one number a line, in `S.flags.chSchool`: 1 for gone through, 2 for done from memory without a slip. `chMarkIt` writes it down (it never goes back down), and `chMarks` shows them as ○ ✓ ★.
 
 @@ chSchool
-**`chSchool(back)`** is the front page: the four lists, and how much you've been through. `chSchoolAt` remembers how far down you were, so coming back from a lesson doesn't start you at the top again. `chHome` is where closing it leads: the game, the journal or the guide.
+**`chSchool(back)`** is the front page: the four lists, how much you've been through, and a way to the library. `chSchoolAt` remembers how far down you were, so coming back from a lesson doesn't start you at the top again. `chHome` is where closing it leads: the game, the journal or the guide.
 
 @@ chLesson
-**`chLesson(L)`** is a lesson's own page: the position the opening is known by, the idea, the lines, when to use it and what to look out for.
+**`chLesson(L)`** is a lesson's own page: the position the opening is known by, the idea, the lines, when to use it and what to look out for, with a link to the library's page on it. A `solo` lesson has no **From memory** button, and one with `play` can be tried on Bobby.
 
 @@ "const chMoveList ="
 The moves so far, written out.
@@ -78,6 +80,7 @@ Plays the line's next move, whoever's it is.
 2. The engine looks at the position before and after. If the move gives something away, `chWhy` from the review finds the words: "The knight isn't safe on g5: Qxg5. That costs you a knight."
 3. If it's a perfectly good move from **another opening**, he says which one, from the list of 3,864 positions.
 4. In a checkmate: does it still mate, only slower?
+5. In a lesson that starts from a position, there's often a second way that's just as good. He says so, and since v3.285 it doesn't count as a slip.
 
 If the engine isn't ready within two and a half seconds, he says what he can without it.
 
@@ -96,4 +99,4 @@ If the engine isn't ready within two and a half seconds, he says what he can wit
 There's nothing to play on from once it's checkmate.
 
 @@ "// #region what its buttons do"
-What each button on these pages does. **`tplay`** hands the last position to `chPractice` in [[minigames/chess/3230-play-on-from-a-game-you-re-going-over.js]]. **`school`** and **`rules`** lead from the guide to the school and back, and take care not to pile up pages when you go to and fro.
+What each button on these pages does. **`tvs`** puts an endgame on the table to play out against Bobby; doing what it asks for earns the star. **`tplay`** hands the last position to `chPractice` in [[minigames/chess/3230-play-on-from-a-game-you-re-going-over.js]]. **`school`** and **`rules`** lead from the guide to the school and back, and take care not to pile up pages when you go to and fro.

@@ -188,6 +188,46 @@
    "minigames/chess/3260"
   ]
  },
+ "chess-library": {
+  "caption": "Bobby's chess library: the search and the six shelves",
+  "files": [
+   "minigames/chess/3300"
+  ]
+ },
+ "chess-library-endgame": {
+  "caption": "An endgame from the library: building a bridge",
+  "files": [
+   "minigames/chess/3280",
+   "minigames/chess/3260"
+  ]
+ },
+ "chess-library-find": {
+  "caption": "Searching the library for the Sicilian",
+  "files": [
+   "minigames/chess/3270",
+   "minigames/chess/3300"
+  ]
+ },
+ "chess-library-game": {
+  "caption": "A famous game in the library: Fischer's queen sacrifice against Byrne, 1956",
+  "files": [
+   "minigames/chess/3290",
+   "minigames/chess/3300"
+  ]
+ },
+ "chess-library-moves": {
+  "caption": "Looking an opening up by its moves, with its name, the engine's view and the ways on",
+  "files": [
+   "minigames/chess/3300"
+  ]
+ },
+ "chess-library-opening": {
+  "caption": "An opening in the library: the Ruy Lopez, its branches and its moves",
+  "files": [
+   "minigames/chess/3270",
+   "minigames/chess/3300"
+  ]
+ },
  "chess-load": {
   "caption": "Loading a .pgn file from Chess.com or Lichess",
   "files": [

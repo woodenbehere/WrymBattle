@@ -758,7 +758,7 @@ function chSummary() {
         .join('') +
       '</table>' +
       (o
-        ? `<p><b>Opening:</b> ${esc(chNamed(o))}${learn ? ` <button type="button" class="btn chmini" data-ch="rvlearn" data-i="${learn.id}">Learn it</button>` : ''}</p>`
+        ? `<p><b>Opening:</b> ${esc(chNamed(o))}${learn ? ` <button type="button" class="btn chmini" data-ch="rvlearn" data-i="${learn.id}">Learn it</button>` : ''} <button type="button" class="btn chmini" data-ch="rvlib">In the library</button></p>`
         : '') +
       (turn >= 0
         ? `<p><b>Turning point:</b> ${chMoveNo(R, turn)} ${R.san[turn]}. ${esc((R.why[turn] = R.why[turn] || chWhy(R, turn)).t)}</p><div class="chrow"><button type="button" class="btn" data-ch="rvto" data-i="${turn + 1}">See it</button></div>`

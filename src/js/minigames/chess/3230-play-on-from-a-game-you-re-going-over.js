@@ -31,8 +31,8 @@ const chTakenBy = (pos, ms, n) => {
   return { w: by('w'), b: by('b') };
 };
 /* set a position up on the board, to play out against Bobby. you: the side you have in it. cap: what's been taken; say: his first words;
-   to, go: where it leads back to, in words and in deed */
-function chPractice(G, you, { cap, say, to, go }) {
+   to, go: where it leads back to, in words and in deed; won: told how it came out ('w', 'l' or 'd') */
+function chPractice(G, you, { cap, say, to, go, won }) {
   const swap = you === 'b',
     turn = t => [...t].map(p => (chW(p) ? p.toLowerCase() : p.toUpperCase())).join('');
   chBack = null;
@@ -46,7 +46,7 @@ function chPractice(G, you, { cap, say, to, go }) {
     G,
     fen: chFenOf(G),
     cap: swap ? { w: turn(cap.b), b: turn(cap.w) } : cap,
-    again: { to, go },
+    again: { to, go, won },
     msg: `Bobby: ${swap ? 'I’ve turned it round, so you have White. ' : ''}${say}`,
   });
   /* Bobby's turn first */
@@ -93,6 +93,7 @@ hook(
       H.state = 'over';
       H.msg = `${CH_AGAIN[res]} Tap to go back to ${H.again.to}.`;
       H.done = chGame(H, res);
+      if (H.again.won) H.again.won(res);
       if (!H.quiet) SND.fx(res === 'l' ? 'back' : 'confirm');
       chOver(H, `Back to ${H.again.to}`);
     }

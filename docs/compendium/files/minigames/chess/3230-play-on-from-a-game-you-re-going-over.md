@@ -13,7 +13,7 @@ The best way to learn from a mistake is to have the position again. **Play on fr
 
 **`chTakenBy`** lists what each side had taken by then, for the trays beside the board.
 
-**`chPractice(G, you, …)`** does the setting up, for the review and (since v3.284) the lessons. It closes the page (and the journal, if it was opened from there), starts an ordinary game with `chStart`, then replaces its position, the captured pieces and Bobby's first words. `again` marks it as practice and holds the way back; `fen` lets its move list be saved as a file that starts from the middle. If it's Bobby's turn in that position, he goes first.
+**`chPractice(G, you, …)`** does the setting up, for the review, the lessons (v3.284) and the library (v3.285). It closes the page (and the journal, if it was opened from there), starts an ordinary game with `chStart`, then replaces its position, the captured pieces and Bobby's first words. `again` marks it as practice and holds the way back; `fen` lets its move list be saved as a file that starts from the middle. If it's Bobby's turn in that position, he goes first. `won` is told how it came out: an endgame from the library gives its star that way.
 
 @@ chPlayOn
 **`chPlayOn()`** is the review's button for it: the position nearest to the move you're looking at, and the way back to that same move.

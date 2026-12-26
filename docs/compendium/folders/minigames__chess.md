@@ -1,7 +1,7 @@
 ---
 title: Chess
-summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, going over your games with Stockfish, and how the board, positions and moves are represented.
-shots: chess chess-3d chess-review evening-livingroom
+summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, going over your games with Stockfish, a school and a library of openings, and how the board, positions and moves are represented.
+shots: chess chess-3d chess-review chess-library evening-livingroom
 ---
 Chess in *Drakes of Dusk and Dawn* is a complete game: full rules, an engine that searches several moves ahead, a flat pixel board and a 3D one, and four kinds of opponent: Bobby at the homestead, the regulars at every Hero's Diner, Morrow, and Morrow against a regular while you watch. The heart of it, the rules and Bobby's thinking, is one file, [[minigames/chess/1890-evening-chess-with-bobby.js]], explained line by line. The files built on it follow.
 
@@ -54,6 +54,7 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 - **`2885`**: the captured pieces, the list of moves and its file, and Bobby's guide.
 - **`3200`** to **`3230`** (v3.283): going over a finished game. `3200` runs Stockfish in a worker, `3210` reads games from files, `3220` marks the moves and finds the words, `3230` lets you play on from any position.
 - **`3240`** to **`3260`** (v3.284): Bobby's chess school. `3240` and `3250` are the lessons, written as moves with notes; `3260` is the teacher.
+- **`3270`** to **`3300`** (v3.285): Bobby's chess library. `3270` has the openings, `3280` the tactics and endgames, `3290` the good moves, famous games and words; `3300` is the pages, the search and the board for looking openings up.
 - Chess at the diners and with Morrow is in [[towns/people/2950-hand-drawn-villager-portraits-the-heroes.js]], [[towns/party/3070-the-party-spreads-out.js]] and [[towns/people/3150-everyone-has-something-to-say.js]].
 
 ## Worth knowing

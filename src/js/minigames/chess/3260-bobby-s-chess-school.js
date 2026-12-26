@@ -32,10 +32,19 @@ function chScript(L) {
   return out;
 }
 const chAllLessons = () => CH_SCHOOL.flatMap(r => r.list);
+/* the school's lessons, and since v3.285 the library's tactics and endgames */
+const chLessonBy = id => [...chAllLessons(), ...CH_TACTICS, ...CH_ENDINGS].find(L => L.id === id);
+/* you're asked to find it straight away, before you've been shown */
+const chPuzzle = L => !!L.fen && !L.show;
 /* the lesson about an opening, for the side you had */
 const chLessonFor = (name, side) => [...CH_OPEN_W, ...CH_OPEN_B].find(L => L.side === side && L.eco.test(name));
 /* how far you've got with a line: 0 not yet, 1 gone through, 2 from memory without a slip */
 const chMarkOf = (L, i) => (S.flags.chSchool || {})[`${L.id}.${i}`] || 0;
+function chMarkIt(L, i, now) {
+  if (now <= chMarkOf(L, i)) return;
+  (S.flags.chSchool = S.flags.chSchool || {})[`${L.id}.${i}`] = now;
+  saveGame();
+}
 const chMarks = L => `<i class="chst">${L.lines.map((_, i) => '○✓★'[chMarkOf(L, i)]).join('')}</i>`;
 // #endregion
 // #region the school's front page, and a lesson's
@@ -51,7 +60,7 @@ function chSchool(back) {
       (all.some(Boolean)
         ? `<p class="chsub">Been through ${all.filter(Boolean).length} of ${all.length}, and ${star} from memory.</p>`
         : '') +
-      '<div class="chrow"><button type="button" class="btn" data-ch="rules">New to chess? Start with the rules</button></div>' +
+      '<div class="chrow"><button type="button" class="btn" data-ch="rules">New to chess? Start with the rules</button><button type="button" class="btn" data-ch="library">Look something up in the library</button></div>' +
       CH_SCHOOL.map(
         r =>
           `<h3>${r.t}</h3><div class="chgames chrooms">${r.list.map(L => `<button type="button" class="btn" data-ch="lesson" data-i="${L.id}">${chMarks(L)}${L.t}<small>${L.s}</small></button>`).join('')}</div>`
@@ -80,8 +89,8 @@ function chLesson(L, back = () => chSchool(chHome)) {
       (one
         ? ''
         : `<div class="chgames">${L.lines.map((l, i) => btn('teach', i, `<i class="chst">${'○✓★'[chMarkOf(L, i)]}</i>${l.t}<small>${l.s}</small>`)).join('')}</div>`) +
-      `${L.when ? `<p><b>When to use it.</b> ${L.when}</p>` : ''}<p><b>${L.fen ? 'Good to know.' : 'Look out.'}</b> ${L.watch}</p></div></div>` +
-      `<div class="chrow"><button type="button" class="btn" data-ch="close">Back</button>${one ? btn('teach', 0, 'Show me', fresh && !L.fen) : ''}${btn('test', '', L.fen ? 'Let me find it' : 'From memory', L.fen || !fresh)}</div>`,
+      `${L.when ? `<p><b>When to use it.</b> ${L.when}</p>` : ''}<p><b>${L.fen ? 'Good to know.' : 'Look out.'}</b> ${L.watch}</p>${chInLib(L)}</div></div>` +
+      `<div class="chrow"><button type="button" class="btn" data-ch="close">Back</button>${one ? btn('teach', 0, 'Show me', fresh && !chPuzzle(L)) : ''}${L.solo ? '' : btn('test', '', chPuzzle(L) ? 'Let me find it' : 'From memory', chPuzzle(L) || !fresh)}${L.play ? btn('tvs', '', 'Try it on Bobby', L.solo && !fresh) : ''}</div>`,
     back
   );
   chSheet.firstChild.classList.add('rv');
@@ -127,7 +136,7 @@ function chTeach(L, i, test, back) {
     tm: 0,
   });
   chOpen(
-    `<h3>${L.t}${L.lines.length > 1 && !test ? `: ${L.lines[i].t}` : ''}${test ? (L.fen ? '' : ', from memory') : ''}</h3><div class="chles chrv"><div class="chbd"><canvas width="432" height="432" role="img" aria-label="The board. You have ${L.side === 'w' ? 'White' : 'Black'}"></canvas>` +
+    `<h3>${L.t}${L.lines.length > 1 && !test ? `: ${L.lines[i].t}` : ''}${test ? (chPuzzle(L) ? '' : ', from memory') : ''}</h3><div class="chles chrv"><div class="chbd"><canvas width="432" height="432" role="img" aria-label="The board. You have ${L.side === 'w' ? 'White' : 'Black'}"></canvas>` +
       `<div class="chnav chnav3"><button type="button" class="btn" data-ch="tback" aria-label="Back a move">‹</button><span id="chPly"></span><button type="button" class="btn" data-ch="${test ? 'thint' : 'tnext'}"${test ? '>Hint' : ' aria-label="Play it for me">›'}</button></div></div>` +
       '<div class="chtx"><div id="chNoteBox" role="status"></div></div></div><div class="chrow"><button type="button" class="btn" data-ch="close">Back</button></div>',
     () => chLesson(L, back)
@@ -272,6 +281,12 @@ async function chVerdict(T, G, m, N) {
       const w = R.J[0].drop > 5 && chWhy(R, 0);
       return w && w.gave ? esc(w.t) : 'That lets him wriggle out. There’s something better here.';
     }
+    /* from a position there's often a second way that's as good. That isn't a slip */
+    if (T.L.fen && R.J[0].drop < 5) {
+      T.miss--;
+      T.slips--;
+      return 'That’s every bit as good. But stay on my road for now, and find the other one.';
+    }
     if (R.J[0].drop >= 7) {
       const w = chWhy(R, 0);
       return w.gave ? esc(w.t) : 'That’s not a good one here. You’d be giving ground for nothing.';
@@ -338,15 +353,11 @@ function chTeachSay() {
 /* the end of a line: what comes next, in the game and here */
 function chTeachDone(T) {
   const { L, i } = T,
-    was = chMarkOf(L, i),
     now = T.test && !T.slips ? 2 : 1,
     last = T.line.ms[T.line.ms.length - 1],
     more = L.lines.findIndex((_, n) => n !== i && !chMarkOf(L, n)),
     left = !L.fen && chTeachLeft(T);
-  if (now > was) {
-    (S.flags.chSchool = S.flags.chSchool || {})[`${L.id}.${i}`] = now;
-    saveGame();
-  }
+  chMarkIt(L, i, now);
   SND.fx('confirm');
   const btn = (d, t, go) => `<button type="button" class="btn${go ? ' chgo' : ''}" data-ch="${d}">${t}</button>`;
   chNoteBox(
@@ -355,12 +366,13 @@ function chTeachDone(T) {
         T.test
           ? T.slips
             ? `${T.slips === 1 ? 'One slip' : `${T.slips} slips`}. Once more, and you’ll have it.`
-            : `${L.fen ? 'You found it' : 'All from memory'}, and not one slip. ★`
+            : `${chPuzzle(L) ? 'You found it' : 'All from memory'}, and not one slip. ★`
           : 'That’s the whole of it.'
       }</p></div>` +
       (T.test && L.lines.length > 1 ? `<p class="chsub">That was “${L.lines[i].t}”.</p>` : '') +
-      `<p><b>${/#$/.test(last.san) ? 'Remember.' : 'From here.'}</b> ${L.lines[i].end}</p><div class="chrow">` +
-      (T.test && !T.slips ? '' : btn('tagain', T.test ? 'Once more' : 'Now from memory', 1)) +
+      `<p><b>${L.fen ? 'Remember.' : 'From here.'}</b> ${L.lines[i].end}</p><div class="chrow">` +
+      ((T.test && !T.slips) || L.solo ? '' : btn('tagain', T.test ? 'Once more' : 'Now from memory', 1)) +
+      (L.play ? btn('tvs', 'Try it on Bobby', L.solo) : '') +
       (more >= 0
         ? btn('tmore', `Next: ${L.lines[more].t} ›`, T.test && !T.slips)
         : L.lines.length > 1 && T.test
@@ -397,7 +409,7 @@ CH_ACT.rules = () => {
 };
 CH_ACT.lesson = b => {
   chSchoolAt = chSheet.firstChild.scrollTop;
-  chLesson(chAllLessons().find(L => L.id === b.dataset.i));
+  chLesson(chLessonBy(b.dataset.i));
 };
 CH_ACT.teach = b => chTeach(CHL.L, +b.dataset.i, false, CHL.back);
 CH_ACT.test = () => chTeach(CHL.L, chAnyLine(CHL.L, CHL.i), true, CHL.back);
@@ -421,12 +433,22 @@ CH_ACT.tplay = () => {
     go: () => chLesson(L, back),
   });
 };
+/* an endgame, played out against Bobby from where the lesson starts. Do what it asks (win it, or hold the draw), and that's the star */
+CH_ACT.tvs = () => {
+  const { L, back } = CHL;
+  chPractice(chScript(L)[0].pos[0], L.side, {
+    cap: { w: '', b: '' },
+    say: L.play === 'd' ? 'You’re behind. See if you can hold me.' : 'You’re winning this. Show me how it’s done.',
+    to: 'the lesson',
+    go: () => chLesson(L, back),
+    won: res => {
+      if (res === 'w' || res === L.play) chMarkIt(L, 0, 2);
+    },
+  });
+};
 /* from the review of a game: the lesson on its opening */
 CH_ACT.rvlearn = b => {
   const { g, back } = CHR;
-  chLesson(
-    chAllLessons().find(L => L.id === b.dataset.i),
-    () => chReview(g, back)
-  );
+  chLesson(chLessonBy(b.dataset.i), () => chReview(g, back));
 };
 // #endregion

@@ -1,7 +1,8 @@
 /* data: CHANGELOG — plain values only, moved out of ui/0960-the-options-menu.js (which uses it) so the logic there reads on its own */
 // prettier-ignore
 const CHANGELOG = /*CHANGELOG*/ [
-  {"v":"3.284","t":"2026-12-25T16:30:26-06:00","d":"Bobby's Chess School: twelve openings, ten famous traps and eleven checkmates, played on the board move by move and then from memory"},
+  {"v":"3.285","t":"2026-12-25T19:51:06-06:00","d":"Bobby's Chess Library: forty openings, tactics, endgames, good moves, ten famous games and fifty words, with one search over all of it and a board to look up any opening by its moves"},
+  {"v":"3.284","t":"2026-12-25T16:41:24-06:00","d":"Bobby's Chess School: twelve openings, ten famous traps and eleven checkmates, played on the board move by move and then from memory"},
   {"v":"3.283","t":"2026-12-25T14:39:40-06:00","d":"Look over your chess games with Bobby: every move marked and explained, the better move shown, and .pgn files from Chess.com or Lichess"},
   {"v":"3.282","t":"2026-12-25T13:16:22-06:00","d":"Chess you can hear, and the time in saved games' names"},
   {"v":"3.281","t":"2026-12-25T12:46:16-06:00","d":"A theme for chess: The Long Game"},

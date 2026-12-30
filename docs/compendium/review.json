@@ -1,5 +1,5 @@
 {
- ".github/workflows/smoke.yml::\"steps:\"": "1b32957586",
+ ".github/workflows/smoke.yml::\"steps:\"": "408e4ac0e9",
  ".github/workflows/smoke.yml::^": "e248dd9b1c",
  "eslint.config.mjs::^": "207530e4aa",
  "manifest.webmanifest::L15": "1196cc02a0",

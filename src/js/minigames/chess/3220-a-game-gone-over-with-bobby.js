@@ -497,7 +497,15 @@ async function chReview(g, back, at) {
     });
   R.J = ms.map((_, k) => chJudge(R, k));
   R.done = true;
+  const again = !!g.acc;
   g.acc = [chAccuracy(R, 'w'), chAccuracy(R, 'b')];
+  /* your own game, gone over for the first time (v3.287) */
+  if (g.you && !again) {
+    const mine = ms.filter((_, k) => pos[k].turn === g.you).length;
+    CHP.did.over = (CHP.did.over || 0) + 1;
+    if (mine >= 15 && g.acc[g.you === 'w' ? 0 : 1] >= 90) CHP.did.sharp = true;
+    chAward();
+  }
   chSave();
   if (at == null) {
     R.i = ms.length;

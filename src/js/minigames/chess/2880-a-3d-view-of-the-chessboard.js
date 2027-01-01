@@ -111,10 +111,13 @@ function chIsoPiece(c, p, bx, bz, t, lift) {
 function chIsoPieceBase(c, bx, bz, lift, w, sp, K) {
   const [sx, sy] = chIsoProj(bx, bz, 0),
     Y = sy - (lift || 0) * K;
-  const base = w ? '#efe4cc' : '#3a2620',
-    dark = w ? '#b89a70' : '#1a100c',
-    hi = w ? '#fffaf0' : '#6a4a3a',
-    ink = w ? '#5a4030' : '#0a0605';
+  /* the boxwood set has colors of its own; the others are shaded from the ones they have on the flat board (v3.287) */
+  const own = CHP.look.set !== 'box' && CH_SETS[CHP.look.set],
+    fill = own && own[w ? 'w' : 'b'][0],
+    base = fill || (w ? '#efe4cc' : '#3a2620'),
+    dark = fill ? pShade(fill, -0.45) : w ? '#b89a70' : '#1a100c',
+    hi = fill ? pShade(fill, 0.45) : w ? '#fffaf0' : '#6a4a3a',
+    ink = fill ? pShade(fill, -0.75) : w ? '#5a4030' : '#0a0605';
   /* shadow */ c.fillStyle = 'rgba(0,0,0,.28)';
   c.beginPath();
   c.ellipse(sx + 2, sy + 1, 0.36 * K, 0.36 * K * sp, 0, 0, 7);
@@ -279,6 +282,7 @@ function chDrawIso() {
   const H = CHG,
     c = H.c,
     B = H.G.B,
+    look = chBoardNow(),
     t = H.t / 60;
   CHI.ang += (CHI.target - CHI.ang) * 0.18;
   c.setTransform(3, 0, 0, 3, 0, 0);
@@ -313,7 +317,7 @@ function chDrawIso() {
     c.lineTo(bot[j][0], bot[j][1]);
     c.lineTo(bot[i][0], bot[i][1]);
     c.closePath();
-    c.fillStyle = i % 2 ? '#4a2c18' : '#5a361c';
+    c.fillStyle = pShade(look.edge, i % 2 ? -0.15 : 0);
     c.fill();
     c.strokeStyle = '#1a0e08';
     c.lineWidth = 0.5;
@@ -322,7 +326,7 @@ function chDrawIso() {
   c.beginPath();
   top.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.closePath();
-  c.fillStyle = '#6a4022';
+  c.fillStyle = look.rim;
   c.fill();
   c.strokeStyle = '#2a1608';
   c.stroke();
@@ -343,7 +347,7 @@ function chDrawIso() {
   for (let s = 0; s < 64; s++) {
     const r = s >> 3,
       f = s & 7;
-    sq(f, r, (r + f) % 2 ? '#a8784a' : '#e8d0a0');
+    sq(f, r, (r + f) % 2 ? look.dark : look.light);
     if (H.last && (s === H.last.f || s === H.last.t)) sq(f, r, 'rgba(240,200,60,.45)');
     if (s === H.sel) sq(f, r, 'rgba(90,170,90,.65)');
     if (s === chkK) sq(f, r, 'rgba(220,60,50,.6)');

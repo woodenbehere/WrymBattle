@@ -12,6 +12,13 @@ const CHP_NEW = () => ({
   opp: {} /* against everybody else */,
   log: [] /* how each game with Bobby came out, for the streaks and the strip in the journal */,
   cur: null /* the game you left on Bobby's board */,
+  last: null /* the line of the school you were on last: [lesson, line] */,
+  due: {} /* when each line you know comes back (3320) */,
+  day: null /* today's practice */,
+  run: { n: 0, last: 0, best: 0 } /* days of it in a row */,
+  tro: {} /* the trophies you've won, and when (3330) */,
+  did: {} /* what you've done that only a finished game can tell */,
+  look: { board: 'wood', set: 'box' } /* the board and the pieces you chose */,
   had: {} /* what each save slot has already put in (chMerge) */,
 });
 function chpLoad() {

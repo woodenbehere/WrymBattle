@@ -67,11 +67,26 @@ function chHub() {
         : '') +
       `<h3>${c ? 'Or start a new one' : 'Play'}</h3><div class="chgames chplays">${CH_LEVELS.map(([t, s], i) => btn('hplay', t, s, i)).join('')}</div>` +
       '<h3>Learn</h3><div class="chgames chrooms">' +
+      btn('hday', 'Today’s practice', chDayLine()) +
       btn('hschool', 'Bobby’s Chess School', 'Openings, traps and checkmates, on the board') +
       btn('hlib', 'The library', 'Look anything up') +
       btn('hguide', 'The rules', 'Every piece, one page at a time') +
       btn('hgames', 'Look over a game', 'Yours, or one from Chess.com') +
+      btn(
+        'htro',
+        'The trophy shelf',
+        `${CH_TROPHIES.filter(t => chHas(t.id)).length} of ${CH_TROPHIES.length}, and your boards`
+      ) +
       '</div><div class="chrow"><button type="button" class="btn" data-ch="close">Close</button></div>'
+  );
+}
+/* "3 of 5 to go · 4 days in a row" */
+function chDayLine() {
+  const D = chDay(),
+    left = D.list.length - D.n,
+    run = chStreak();
+  return (
+    (left > 0 ? `${left} of ${D.list.length} to go` : 'Done for today') + (run ? ` · ${chDays(run)} in a row` : '')
   );
 }
 CH_ACT.hcarry = () => chResume();

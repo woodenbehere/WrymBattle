@@ -421,9 +421,9 @@ function chDrawPage() {
 /* a whole board in its frame, for the guide and the review: 144 by 144, at three times the size */
 function chBoard(c, G, o) {
   c.setTransform(3, 0, 0, 3, 0, 0);
-  c.fillStyle = '#5a3a1e';
+  c.fillStyle = chBoardNow().edge;
   c.fillRect(0, 0, 144, 144);
-  c.fillStyle = '#8a5a2e';
+  c.fillStyle = chBoardNow().rim;
   c.fillRect(8, 4, 132, 132);
   chSquares(c, G.B, 10, 6, {
     sel: -1,
@@ -431,7 +431,7 @@ function chBoard(c, G, o) {
     chk: chCheck(G) ? G.B.indexOf(G.turn === 'w' ? 'K' : 'k') : -1,
     ...o,
   });
-  c.fillStyle = '#e8d0a0';
+  c.fillStyle = '#f0e4c8';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
     c.fillText('abcdefgh'[o.flip ? 7 - i : i], 16 + i * 16, 142);

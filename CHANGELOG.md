@@ -2162,3 +2162,9 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **A quicker Bobby.** He works his moves out in the background, in a fraction of the time, so nothing stops while he thinks.
 - **From memory** asks for the lines you have no star for first.
 - The chess table in the farmhouse opens the same page.
+
+## Practice every day, and trophies for chess (v3.287)
+- **Today's practice**: five short ones a day. A line you've done from memory comes back after 1, 3, 7 and 21 days, and the rest are tactics and checkmates you haven't found yet. Bobby counts your days in a row.
+- **Sixteen trophies** in bronze, silver and gold, for the school, for your games and for keeping at it, on a shelf that shows how far along you are.
+- **They pay in looks:** five more boards, four more sets of pieces (in the 3D view too), a name from Bobby, and cups on the chess table in the farmhouse. Nothing that makes the heroes stronger.
+- **The school picks up where you left off** with one button at the top, and its four parts fold up.

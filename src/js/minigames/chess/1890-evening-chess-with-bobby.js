@@ -381,8 +381,7 @@ const CH_ART = {
 function chPiece(c, p, x, y) {
   const A = CH_ART[p.toLowerCase()],
     w = chW(p),
-    fill = w ? '#f4eee0' : '#3a2a26',
-    line = w ? '#3a2a20' : '#e8d8b0';
+    [fill, line] = chSetNow()[w ? 'w' : 'b'];
   c.fillStyle = line;
   for (let r = 0; r < A.length; r++)
     for (let k = 0; k < A[r].length; k++)
@@ -665,6 +664,9 @@ function chPlay(m) {
     );
   if (H.half >= 100)
     return chFinish('d', 'Fifty moves each, and not a pawn pushed or a piece taken. By the rules, that’s a draw.');
+  /* a rook or more behind, and it's the other side's turn: nothing you're about to win straight back (for a trophy) */
+  if (you && H.G.B.reduce((a, p) => a + (p ? (chW(p) ? 1 : -1) * CH_WORTH[p.toLowerCase()] : 0), 0) <= -5)
+    H.behind = true;
   chLeave(H);
   if (you) {
     H.msg = chk ? pick(CH_LINES.incheck) : m.x ? pick(CH_LINES.take) : pick(CH_LINES.think);
@@ -682,7 +684,9 @@ function chFinish(res, msg) {
   CHP.rec[res]++;
   if (!H.opp) CHP.cur = null;
   chKeep(H, res);
+  chFeats(H, res);
   chSave();
+  setTimeout(chAward, 1200); /* once the cheering's over, and the log has it */
   /* a win: let the gong ring first */
   if (res === 'w') setTimeout(() => SND.jingle('victory', 5200), H.quiet ? 1100 : 0);
   else if (!H.quiet) SND.fx(res === 'l' ? 'back' : 'confirm');
@@ -690,12 +694,13 @@ function chFinish(res, msg) {
 }
 /* the 64 squares with their pieces and highlights, its top left corner at (x0, y0): the game's board, and the guide's */
 function chSquares(c, B, x0, y0, { last, sel, chk, moves, flip }) {
+  const { light, dark } = chBoardNow();
   for (let s = 0; s < 64; s++) {
     const r = s >> 3,
       f = s & 7,
       x = x0 + (flip ? 7 - f : f) * 16,
       y = y0 + (flip ? 7 - r : r) * 16;
-    c.fillStyle = (r + f) % 2 ? '#a8784a' : '#e8d0a0';
+    c.fillStyle = (r + f) % 2 ? dark : light;
     c.fillRect(x, y, 16, 16);
     if (last && (s === last.f || s === last.t)) {
       c.fillStyle = 'rgba(240,200,60,.45)';
@@ -736,13 +741,13 @@ function chDraw() {
   c.arc(128, 72, 110, 0, 7);
   c.fill();
   c.globalAlpha = 1;
-  c.fillStyle = '#5a3a1e';
+  c.fillStyle = chBoardNow().edge;
   c.fillRect(60, 4, 136, 136);
-  c.fillStyle = '#8a5a2e';
+  c.fillStyle = chBoardNow().rim;
   c.fillRect(62, 6, 132, 132);
   const chkK = chCheck(H.G) ? B.indexOf(H.G.turn === 'w' ? 'K' : 'k') : -1;
   chSquares(c, B, 64, 8, { last: H.last, sel: H.sel, chk: chkK, moves: H.moves });
-  c.fillStyle = '#e8d0a0';
+  c.fillStyle = '#f0e4c8';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
     c.fillText('abcdefgh'[i], 70 + i * 16, 143);

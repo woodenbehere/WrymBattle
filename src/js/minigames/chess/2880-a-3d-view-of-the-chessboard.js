@@ -288,6 +288,8 @@ function chDrawIso() {
     tip = chTipOn(H),
     t = H.t / 60;
   CHI.ang += (CHI.target - CHI.ang) * 0.18;
+  /* upright there's only the middle of the picture to draw in: as large as the board can be at this angle (v3.289) */
+  CHI.k = H.tall ? Math.min(15.4, 142 / (8.9 * (Math.abs(Math.cos(CHI.ang)) + Math.abs(Math.sin(CHI.ang))))) : 12.4;
   c.setTransform(3, 0, 0, 3, 0, 0);
   c.imageSmoothingEnabled = true;
   c.fillStyle = '#24180f';

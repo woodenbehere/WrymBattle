@@ -31,6 +31,8 @@ v3.238: the 3D board. `CHI` holds the camera: the current and target rotation an
 
 The squares, the rim and the edge take the colors of the board you chose. The labels say who has which side.
 
+**On an upright phone** (v3.289) only the middle of the picture shows, so the size of a square (`CHI.k`) is worked out from the angle: a board seen corner-on is wider than one seen straight, so it's drawn a little smaller while it turns.
+
 @@ chDraw
 The hook that switches views: when 3D is on, draw the 3D scene, then run the old flat `chDraw` with its painting turned off (its `fillRect`, `drawImage`, `fillText` and `fill` temporarily do nothing). That way the flat code still updates the names, score line and messages without painting the flat board over the 3D one. When 3D is off, the flat board draws as before at 3×.
 

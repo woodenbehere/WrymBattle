@@ -36,6 +36,8 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 @@ "begin('words and buttons'"
 **Words and buttons** (v3.278): beside the king and further down the hall, at five screen sizes, the talk box and the one-line messages must not touch Jump or Use, and Jump must come back afterwards. Since v3.279, messages and place names must not touch the day line either.
 
+**The chessboard** (v3.289), at the same five sizes and with either color: the squares must be as large as the window allows, a tap in the middle of a square must pick that square with nothing lying over it, every button must be on the screen, and the parts of the upright layout mustn't overlap.
+
 @@ "begin('ingredients'"
 **Every recipe**: each ingredient must come from somewhere, and the diners must be able to say where; each beast must drop its cut; and a diner learns, stocks, cooks and sells every dish.
 

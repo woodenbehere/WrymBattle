@@ -2176,3 +2176,7 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Your own mistakes**: going over a game keeps its worst moves as puzzles, and they turn up in today's practice until you know them. Games from Chess.com count too.
 - **Hint** and **Undo** in easy and friendly games and in practice. A game with help still counts, but wins no trophy.
 - **Three more trophies**: The Other Side, Giant Slayer and Lesson Learned.
+
+## A bigger chessboard on a phone (v3.289)
+- **Held upright, the board takes the whole width**, at the farmhouse, at the diners and from the title screen. On most phones the squares are nearly twice as big to tap, in the flat view and in 3D.
+- The players sit above and below it, each with the pieces they've taken and how far ahead they are. Turned sideways, everything is where it was.

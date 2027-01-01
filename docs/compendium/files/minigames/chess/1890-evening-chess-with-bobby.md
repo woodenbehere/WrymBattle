@@ -181,11 +181,11 @@ The game object: the overlay and canvas, your hero (`lead`), the position, the s
 `S.chOn` tells the rest of the game that chess is open (the music, for example).
 
 @@ "const place = () => {"
-**place()** lines the overlay up exactly over the game’s canvas (`cv`), whatever the window size. It runs every frame, so rotating a phone mid-game still lines up.
+**place()** puts the overlay where it belongs, whatever the window size. It runs every frame, so rotating a phone mid-game still lines up. There are three cases:
 
-On the title screen there is no game picture to cover (v3.286), so the board gets the full width, a little way down the page if there’s room; the class `home` blacks out the title behind it.
-
-Since v3.280 it also picks the layout: when there are at least 200 pixels free under the board (a phone held upright), the overlay reaches to the bottom of the window and gets the class `up`, and the style sheet puts the messages and buttons down there instead of over the board.
+- **Upright** (`CHG.tall`, v3.289): the window is taller than it's wide, and there's room for a board of a decent size. The overlay takes the whole window. `size` is the side of the board: the full width, or less if the players and buttons below need the height (372 pixels is what they take). The picture is scaled so that its middle 144 pixels, the board, are `size` across, and shifted so they're centered; the sides are cut off in the style sheet. The players are drawn by [[minigames/chess/3370-a-bigger-board-on-a-phone.js]].
+- **On the title screen**, sideways: the whole window too, since there's no game picture to cover (v3.286).
+- **Otherwise** it lies exactly over the game's canvas (`cv`).
 
 @@ "cvs.addEventListener('pointerdown', e => {"
 Taps. When you touch the board: if the game is over, any tap closes it. Otherwise the tap position is turned into game pixels. The canvas is letterboxed (scaled to fit, with bars), so the scale `s` and the offset of the drawn area come first, then the conversion.

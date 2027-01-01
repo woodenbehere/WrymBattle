@@ -516,22 +516,19 @@ function chStart(level, o = {}) {
   const place = () => {
     /* over the game's own picture; on the title screen there isn't one, so as big as it will go (v3.286) */
     const home = chAtTitle(),
-      tall = Math.min(innerHeight, (innerWidth * 9) / 16),
-      /* a little way down the page, if there's room to spare */
-      r = home
-        ? { left: 0, top: Math.max(0, (innerHeight - tall - 240) * 0.3), width: innerWidth, height: tall }
-        : cv.getBoundingClientRect(),
-      /* upright, with room under the board: the words and buttons go there (v3.280) */
-      up = innerHeight - r.top - r.height >= 200;
+      /* upright, the whole window is ours (v3.289): a square board as wide as the phone, if that leaves room for the players and the buttons */
+      size = Math.min(innerWidth, innerHeight - 372),
+      up = innerHeight > innerWidth && size >= 250,
+      r = up || home ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : cv.getBoundingClientRect(),
+      st = cvs.style;
+    CHG.tall = up;
     wrap.classList.toggle('up', up);
     wrap.classList.toggle('home', home);
-    Object.assign(wrap.style, {
-      left: r.left + 'px',
-      top: r.top + 'px',
-      width: r.width + 'px',
-      height: (up ? innerHeight - r.top : r.height) + 'px',
-    });
-    cvs.style.height = up ? r.height + 'px' : '';
+    for (const k of ['left', 'top', 'width', 'height']) wrap.style[k] = r[k] + 'px';
+    /* the board is the middle 144 of the picture's 256 pixels; the style sheet cuts the sides off */
+    st.width = up ? (size * 256) / 144 + 'px' : '';
+    st.height = up ? size + 'px' : '';
+    st.marginLeft = up ? (innerWidth - (size * 256) / 144) / 2 + 'px' : '';
   };
   CHG.place = place;
   cvs.addEventListener('pointerdown', e => {
@@ -630,7 +627,8 @@ function chCrown(m) {
     };
     box.appendChild(b);
   }
-  box.style.top = H.cvs.getBoundingClientRect().height / 2 + 'px';
+  const at = H.cvs.getBoundingClientRect();
+  box.style.top = at.top - H.wrap.getBoundingClientRect().top + at.height / 2 + 'px';
   box.firstChild.focus({ preventScroll: true });
 }
 /* how many pawns' worth of pieces you're ahead */

@@ -2,8 +2,10 @@
    way round it: rotate in steps with the arrows or drag sideways to spin it to any angle. Toggle it on and off; the choice is remembered. ================= */
 const CHI = { ang: 0, target: 0, phi: 0.9, k: 12.4, cx: 128, cy: 74, drag: null };
 const chIsoOn = () => !!CHP.iso;
+/* how far the board is turned: half the way round more when you have Black, so that your pieces are the near ones (v3.288) */
+const chIsoAng = () => CHI.ang + (CHG && CHG.you === 'b' ? Math.PI : 0);
 function chIsoProj(bx, bz, y) {
-  const a = CHI.ang,
+  const a = chIsoAng(),
     X = bx - 4,
     Z = bz - 4,
     x = X * Math.cos(a) - Z * Math.sin(a),
@@ -16,7 +18,7 @@ function chIsoUnproj(sx, sy) {
   const sp = Math.sin(CHI.phi),
     x = (sx - CHI.cx) / CHI.k,
     z = (sy - CHI.cy) / (CHI.k * sp),
-    a = -CHI.ang,
+    a = -chIsoAng(),
     X = x * Math.cos(a) - z * Math.sin(a),
     Z = x * Math.sin(a) + z * Math.cos(a);
   return [X + 4, Z + 4];
@@ -180,7 +182,7 @@ function chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink) {
     c.fillStyle = w ? '#a8885a' : '#120a08';
     c.fill();
     for (let i = 0; i < 4; i++) {
-      const a = CHI.ang + (i * Math.PI) / 2 + Math.PI / 4,
+      const a = chIsoAng() + (i * Math.PI) / 2 + Math.PI / 4,
         dx = Math.cos(a) * r * 0.8,
         dy = Math.sin(a) * r * 0.8 * sp;
       if (Math.sin(a) < -0.2) continue;
@@ -192,7 +194,7 @@ function chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink) {
   }
   if (ty === 'n') {
     /* the horse's head, carved in profile, turned to face across the board */ const dx =
-        Math.sin(CHI.ang) * (w ? 1 : -1),
+        Math.sin(chIsoAng()) * (w ? 1 : -1),
       f = Math.abs(dx) > 0.2 ? Math.sign(dx) : w ? -1 : 1,
       h0 = Y - 0.34 * K * cp,
       s = K / 12;
@@ -250,7 +252,7 @@ function chIsoPieceTop(c, ty, sp, cp, K, sx, Y, base, hi, ink, topY) {
   }
   if (ty === 'q') {
     for (let i = 0; i < 7; i++) {
-      const a = CHI.ang + (i / 7) * Math.PI * 2,
+      const a = chIsoAng() + (i / 7) * Math.PI * 2,
         dx = Math.cos(a) * 0.17 * K,
         dy = Math.sin(a) * 0.17 * K * sp;
       if (Math.sin(a) < -0.3) continue;
@@ -283,6 +285,7 @@ function chDrawIso() {
     c = H.c,
     B = H.G.B,
     look = chBoardNow(),
+    tip = chTipOn(H),
     t = H.t / 60;
   CHI.ang += (CHI.target - CHI.ang) * 0.18;
   c.setTransform(3, 0, 0, 3, 0, 0);
@@ -349,6 +352,7 @@ function chDrawIso() {
       f = s & 7;
     sq(f, r, (r + f) % 2 ? look.dark : look.light);
     if (H.last && (s === H.last.f || s === H.last.t)) sq(f, r, 'rgba(240,200,60,.45)');
+    if (tip.includes(s)) sq(f, r, 'rgba(70,150,230,.6)');
     if (s === H.sel) sq(f, r, 'rgba(90,170,90,.65)');
     if (s === chkK) sq(f, r, 'rgba(220,60,50,.6)');
   }
@@ -410,9 +414,10 @@ function chDrawIso() {
   }
   c.imageSmoothingEnabled = true;
   /* a compass so you know which side is whose */ const [wx, wy] = chIsoProj(4, 9.4, 0);
-  if (wy < 144) smLabel(c, 'White (you)', wx, Math.min(140, wy), '#f4ecd8', 4.5);
+  const who = w => (w === (H.you === 'w') ? 'you' : H.opp ? H.opp.n.split(' ').pop() : 'Bobby');
+  if (wy < 144 && wy > 4) smLabel(c, `White (${who(true)})`, wx, Math.min(140, wy), '#f4ecd8', 4.5);
   const [bx2, by2] = chIsoProj(4, -1.4, 0);
-  if (by2 > 4) smLabel(c, 'Black (Bobby)', bx2, Math.max(6, by2), '#d8c0a0', 4.5);
+  if (by2 > 4 && by2 < 144) smLabel(c, `Black (${who(false)})`, bx2, Math.min(140, Math.max(6, by2)), '#d8c0a0', 4.5);
   if (H.state === 'bobby') {
     const k = Math.floor(H.t / 20) % 4;
     c.fillStyle = 'rgba(10,8,14,.75)';

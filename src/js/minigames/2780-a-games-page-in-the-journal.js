@@ -18,6 +18,8 @@ hook(
     function (res, msg) {
       try {
         const o = { r: res, mv: Math.ceil(((CHG && CHG.ply) || 0) / 2), lv: CHG && CHG.level };
+        if (CHG && CHG.help) o.help = 1; /* with a hint, or a move taken back */
+        if (CHG && CHG.you === 'b') o.b = 1;
         gLog('chess', o);
         if (CHG && !CHG.opp) {
           CHP.log.push(o);

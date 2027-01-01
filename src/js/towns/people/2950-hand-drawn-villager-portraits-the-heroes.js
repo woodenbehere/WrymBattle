@@ -566,7 +566,8 @@ hook(
         CHG.opp = O;
         CHG.keepLines = keep;
         CHG.pB = new Image();
-        CHG.pB.src = vilPort(O.look, 'n', 1).toDataURL();
+        if (O.face) O.face(CHG.pB);
+        else CHG.pB.src = vilPort(O.look, 'n', 1).toDataURL();
         if (CHG.nm && CHG.nm[0]) CHG.nm[0].textContent = O.n;
         CHG.msg = pick(O.lines.start);
       }
@@ -616,7 +617,8 @@ hook(
       const R = (CHP.opp[H.opp.t] = CHP.opp[H.opp.t] || { w: 0, l: 0, d: 0 });
       R[res]++;
       chSave();
-      if (res === 'w') {
+      if (H.opp.after) H.msg = H.msg.replace(' Tap to finish.', `${H.opp.after(res)} Tap to finish.`);
+      if (res === 'w' && !H.opp.free) {
         const prize = [60, 150, 300][H.level] || 60;
         S.gil += prize;
         H.msg += ` (+${prize} G, the house pot)`;
@@ -637,7 +639,9 @@ hook(
       say = function (t) {
         return sy.call(
           this,
-          String(t).replace(/Bobby/g, nm).replace('I’ll remember where the pieces were', 'Same time tomorrow?')
+          String(t)
+            .replace(/Bobby/g, nm)
+            .replace('I’ll remember where the pieces were', s => (H.opp.free ? s : 'Same time tomorrow?'))
         );
       };
       try {

@@ -53,6 +53,4 @@ function chReply(H, ms = 650) {
   H.state = 'bobby';
   chMind(H).then(m => setTimeout(() => mine() && m && chPlay(m), Math.max(0, ms - (performance.now() - from))));
 }
-/* what he decides on */
-const chMind = H => chThink('chBobby', H.G, H.level, H.seen);
 // #endregion

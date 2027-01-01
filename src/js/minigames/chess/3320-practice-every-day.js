@@ -19,6 +19,7 @@ function chDueMark(id, clean) {
   else if (d.at != null && d.at <= t) {
     const n = d.n + 1;
     CHP.due[id] = { n, at: n < CH_GAPS.length ? t + CH_GAPS[n] : null };
+    if (n >= CH_GAPS.length && id.startsWith('x-')) chMissDone(id.slice(0, -2));
   }
   chSave();
 }
@@ -42,13 +43,16 @@ function chDueNow() {
 }
 // #endregion
 // #region today's five
-/* what's due, then lines you've been shown but have no star for yet, then tactics and checkmates you haven't found */
+/* what's due, then mistakes of your own you haven't put right (v3.288), lines you've been shown but have no star for yet, then tactics and checkmates you haven't found */
 function chDailyPick() {
   const seen = Object.keys(CHP.school).filter(id => CHP.school[id] === 1 && chLineOf(id) && !chLineOf(id).L.solo),
-    fresh = [];
+    fresh = [],
+    own = CHP.miss.map(p => p.id + '.0').filter(id => !CHP.school[id]);
   for (let i = 0; i < Math.max(CH_TACTICS.length, CH_MATES.length); i++)
     for (const L of [CH_TACTICS[i], CH_MATES[i]]) if (L && chPuzzle(L) && !chMarkOf(L, 0)) fresh.push(L.id + '.0');
-  const L = [...new Set([...chDueNow().slice(0, CH_DAILY), ...seen.slice(0, 2), ...fresh, ...seen])].slice(0, CH_DAILY);
+  const L = [
+    ...new Set([...chDueNow().slice(0, CH_DAILY), ...own.slice(0, 2), ...seen.slice(0, 2), ...fresh, ...own, ...seen]),
+  ].slice(0, CH_DAILY);
   /* everything known by heart and nothing due: a few of them again, for the pleasure of it */
   return L.length
     ? L

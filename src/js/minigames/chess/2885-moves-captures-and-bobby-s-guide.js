@@ -4,10 +4,11 @@ const CH_WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 /* a little tray under each portrait: the big pieces, then the pawns, and how far ahead that player is */
 function chTrays(H) {
   const c = H.c,
-    lead = H.G.B.reduce((a, p) => a + (p ? (chW(p) ? 1 : -1) * CH_WORTH[p.toLowerCase()] : 0), 0);
+    lead = chAheadBy(H),
+    his = H.you === 'w' ? 'b' : 'w';
   for (const [cap, cx, up] of [
-    [H.cap.b, 30, -lead],
-    [H.cap.w, 226, lead],
+    [H.cap[his], 30, -lead],
+    [H.cap[H.you], 226, lead],
   ]) {
     if (!cap) continue;
     c.setTransform(3, 0, 0, 3, 0, 0);
@@ -47,9 +48,9 @@ hook(
 // #endregion
 // #region what a move sounds like
 /* v3.282: the piece that's taken, then a crowning, then check, checkmate or stalemate, one after the other.
-   Works from the position before the move. You're White; true if the move ends the game */
-function chSound(G, m) {
-  const you = chW(m.p),
+   Works from the position before the move. side: yours; true if the move ends the game */
+function chSound(G, m, side = 'w') {
+  const you = chW(m.p) === (side === 'w'),
     N = chMake(G, m),
     chk = chCheck(N),
     end = !chLegal(N).length,
@@ -109,14 +110,15 @@ function chNow() {
 function chGame(H, res) {
   const [date, time] = chNow();
   return {
-    w: H.lead.name,
-    b: H.opp ? H.opp.n : 'Bobby',
+    [H.you]: H.lead.name,
+    [H.you === 'w' ? 'b' : 'w']: H.opp ? H.opp.n : 'Bobby',
     date,
     time,
     day: chAtTitle() ? 0 : S.flags.day || 1 /* there are no days on the title screen */,
-    you: H.watch ? '' : 'w',
+    you: H.watch ? '' : H.you,
+    ...(H.help ? { help: 1 } : {}) /* with a hint, or a move taken back (v3.288) */,
     ...(H.fen ? { fen: H.fen } : {}),
-    r: CH_RES[res] || '*',
+    r: CH_RES[H.you === 'b' ? { w: 'l', l: 'w' }[res] || res : res] || '*',
     m: H.san.join(' '),
   };
 }
@@ -625,9 +627,10 @@ const CH_GUIDE = [
   {
     t: 'At our tables',
     b: [
-      'You have White. <b>Tap a piece</b> and the squares it can reach are marked; tap one to go there. Yellow shows the last move, and red a king in check.',
+      'You have White, unless you’d rather have Black. <b>Tap a piece</b> and the squares it can reach are marked; tap one to go there. Yellow shows the last move, and red a king in check.',
       'Pieces you’ve taken sit in the tray <b>under your portrait</b>, and a gold number shows who’s ahead and by how much.',
       '<b>Moves</b> lists the game so far and saves it to a file. <b>3D view</b> tilts the board: drag to turn it.',
+      'In an easy or a friendly game, <b>Hint</b> points you to a good move and <b>Undo</b> takes your last one back.',
       'When a game’s over, <b>Review it</b> goes back through it with you: what worked, what didn’t, and what you could have played instead.',
       '“That’s the lot. Now, are we playing or talking?”',
     ],

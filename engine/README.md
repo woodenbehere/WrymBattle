@@ -1,6 +1,7 @@
 # The chess engine and the opening list
 
-Used only by the game review ("Look over a game" at the chessboard, and the chess games in the journal). The game talks to
+Used by the game review ("Look over a game" at the chessboard, and the chess games in the journal), by the school and the library to
+look positions over, and by Grandpa Amos, who plays with it (v3.288). The game talks to
 the engine as a separate program running in a worker; it fetches these files the first time chess is opened and keeps them
 for playing offline.
 

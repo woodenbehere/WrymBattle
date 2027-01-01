@@ -495,6 +495,7 @@ function chStart(level, o = {}) {
     lead,
     G: o.G || chInit(),
     level,
+    you: 'w' /* your side */,
     sel: -1,
     moves: [],
     last: null,
@@ -550,7 +551,7 @@ function chStart(level, o = {}) {
     const fx = Math.floor((x - 64) / 16),
       fy = Math.floor((y - 8) / 16);
     if (fx < 0 || fx > 7 || fy < 0 || fy > 7) return;
-    chTap(fy * 8 + fx);
+    chTap(CHG.you === 'b' ? 63 - fy * 8 - fx : fy * 8 + fx);
   });
   wrap.querySelector('.vbx').onclick = () => chEnd(true);
   wrap.querySelector('.chmoves').onclick = () => CHG && chMoves(CHG.done || chGame(CHG));
@@ -584,7 +585,7 @@ function chStart(level, o = {}) {
     CHG.raf = requestAnimationFrame(loop);
   };
   loop();
-  if (CHG.G.turn === 'b') chReply(CHG, 1600);
+  if (CHG.G.turn !== CHG.you) chReply(CHG, 1600);
 }
 function chTap(sq) {
   const H = CHG;
@@ -593,11 +594,11 @@ function chTap(sq) {
   const p = H.G.B[sq];
   const mv = H.moves.find(m => m.f === H.sel && m.t === sq);
   if (mv) {
-    if (p !== 'K' && H.G.B[mv.f] === 'P' && mv.t < 8) chCrown(mv);
+    if (/p/i.test(mv.p) && (mv.t < 8 || mv.t >= 56)) chCrown(mv);
     else chPlay(mv);
     return;
   }
-  if (p && chW(p)) {
+  if (p && chW(p) === (H.you === 'w')) {
     H.sel = sq;
     H.moves = chLegal(H.G).filter(m => m.f === sq);
     SND.fx('tick');
@@ -620,7 +621,7 @@ function chCrown(m) {
     b.type = 'button';
     pic.width = 14;
     pic.height = 14;
-    chPiece(pic.getContext('2d'), q, 2, 1);
+    chPiece(pic.getContext('2d'), H.you === 'w' ? q : q.toLowerCase(), 2, 1);
     b.append(pic, CH_PN[q.toLowerCase()]);
     b.onclick = () => {
       if (CHG !== H || H.crown !== m) return;
@@ -632,12 +633,16 @@ function chCrown(m) {
   box.style.top = H.cvs.getBoundingClientRect().height / 2 + 'px';
   box.firstChild.focus({ preventScroll: true });
 }
+/* how many pawns' worth of pieces you're ahead */
+const chAheadBy = H =>
+  H.G.B.reduce((a, p) => a + (p ? (chW(p) === (H.you === 'w') ? 1 : -1) * CH_WORTH[p.toLowerCase()] : 0), 0);
 function chPlay(m) {
   const H = CHG,
-    you = chW(m.p);
-  const end = chSound(H.G, m);
+    white = chW(m.p),
+    you = white === (H.you === 'w');
+  const end = chSound(H.G, m, H.you);
   H.san.push(chNote(H.G, m));
-  if (m.x) H.cap[you ? 'w' : 'b'] += m.x;
+  if (m.x) H.cap[white ? 'w' : 'b'] += m.x;
   H.G = chMake(H.G, m);
   H.half = m.x || m.p.toLowerCase() === 'p' ? 0 : H.half + 1;
   const key = chPosKey(H.G);
@@ -665,15 +670,15 @@ function chPlay(m) {
   if (H.half >= 100)
     return chFinish('d', 'Fifty moves each, and not a pawn pushed or a piece taken. By the rules, that’s a draw.');
   /* a rook or more behind, and it's the other side's turn: nothing you're about to win straight back (for a trophy) */
-  if (you && H.G.B.reduce((a, p) => a + (p ? (chW(p) ? 1 : -1) * CH_WORTH[p.toLowerCase()] : 0), 0) <= -5)
-    H.behind = true;
+  if (you && chAheadBy(H) <= -5) H.behind = true;
   chLeave(H);
   if (you) {
     H.msg = chk ? pick(CH_LINES.incheck) : m.x ? pick(CH_LINES.take) : pick(CH_LINES.think);
     chReply(H);
   } else {
     H.state = 'you';
-    H.msg = chk ? pick(CH_LINES.check) : m.x ? pick(CH_LINES.grab) : 'Your move.';
+    H.msg = chk ? pick(CH_LINES.check) : H.tell || (m.x ? pick(CH_LINES.grab) : 'Your move.');
+    if (!chk) H.tell = '';
   }
 }
 function chFinish(res, msg) {
@@ -682,7 +687,7 @@ function chFinish(res, msg) {
   H.state = 'over';
   H.msg = msg + ' Tap to finish.';
   CHP.rec[res]++;
-  if (!H.opp) CHP.cur = null;
+  if (!H.opp || H.opp.free) CHP.cur = null;
   chKeep(H, res);
   chFeats(H, res);
   chSave();
@@ -693,7 +698,7 @@ function chFinish(res, msg) {
   saveGame();
 }
 /* the 64 squares with their pieces and highlights, its top left corner at (x0, y0): the game's board, and the guide's */
-function chSquares(c, B, x0, y0, { last, sel, chk, moves, flip }) {
+function chSquares(c, B, x0, y0, { last, sel, chk, moves, flip, tip = [] }) {
   const { light, dark } = chBoardNow();
   for (let s = 0; s < 64; s++) {
     const r = s >> 3,
@@ -704,6 +709,10 @@ function chSquares(c, B, x0, y0, { last, sel, chk, moves, flip }) {
     c.fillRect(x, y, 16, 16);
     if (last && (s === last.f || s === last.t)) {
       c.fillStyle = 'rgba(240,200,60,.45)';
+      c.fillRect(x, y, 16, 16);
+    }
+    if (tip.includes(s)) {
+      c.fillStyle = 'rgba(70,150,230,.6)';
       c.fillRect(x, y, 16, 16);
     }
     if (s === sel) {
@@ -746,12 +755,13 @@ function chDraw() {
   c.fillStyle = chBoardNow().rim;
   c.fillRect(62, 6, 132, 132);
   const chkK = chCheck(H.G) ? B.indexOf(H.G.turn === 'w' ? 'K' : 'k') : -1;
-  chSquares(c, B, 64, 8, { last: H.last, sel: H.sel, chk: chkK, moves: H.moves });
+  const flip = H.you === 'b';
+  chSquares(c, B, 64, 8, { last: H.last, sel: H.sel, chk: chkK, moves: H.moves, flip, tip: chTipOn(H) });
   c.fillStyle = '#f0e4c8';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
-    c.fillText('abcdefgh'[i], 70 + i * 16, 143);
-    c.fillText(String(8 - i), 57, 18 + i * 16);
+    c.fillText('abcdefgh'[flip ? 7 - i : i], 70 + i * 16, 143);
+    c.fillText(String(flip ? i + 1 : 8 - i), 57, 18 + i * 16);
   }
   /* the players either side of the board */
   if (!H.pB) {
@@ -804,7 +814,7 @@ function chDraw() {
     c.fillStyle = '#f0ece0';
     for (let i = 0; i < 3; i++) if (i < k) c.fillRect(23 + i * 5, 14, 3, 3);
   }
-  const sc = ['Easy game', 'Friendly game', 'Playing to win'][H.level] || '';
+  const sc = (H.opp && H.opp.score) || ['Easy game', 'Friendly game', 'Playing to win'][H.level] || '';
   if (H._sc !== sc) {
     H._sc = sc;
     H.wrap.querySelector('.vbsc').textContent = sc;

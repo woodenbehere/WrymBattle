@@ -18,6 +18,9 @@ const CHP_NEW = () => ({
   run: { n: 0, last: 0, best: 0 } /* days of it in a row */,
   tro: {} /* the trophies you've won, and when (3330) */,
   did: {} /* what you've done that only a finished game can tell */,
+  side: 'w' /* the side you like to have: w, b, or ? for a toss */,
+  amos: 0 /* how strong Bobby's grandpa plays now (3340); 0: as he began */,
+  miss: [] /* your own mistakes, as puzzles (3360) */,
   look: { board: 'wood', set: 'box' } /* the board and the pieces you chose */,
   had: {} /* what each save slot has already put in (chMerge) */,
 });

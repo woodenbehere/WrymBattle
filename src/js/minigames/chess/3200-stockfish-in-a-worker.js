@@ -16,32 +16,36 @@ function chWarm() {
       .then(r => r.arrayBuffer())
       .catch(() => (chWarmed = false));
 }
-/* start it (or carry on with the one that's running). Fails if its files can't be had */
-function chEngine() {
-  if (CHE) return CHE.ready;
-  const E = (CHE = { w: null, line: null, fail: null });
+/* start one. Fails if its files can't be had */
+function chEngineNew() {
+  const E = { w: null, line: null, fail: null, off: false };
   E.ready = (async () => {
     /* asked for here first: a worker that can't find its files says nothing about it */
     const got = await Promise.all(CH_ENGINE_FILES.map(f => fetch(f)));
     if (got.some(r => !r.ok)) throw new Error('missing engine files');
     await Promise.all([got[0].arrayBuffer(), got[1].arrayBuffer(), chOpenings(got[2])]);
-    if (CHE !== E) throw new Error('stopped');
+    if (E.off) throw new Error('stopped');
     E.w = new Worker(CH_ENGINE + '.js');
     E.w.onmessage = e => E.line && E.line(String(e.data));
     E.w.onerror = e => {
       e.preventDefault();
       E.fail && E.fail(new Error(e.message || 'the engine stopped'));
     };
-    await chTell(['uci'], /^uciok/);
-    await chTell(['setoption name Hash value 16', 'ucinewgame', 'isready'], /^readyok/);
+    await chTell(['uci'], /^uciok/, E);
+    await chTell(['setoption name Hash value 16', 'ucinewgame', 'isready'], /^readyok/, E);
     chHave = true;
   })();
+  return E;
+}
+/* the one that looks positions over for Bobby: start it, or carry on with it */
+function chEngine() {
+  if (CHE) return CHE.ready;
+  const E = (CHE = chEngineNew());
   E.ready.catch(() => CHE === E && chEngineStop());
   return E.ready;
 }
 /* say something to the engine, and collect its lines until the one that ends the answer */
-function chTell(say, until) {
-  const E = CHE;
+function chTell(say, until, E = CHE) {
   return new Promise((ok, no) => {
     const L = [],
       tm = setTimeout(() => end(no, new Error('the engine didn’t answer')), CH_WAIT.ms),
@@ -61,7 +65,10 @@ function chTell(say, until) {
 function chEngineStop() {
   const E = CHE;
   CHE = null;
-  if (!E) return;
+  if (E) chEngineOff(E);
+}
+function chEngineOff(E) {
+  E.off = true;
   if (E.w) E.w.terminate();
   if (E.fail) E.fail(new Error('stopped'));
 }

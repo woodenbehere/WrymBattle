@@ -503,9 +503,10 @@ async function chReview(g, back, at) {
   if (g.you && !again) {
     const mine = ms.filter((_, k) => pos[k].turn === g.you).length;
     CHP.did.over = (CHP.did.over || 0) + 1;
-    if (mine >= 15 && g.acc[g.you === 'w' ? 0 : 1] >= 90) CHP.did.sharp = true;
+    if (mine >= 15 && !g.help && g.acc[g.you === 'w' ? 0 : 1] >= 90) CHP.did.sharp = true;
     chAward();
   }
+  R.mined = chMine4(R);
   chSave();
   if (at == null) {
     R.i = ms.length;
@@ -780,7 +781,12 @@ function chSummary() {
                 return `<p>“${t}”${p ? ` <button type="button" class="btn chmini" data-ch="rvguide" data-i="${p}">${page}</button>` : ''}</p>`;
               })
               .join('')}`
-          : '<p>“Not a thing I’d scold you for. Play somebody tougher.”</p>'
+          : R.mined
+            ? ''
+            : '<p>“Not a thing I’d scold you for. Play somebody tougher.”</p>'
+        : '') +
+      (R.mined
+        ? `<p>“I’ve kept ${R.mined === 1 ? 'one of your moves' : `${R.mined} of your moves`} for you to put right.”</p><div class="chrow"><button type="button" class="btn" data-ch="rvmiss">Put them right</button></div>`
         : '') +
       (R.g.cut ? `<p class="chsub">I couldn’t read past “${esc(R.g.cut)}”, so this is the game up to there.</p>` : '') +
       `<div class="chrow">${bad >= 0 ? `<button type="button" class="btn chgo" data-ch="rvto" data-i="${bad + 1}">${R.you ? 'Go through your slips' : 'Go through the slips'} ›</button>` : ''}<button type="button" class="btn" data-ch="rv" data-i="start">From the start</button></div>` +

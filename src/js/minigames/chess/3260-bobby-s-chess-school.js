@@ -33,7 +33,7 @@ function chScript(L) {
 }
 const chAllLessons = () => CH_SCHOOL.flatMap(r => r.list);
 /* the school's lessons, and since v3.285 the library's tactics and endgames */
-const chLessonBy = id => [...chAllLessons(), ...CH_TACTICS, ...CH_ENDINGS].find(L => L.id === id);
+const chLessonBy = id => [...chAllLessons(), ...CH_TACTICS, ...CH_ENDINGS].find(L => L.id === id) || chMissBy(id);
 /* you're asked to find it straight away, before you've been shown */
 const chPuzzle = L => !!L.fen && !L.show;
 /* the lesson about an opening, for the side you had */
@@ -43,6 +43,7 @@ const chMarkOf = (L, i) => CHP.school[`${L.id}.${i}`] || 0;
 function chMarkIt(L, i, now) {
   if (now <= chMarkOf(L, i)) return;
   CHP.school[`${L.id}.${i}`] = now;
+  if (L.own && now === 2) CHP.did.fixed = (CHP.did.fixed || 0) + 1;
   chSave();
   chAward();
 }

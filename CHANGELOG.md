@@ -2168,3 +2168,11 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Sixteen trophies** in bronze, silver and gold, for the school, for your games and for keeping at it, on a shelf that shows how far along you are.
 - **They pay in looks:** five more boards, four more sets of pieces (in the 3D view too), a name from Bobby, and cups on the chess table in the farmhouse. Nothing that makes the heroes stronger.
 - **The school picks up where you left off** with one button at the top, and its four parts fold up.
+
+## Chess: his openings, his grandpa, and your own mistakes (v3.288)
+- **Bobby plays the openings he teaches.** While a game follows a line from the school or the library he keeps to it, and when it ends he tells you which opening it was.
+- **Play with Black**, or toss for it. The board turns round, in the flat view and in 3D, and practice from a lesson or a review keeps the side you had.
+- **Grandpa Amos**, his ghost: Stockfish held back to a player of about 1400. Beat him and he comes back 100 stronger; lose, and he eases off.
+- **Your own mistakes**: going over a game keeps its worst moves as puzzles, and they turn up in today's practice until you know them. Games from Chess.com count too.
+- **Hint** and **Undo** in easy and friendly games and in practice. A game with help still counts, but wins no trophy.
+- **Three more trophies**: The Other Side, Giant Slayer and Lesson Learned.

@@ -91,6 +91,23 @@ const CH_TROPHIES = [
     got: () => CHP.did.knight,
   },
   {
+    id: 'black',
+    tier: 'b',
+    room: 'play',
+    t: 'The Other Side',
+    s: 'Beat Bobby with Black',
+    got: () => CHP.log.some(e => e.r === 'w' && e.b && !e.help),
+  },
+  {
+    id: 'giant',
+    tier: 'g',
+    room: 'play',
+    t: 'Giant Slayer',
+    s: 'Beat Grandpa Amos',
+    got: () => (CHP.opp.amos || {}).w > 0,
+    gives: 'set:spirit',
+  },
+  {
     id: 'tour',
     tier: 'g',
     room: 'play',
@@ -114,6 +131,14 @@ const CH_TROPHIES = [
     t: 'Sharp Eye',
     s: 'Play a game of 15 moves or more at 90% accuracy',
     got: () => CHP.did.sharp,
+  },
+  {
+    id: 'fixed',
+    tier: 's',
+    room: 'habit',
+    t: 'Lesson Learned',
+    s: 'Put right ten of your own mistakes',
+    n: () => [CHP.did.fixed || 0, 10],
   },
   {
     id: 'week',
@@ -184,7 +209,7 @@ const chCup = (tier, dim) => {
 /* what a game adds: how it was won. Practice never gets here */
 function chFeats(H, res) {
   if (res !== 'w' || H.watch || H.help) return;
-  const mine = H.san.filter((_, k) => k % 2 === 0),
+  const mine = H.san.filter((_, k) => k % 2 === (H.you === 'w' ? 0 : 1)),
     did = CHP.did;
   if (/#$/.test(H.san[H.san.length - 1] || '') && mine.length < 20) did.quick = true;
   if (H.behind) did.under = true;
@@ -206,6 +231,7 @@ const CH_SETS = {
   box: { t: 'Boxwood', w: ['#f4eee0', '#3a2a20'], b: ['#3a2a26', '#e8d8b0'] },
   clay: { t: 'Farm clay', w: ['#f0c890', '#5a3018'], b: ['#8a3a24', '#f8e0c0'] },
   silver: { t: 'Diner silver', w: ['#e8eef4', '#38424e'], b: ['#4a5664', '#e8eef4'] },
+  spirit: { t: 'Spirit', w: ['#d8f0ff', '#3a5a78'], b: ['#3a4a78', '#b8d8ff'] },
   royal: { t: 'Royal', w: ['#ffe08a', '#5a3a08'], b: ['#5a2a7a', '#f0d8ff'] },
   jade: { t: 'Jade', w: ['#d8f4dc', '#1c4a34'], b: ['#1e6a4c', '#d8f8e0'] },
 };

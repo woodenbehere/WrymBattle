@@ -89,6 +89,8 @@ Each reason carries a kind (`what`), which the summary counts, and `gave`: it ha
 @@ chReview
 **`chReview(g, back, at)`** does it all: replay the game, ask about each position in turn (redrawing the board and the bar as it goes), then mark the moves and show the summary, or move `at`. After every wait it checks that this review is still the one that's open. If the engine can't be fetched it says why, with a button to try again.
 
+**The first time** a game of your own is gone over it counts toward a trophy, and so does 90% accuracy over 15 moves or more, if there were no hints (v3.287). Its worst moves are kept as puzzles by `chMine4` ([[minigames/chess/3360-learning-from-your-own-mistakes.js]]).
+
 @@ chReviewPage
 **`chReviewPage(R)`** lays out the page: the board and its buttons on one side, the graph and the words on the other (under it on a phone held upright). Tapping the graph goes to that move.
 
@@ -121,6 +123,8 @@ Each reason carries a kind (`what`), which the summary counts, and `gave`: it ha
 
 @@ chSummary
 **`chSummary()`**: the table of marks and accuracy, the opening (with a way to Bobby's lesson on it, if there is one for the side you had, and one to the library's page), the turning point, and the two things that cost you most (an inaccuracy counts one, anything worse two). It ends with who did the analysis and links to the engine's license and source, which the license asks for.
+
+If moves of yours were kept as puzzles, it says so, with a button to them (v3.288).
 
 @@ "CH_ACT.review = "
 What the review's buttons do.

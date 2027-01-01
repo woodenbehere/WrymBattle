@@ -4,10 +4,11 @@ const CH_WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 /* a little tray under each portrait: the big pieces, then the pawns, and how far ahead that player is */
 function chTrays(H) {
   const c = H.c,
-    lead = H.G.B.reduce((a, p) => a + (p ? (chW(p) ? 1 : -1) * CH_WORTH[p.toLowerCase()] : 0), 0);
+    lead = chAheadBy(H),
+    his = H.you === 'w' ? 'b' : 'w';
   for (const [cap, cx, up] of [
-    [H.cap.b, 30, -lead],
-    [H.cap.w, 226, lead],
+    [H.cap[his], 30, -lead],
+    [H.cap[H.you], 226, lead],
   ]) {
     if (!cap) continue;
     c.setTransform(3, 0, 0, 3, 0, 0);
@@ -47,9 +48,9 @@ hook(
 // #endregion
 // #region what a move sounds like
 /* v3.282: the piece that's taken, then a crowning, then check, checkmate or stalemate, one after the other.
-   Works from the position before the move. You're White; true if the move ends the game */
-function chSound(G, m) {
-  const you = chW(m.p),
+   Works from the position before the move. side: yours; true if the move ends the game */
+function chSound(G, m, side = 'w') {
+  const you = chW(m.p) === (side === 'w'),
     N = chMake(G, m),
     chk = chCheck(N),
     end = !chLegal(N).length,
@@ -109,21 +110,22 @@ function chNow() {
 function chGame(H, res) {
   const [date, time] = chNow();
   return {
-    w: H.lead.name,
-    b: H.opp ? H.opp.n : 'Bobby',
+    [H.you]: H.lead.name,
+    [H.you === 'w' ? 'b' : 'w']: H.opp ? H.opp.n : 'Bobby',
     date,
     time,
-    day: S.flags.day || 1,
-    you: H.watch ? '' : 'w',
+    day: chAtTitle() ? 0 : S.flags.day || 1 /* there are no days on the title screen */,
+    you: H.watch ? '' : H.you,
+    ...(H.help ? { help: 1 } : {}) /* with a hint, or a move taken back (v3.288) */,
     ...(H.fen ? { fen: H.fen } : {}),
-    r: CH_RES[res] || '*',
+    r: CH_RES[H.you === 'b' ? { w: 'l', l: 'w' }[res] || res : res] || '*',
     m: H.san.join(' '),
   };
 }
 /* the last 12 finished games are saved with you */
 function chKeep(H, res) {
   H.done = chGame(H, res);
-  const L = (S.flags.chGames = S.flags.chGames || []);
+  const L = CHP.games;
   L.unshift(H.done);
   L.length = Math.min(L.length, 12);
 }
@@ -139,7 +141,7 @@ const chPairs = (m, fen) => {
 function chPgn(g) {
   const q = s => String(s).replace(/["\\]/g, '\\$&'),
     head = [
-      ['Event', g.ev || `Chess, day ${g.day}`],
+      ['Event', g.ev || (g.day ? `Chess, day ${g.day}` : 'Chess with Bobby')],
       ['Site', g.ev ? '?' : 'Drakes of Dusk and Dawn'],
       ['Date', g.date],
       ['Round', '-'],
@@ -243,10 +245,12 @@ function chMoves(g, back) {
 /* what the buttons of pages added later do (data-ch) */
 const CH_ACT = {};
 /* your own games, then the ones from files */
-const chKept = () => [...(S.flags.chGames || []), ...(S.flags.chLoaded || [])];
-function chGames() {
+let chGamesTo = null; /* where closing the list goes */
+const chKept = () => [...CHP.games, ...CHP.loaded];
+function chGames(back) {
   chStop();
-  const own = (S.flags.chGames || []).length,
+  if (back !== undefined) chGamesTo = back;
+  const own = CHP.games.length,
     row = (g, i) =>
       `<button type="button" class="btn" data-ch="game" data-i="${i}">${g.day ? `Day ${g.day} · ` : ''}${esc(g.w)} vs ${esc(g.b)}<small>${g.r === '*' ? '' : g.r.replace('1/2-1/2', '½–½') + ' · '}${chPairs(g.m, g.fen).length} moves${g.day || !g.date ? '' : ' · ' + esc(g.date)}${g.acc ? ` · ${g.you === 'b' ? g.acc[1] : g.acc[0]}% accurate` : ''}</small></button>`,
     L = chKept().map(row);
@@ -257,7 +261,8 @@ function chGames() {
           '<div class="chrow"><button type="button" class="btn" data-ch="all">Save them all in one file</button></div><p class="chsub" id="chSaid">The last 12 games you finish are kept here.</p>'
         : '<p>Finish a game and it’s kept here, move by move. The last 12 are saved.</p>') +
       (L.length > own ? `<h3>From files</h3><div class="chgames">${L.slice(own).join('')}</div>` : '') +
-      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button><button type="button" class="btn" data-ch="load">Load a .pgn file</button></div>'
+      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button><button type="button" class="btn" data-ch="load">Load a .pgn file</button></div>',
+    chGamesTo
   );
 }
 chSheet.addEventListener('click', e => {
@@ -277,7 +282,7 @@ chSheet.addEventListener('click', e => {
       return said(`Saved as ${chFileName(g)} in your Downloads.`);
     case 'all': {
       const all = chStamp('chess-games', ...chNow());
-      chSaveFile((S.flags.chGames || []).map(chPgn).join('\n'), all);
+      chSaveFile(CHP.games.map(chPgn).join('\n'), all);
       return said(`Saved as ${all} in your Downloads.`);
     }
     case 'copy':
@@ -290,7 +295,7 @@ chSheet.addEventListener('click', e => {
         .share({ title: `${g.w} vs ${g.b}`, text: chPgn(g) })
         .catch(e => e.name !== 'AbortError' && said('Couldn’t share it. Save the file instead.'));
     case 'game':
-      return chMoves(chKept()[+b.dataset.i], chGames);
+      return chMoves(chKept()[+b.dataset.i], () => chGames());
     case 'page':
       return chPage(+b.dataset.i);
     case 'show':
@@ -301,7 +306,11 @@ chSheet.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-chess]');
-  if (b) (({ guide: chGuide, school: () => chSchool(), library: () => chLibrary() })[b.dataset.chess] || chGames)();
+  if (b)
+    (
+      ({ guide: chGuide, school: () => chSchool(null), library: () => chLibrary() })[b.dataset.chess] ||
+      (() => chGames(null))
+    )();
 });
 // #endregion
 // #region Bobby's guide to chess
@@ -414,9 +423,9 @@ function chDrawPage() {
 /* a whole board in its frame, for the guide and the review: 144 by 144, at three times the size */
 function chBoard(c, G, o) {
   c.setTransform(3, 0, 0, 3, 0, 0);
-  c.fillStyle = '#5a3a1e';
+  c.fillStyle = chBoardNow().edge;
   c.fillRect(0, 0, 144, 144);
-  c.fillStyle = '#8a5a2e';
+  c.fillStyle = chBoardNow().rim;
   c.fillRect(8, 4, 132, 132);
   chSquares(c, G.B, 10, 6, {
     sel: -1,
@@ -424,7 +433,7 @@ function chBoard(c, G, o) {
     chk: chCheck(G) ? G.B.indexOf(G.turn === 'w' ? 'K' : 'k') : -1,
     ...o,
   });
-  c.fillStyle = '#e8d0a0';
+  c.fillStyle = '#f0e4c8';
   c.font = '6px monospace';
   for (let i = 0; i < 8; i++) {
     c.fillText('abcdefgh'[o.flip ? 7 - i : i], 16 + i * 16, 142);
@@ -507,7 +516,7 @@ const CH_GUIDE = [
     seq: ['c7c8'],
     b: [
       'Walk a pawn all the way across and it’s <b>promoted</b>: it turns into a better piece on the spot.',
-      'The full rules let you choose a queen, rook, bishop or knight. At our tables it’s <b>always a queen</b>, which is nearly always what you’d want.',
+      'You choose: <b>queen, rook, bishop or knight</b>. It’s nearly always a queen you’ll want. Once in a while a knight does what she can’t.',
       '“And yes, you can have two queens. I’ve been on the wrong end of that.”',
     ],
   },
@@ -555,7 +564,7 @@ const CH_GUIDE = [
     fen: 'k7/2Q5/1K6/8/8/8/8/8 b',
     b: [
       'If it’s your turn, you’re <b>not in check, but have no legal move</b>, that’s stalemate: a draw. Nobody wins.',
-      'It’s also a draw when there’s too little left to give mate with, and at our tables when the candle burns down after 150 moves each.',
+      'It’s also a draw when there’s <b>too little left to give mate</b> with, when the <b>same position comes up three times</b>, or after <b>fifty moves each</b> with no pawn moved and nothing taken.',
       '“White was a mile ahead here and threw it away. Always leave the other fella a move.”',
     ],
   },
@@ -618,9 +627,10 @@ const CH_GUIDE = [
   {
     t: 'At our tables',
     b: [
-      'You have White. <b>Tap a piece</b> and the squares it can reach are marked; tap one to go there. Yellow shows the last move, and red a king in check.',
+      'You have White, unless you’d rather have Black. <b>Tap a piece</b> and the squares it can reach are marked; tap one to go there. Yellow shows the last move, and red a king in check.',
       'Pieces you’ve taken sit in the tray <b>under your portrait</b>, and a gold number shows who’s ahead and by how much.',
       '<b>Moves</b> lists the game so far and saves it to a file. <b>3D view</b> tilts the board: drag to turn it.',
+      'In an easy or a friendly game, <b>Hint</b> points you to a good move and <b>Undo</b> takes your last one back.',
       'When a game’s over, <b>Review it</b> goes back through it with you: what worked, what didn’t, and what you could have played instead.',
       '“That’s the lot. Now, are we playing or talking?”',
     ],

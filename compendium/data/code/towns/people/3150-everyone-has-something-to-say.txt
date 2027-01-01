@@ -431,12 +431,11 @@ hook(
       const H = CHG;
       if (!H || !H.watch) return cf.apply(this, arguments);
       const g0 = S.gil,
-        c0 = JSON.stringify(S.flags.chessOpp || {}),
-        b0 = JSON.stringify(S.flags.chess || {});
+        c0 = JSON.stringify(CHP.opp);
       const r = cf.apply(this, arguments);
       S.gil = g0;
-      S.flags.chessOpp = JSON.parse(c0);
-      S.flags.chess = JSON.parse(b0);
+      CHP.opp = JSON.parse(c0);
+      chSave();
       const W = (S.flags.mrwVs = S.flags.mrwVs || { w: 0, l: 0, d: 0 });
       W[res] = (W[res] || 0) + 1;
       const nm = H.lead.name,

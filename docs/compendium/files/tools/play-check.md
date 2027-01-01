@@ -31,6 +31,8 @@ summary: Plays the story, the crafts, the side quests, every recipe, shop and ch
 
 **The chess library** (v3.285): every page is opened, every line of it stepped through to the end, and every link followed there and back. The moves as they're written must be exactly the moves as they're played, down to the last `+` and `#`: that one test would have caught a "checkmate" that wasn't. The tactics and endgames are played like the school's lessons. The search has to find a list of things, however they're typed, and the board has to name openings, ask the engine, and cope without a connection.
 
+**Chess since v3.286**: the slots' records are added up, and only once; a game from the title screen is left and carried on with; promotion, threefold repetition, the fifty-move rule, hints and undo; a whole game with Black, kept the right way round; the daily five over several days, with the clock moved on by hand; every trophy won in turn, and what it unlocks; and your own mistakes as puzzles, with Grandpa Amos on the real engine.
+
 @@ "begin('words and buttons'"
 **Words and buttons** (v3.278): beside the king and further down the hall, at five screen sizes, the talk box and the one-line messages must not touch Jump or Use, and Jump must come back afterwards. Since v3.279, messages and place names must not touch the day line either.
 

@@ -1,9 +1,11 @@
 /* ================= v3.238: a 3D view of the chessboard — tilt the board into an isometric view with turned wooden pieces, and walk all the
    way round it: rotate in steps with the arrows or drag sideways to spin it to any angle. Toggle it on and off; the choice is remembered. ================= */
 const CHI = { ang: 0, target: 0, phi: 0.9, k: 12.4, cx: 128, cy: 74, drag: null };
-const chIsoOn = () => !!(S.flags && S.flags.chIso);
+const chIsoOn = () => !!CHP.iso;
+/* how far the board is turned: half the way round more when you have Black, so that your pieces are the near ones (v3.288) */
+const chIsoAng = () => CHI.ang + (CHG && CHG.you === 'b' ? Math.PI : 0);
 function chIsoProj(bx, bz, y) {
-  const a = CHI.ang,
+  const a = chIsoAng(),
     X = bx - 4,
     Z = bz - 4,
     x = X * Math.cos(a) - Z * Math.sin(a),
@@ -16,7 +18,7 @@ function chIsoUnproj(sx, sy) {
   const sp = Math.sin(CHI.phi),
     x = (sx - CHI.cx) / CHI.k,
     z = (sy - CHI.cy) / (CHI.k * sp),
-    a = -CHI.ang,
+    a = -chIsoAng(),
     X = x * Math.cos(a) - z * Math.sin(a),
     Z = x * Math.sin(a) + z * Math.cos(a);
   return [X + 4, Z + 4];
@@ -111,10 +113,13 @@ function chIsoPiece(c, p, bx, bz, t, lift) {
 function chIsoPieceBase(c, bx, bz, lift, w, sp, K) {
   const [sx, sy] = chIsoProj(bx, bz, 0),
     Y = sy - (lift || 0) * K;
-  const base = w ? '#efe4cc' : '#3a2620',
-    dark = w ? '#b89a70' : '#1a100c',
-    hi = w ? '#fffaf0' : '#6a4a3a',
-    ink = w ? '#5a4030' : '#0a0605';
+  /* the boxwood set has colors of its own; the others are shaded from the ones they have on the flat board (v3.287) */
+  const own = CHP.look.set !== 'box' && CH_SETS[CHP.look.set],
+    fill = own && own[w ? 'w' : 'b'][0],
+    base = fill || (w ? '#efe4cc' : '#3a2620'),
+    dark = fill ? pShade(fill, -0.45) : w ? '#b89a70' : '#1a100c',
+    hi = fill ? pShade(fill, 0.45) : w ? '#fffaf0' : '#6a4a3a',
+    ink = fill ? pShade(fill, -0.75) : w ? '#5a4030' : '#0a0605';
   /* shadow */ c.fillStyle = 'rgba(0,0,0,.28)';
   c.beginPath();
   c.ellipse(sx + 2, sy + 1, 0.36 * K, 0.36 * K * sp, 0, 0, 7);
@@ -177,7 +182,7 @@ function chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink) {
     c.fillStyle = w ? '#a8885a' : '#120a08';
     c.fill();
     for (let i = 0; i < 4; i++) {
-      const a = CHI.ang + (i * Math.PI) / 2 + Math.PI / 4,
+      const a = chIsoAng() + (i * Math.PI) / 2 + Math.PI / 4,
         dx = Math.cos(a) * r * 0.8,
         dy = Math.sin(a) * r * 0.8 * sp;
       if (Math.sin(a) < -0.2) continue;
@@ -189,7 +194,7 @@ function chIsoPieceBody(c, w, ty, P, sp, cp, K, sx, Y, base, dark, hi, ink) {
   }
   if (ty === 'n') {
     /* the horse's head, carved in profile, turned to face across the board */ const dx =
-        Math.sin(CHI.ang) * (w ? 1 : -1),
+        Math.sin(chIsoAng()) * (w ? 1 : -1),
       f = Math.abs(dx) > 0.2 ? Math.sign(dx) : w ? -1 : 1,
       h0 = Y - 0.34 * K * cp,
       s = K / 12;
@@ -247,7 +252,7 @@ function chIsoPieceTop(c, ty, sp, cp, K, sx, Y, base, hi, ink, topY) {
   }
   if (ty === 'q') {
     for (let i = 0; i < 7; i++) {
-      const a = CHI.ang + (i / 7) * Math.PI * 2,
+      const a = chIsoAng() + (i / 7) * Math.PI * 2,
         dx = Math.cos(a) * 0.17 * K,
         dy = Math.sin(a) * 0.17 * K * sp;
       if (Math.sin(a) < -0.3) continue;
@@ -279,6 +284,8 @@ function chDrawIso() {
   const H = CHG,
     c = H.c,
     B = H.G.B,
+    look = chBoardNow(),
+    tip = chTipOn(H),
     t = H.t / 60;
   CHI.ang += (CHI.target - CHI.ang) * 0.18;
   c.setTransform(3, 0, 0, 3, 0, 0);
@@ -313,7 +320,7 @@ function chDrawIso() {
     c.lineTo(bot[j][0], bot[j][1]);
     c.lineTo(bot[i][0], bot[i][1]);
     c.closePath();
-    c.fillStyle = i % 2 ? '#4a2c18' : '#5a361c';
+    c.fillStyle = pShade(look.edge, i % 2 ? -0.15 : 0);
     c.fill();
     c.strokeStyle = '#1a0e08';
     c.lineWidth = 0.5;
@@ -322,7 +329,7 @@ function chDrawIso() {
   c.beginPath();
   top.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.closePath();
-  c.fillStyle = '#6a4022';
+  c.fillStyle = look.rim;
   c.fill();
   c.strokeStyle = '#2a1608';
   c.stroke();
@@ -343,8 +350,9 @@ function chDrawIso() {
   for (let s = 0; s < 64; s++) {
     const r = s >> 3,
       f = s & 7;
-    sq(f, r, (r + f) % 2 ? '#a8784a' : '#e8d0a0');
+    sq(f, r, (r + f) % 2 ? look.dark : look.light);
     if (H.last && (s === H.last.f || s === H.last.t)) sq(f, r, 'rgba(240,200,60,.45)');
+    if (tip.includes(s)) sq(f, r, 'rgba(70,150,230,.6)');
     if (s === H.sel) sq(f, r, 'rgba(90,170,90,.65)');
     if (s === chkK) sq(f, r, 'rgba(220,60,50,.6)');
   }
@@ -406,9 +414,10 @@ function chDrawIso() {
   }
   c.imageSmoothingEnabled = true;
   /* a compass so you know which side is whose */ const [wx, wy] = chIsoProj(4, 9.4, 0);
-  if (wy < 144) smLabel(c, 'White (you)', wx, Math.min(140, wy), '#f4ecd8', 4.5);
+  const who = w => (w === (H.you === 'w') ? 'you' : H.opp ? H.opp.n.split(' ').pop() : 'Bobby');
+  if (wy < 144 && wy > 4) smLabel(c, `White (${who(true)})`, wx, Math.min(140, wy), '#f4ecd8', 4.5);
   const [bx2, by2] = chIsoProj(4, -1.4, 0);
-  if (by2 > 4) smLabel(c, 'Black (Bobby)', bx2, Math.max(6, by2), '#d8c0a0', 4.5);
+  if (by2 > 4 && by2 < 144) smLabel(c, `Black (${who(false)})`, bx2, Math.min(140, Math.max(6, by2)), '#d8c0a0', 4.5);
   if (H.state === 'bobby') {
     const k = Math.floor(H.t / 20) % 4;
     c.fillStyle = 'rgba(10,8,14,.75)';
@@ -471,19 +480,19 @@ function chIsoUi() {
     if (!b) return;
     const k = b.dataset.c;
     if (k === 'tog') {
-      S.flags.chIso = !chIsoOn();
-      if (S.flags.chIso) {
-        CHI.ang = CHI.target = S.flags.chIsoAng || 0;
+      CHP.iso = !chIsoOn();
+      if (CHP.iso) {
+        CHI.ang = CHI.target = CHP.ang || 0;
       }
-      saveGame();
+      chSave();
       sync();
     }
     if (k === 'l' || k === 'r') {
       CHI.target = Math.round(CHI.target / (Math.PI / 4)) * (Math.PI / 4) + ((k === 'l' ? -1 : 1) * Math.PI) / 4;
-      S.flags.chIsoAng = CHI.target;
+      CHP.ang = CHI.target;
     }
   });
-  CHI.ang = CHI.target = S.flags.chIsoAng || 0;
+  CHI.ang = CHI.target = CHP.ang || 0;
   /* in 3D, a tap picks the piece or square under your finger; a sideways drag spins the board */
   const cvs = H.cvs,
     pt = e => {
@@ -524,7 +533,7 @@ function chIsoUi() {
     const D = CHI.drag;
     CHI.drag = null;
     if (D.moved) {
-      S.flags.chIsoAng = CHI.target;
+      CHP.ang = CHI.target;
       return;
     }
     /* the square under your finger first; if it’s empty, a piece standing tall in front of it */ let s = -1;

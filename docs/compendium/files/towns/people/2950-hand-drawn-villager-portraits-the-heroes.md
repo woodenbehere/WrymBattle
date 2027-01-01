@@ -65,11 +65,17 @@ The chess game was written for Bobby. These hooks make it work for anyone:
 
 - **`chStart`**: Bobby's lines (`CH_LINES`) are saved and replaced with the regular's, and restored if starting fails. The game state (`CHG`) remembers the opponent, their **portrait** (made into an image with `toDataURL`), and their name on screen.
 
+An opponent can bring a picture of their own (`O.face`), as Grandpa Amos does (v3.288).
+
 @@ "'chDraw',"
 - **`chDraw`**: any message still mentioning Bobby is reworded with the opponent's name.
 
 @@ "'chFinish',"
 - **`chFinish`**: the end-of-game message is reworded for the opponent (and a few phrases only Bobby would say are swapped), but the game's own bookkeeping would count it as a game against **Bobby**, so his record and game log are saved before and put back after. The result goes in this regular's record instead, and a win pays from the **house pot**: 60, 150 or 300 gold by strength.
 
+Two things an opponent can have since v3.288: `after(res)`, which adds something to the last message, and `free`, for one who doesn't play for money. The results are in `CHP.opp`, shared by every slot.
+
 @@ "'chEnd',"
 - **`chEnd`**: while closing the game, `say` is temporarily replaced to reword its farewell, then restored in `finally`, along with Bobby's lines and `CH_OPP`.
+
+For Grandpa Amos the line about remembering the pieces stays, because his game is kept like Bobby's.

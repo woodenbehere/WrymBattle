@@ -19,11 +19,13 @@ Small helpers: `bkSlots(data)` counts the saved games in a backup; `bkDay(t)` fo
 @@ bkExport
 **`bkExport(share)`**: not during a battle (the game can't be saved mid-fight). Saves the current game first so the backup is up to date; refuses if there are no saves. Then either shares the file, or, if sharing isn't possible or failed, **downloads** it: a temporary link to the file's data is clicked, then released after 4 seconds. Cancelling the share sheet (`AbortError`) quietly does nothing. The backup date is recorded and you're told where the file went.
 
+Since v3.286 your chess is kept beside the slots (`CHP_KEY`), so a backup can be made with no saved game at all, if you've only played chess.
+
 @@ "let bkPending = null,"
 **Choosing a backup file.** A hidden file input is added to the page. `bkPick(after)` opens the file picker, remembering what to do afterwards.
 
 @@ "bkInput.onchange = () => {"
-The chosen file is read as text and parsed. It must be a game backup (`app` is `'ember-wyrm'`, with data holding at least one save), or you're told it isn't. A good file becomes `bkPending`, waiting for you to confirm.
+The chosen file is read as text and parsed. It must be a game backup (`app` is `'ember-wyrm'`, with at least one save or your chess in it), or you're told it isn't. A good file becomes `bkPending`, waiting for you to confirm.
 
 @@ bkRestore
 **`bkRestore(o)`**: deletes the device's current saves, writes back every key from the backup (only game keys, only text values, so a tampered file can't write anything else), records the backup date and reloads the page so the game starts from the restored saves. If the phone's storage refuses (full), you're told and nothing reloads.

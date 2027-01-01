@@ -96,7 +96,7 @@ Walking into the ward in a shop offers Magic Missile practice ([[minigames/magic
 @@ "const MRW_LINES = {"
 ### Chess against Morrow
 
-**`MRW_LINES`**: Morrow's chess lines, in his dry, curious voice. **`mrwChess(t)`**: he sets up the pieces; three strengths. The opponent is Morrow, with the regular's sprite but his own name, lines and **portrait**, and his own record against you (`chessOpp.morrow`).
+**`MRW_LINES`**: Morrow's chess lines, in his dry, curious voice. **`mrwChess(t)`**: he sets up the pieces; three strengths. The opponent is Morrow, with the regular's sprite but his own name, lines and **portrait**, and his own record against you (`CHP.opp.morrow`).
 
 @@ "'dchOffer',"
 **At the diner board** while Morrow is playing there: watch the game, play Morrow, or play the regular.

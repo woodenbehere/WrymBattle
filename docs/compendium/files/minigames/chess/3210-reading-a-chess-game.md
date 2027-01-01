@@ -9,7 +9,7 @@ shots: chess-load
 **`chSanMove(G, san)`** finds the move that "Nf3" or "R1e2" means in a position. Rather than work it out from the text, it asks `chLegal` for every legal move and keeps those that fit: the right square, the right kind of piece, and the file or rank if one is given. Exactly one must be left. That way an impossible move can't slip in. It also takes castling written with zeros, `:` or `-` for captures, and marks like `!?`.
 
 @@ "/* a pawn that becomes something other than a queen"
-**`chPro`** marks a promotion to something other than a queen (`pro`). At the game's own tables it's always a queen, but games from elsewhere may have a knight. **`chUci`** reads the engine's way of writing a move (`e2e4`), and **`chSame`** says whether two moves are the same one.
+**`chPro`** marks a promotion to something other than a queen (`pro`): your choice at the board, or a move in a file. **`chUci`** reads the engine's way of writing a move (`e2e4`), and **`chSame`** says whether two moves are the same one.
 
 @@ chReplay
 **`chReplay(g)`** plays a kept game through and returns every position and move. If a move can't be read it stops there and says which (`bad`), so half a game is still worth looking over.
@@ -44,7 +44,7 @@ table(chReadPgn(text).map((g, i) => ({ game: i + 1, headings: Object.entries(g.h
 **`chGotPgn(text)`**: one game goes straight on; with several, you pick from a list.
 
 @@ chTake
-**`chTake(i)`** keeps the game with your save (`S.flags.chLoaded`, the last 12; the same game twice is kept once). If one of the names is the one you said was you last time, it doesn't ask again.
+**`chTake(i)`** keeps the game with your others (`CHP.loaded`, the last 12; the same game twice is kept once). If one of the names is the one you said was you last time (`CHP.me`), it doesn't ask again.
 
 @@ chAsk
 **`chAsk(g, back)`**: which side were you? The answer is kept on the game (`you`), and your name in `S.flags.chMe`. "Neither" works too: then everyone is called by name.

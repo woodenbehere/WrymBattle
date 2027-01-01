@@ -19,6 +19,8 @@ A **smoke test** checks that nothing is on fire: not that every rule is right, b
 @@ "const checks=[];"
 **The stops** are built **from the game's own tables**, so new content is tested automatically: every map (except the thieves' guild rooms, which need setup), every street scene, every town's inn, battles against **every everyday foe** in groups of three plus each dragon, every minigame (chess, volleyball, poker, archery, daggers, fishing and a fish fight, the sugar mill, the coffee grove, the roastery, the coffee bar, 3D chess, the chess review and school, the songwriter), the menus, and night scenes. Some scenes are allowed to be dark (`blankOk`: the mines, the farm at night).
 
+Chess has a stop for each of its pages, including the chess table, practice, the trophies, your own mistakes, the promotion question, the board from Black's side, and Grandpa Amos (v3.288).
+
 @@ "const list=ONLY?"
 **Each stop**: a fresh page if needed, run its code, wait for it to settle, then collect: anything it **threw**, **page errors** and **console errors** (ignoring missing icons and network messages, which aren't the game's fault), problems the game caught and **logged quietly** to its own error log (any of them fails the stop, since v3.272), and the blank-screen probe. A screenshot is saved either way.
 

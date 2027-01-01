@@ -495,7 +495,7 @@ for (const t of Object.keys(DINER_TOWNS)) {
 function dchOffer(t) {
   const O = DCH_OPP[t];
   if (!O) return;
-  const R = (S.flags.chessOpp || {})[t] || { w: 0, l: 0, d: 0 },
+  const R = CHP.opp[t] || { w: 0, l: 0, d: 0 },
     rec = R.w + R.l + R.d ? ` (You’re ${R.w}–${R.l}${R.d ? `–${R.d}` : ''} against ${O.n.split(' ').pop()}.)` : '';
   return askChoice(
     `${O.n} looks up from the board. “${pick(['Game of chess? You take White.', 'Care for a game? I’ll set them up.', 'Fancy a match?'])}”${rec}`,
@@ -566,7 +566,8 @@ hook(
         CHG.opp = O;
         CHG.keepLines = keep;
         CHG.pB = new Image();
-        CHG.pB.src = vilPort(O.look, 'n', 1).toDataURL();
+        if (O.face) O.face(CHG.pB);
+        else CHG.pB.src = vilPort(O.look, 'n', 1).toDataURL();
         if (CHG.nm && CHG.nm[0]) CHG.nm[0].textContent = O.n;
         CHG.msg = pick(O.lines.start);
       }
@@ -594,7 +595,7 @@ hook(
       const H = CHG;
       if (!H || !H.opp) return cf.apply(this, arguments);
       const nm = H.opp.n.split(' ').pop();
-      const bob = Object.assign({}, S.flags.chess || { w: 0, l: 0, d: 0 }),
+      const bob = { ...CHP.rec },
         logN = (S.flags.chessLog || []).length,
         rec = H.rec;
       H.rec = null;
@@ -610,13 +611,14 @@ hook(
           )
           .replace(/Forty winters of practice, partner/, 'Better luck next time')
       );
-      S.flags.chess = bob;
+      CHP.rec = bob;
       if (S.flags.chessLog) S.flags.chessLog.length = logN;
       H.rec = rec;
-      const A = (S.flags.chessOpp = S.flags.chessOpp || {}),
-        R = (A[H.opp.t] = A[H.opp.t] || { w: 0, l: 0, d: 0 });
+      const R = (CHP.opp[H.opp.t] = CHP.opp[H.opp.t] || { w: 0, l: 0, d: 0 });
       R[res]++;
-      if (res === 'w') {
+      chSave();
+      if (H.opp.after) H.msg = H.msg.replace(' Tap to finish.', `${H.opp.after(res)} Tap to finish.`);
+      if (res === 'w' && !H.opp.free) {
         const prize = [60, 150, 300][H.level] || 60;
         S.gil += prize;
         H.msg += ` (+${prize} G, the house pot)`;
@@ -637,7 +639,9 @@ hook(
       say = function (t) {
         return sy.call(
           this,
-          String(t).replace(/Bobby/g, nm).replace('I’ll remember where the pieces were', 'Same time tomorrow?')
+          String(t)
+            .replace(/Bobby/g, nm)
+            .replace('I’ll remember where the pieces were', s => (H.opp.free ? s : 'Same time tomorrow?'))
         );
       };
       try {

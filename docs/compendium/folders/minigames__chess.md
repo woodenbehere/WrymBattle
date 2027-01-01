@@ -1,9 +1,9 @@
 ---
 title: Chess
-summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, going over your games with Stockfish, a school and a library of openings, and how the board, positions and moves are represented.
-shots: chess chess-3d chess-review chess-library evening-livingroom
+summary: A complete chess engine with Bobby as the opponent, a 3D board, the diner regulars and Morrow, going over your games with Stockfish, a school and a library of openings, daily practice and trophies, and how the board, positions and moves are represented.
+shots: chess-table chess chess-3d chess-review chess-library evening-livingroom
 ---
-Chess in *Drakes of Dusk and Dawn* is a complete game: full rules, an engine that searches several moves ahead, a flat pixel board and a 3D one, and four kinds of opponent: Bobby at the homestead, the regulars at every Hero's Diner, Morrow, and Morrow against a regular while you watch. The heart of it, the rules and Bobby's thinking, is one file, [[minigames/chess/1890-evening-chess-with-bobby.js]], explained line by line. The files built on it follow.
+Chess in *Drakes of Dusk and Dawn* is a complete game: full rules, an engine that searches several moves ahead, a flat pixel board and a 3D one, and five kinds of opponent: Bobby, at the homestead or from the title screen, his grandpa's ghost, the regulars at every Hero's Diner, Morrow, and Morrow against a regular while you watch. The heart of it, the rules and Bobby's thinking, is one file, [[minigames/chess/1890-evening-chess-with-bobby.js]], explained line by line. The files built on it follow.
 
 ## Five ideas to hold on to
 
@@ -39,15 +39,17 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 | 1. You tap one of your pieces | `chTap` → `chLegal` lists that piece’s legal moves; `chDraw` shows dots on them |
 | 2. You tap a target square | `chTap` finds the matching move → `chPlay` |
 | 3. `chPlay` plays it | `chMake` builds the new position; `chLegal` + `chCheck`: checkmate? stalemate? draw? |
-| 4. Bobby’s turn (0.65 s later) | `chBobby` picks a move: `chBest` → `chNeg` (alpha-beta) → `chQ` (captures) → `chEval` (score) |
+| 4. Bobby’s turn (at least 0.65 s) | `chReply` → `chMind`: a move from his book (`chFromBook`), or `chBobby` in the worker: `chBest` → `chNeg` (alpha-beta) → `chQ` (captures) → `chEval` (score) |
 | 5. `chPlay` plays his move | same checks; then it’s your turn again |
 | 6. The game ends | `chFinish` records the result and saves; a tap runs `chEnd` to close the board |
 
 ## The files
 
+- **`1885`** (v3.286): the record all save slots share, `CHP`.
 - **`1890`**: the engine and the game: rules, search, the flat board, the table, playing.
 - **`1920`**: Bobby's portrait for the board.
 - **`1950`**: Bobby's human mistakes below full strength.
+- **`1955`** and **`1957`**: Bobby thinks in the background (v3.286), and plays from a book of openings (v3.288).
 - **`1970`**: the clock stops during a game.
 - **`2670`**: the board moves to the living room, and Bobby walks his evening routine.
 - **`2880`**: the 3D board.
@@ -55,15 +57,16 @@ Black’s pieces start on squares 0–15, White’s on 48–63. White pawns move
 - **`3200`** to **`3230`** (v3.283): going over a finished game. `3200` runs Stockfish in a worker, `3210` reads games from files, `3220` marks the moves and finds the words, `3230` lets you play on from any position.
 - **`3240`** to **`3260`** (v3.284): Bobby's chess school. `3240` and `3250` are the lessons, written as moves with notes; `3260` is the teacher.
 - **`3270`** to **`3300`** (v3.285): Bobby's chess library. `3270` has the openings, `3280` the tactics and endgames, `3290` the good moves, famous games and words; `3300` is the pages, the search and the board for looking openings up.
+- **`3310`** (v3.286): the page it all starts from, and the game you left. **`3320`** and **`3330`** (v3.287): practice every day, and the trophies. **`3340`** to **`3360`** (v3.288): Grandpa Amos, hints and taking moves back, and puzzles from your own mistakes.
 - Chess at the diners and with Morrow is in [[towns/people/2950-hand-drawn-villager-portraits-the-heroes.js]], [[towns/party/3070-the-party-spreads-out.js]] and [[towns/people/3150-everyone-has-something-to-say.js]].
 
 ## Worth knowing
 
 - **The engine is small but sound.** Full rules (castling through check is blocked, en passant, promotion), legal-move filtering by “make the move and see if my king is attacked”, negamax with alpha-beta, capture-first ordering and a quiescence search. On “Play to win” it reads three moves ahead plus captures: a solid club player’s first glance, not a grandmaster.
 
-- **There are two engines.** Bobby plays with his own, in `1890`. Stockfish, a far stronger program in the `engine/` folder with its own license, only comes in afterwards, to say how good each move was. It never plays.
+- **There are two engines.** Bobby plays with his own, in `1890`. Stockfish, a far stronger program in the `engine/` folder with its own license, only comes in afterwards, to say how good each move was. Since v3.288 it also plays, held back, as Grandpa Amos.
 
-- **What it leaves out:** under-promotion (always a queen, except in games read from a file), threefold repetition and the fifty-move rule (a 300-half-move cap instead), and any opening book. Adding repetition would mean keeping a list of past positions in `CHG` and checking it in `chPlay`.
+- **What it leaves out:** a clock, and draws by agreement. Two bishops on the same color with nothing else, which can't mate either, play on until the fifty-move rule ends it.
 
 - **Where it could be faster** if it ever needed to be: `chLegal` copies the whole board for every move, and `chEval` rescans all 64 squares. A stronger Bobby would want to search deeper, and then those two would matter. At three moves deep they don’t.
 

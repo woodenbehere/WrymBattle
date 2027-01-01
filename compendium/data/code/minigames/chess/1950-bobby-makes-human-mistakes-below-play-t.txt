@@ -1,8 +1,8 @@
 /* v3.168: Bobby makes human mistakes below 'Play to win'.
    Easy: one move deep, grabs material without checking the recapture, sometimes doesn't notice a capture at all, and
    often settles for a decent move instead of the best. Friendly: checks your best reply, but now and then overlooks it. */
-function chBobby(G, level) {
-  if (level >= 2) return chBest(G, 3, 12);
+function chBobby(G, level, seen) {
+  if (level >= 2) return chBest(G, 3, 12, seen);
   let ms = chLegal(G);
   if (!ms.length) return null;
   if (level === 0 && Math.random() < 0.25) {

@@ -30,14 +30,16 @@ try {
 ```
 
 @@ "const chAllLessons ="
-**`chLessonFor`** finds the lesson for an opening's name and the side you had, for the review. **`chLessonBy`** finds any lesson by its id, the library's tactics and endgames included (they use the same format and the same pages).
+**`chLessonFor`** finds the lesson for an opening's name and the side you had, for the review. **`chLessonBy`** finds any lesson by its id: the school's, the library's tactics and endgames, and the puzzles made from your own games (they all use the same format and the same pages).
 
-**`chPuzzle`** says whether you're asked to find the move before you've been shown it: true for the checkmates and the tactics, false for the openings and the endgames.
+**`chPuzzle`** says whether you're asked to find the move before you've been shown it: true for the checkmates, the tactics and your own mistakes, false for the openings and the endgames.
 
-**Your progress** is one number a line, in `S.flags.chSchool`: 1 for gone through, 2 for done from memory without a slip. `chMarkIt` writes it down (it never goes back down), and `chMarks` shows them as ○ ✓ ★.
+**Your progress** is one number a line, in `CHP.school`, shared by every save slot: 1 for gone through, 2 for done from memory without a slip. `chMarkIt` writes it down (it never goes back down) and looks for new trophies, and `chMarks` shows them as ○ ✓ ★.
 
 @@ chSchool
-**`chSchool(back)`** is the front page: the four lists, how much you've been through, and a way to the library. `chSchoolAt` remembers how far down you were, so coming back from a lesson doesn't start you at the top again. `chHome` is where closing it leads: the game, the journal or the guide.
+**`chSchool(back)`** is the front page: one button to carry on, how much you've been through, a way to the library, and the four lists, which fold up (v3.287; `chRooms` remembers which are open). `chSchoolAt` remembers how far down you were, so coming back from a lesson doesn't start you at the top again. `chHome` is where closing it leads: the chess page, the journal or the guide.
+
+**`chNextUp()`** finds what comes next: from the lesson you were on last (`CHP.last`), round to the beginning, the first line without a star. One you've been shown already is asked from memory.
 
 @@ chLesson
 **`chLesson(L)`** is a lesson's own page: the position the opening is known by, the idea, the lines, when to use it and what to look out for, with a link to the library's page on it. A `solo` lesson has no **From memory** button, and one with `play` can be tried on Bobby.
@@ -54,6 +56,8 @@ The moves so far, written out.
 **`chTeach(L, i, test)`** starts a line. The same page does both: learning, with an arrow and the reason for each move *before* you play it, and testing, with neither. The right-hand button is "play it for me" in one and "Hint" in the other.
 
 The engine starts up in the background. If it can't be had (no connection yet), the lesson works all the same, and Bobby just has less to say about wrong moves.
+
+`day` is set when the line is one of today's five ([[minigames/chess/3320-practice-every-day.js]]): the heading says how far along you are, and closing leads back there.
 
 @@ "const chMine ="
 **`chTeachStep(T)`** is the heart of it, called after every move: draw the board, say what there is to say, and then either wait for you, play the other side's answer after a moment, or finish.
@@ -93,10 +97,14 @@ If the engine isn't ready within two and a half seconds, he says what he can wit
 **`chTeachSay()`**: the other side's move and its note, then the prompt for yours. In a test the reason for your own move comes *after* you've made it.
 
 @@ chTeachDone
-**`chTeachDone(T)`**: marks the line, says what to do from here in a real game, and offers the next thing: again from memory, the next line you haven't done, or playing the position out.
+**`chTeachDone(T)`**: marks the line, works out when it should come back (`chDueMark`), says what to do from here in a real game, and offers the next thing. `told` makes sure stepping back and finishing again doesn't count twice.
+
+**`chTeachMore`** is what it offers: again from memory, the next line you haven't done, or playing the position out. In today's practice there's only one button instead, to the next of the five.
 
 @@ "/* can the position at the end be played on from?"
 There's nothing to play on from once it's checkmate.
 
 @@ "// #region what its buttons do"
 What each button on these pages does. **`tvs`** puts an endgame on the table to play out against Bobby; doing what it asks for earns the star. **`tplay`** hands the last position to `chPractice` in [[minigames/chess/3230-play-on-from-a-game-you-re-going-over.js]]. **`school`** and **`rules`** lead from the guide to the school and back, and take care not to pile up pages when you go to and fro.
+
+**`chAnyLine`** chooses which line to ask from memory: never the one just done, and the ones without a star before the rest (v3.286).

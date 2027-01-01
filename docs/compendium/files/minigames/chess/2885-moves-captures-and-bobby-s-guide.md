@@ -9,7 +9,7 @@ Three things around the chessboard, all added in v3.280. Going over a finished g
 **`CH_WORTH`** is what each piece is worth in pawns, the way people count it at a table (Bobby's thinking uses finer values, `CH_V`).
 
 @@ chTrays
-**`chTrays(H)`** draws a wooden tray under each portrait. White's haul sits under your hero, Black's under your opponent: queens, rooks, bishops and knights in the first row, pawns in the second. It uses the board's own `chPiece`, at two canvas pixels for each pixel of the piece instead of three, so the pieces stay sharp at two thirds of the size. `lead` adds up both sides' pieces still on the board, and the side that's ahead gets a gold "+3".
+**`chTrays(H)`** draws a wooden tray under each portrait: yours under your hero, whichever color you have, the other side's under theirs. Queens, rooks, bishops and knights go in the first row, pawns in the second. It uses the board's own `chPiece`, at two canvas pixels for each pixel of the piece instead of three, so the pieces stay sharp at two thirds of the size. The side that's ahead (`chAheadBy`) gets a gold "+3".
 
 @@ chDraw
 A hook on `chDraw`, so the trays show on both the flat and the 3D board.
@@ -17,16 +17,18 @@ A hook on `chDraw`, so the trays show on both the flat and the 3D board.
 @@ chSound
 **`chSound(G, m)`: what a move sounds like** (v3.282), worked out from the position before it. One move can do several things at once, so they're heard in order: the piece taken, a pawn crowned, then check, checkmate or stalemate. `at` counts how long the sounds so far need (`long`, in seconds). It gives back whether the move ended the game, so `chFinish` knows the ending has been heard. The guide's lessons use it too.
 
+`side` is yours, so that a piece you lose sounds lower than one you win, with either color (v3.288).
+
 @@ chNote
 **`chNote(G, m)`: a move in chess notation**, worked out from the position *before* it's played. The piece's letter (none for a pawn), `x` for a capture, the square, `=Q` for a promotion (another letter if a game from a file says so), then `+` for check or `#` for checkmate. Castling is `O-O` or `O-O-O`.
 
 The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough. The rule is to add the file (`Nbd2`) if that settles it, else the rank (`N1d2`), else both.
 
 @@ chGame
-**`chGame(H, res)`** gathers a game to keep: the players, the date and time (`chNow`), the day in the game, the result (`*` while it's still going) and the moves in one string. Since v3.283 it also says which side was you (`you`: White, or nobody if you were watching Morrow), and where it started, if not from the beginning (`fen`, for practice games).
+**`chGame(H, res)`** gathers a game to keep: the players by color, the date and time (`chNow`), the day in the game (0 on the title screen, where there are no days), the result as chess files write it (`*` while it's still going) and the moves in one string. `you` is your side, or nothing if you were watching Morrow; `help` says there were hints or moves taken back; `fen` is where it started, if not from the beginning.
 
 @@ chKeep
-**`chKeep`** saves the last 12 finished games with your save (`S.flags.chGames`). They're only text, about half a kilobyte each.
+**`chKeep`** keeps the last 12 finished games (`CHP.games`, shared by all save slots since v3.286). They're only text, about half a kilobyte each.
 
 **`chPairs`** puts the moves in numbered pairs; a game that starts with Black to move gets a gap first.
 
@@ -44,6 +46,8 @@ The fiddly part is **twins**: if both knights could go to d2, "Nd2" isn't enough
 
 @@ chMoves
 **`chMoves(g, back)`**: the list of moves, scrolled to the latest, with buttons to save, copy or (where the browser can) share them, and to go over a finished game with Bobby.
+
+**`chGamesTo`** is where closing the list of games leads: nowhere from the journal, or back to the chess page.
 
 @@ chGames
 **`chGames()`**: the last games you finished, reached from the journal's Games page or Bobby's table, then the ones read from files (`chKept` puts the two lists together). A game that's been gone over shows your accuracy.

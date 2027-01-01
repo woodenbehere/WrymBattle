@@ -35,7 +35,7 @@ Indoors in the evening (awake, and not a poker night), talking to him opens the 
 So Bobby can talk about your chess games, the chess game ([[minigames/chess]]) is hooked to keep a record:
 
 - **`chSq(s)`**: a board index (0 to 63, from the top left) as a square name: the file letter from the low three bits (`s & 7`), the rank from the rest (`8 − (s >> 3)`).
-- **`chSan(m)`**: a move in **algebraic notation**, as chess players write it: `O-O` / `O-O-O` for castling; for pawns just the square (with the file and `x` for a capture, `exd5`); for pieces the letter, `x` if it captures, and the square (`Nf3`, `Bxc6`); `=Q` for a promotion.
+- **`chSan(m)`**: a move in **algebraic notation**, as chess players write it: `O-O` / `O-O-O` for castling; for pawns just the square (with the file and `x` for a capture, `exd5`); for pieces the letter, `x` if it captures, and the square (`Nf3`, `Bxc6`); `=Q` for a promotion, or the letter of what you chose.
 
 @@ "'chStart',"
 **`chStart`**: an empty record for the new game.
@@ -43,8 +43,12 @@ So Bobby can talk about your chess games, the chess game ([[minigames/chess]]) i
 @@ "'chPlay',"
 **`chPlay`**: each move is noted: your moves in order, pieces **you took** and pieces **you lost** (with the move number and notation), and when you castled.
 
+“Yours” goes by the side you have (`H.you`), so it works with Black too.
+
 @@ "'chFinish',"
 **`chFinish`**: the game is summarised into `S.flags.chessLog` (newest first, the last five): the day, the result, level, number of moves, your first three moves (**the opening**), castling, and up to 12 captures each way.
+
+This log stays with the save slot, because it's what *this* Bobby remembers. A game on the title screen isn't in it: there's no slot open to keep it.
 
 @@ "'pkFinish',"
 **Poker** ([[minigames/poker]]): after each hand, your **biggest win** of the night (what you won minus what you'd put in) and the name of your best hand, and who's gone bust. **`pkLeave`** saves the night into `S.flags.pokerLog`.
@@ -65,6 +69,8 @@ So Bobby can talk about your chess games, the chess game ([[minigames/chess]]) i
 - If he took your **queen**, the move, and advice about checking what attacks a square.
 - Whether and when you castled.
 - A remark on a very long or very short game.
+
+If you had Black, he talks about how you met him instead of how you opened.
 
 @@ bobPokerTalk
 **`bobPokerTalk()`**: how many nights you've played and whether you're up or down overall (`S.flags.poker`), then your biggest pot last time and with what, who you busted, what you walked away with, and when the next game is. Before your first night, how poker night works.

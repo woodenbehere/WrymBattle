@@ -12,16 +12,18 @@ Bobby plays with the game's own small engine ([[minigames/chess/1890-evening-che
 
 **`chWarm()`** fetches them a few seconds after a chessboard is first opened, so they're there by the time the game is over. The service worker ([[sw.js]]) keeps what's fetched, for playing offline. It does nothing when the game is opened as a loose file, where there's no server to ask.
 
-@@ chEngine
-**`chEngine()`** starts the engine, or hands back the one that's starting. The files are asked for here first, because a worker that can't find its code just stays silent; this way a missing connection is an error the review can explain.
+**`chEngineNew()`** starts an engine and hands it back at once; `ready` is the promise that it's listening. Grandpa Amos has one of his own (v3.288), which is why this is a function and not a single engine. The files are asked for here first, because a worker that can't find its code just stays silent; this way a missing connection is an error that can be explained.
 
-Then it's **a conversation in text**, the same one every chess program uses (UCI): the game says `uci`, the engine introduces itself and ends with `uciok`; `isready`, `readyok`. If anything fails, the engine is stopped so the next try starts clean.
+Then it's **a conversation in text**, the same one every chess program uses (UCI): the game says `uci`, the engine introduces itself and ends with `uciok`; `isready`, `readyok`.
+
+@@ chEngine
+**`chEngine()`** is the engine that looks positions over for Bobby, `CHE`: it starts it, or hands back the one that's running. If anything fails it's stopped, so the next try starts clean.
 
 @@ chTell
-**`chTell(say, until)`** sends lines, collects the replies, and finishes when one matches `until`. It gives up after half a minute of silence (`CH_WAIT`), or at once if the engine crashes or is stopped.
+**`chTell(say, until, E)`** sends lines to an engine (Bobby's, unless another is given), collects the replies, and finishes when one matches `until`. It gives up after half a minute of silence (`CH_WAIT`), or at once if the engine crashes or is stopped.
 
 @@ chEngineStop
-**`chEngineStop()`** ends the worker, which frees its memory, and lets anyone waiting know. It runs as soon as a game has been read through, or if you leave halfway.
+**`chEngineStop()`** ends Bobby's engine, which frees its memory, and lets anyone waiting know. It runs as soon as a game has been read through, or if you leave halfway. **`chEngineOff(E)`** does it for any engine.
 
 @@ chFenOf
 **`chFenOf(G)`** writes a position in one line (FEN): the reverse of `chFen` in Bobby's guide. The rows from the top, whose turn, castling rights, and the en passant square.

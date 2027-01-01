@@ -77,6 +77,8 @@ Your taps on the board are ignored while watching.
 @@ "'chFinish',"
 **The result** doesn't count as your game: gold, your records against the regulars, and Bobby's record are all saved before and put back after (copied through `JSON.stringify` and `JSON.parse`, a quick way to make an independent copy). Morrow's own record at the diners (`mrwVs`) is kept instead, and the closing message describes his game.
 
+The record against the regulars is `CHP.opp` since v3.286, so putting it back is saved with `chSave`.
+
 @@ "ce =>"
 **Closing**: the move timer is stopped, and the game's usual farewell is silenced.
 

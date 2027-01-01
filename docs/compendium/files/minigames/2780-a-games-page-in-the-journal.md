@@ -15,6 +15,8 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 
 - **Chess** (`chFinish`): the result, the number of full moves (half-moves ÷ 2, rounded up) and Bobby's strength.
 
+Games with Bobby also go into `CHP.log`, which every slot and the title screen share (v3.286), with a note if there was help or you had Black. The streaks and the trophies are worked out from it.
+
 @@ "let vb = null;"
 - **Volleyball** doesn't have a single finishing function, so a watcher checks `S.flags.vball` (its win and loss counts) every 0.4 s (`every(400, …)`). The first check just remembers the counts; when they change, a game ended: a win if the win count went up, with the final score from the volleyball game's state.
 
@@ -31,7 +33,7 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 `gChart(type, data, o)` doesn't draw anything yet: it writes an empty `<canvas>` with the chart's type and data stored as JSON in a `data-ch` attribute. The page is built as one HTML string, and the charts are drawn into their canvases once it's on screen (`gDraw`).
 
 @@ gamesJournal
-**`gamesJournal()`** builds the page. It gathers each game's records (from their own flags, like `S.flags.chess`, and from the log), then the **overview**: games played in total, the win rate over games that can be won or lost (chess, volleyball and dagger duels), gold won at games (poker winnings, busking tips and loot from clean getaways), and the favourite game (most played).
+**`gamesJournal()`** builds the page. It gathers each game's records (from their own flags, from `CHP.rec` for chess, and from the log), then the **overview**: games played in total, the win rate over games that can be won or lost (chess, volleyball and dagger duels), gold won at games (poker winnings, busking tips and loot from clean getaways), and the favourite game (most played).
 
 **In parts (v3.262).** So that no function runs past 150 lines, `gamesJournal` is split into named parts, each a function of its own just below it: `gamesJournalDaggers`; `gamesJournalVolleyball`; `gamesJournalBusking`. Each part is given the values it reads and hands back the ones the rest of the function goes on to use.
 
@@ -43,6 +45,8 @@ Entries use short keys to keep saves small: `r` is the result (`'w'`, `'l'`, or 
 
 - **Chess**: wins, losses and draws against Bobby, the win rate, streaks, and a strip of recent results (green wins, red losses). Its buttons open your past games, the guide, the chess school and the chess library.
 - **Volleyball**, **poker** (nights, total, best stack, with a line chart of each night's result above and below zero), **archery** (rounds and best, a line chart of scores), the **dagger board** (practice rounds, best of 90, duels, guild masters beaten out of four).
+
+The chess figures come from the record all slots share; the games per week above them are this slot's own.
 
 @@ "/* fishing */ {"
 - **Fishing**: fish caught and how many kinds of all the fish there are, landed against got away, perfect catches, at sea against at the pond, the biggest fish, and a bar chart of the six most-caught kinds (by the last word of their name).

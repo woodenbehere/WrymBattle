@@ -5,21 +5,6 @@ function chTurnFor(R) {
   const i = R.i > 0 && R.pos[R.i - 1].turn === R.you ? R.i - 1 : R.i;
   return R.pos[i].turn === R.you && chLegal(R.pos[i]).length && !chBare(R.pos[i]) ? i : -1;
 }
-/* the same position with the colors swapped and the board turned round, so that you always have White, as at every table here */
-function chSwap(G) {
-  const B = [];
-  for (let s = 0; s < 64; s++) {
-    const p = G.B[(7 - (s >> 3)) * 8 + (s & 7)];
-    B.push(p && (chW(p) ? p.toLowerCase() : p.toUpperCase()));
-  }
-  const cs = [...G.cs].map(q => (chW(q) ? q.toLowerCase() : q.toUpperCase()));
-  return {
-    B,
-    turn: G.turn === 'w' ? 'b' : 'w',
-    ep: G.ep >= 0 ? (7 - (G.ep >> 3)) * 8 + (G.ep & 7) : -1,
-    cs: ['K', 'Q', 'k', 'q'].filter(q => cs.includes(q)).join(''),
-  };
-}
 /* what each side has taken in the first n moves */
 const chTakenBy = (pos, ms, n) => {
   const by = s =>
@@ -33,31 +18,19 @@ const chTakenBy = (pos, ms, n) => {
 /* set a position up on the board, to play out against Bobby. you: the side you have in it. cap: what's been taken; say: his first words;
    to, go: where it leads back to, in words and in deed; won: told how it came out ('w', 'l' or 'd') */
 function chPractice(G, you, { cap, say, to, go, won }) {
-  const swap = you === 'b',
-    turn = t => [...t].map(p => (chW(p) ? p.toLowerCase() : p.toUpperCase())).join('');
   chBack = null;
   chClose();
   if (CHG) chEnd();
   if (!jOv.hidden) $('jClose').click(); /* opened from the journal: the board goes over the game, not over that */
   CH_OPP = null;
-  chStart(2);
-  if (swap) G = chSwap(G);
-  Object.assign(CHG, {
+  chStart(2, {
     G,
+    you,
     fen: chFenOf(G),
-    cap: swap ? { w: turn(cap.b), b: turn(cap.w) } : cap,
+    cap: { ...cap },
     again: { to, go, won },
-    msg: `Bobby: ${swap ? 'I’ve turned it round, so you have White. ' : ''}${say}`,
+    msg: `Bobby: ${say}`,
   });
-  /* Bobby's turn first */
-  if (G.turn === 'b') {
-    const H = CHG;
-    H.state = 'bobby';
-    setTimeout(() => {
-      const b = CHG === H && !H.over && chBobby(H.G, H.level);
-      if (b) chPlay(b);
-    }, 1600);
-  }
 }
 function chPlayOn() {
   const R = CHR,

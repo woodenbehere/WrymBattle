@@ -174,7 +174,7 @@ function chSan(m) {
   return (
     (t === 'p' ? (x ? CH_FILE[m.f & 7] + 'x' : '') : m.p.toUpperCase() + x) +
     chSq(m.t) +
-    ((m.p === 'P' && m.t < 8) || (m.p === 'p' && m.t >= 56) ? '=Q' : '')
+    ((m.p === 'P' && m.t < 8) || (m.p === 'p' && m.t >= 56) ? '=' + (m.pro || 'Q').toUpperCase() : '')
   );
 }
 hook(
@@ -194,7 +194,7 @@ hook(
     function (m) {
       const H = CHG;
       if (H && H.rec) {
-        const you = chW(m.p),
+        const you = chW(m.p) === (H.you !== 'b'),
           n = Math.floor(H.ply / 2) + 1,
           san = chSan(m);
         if (you) {
@@ -219,6 +219,7 @@ hook(
           day: S.flags.day || 1,
           res,
           level: R.level,
+          you: H.you,
           moves: R.you.length,
           open: R.you.slice(0, 3),
           castled: R.castled,
@@ -300,7 +301,9 @@ function bobChessTalk() {
   );
   if (g.open && g.open.length)
     out.push(
-      `Bobby: You opened ${g.open[0]}${g.open[1] ? `, then ${g.open[1]}` : ''}.${g.open[0] === 'e4' || g.open[0] === 'd4' ? ' Center pawn, good habit.' : g.open[0][0] === 'N' ? ' Knight first, eh? Sneaky.' : ' Bit unusual, but it kept me guessing.'}`
+      g.you === 'b'
+        ? `Bobby: You had Black, and met me with ${g.open[0]}${g.open[1] ? `, then ${g.open[1]}` : ''}. Takes nerve, going second.`
+        : `Bobby: You opened ${g.open[0]}${g.open[1] ? `, then ${g.open[1]}` : ''}.${g.open[0] === 'e4' || g.open[0] === 'd4' ? ' Center pawn, good habit.' : g.open[0][0] === 'N' ? ' Knight first, eh? Sneaky.' : ' Bit unusual, but it kept me guessing.'}`
     );
   const best = (g.took || []).filter(t => PCE_V[t.pc]).sort((a, b) => PCE_V[b.pc] - PCE_V[a.pc])[0];
   if (best && PCE_V[best.pc] >= 3)

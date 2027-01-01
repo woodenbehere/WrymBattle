@@ -86,10 +86,10 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','chess-practice',`enterInterior('farmhouse');CHP.school={'italian.0':2};CHP.run={n:4,last:chToday()-1,best:9};CHP.day=null;chDaily();1`,{fresh:1});
   add('game','chess-trophies',`enterInterior('farmhouse');CHP.tro={first:1,easy:1,friendly:1,win:1};CHP.school={'italian.0':2,'t-legal.0':2};chShelfPage();1`,{fresh:1});
   add('game','chess-mistakes',`enterInterior('farmhouse');CHP.miss=[{id:'x-1',fen:'r1b1kr2/ppp2Npp/8/3Bp2Q/1n6/6q1/PPPP4/RNB2K1R w q - 0 1',side:'w',best:'Bc4',played:'d4',why:'That leaves the bishop on d5 where it can be taken.',from:'Garrick vs Bobby',move:'13.'}];chMissPage();1`,{fresh:1});
-  add('game','chess-black',`enterInterior('farmhouse');CHP.look={board:'barn',set:'royal'};chStart(1,{you:'b'});CHG.asked=99;for(const q of ['e2e4','c7c5','g1f3','d7d6'])chPlay(chLegal(CHG.G).find(m=>chName(m.f)+chName(m.t)===q));CHG.asked=99;CHG.state='you';CHG.tip={m:chSanMove({...CHG.G,turn:'b'},'Nf6'),to:true};1`,{fresh:1});
   add('game','chess-amos',`enterInterior('farmhouse');CH_OPP=chAmos();chStart(3);1`,{fresh:1});
   add('game','chess-crown',`enterInterior('farmhouse');chStart(1,{G:chFen('7k/P5pp/8/8/8/5N2/5PPP/6K1 w - -')});chTap(chAt('a7'));chTap(chAt('a8'));1`,{fresh:1});
   add('game','chess-guide',`chGuide(6);1`,{fresh:1});
+  add('game','chess-black',`enterInterior('farmhouse');CHP.look={board:'barn',set:'royal'};chStart(1,{you:'b'});CHG.asked=99;for(const q of ['e2e4','c7c5','g1f3','d7d6'])chPlay(chLegal(CHG.G).find(m=>chName(m.f)+chName(m.t)===q));CHG.asked=99;CHG.state='you';CHG.tip={m:chSanMove({...CHG.G,turn:'b'},'Nf6'),to:true};1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});
   add('menu','options',`openOptions();1`,{fresh:1});

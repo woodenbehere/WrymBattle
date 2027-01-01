@@ -51,6 +51,8 @@ The **title screen** (the two dragons' canvas, the title in large gold letters w
 
 The battle's **Manual/Auto and Wait/Active** pair (`#tbtl`) sits in a row at the top right, 50 pixels in from the edge so the pause button (`#tpause`, [[core/2240-a-pause-button-beside-the-magnifier.js]]) stays visible beside it (v3.262; before that the pair covered it).
 
+**Bobby's Chess School** (`#tChess`, v3.286) sits under Continue. On a phone held sideways it runs the full width below the other two and drops its second line, so everything still fits.
+
 @@ "/* v3.144.2: homestead buttons stack"
 On narrow screens the homestead's buttons stack in a column.
 
@@ -58,3 +60,5 @@ On narrow screens the homestead's buttons stack in a column.
 ### The touch view
 
 **`body.touchui`**: the header, credits and windows are hidden, and the stage is **fixed** to the whole screen (its size and place set by the script through `--sl`, `--st` and `--sw`). A black layer behind it fills the edges. With `tsub` (a sub-menu open) the command window comes back as a panel over the left side. Then the **joystick** (a ring and a knob), the **action ring** (each choice a pill-shaped button popping out with `tpop`, the hub in the middle, system choices in a different colour, the limit choice glowing), the hint text, the result card over the whole screen, and the magnifier and quest tracker positions.
+
+The chess pages and the board are styled here too: `#chOv.home` is the board on the title screen, `.chcrown` the promotion question, `.chday`, `.chtros` and `.chlooks` the practice, the trophies and the boards to choose from, and `#chCard` the card that says you've won one.

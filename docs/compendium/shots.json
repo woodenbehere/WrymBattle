@@ -162,6 +162,24 @@
    "minigames/chess/2880"
   ]
  },
+ "chess-amos": {
+  "caption": "Grandpa Amos takes his chair",
+  "files": [
+   "minigames/chess/3340"
+  ]
+ },
+ "chess-black": {
+  "caption": "Playing Black, on the barn-green board, with a hint showing",
+  "files": [
+   "minigames/chess/3350"
+  ]
+ },
+ "chess-crown": {
+  "caption": "A pawn has got across: what should it be?",
+  "files": [
+   "minigames/chess/1890"
+  ]
+ },
  "chess-guide": {
   "caption": "A page of Bobby's Guide to Chess",
   "files": [
@@ -234,10 +252,22 @@
    "minigames/chess/3210"
   ]
  },
+ "chess-mistakes": {
+  "caption": "Mistakes from your own games, to put right",
+  "files": [
+   "minigames/chess/3360"
+  ]
+ },
  "chess-moves": {
   "caption": "A game under way: the pieces each player has taken, under the portraits",
   "files": [
    "minigames/chess/2885"
+  ]
+ },
+ "chess-practice": {
+  "caption": "Today’s five",
+  "files": [
+   "minigames/chess/3320"
   ]
  },
  "chess-review": {
@@ -260,6 +290,18 @@
    "minigames/chess/3240",
    "minigames/chess/3250",
    "minigames/chess/3260"
+  ]
+ },
+ "chess-table": {
+  "caption": "The chess table: everything in chess starts here",
+  "files": [
+   "minigames/chess/3310"
+  ]
+ },
+ "chess-trophies": {
+  "caption": "The trophy shelf",
+  "files": [
+   "minigames/chess/3330"
   ]
  },
  "closeup_chess_pieces": {

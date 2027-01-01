@@ -9,7 +9,9 @@ On "Play to win" Bobby searches properly; on Easy and Friendly he plays like a p
 Added in v3.168. On “Play to win” Bobby searches properly; below that he plays like a person, with mistakes. The header lists them.
 
 @@ chBobby
-**chBobby(G, level)** is the function the game actually calls for Bobby’s move. On “Play to win” (level 2) it simply hands over to the full search, `chBest(G, 3, 12)`.
+**chBobby(G, level, seen)** works out a move of Bobby’s own, when he’s out of his opening book. On “Play to win” (level 2) it simply hands over to the full search, `chBest(G, 3, 12, seen)`; `seen` is the positions the game has had, so that he doesn’t go round in circles.
+
+It runs in a worker ([[minigames/chess/1955-bobby-thinks-in-the-background.js]]), so it may only use functions that are sent along with it.
 
 @@ "let ms = chLegal(G);"
 Easy and Friendly. Get the legal moves (none means the game is over). On Easy, a quarter of the time Bobby “doesn’t see” captures at all: the list is cut down to quiet moves (as long as there are some).

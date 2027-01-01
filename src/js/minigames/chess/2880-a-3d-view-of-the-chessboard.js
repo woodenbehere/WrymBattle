@@ -1,7 +1,7 @@
 /* ================= v3.238: a 3D view of the chessboard — tilt the board into an isometric view with turned wooden pieces, and walk all the
    way round it: rotate in steps with the arrows or drag sideways to spin it to any angle. Toggle it on and off; the choice is remembered. ================= */
 const CHI = { ang: 0, target: 0, phi: 0.9, k: 12.4, cx: 128, cy: 74, drag: null };
-const chIsoOn = () => !!(S.flags && S.flags.chIso);
+const chIsoOn = () => !!CHP.iso;
 function chIsoProj(bx, bz, y) {
   const a = CHI.ang,
     X = bx - 4,
@@ -471,19 +471,19 @@ function chIsoUi() {
     if (!b) return;
     const k = b.dataset.c;
     if (k === 'tog') {
-      S.flags.chIso = !chIsoOn();
-      if (S.flags.chIso) {
-        CHI.ang = CHI.target = S.flags.chIsoAng || 0;
+      CHP.iso = !chIsoOn();
+      if (CHP.iso) {
+        CHI.ang = CHI.target = CHP.ang || 0;
       }
-      saveGame();
+      chSave();
       sync();
     }
     if (k === 'l' || k === 'r') {
       CHI.target = Math.round(CHI.target / (Math.PI / 4)) * (Math.PI / 4) + ((k === 'l' ? -1 : 1) * Math.PI) / 4;
-      S.flags.chIsoAng = CHI.target;
+      CHP.ang = CHI.target;
     }
   });
-  CHI.ang = CHI.target = S.flags.chIsoAng || 0;
+  CHI.ang = CHI.target = CHP.ang || 0;
   /* in 3D, a tap picks the piece or square under your finger; a sideways drag spins the board */
   const cvs = H.cvs,
     pt = e => {
@@ -524,7 +524,7 @@ function chIsoUi() {
     const D = CHI.drag;
     CHI.drag = null;
     if (D.moved) {
-      S.flags.chIsoAng = CHI.target;
+      CHP.ang = CHI.target;
       return;
     }
     /* the square under your finger first; if it’s empty, a piece standing tall in front of it */ let s = -1;

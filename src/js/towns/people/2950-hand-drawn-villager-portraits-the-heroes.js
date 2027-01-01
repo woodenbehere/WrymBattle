@@ -495,7 +495,7 @@ for (const t of Object.keys(DINER_TOWNS)) {
 function dchOffer(t) {
   const O = DCH_OPP[t];
   if (!O) return;
-  const R = (S.flags.chessOpp || {})[t] || { w: 0, l: 0, d: 0 },
+  const R = CHP.opp[t] || { w: 0, l: 0, d: 0 },
     rec = R.w + R.l + R.d ? ` (You’re ${R.w}–${R.l}${R.d ? `–${R.d}` : ''} against ${O.n.split(' ').pop()}.)` : '';
   return askChoice(
     `${O.n} looks up from the board. “${pick(['Game of chess? You take White.', 'Care for a game? I’ll set them up.', 'Fancy a match?'])}”${rec}`,
@@ -594,7 +594,7 @@ hook(
       const H = CHG;
       if (!H || !H.opp) return cf.apply(this, arguments);
       const nm = H.opp.n.split(' ').pop();
-      const bob = Object.assign({}, S.flags.chess || { w: 0, l: 0, d: 0 }),
+      const bob = { ...CHP.rec },
         logN = (S.flags.chessLog || []).length,
         rec = H.rec;
       H.rec = null;
@@ -610,12 +610,12 @@ hook(
           )
           .replace(/Forty winters of practice, partner/, 'Better luck next time')
       );
-      S.flags.chess = bob;
+      CHP.rec = bob;
       if (S.flags.chessLog) S.flags.chessLog.length = logN;
       H.rec = rec;
-      const A = (S.flags.chessOpp = S.flags.chessOpp || {}),
-        R = (A[H.opp.t] = A[H.opp.t] || { w: 0, l: 0, d: 0 });
+      const R = (CHP.opp[H.opp.t] = CHP.opp[H.opp.t] || { w: 0, l: 0, d: 0 });
       R[res]++;
+      chSave();
       if (res === 'w') {
         const prize = [60, 150, 300][H.level] || 60;
         S.gil += prize;

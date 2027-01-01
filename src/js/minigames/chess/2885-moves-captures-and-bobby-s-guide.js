@@ -113,7 +113,7 @@ function chGame(H, res) {
     b: H.opp ? H.opp.n : 'Bobby',
     date,
     time,
-    day: S.flags.day || 1,
+    day: chAtTitle() ? 0 : S.flags.day || 1 /* there are no days on the title screen */,
     you: H.watch ? '' : 'w',
     ...(H.fen ? { fen: H.fen } : {}),
     r: CH_RES[res] || '*',
@@ -123,7 +123,7 @@ function chGame(H, res) {
 /* the last 12 finished games are saved with you */
 function chKeep(H, res) {
   H.done = chGame(H, res);
-  const L = (S.flags.chGames = S.flags.chGames || []);
+  const L = CHP.games;
   L.unshift(H.done);
   L.length = Math.min(L.length, 12);
 }
@@ -139,7 +139,7 @@ const chPairs = (m, fen) => {
 function chPgn(g) {
   const q = s => String(s).replace(/["\\]/g, '\\$&'),
     head = [
-      ['Event', g.ev || `Chess, day ${g.day}`],
+      ['Event', g.ev || (g.day ? `Chess, day ${g.day}` : 'Chess with Bobby')],
       ['Site', g.ev ? '?' : 'Drakes of Dusk and Dawn'],
       ['Date', g.date],
       ['Round', '-'],
@@ -243,10 +243,12 @@ function chMoves(g, back) {
 /* what the buttons of pages added later do (data-ch) */
 const CH_ACT = {};
 /* your own games, then the ones from files */
-const chKept = () => [...(S.flags.chGames || []), ...(S.flags.chLoaded || [])];
-function chGames() {
+let chGamesTo = null; /* where closing the list goes */
+const chKept = () => [...CHP.games, ...CHP.loaded];
+function chGames(back) {
   chStop();
-  const own = (S.flags.chGames || []).length,
+  if (back !== undefined) chGamesTo = back;
+  const own = CHP.games.length,
     row = (g, i) =>
       `<button type="button" class="btn" data-ch="game" data-i="${i}">${g.day ? `Day ${g.day} · ` : ''}${esc(g.w)} vs ${esc(g.b)}<small>${g.r === '*' ? '' : g.r.replace('1/2-1/2', '½–½') + ' · '}${chPairs(g.m, g.fen).length} moves${g.day || !g.date ? '' : ' · ' + esc(g.date)}${g.acc ? ` · ${g.you === 'b' ? g.acc[1] : g.acc[0]}% accurate` : ''}</small></button>`,
     L = chKept().map(row);
@@ -257,7 +259,8 @@ function chGames() {
           '<div class="chrow"><button type="button" class="btn" data-ch="all">Save them all in one file</button></div><p class="chsub" id="chSaid">The last 12 games you finish are kept here.</p>'
         : '<p>Finish a game and it’s kept here, move by move. The last 12 are saved.</p>') +
       (L.length > own ? `<h3>From files</h3><div class="chgames">${L.slice(own).join('')}</div>` : '') +
-      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button><button type="button" class="btn" data-ch="load">Load a .pgn file</button></div>'
+      '<div class="chrow"><button type="button" class="btn" data-ch="close">Close</button><button type="button" class="btn" data-ch="load">Load a .pgn file</button></div>',
+    chGamesTo
   );
 }
 chSheet.addEventListener('click', e => {
@@ -277,7 +280,7 @@ chSheet.addEventListener('click', e => {
       return said(`Saved as ${chFileName(g)} in your Downloads.`);
     case 'all': {
       const all = chStamp('chess-games', ...chNow());
-      chSaveFile((S.flags.chGames || []).map(chPgn).join('\n'), all);
+      chSaveFile(CHP.games.map(chPgn).join('\n'), all);
       return said(`Saved as ${all} in your Downloads.`);
     }
     case 'copy':
@@ -290,7 +293,7 @@ chSheet.addEventListener('click', e => {
         .share({ title: `${g.w} vs ${g.b}`, text: chPgn(g) })
         .catch(e => e.name !== 'AbortError' && said('Couldn’t share it. Save the file instead.'));
     case 'game':
-      return chMoves(chKept()[+b.dataset.i], chGames);
+      return chMoves(chKept()[+b.dataset.i], () => chGames());
     case 'page':
       return chPage(+b.dataset.i);
     case 'show':
@@ -301,7 +304,11 @@ chSheet.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-chess]');
-  if (b) (({ guide: chGuide, school: () => chSchool(), library: () => chLibrary() })[b.dataset.chess] || chGames)();
+  if (b)
+    (
+      ({ guide: chGuide, school: () => chSchool(null), library: () => chLibrary() })[b.dataset.chess] ||
+      (() => chGames(null))
+    )();
 });
 // #endregion
 // #region Bobby's guide to chess
@@ -507,7 +514,7 @@ const CH_GUIDE = [
     seq: ['c7c8'],
     b: [
       'Walk a pawn all the way across and it’s <b>promoted</b>: it turns into a better piece on the spot.',
-      'The full rules let you choose a queen, rook, bishop or knight. At our tables it’s <b>always a queen</b>, which is nearly always what you’d want.',
+      'You choose: <b>queen, rook, bishop or knight</b>. It’s nearly always a queen you’ll want. Once in a while a knight does what she can’t.',
       '“And yes, you can have two queens. I’ve been on the wrong end of that.”',
     ],
   },
@@ -555,7 +562,7 @@ const CH_GUIDE = [
     fen: 'k7/2Q5/1K6/8/8/8/8/8 b',
     b: [
       'If it’s your turn, you’re <b>not in check, but have no legal move</b>, that’s stalemate: a draw. Nobody wins.',
-      'It’s also a draw when there’s too little left to give mate with, and at our tables when the candle burns down after 150 moves each.',
+      'It’s also a draw when there’s <b>too little left to give mate</b> with, when the <b>same position comes up three times</b>, or after <b>fifty moves each</b> with no pawn moved and nothing taken.',
       '“White was a mile ahead here and threw it away. Always leave the other fella a move.”',
     ],
   },

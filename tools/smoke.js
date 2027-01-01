@@ -62,7 +62,7 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','coffee-grove',`const G=grove();G.found=true;G.cherries=30;enterInterior('coffeegrove');gcStart();1`,{fresh:1,wait:1500});
   add('game','roastery',`const F=farm();F.built.roastery=true;F.crates.greencoffee_w=10;enterInterior('roastery');roStart();setTimeout(()=>{const b=document.querySelectorAll('#choiceBtns button')[1];b&&b.click();},200);1`,{fresh:1,wait:1500});
   add('game','coffee-bar',`dinersAll().village=dinerStats(newDiner('village'));enterInterior('diner_village');baStart('village');1`,{fresh:1,wait:2500});
-  add('game','chess-3d',`S.flags.chIso=true;enterInterior('farmhouse');chStart(1);1`,{fresh:1});
+  add('game','chess-3d',`CHP.iso=true;enterInterior('farmhouse');chStart(1);1`,{fresh:1});
   add('game','chess-moves',`enterInterior('farmhouse');chStart(1);for(const q of ['e2e4','d7d5','e4d5','d8d5','b1c3','d5a5','d2d4','g8f6','g1f3','c8g4','f1e2','g4f3','e2f3'])chPlay(chLegal(CHG.G).find(m=>chName(m.f)+chName(m.t)===q));CHG.state='x';1`,{fresh:1});
   /* going over a game (v3.283): there's no engine without a web server, so what it said is kept in chess-review.json */
   const RV=JSON.parse(fs.readFileSync(path.join(__dirname,'chess-review.json'),'utf8')),review=`enterInterior('farmhouse');{const R=${JSON.stringify(RV)};CH_ECO=new Map(R.book.map(([k,name])=>[k,{name}]));chRead.set(R.m,{ev:R.ev.map(([cp,mate,pv])=>({cp,mate,pv:pv.split(' ')}))});
@@ -70,8 +70,8 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','chess-review',review+`chGo(29);1`,{fresh:1});
   add('game','chess-review-summary',review+`1`,{fresh:1});
   add('game','chess-load',`chLoad();1`,{fresh:1});
-  add('game','chess-school',`enterInterior('farmhouse');S.flags.chSchool={'italian.0':2,'italian.1':1,'ruy.0':1,'french.0':2};chSchool();1`,{fresh:1});
-  add('game','chess-lesson',`enterInterior('farmhouse');S.flags.chSchool={'italian.0':2,'italian.1':1};chLesson(chAllLessons()[0]);1`,{fresh:1});
+  add('game','chess-school',`enterInterior('farmhouse');CHP.school={'italian.0':2,'italian.1':1,'ruy.0':1,'french.0':2};chSchool();1`,{fresh:1});
+  add('game','chess-lesson',`enterInterior('farmhouse');CHP.school={'italian.0':2,'italian.1':1};chLesson(chAllLessons()[0]);1`,{fresh:1});
   add('game','chess-lesson-move',`enterInterior('farmhouse');chTeach(chAllLessons()[0],1,false,null);CHL.k=10;chTeachStep(CHL);1`,{fresh:1});
   add('game','chess-lesson-mate',`enterInterior('farmhouse');chTeach(chAllLessons().find(L=>L.id==='m-smother'),0,true,null);CHL.k=6;chTeachStep(CHL);1`,{fresh:1});
   /* the library (v3.285). The big list of openings comes from the web server too: the Sicilians will do for the picture */
@@ -82,6 +82,8 @@ const checks=[];const add=(group,name,code,o={})=>checks.push({group,name,code,.
   add('game','chess-library-game',`enterInterior('farmhouse');chLibOpen('g-century',null);chViewGo(CHV.X.star);1`,{fresh:1});
   add('game','chess-library-endgame',`enterInterior('farmhouse');chTeach(chLessonBy('e-lucena'),0,false,null);CHL.k=4;chTeachStep(CHL);1`,{fresh:1});
   add('game','chess-library-moves',`enterInterior('farmhouse');${names}chLibOpen('f:e4 c5 Nf3',null);setTimeout(()=>{$('chLineIs').hidden=false;$('chLineIs').textContent=chFindSays(CHV.pos[3],{cp:31,mate:null,pv:['d7d6','d2d4','c5d4','f3d4','g8f6']})},300);1`,{fresh:1,wait:900});
+  add('game','chess-table',`enterInterior('farmhouse');CHP.rec={w:3,l:5,d:1};CHP.cur={m:'e4 e5 Nf3 Nc6',level:1};chHub();1`,{fresh:1});
+  add('game','chess-crown',`enterInterior('farmhouse');chStart(1,{G:chFen('7k/P5pp/8/8/8/5N2/5PPP/6K1 w - -')});chTap(chAt('a7'));chTap(chAt('a8'));1`,{fresh:1});
   add('game','chess-guide',`chGuide(6);1`,{fresh:1});
   add('game','songwriter',`pcOpen();1`,{fresh:1});
   add('menu','journal',`openJournal();1`,{fresh:1});

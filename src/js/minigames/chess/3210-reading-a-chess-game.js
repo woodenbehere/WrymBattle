@@ -18,7 +18,7 @@ function chSanMove(G, san) {
     );
   return L.length === 1 ? chPro(L[0], pro) : undefined;
 }
-/* a pawn that becomes something other than a queen: only in games from elsewhere */
+/* a pawn that becomes something other than a queen */
 const chPro = (m, q) => (q && !/q/i.test(q) ? { ...m, pro: chW(m.p) ? q.toUpperCase() : q.toLowerCase() } : m);
 /* the engine's way of writing a move: e2e4, e7e8q */
 function chUci(G, u) {
@@ -162,16 +162,16 @@ function chTake(i) {
   const { g, n, bad } = chFromPgn(chFile[i]);
   if (!n) return chSaid(`I can’t make out the first move${bad ? `, “${bad.slice(0, 12)}”` : ''}. Is it a chess game?`);
   if (bad) g.cut = bad.slice(0, 12);
-  const L = (S.flags.chLoaded = S.flags.chLoaded || []),
+  const L = CHP.loaded,
     old = L.findIndex(o => o.m === g.m && o.w === g.w && o.b === g.b);
   if (old >= 0) L.splice(old, 1);
   L.unshift(g);
   L.length = Math.min(L.length, 12);
-  const me = S.flags.chMe;
+  const me = CHP.me;
   if (me === g.w) g.you = 'w';
   if (me === g.b) g.you = 'b';
-  saveGame();
-  chReview(g, chGames);
+  chSave();
+  chReview(g, () => chGames());
 }
 /* which side were you? */
 let chAsked = null;
@@ -189,7 +189,7 @@ CH_ACT.take = b => chTake(+b.dataset.i);
 CH_ACT.side = b => {
   const [g, back] = chAsked;
   g.you = b.dataset.i;
-  if (g.you) S.flags.chMe = g[g.you]; /* so we needn't ask next time */
+  if (g.you) CHP.me = g[g.you]; /* so we needn't ask next time */
   chReview(g, back);
 };
 // #endregion

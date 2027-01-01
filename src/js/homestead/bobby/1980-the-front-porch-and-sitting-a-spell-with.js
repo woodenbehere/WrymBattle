@@ -174,7 +174,7 @@ function chSan(m) {
   return (
     (t === 'p' ? (x ? CH_FILE[m.f & 7] + 'x' : '') : m.p.toUpperCase() + x) +
     chSq(m.t) +
-    ((m.p === 'P' && m.t < 8) || (m.p === 'p' && m.t >= 56) ? '=Q' : '')
+    ((m.p === 'P' && m.t < 8) || (m.p === 'p' && m.t >= 56) ? '=' + (m.pro || 'Q').toUpperCase() : '')
   );
 }
 hook(

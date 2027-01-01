@@ -283,11 +283,19 @@ function chNeg(G, d, a, b, ply) {
   }
   return a;
 }
-function chBest(G, depth, noise) {
+/* a position as the draw rules see it: where everything stands, whose turn it is, and who may still castle or take in passing */
+function chPosKey(G) {
+  const ep = G.ep >= 0 && chLegal(G).some(m => m.epc);
+  return `${G.B.map(p => p || '.').join('')} ${G.turn} ${G.cs} ${ep ? G.ep : ''}`;
+}
+/* seen: the positions this game has already had. Going back to one is worth no more than a draw */
+function chBest(G, depth, noise, seen) {
   let best = null,
     bv = -1e9;
   for (const m of chOrder(chLegal(G))) {
-    const v = -chNeg(chMake(G, m), depth - 1, -1e9, 1e9, 1) + (Math.random() - 0.5) * noise;
+    const N = chMake(G, m),
+      /* a move only matters if it can beat the best so far, so that's all it is asked (v3.286). The noise can be worth half of itself */
+      v = (seen && seen[chPosKey(N)] ? 0 : -chNeg(N, depth - 1, -1e9, noise - bv, 1)) + (Math.random() - 0.5) * noise;
     if (v > bv) {
       bv = v;
       best = m;
@@ -423,24 +431,11 @@ function chessTableTiles(t, tx, ty, f, ch) {
 {
   layer('interact', 'farmhouse@9632', function (ia11, tx, ty) {
     if (IM && IM.id === 'farmhouse' && !npcAt(tx, ty) && CASTLE[ty] && CASTLE[ty][tx] === 'ɮ') {
-      const R = S.flags.chess || { w: 0, l: 0, d: 0 },
-        rec = R.w + R.l + R.d ? ` (You’re ${R.w}–${R.l}${R.d ? `–${R.d}` : ''} against him.)` : '';
       if (!bobbyIn())
         return showDialog(['A chessboard, pieces set up and waiting. Bobby only plays once the chores are done.']);
       if (bobbyAsleep())
         return showDialog(['The pieces are set up for tomorrow. Bobby’s snoring. Best not to wake him.']);
-      return askChoice(`Bobby sets down his mug. “Game of chess? You take White.”${rec}`, [
-        'Easy game',
-        'Friendly game',
-        'Play to win',
-        'Teach me something',
-        'Look over a game with me',
-        'Not now',
-      ]).then(c => {
-        if (c >= 0 && c <= 2) chStart(c);
-        if (c === 3) chSchool();
-        if (c === 4) chGames();
-      });
+      return chHub();
     }
     return ia11(tx, ty);
   });
@@ -483,12 +478,13 @@ const CH_LINES = {
   incheck: ['Bobby: Whoa, now!', 'Bobby: Check, is it? Hmm.'],
   think: ['Bobby is thinking…', 'Bobby strokes his chin…', 'Bobby hums and studies the board…'],
 };
-function chStart(level) {
+/* open the board. o: a position that isn't the usual start (G, with its fen and what's been taken), or a game to carry on with (chResume) */
+function chStart(level, o = {}) {
   const lead = S.heroes.find(h => h.hp > 0 && !h.ko) || S.heroes[0];
   const wrap = document.createElement('div');
   wrap.id = 'chOv';
   wrap.innerHTML =
-    '<canvas width="256" height="144"></canvas><div class="chside"><div class="vbsc"></div><div class="vbmsg" hidden></div><div class="chbtns"><button type="button" class="chmoves">Moves</button><button type="button" class="chhelp">How to play</button><button type="button" class="chres">Resign</button></div></div><button type="button" class="vbx" aria-label="Leave the game">✕</button>';
+    '<canvas width="256" height="144"></canvas><div class="chside"><div class="vbsc"></div><div class="vbmsg" hidden></div><div class="chbtns"><button type="button" class="chmoves">Moves</button><button type="button" class="chhelp">How to play</button><button type="button" class="chres">Resign</button></div></div><div class="chcrown" hidden role="group" aria-label="What should the pawn be?"></div><button type="button" class="vbx" aria-label="Leave the game">✕</button>';
   document.body.appendChild(wrap);
   const cvs = wrap.querySelector('canvas'),
     c = cvs.getContext('2d');
@@ -498,7 +494,7 @@ function chStart(level) {
     cvs,
     c,
     lead,
-    G: chInit(),
+    G: o.G || chInit(),
     level,
     sel: -1,
     moves: [],
@@ -509,15 +505,26 @@ function chStart(level) {
     ply: 0,
     san: [] /* every move so far, in chess notation */,
     cap: { w: '', b: '' } /* the pieces White and Black have taken */,
+    half: 0 /* moves since a pawn moved or something was taken, counted for each side */,
+    seen: {} /* how often each position has come up */,
     raf: 0,
     t: 0,
+    ...o,
   };
+  if (!o.seen) CHG.seen[chPosKey(CHG.G)] = 1;
   S.chOn = true;
   const place = () => {
-    const r = cv.getBoundingClientRect(),
+    /* over the game's own picture; on the title screen there isn't one, so as big as it will go (v3.286) */
+    const home = chAtTitle(),
+      tall = Math.min(innerHeight, (innerWidth * 9) / 16),
+      /* a little way down the page, if there's room to spare */
+      r = home
+        ? { left: 0, top: Math.max(0, (innerHeight - tall - 240) * 0.3), width: innerWidth, height: tall }
+        : cv.getBoundingClientRect(),
       /* upright, with room under the board: the words and buttons go there (v3.280) */
-      up = innerHeight - r.bottom >= 200;
+      up = innerHeight - r.top - r.height >= 200;
     wrap.classList.toggle('up', up);
+    wrap.classList.toggle('home', home);
     Object.assign(wrap.style, {
       left: r.left + 'px',
       top: r.top + 'px',
@@ -578,14 +585,17 @@ function chStart(level) {
     CHG.raf = requestAnimationFrame(loop);
   };
   loop();
+  if (CHG.G.turn === 'b') chReply(CHG, 1600);
 }
 function chTap(sq) {
   const H = CHG;
   if (H.state !== 'you') return;
+  if (H.crown) chCrown(null); /* you thought better of it */
   const p = H.G.B[sq];
   const mv = H.moves.find(m => m.f === H.sel && m.t === sq);
   if (mv) {
-    chPlay(mv);
+    if (p !== 'K' && H.G.B[mv.f] === 'P' && mv.t < 8) chCrown(mv);
+    else chPlay(mv);
     return;
   }
   if (p && chW(p)) {
@@ -597,6 +607,32 @@ function chTap(sq) {
     H.moves = [];
   }
 }
+/* a pawn has got across: ask what it should be (v3.286). Nothing to ask about: put the question away */
+function chCrown(m) {
+  const H = CHG,
+    box = H.wrap.querySelector('.chcrown');
+  H.crown = m;
+  box.hidden = !m;
+  box.innerHTML = '';
+  if (!m) return;
+  for (const q of ['Q', 'R', 'B', 'N']) {
+    const b = document.createElement('button'),
+      pic = document.createElement('canvas');
+    b.type = 'button';
+    pic.width = 14;
+    pic.height = 14;
+    chPiece(pic.getContext('2d'), q, 2, 1);
+    b.append(pic, CH_PN[q.toLowerCase()]);
+    b.onclick = () => {
+      if (CHG !== H || H.crown !== m) return;
+      chCrown(null);
+      chPlay(chPro(m, q));
+    };
+    box.appendChild(b);
+  }
+  box.style.top = H.cvs.getBoundingClientRect().height / 2 + 'px';
+  box.firstChild.focus({ preventScroll: true });
+}
 function chPlay(m) {
   const H = CHG,
     you = chW(m.p);
@@ -604,6 +640,9 @@ function chPlay(m) {
   H.san.push(chNote(H.G, m));
   if (m.x) H.cap[you ? 'w' : 'b'] += m.x;
   H.G = chMake(H.G, m);
+  H.half = m.x || m.p.toLowerCase() === 'p' ? 0 : H.half + 1;
+  const key = chPosKey(H.G);
+  H.seen[key] = (H.seen[key] || 0) + 1;
   H.last = m;
   H.sel = -1;
   H.moves = [];
@@ -619,15 +658,17 @@ function chPlay(m) {
     return chFinish('d', 'Stalemate! “Ha, nobody wins. Call it a draw.”');
   }
   if (chBare(H.G)) return chFinish('d', 'Not enough pieces left to mate. Bobby offers a draw, and you shake on it.');
-  if (H.ply >= 300) return chFinish('d', 'The candle’s burned low. You agree on a draw.');
+  if (H.seen[key] >= 3)
+    return chFinish(
+      'd',
+      'The same position, three times over. Bobby chuckles: “We’re going round in circles. Call it a draw.”'
+    );
+  if (H.half >= 100)
+    return chFinish('d', 'Fifty moves each, and not a pawn pushed or a piece taken. By the rules, that’s a draw.');
+  chLeave(H);
   if (you) {
     H.msg = chk ? pick(CH_LINES.incheck) : m.x ? pick(CH_LINES.take) : pick(CH_LINES.think);
-    H.state = 'bobby';
-    setTimeout(() => {
-      if (!CHG || CHG.over) return;
-      const b = chBobby(CHG.G, CHG.level);
-      if (b) chPlay(b);
-    }, 650);
+    chReply(H);
   } else {
     H.state = 'you';
     H.msg = chk ? pick(CH_LINES.check) : m.x ? pick(CH_LINES.grab) : 'Your move.';
@@ -638,9 +679,10 @@ function chFinish(res, msg) {
   H.over = true;
   H.state = 'over';
   H.msg = msg + ' Tap to finish.';
-  const R = (S.flags.chess = S.flags.chess || { w: 0, l: 0, d: 0 });
-  R[res]++;
+  CHP.rec[res]++;
+  if (!H.opp) CHP.cur = null;
   chKeep(H, res);
+  chSave();
   /* a win: let the gong ring first */
   if (res === 'w') setTimeout(() => SND.jingle('victory', 5200), H.quiet ? 1100 : 0);
   else if (!H.quiet) SND.fx(res === 'l' ? 'back' : 'confirm');
@@ -757,8 +799,7 @@ function chDraw() {
     c.fillStyle = '#f0ece0';
     for (let i = 0; i < 3; i++) if (i < k) c.fillRect(23 + i * 5, 14, 3, 3);
   }
-  const R = S.flags.chess || { w: 0, l: 0, d: 0 },
-    sc = ['Easy game', 'Friendly game', 'Playing to win'][H.level] || '';
+  const sc = ['Easy game', 'Friendly game', 'Playing to win'][H.level] || '';
   if (H._sc !== sc) {
     H._sc = sc;
     H.wrap.querySelector('.vbsc').textContent = sc;
@@ -780,6 +821,10 @@ function chEnd(quit) {
   const H = CHG;
   CHG = null;
   S.chOn = false;
+  if (chAtTitle()) {
+    if (!H.again) chHub();
+    return;
+  }
   if (quit && !H.over && H.ply >= 2) say('Bobby: Leaving it there? I’ll remember where the pieces were.');
   renderMenu();
 }

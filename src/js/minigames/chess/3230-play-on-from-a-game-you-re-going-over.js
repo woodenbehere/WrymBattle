@@ -40,24 +40,14 @@ function chPractice(G, you, { cap, say, to, go, won }) {
   if (CHG) chEnd();
   if (!jOv.hidden) $('jClose').click(); /* opened from the journal: the board goes over the game, not over that */
   CH_OPP = null;
-  chStart(2);
   if (swap) G = chSwap(G);
-  Object.assign(CHG, {
+  chStart(2, {
     G,
     fen: chFenOf(G),
     cap: swap ? { w: turn(cap.b), b: turn(cap.w) } : cap,
     again: { to, go, won },
     msg: `Bobby: ${swap ? 'I’ve turned it round, so you have White. ' : ''}${say}`,
   });
-  /* Bobby's turn first */
-  if (G.turn === 'b') {
-    const H = CHG;
-    H.state = 'bobby';
-    setTimeout(() => {
-      const b = CHG === H && !H.over && chBobby(H.G, H.level);
-      if (b) chPlay(b);
-    }, 1600);
-  }
 }
 function chPlayOn() {
   const R = CHR,

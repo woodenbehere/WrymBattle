@@ -2152,3 +2152,13 @@ A hard late-game quest whose reward makes random battles at night half as hard: 
 - **Look an opening up by its moves**: play them on the board for both sides, and see its name, where it can go from there, and what the engine thinks.
 - It's on the journal's Games page, in the guide and in the school. When you review a game, **In the library** beside the opening's name goes to its page.
 - In lessons that start from a position, another move that's just as good no longer counts as a slip.
+
+## Chess from the title screen (v3.286)
+- **Bobby's Chess School is on the title screen**, under Continue. Play him, go to the school, look something up in the library, read the rules or go over a game, without a saved game and at any hour.
+- **One chess record for the whole device.** Your stars, your results, your last games and the ones from files are shared by all three save slots and the title screen, and go along in a save backup. What each slot already had has been added together.
+- **Bobby remembers where the pieces were.** Leave a game and **Carry on with our game** sets it up again, even if the phone closed the app.
+- **Choose what a pawn becomes:** queen, rook, bishop or knight.
+- **Draws by the rules:** the same position three times, or fifty moves each without a capture or a pawn move.
+- **A quicker Bobby.** He works his moves out in the background, in a fraction of the time, so nothing stops while he thinks.
+- **From memory** asks for the lines you have no star for first.
+- The chess table in the farmhouse opens the same page.

@@ -17,7 +17,12 @@ hook(
   f0 =>
     function (res, msg) {
       try {
-        gLog('chess', { r: res, mv: Math.ceil(((CHG && CHG.ply) || 0) / 2), lv: CHG && CHG.level });
+        const o = { r: res, mv: Math.ceil(((CHG && CHG.ply) || 0) / 2), lv: CHG && CHG.level };
+        gLog('chess', o);
+        if (CHG && !CHG.opp) {
+          CHP.log.push(o);
+          if (CHP.log.length > 300) CHP.log.shift();
+        }
       } catch (e) {
         errNote(e, 145);
       }
@@ -192,7 +197,7 @@ function gamesJournal() {
     L = glog(),
     jr = jRow;
   let h = '';
-  const ch = f.chess || { w: 0, l: 0, d: 0 },
+  const ch = CHP.rec,
     vb = f.vball || { w: 0, l: 0 },
     pk = f.poker || { nights: 0, net: 0, best: 0 },
     ar = f.archery || { best: 0, plays: 0 },
@@ -272,8 +277,9 @@ function gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief
       ? gChart('stack', wk, { h: 64 })
       : '<p class="tip">Every game you play from now on is logged here, week by week.</p>');
   /* chess */ {
-    const S2 = gStreak(L.chess),
-      mv = L.chess.map(e => e.mv).filter(Boolean);
+    const log = CHP.log /* every slot's games, and the title screen's (v3.286) */,
+      S2 = gStreak(log),
+      mv = log.map(e => e.mv).filter(Boolean);
     h +=
       '<p class="lab">Chess vs Bobby</p><div class="slist">' +
       [
@@ -284,7 +290,7 @@ function gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief
         [
           'Quickest win',
           (() => {
-            const w = L.chess.filter(e => e.r === 'w' && e.mv);
+            const w = log.filter(e => e.r === 'w' && e.mv);
             return w.length ? Math.min(...w.map(e => e.mv)) + ' moves' : '—';
           })(),
         ],
@@ -292,10 +298,10 @@ function gamesJournalDaggers(f, L, jr, h, ch, vb, pk, ar, dg, fishN, busk, thief
         .map(([a, b]) => jr(a, b))
         .join('') +
       '</div>' +
-      (L.chess.length
+      (log.length
         ? gChart(
             'strip',
-            L.chess.slice(-30).map(e => e.r)
+            log.slice(-30).map(e => e.r)
           )
         : '') +
       '<p class="chjr"><button type="button" class="btn" data-chess="games">Your games, move by move</button> <button type="button" class="btn" data-chess="guide">How to play chess</button> <button type="button" class="btn" data-chess="school">Bobby’s chess school</button> <button type="button" class="btn" data-chess="library">Bobby’s chess library</button></p>';
@@ -462,7 +468,7 @@ function gamesJournalBusking(f, L, jr, h, ar, dg, busk, thief) {
   }
   /* personal bests */ {
     const B = [];
-    const cs = gStreak(L.chess).best;
+    const cs = gStreak(CHP.log).best;
     if (cs > 1) B.push(['Chess win streak', cs + '']);
     if (ar.best) B.push(['Archery', ar.best + ' points']);
     if (dg.best) B.push(['Dagger board', dg.best + ' of 90']);

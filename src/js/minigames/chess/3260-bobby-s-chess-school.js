@@ -39,17 +39,17 @@ const chPuzzle = L => !!L.fen && !L.show;
 /* the lesson about an opening, for the side you had */
 const chLessonFor = (name, side) => [...CH_OPEN_W, ...CH_OPEN_B].find(L => L.side === side && L.eco.test(name));
 /* how far you've got with a line: 0 not yet, 1 gone through, 2 from memory without a slip */
-const chMarkOf = (L, i) => (S.flags.chSchool || {})[`${L.id}.${i}`] || 0;
+const chMarkOf = (L, i) => CHP.school[`${L.id}.${i}`] || 0;
 function chMarkIt(L, i, now) {
   if (now <= chMarkOf(L, i)) return;
-  (S.flags.chSchool = S.flags.chSchool || {})[`${L.id}.${i}`] = now;
-  saveGame();
+  CHP.school[`${L.id}.${i}`] = now;
+  chSave();
 }
 const chMarks = L => `<i class="chst">${L.lines.map((_, i) => '○✓★'[chMarkOf(L, i)]).join('')}</i>`;
 // #endregion
 // #region the school's front page, and a lesson's
 let chSchoolAt = 0; /* how far down the list you were */
-function chSchool(back) {
+function chSchool(back = chHome) {
   const at = chSchoolAt,
     all = chAllLessons().flatMap(L => L.lines.map((_, i) => chMarkOf(L, i))),
     star = all.filter(m => m === 2).length;
@@ -390,9 +390,11 @@ const chTeachLeft = T => {
 };
 // #endregion
 // #region what its buttons do
-/* another line from memory: any but the one just done */
+/* another line from memory: any but the one just done, and the ones without a star before the rest (v3.286) */
 const chAnyLine = (L, not) => {
-  const n = L.lines.map((_, i) => i).filter(i => i !== not || L.lines.length === 1);
+  const all = L.lines.map((_, i) => i).filter(i => i !== not || L.lines.length === 1),
+    least = Math.min(...all.map(i => (chMarkOf(L, i) === 2 ? 1 : 0))),
+    n = all.filter(i => (chMarkOf(L, i) === 2 ? 1 : 0) === least);
   return n[Math.floor(Math.random() * n.length)];
 };
 CH_ACT.school = () => {

@@ -588,7 +588,7 @@ const MRW_LINES = {
 function mrwChess(t) {
   const h = S.heroes.find(x => x.key === 'black');
   if (!h) return dchOffer(t);
-  const R = (S.flags.chessOpp || {}).morrow || { w: 0, l: 0, d: 0 },
+  const R = CHP.opp.morrow || { w: 0, l: 0, d: 0 },
     rec = R.w + R.l + R.d ? ` (You’re ${R.w}–${R.l}${R.d ? `–${R.d}` : ''} against ${h.name}.)` : '';
   return askChoice(
     `${h.name} sets the pieces up without looking. “${pick(['You can take White. I want to watch the opening.', 'One game. Then I want to discuss it.', 'I’ll go easy. Unless you’d rather I didn’t.'])}”${rec}`,

@@ -498,7 +498,7 @@ async function chReview(g, back, at) {
   R.J = ms.map((_, k) => chJudge(R, k));
   R.done = true;
   g.acc = [chAccuracy(R, 'w'), chAccuracy(R, 'b')];
-  saveGame();
+  chSave();
   if (at == null) {
     R.i = ms.length;
     chReviewDraw();

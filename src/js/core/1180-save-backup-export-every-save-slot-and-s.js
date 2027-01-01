@@ -59,7 +59,7 @@ async function bkExport(share) {
       errNote(e, 48);
     }
   const { json, name, slots } = bkFile();
-  if (!slots) {
+  if (!slots && !localStorage.getItem(CHP_KEY)) {
     say('There are no saved games to back up yet.');
     return;
   }
@@ -122,7 +122,13 @@ bkInput.onchange = () => {
     } catch (e) {
       errNote(e, 50);
     }
-    if (!o || o.app !== 'ember-wyrm' || !o.data || typeof o.data !== 'object' || !bkSlots(o.data)) {
+    if (
+      !o ||
+      o.app !== 'ember-wyrm' ||
+      !o.data ||
+      typeof o.data !== 'object' ||
+      !(bkSlots(o.data) || o.data[CHP_KEY])
+    ) {
       say('That file isn’t a Drakes of Dusk and Dawn backup.');
       bkPending = null;
       if (!optOv.hidden) drawOptions();
